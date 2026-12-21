@@ -25,75 +25,75 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #F4F6FB;
+      background: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.07), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.06), transparent 40%),
+                  #F4F6FB;
       color: #0F172A;
       -webkit-font-smoothing: antialiased;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .glass-bar {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.88);
     }
     .modern-card {
       background: #FFFFFF;
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid rgba(226, 232, 240, 0.92);
       border-radius: 20px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -8px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 14px 34px -10px rgba(15, 23, 42, 0.06);
     }
     .field-control {
       width: 100%;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #E2E8F0;
       border-radius: 0.75rem;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #F8FAFC;
+      color: #0F172A;
       font-size: 0.8125rem;
       transition: all 0.16s ease;
     }
     .field-input, .field-select { height: 2.65rem; padding: 0 0.9rem; }
     .field-control:focus {
       outline: none;
-      background: #ffffff;
-      border-color: #4f46e5;
+      background: #FFFFFF;
+      border-color: #4F46E5;
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
     .demo-preset-btn {
       text-align: left;
       padding: 0.6rem 0.75rem;
       border-radius: 0.85rem;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
       transition: all 0.15s ease;
     }
-    .demo-preset-btn:hover {
-      border-color: #a5b4fc;
-      background: #eef2ff;
-    }
+    .demo-preset-btn:hover { border-color: #A5B4FC; background: #EEF2FF; }
     .demo-preset-btn.active {
-      border-color: #4f46e5;
-      background: #eef2ff;
+      border-color: #4F46E5;
+      background: #EEF2FF;
       box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
     }
-    .toast-enter { animation: slideIn 0.2s ease; }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .pane-fade { animation: fadeSlideIn 0.18s ease-out; }
+    .toast-enter { animation: fadeSlideIn 0.2s ease; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Navbar -->
   <header class="glass-bar sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="index.html" class="flex items-center gap-2.5 group">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
           <i data-lucide="flower-2" class="w-4.5 h-4.5"></i>
         </div>
         <div>
-          <p class="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors">An Lạc Số · Chùa An Lạc</p>
-          <p class="text-[11px] text-slate-500">Cổng định danh Thân nhân &amp; Nội bộ nhà chùa</p>
+          <p class="text-sm font-extrabold text-slate-900 group-hover:text-brand-600 transition-colors">An Lạc Số · Chùa An Lạc</p>
+          <p class="text-[11px] text-slate-500">Cổng định danh Gia đình Phật tử &amp; Nội bộ</p>
         </div>
       </a>
       <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
@@ -103,27 +103,27 @@
     </div>
   </header>
 
-  <!-- Main Auth Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 lg:py-12">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Centered SaaS Auth Workspace -->
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 lg:py-12">
+    <div class="max-w-xl w-full space-y-4">
 
-      <!-- Left 7 Cols: Auth Form Card (2 Tabs) -->
-      <section class="lg:col-span-7 modern-card p-6 sm:p-8 space-y-6">
-        <!-- Active Session Banner (if already logged in) -->
-        <div id="activeSessionBar" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 space-y-2 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-emerald-900">
-              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-              <span>Đang đăng nhập: <strong id="sessUserName"></strong> (<span id="sessUserRole"></span>)</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <a id="sessContinueLink" href="index.html#portal" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Vào Cổng chính →</a>
-              <a id="sessMiniChannelBtn" href="02_zalo_mini_app.html" class="hidden px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold">Mở kênh Zalo Mini App (mô phỏng 430px)</a>
-              <button type="button" id="btnLogoutSess" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">Đăng xuất</button>
-            </div>
+      <!-- Active Session Banner (if already logged in) -->
+      <div id="activeSessionBar" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs pane-fade">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-emerald-900">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+            <span>Đang đăng nhập: <strong id="sessUserName"></strong> (<span id="sessUserRole"></span>)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="sessContinueLink" href="index.html#portal" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors">Mở không gian làm việc →</a>
+            <a id="sessMiniChannelBtn" href="02_zalo_mini_app.html" class="hidden px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition-colors">Phiên bản Zalo Mini App</a>
+            <button type="button" id="btnLogoutSess" class="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100 transition-colors">Đăng xuất</button>
           </div>
         </div>
+      </div>
 
+      <!-- Auth Card -->
+      <section class="modern-card p-6 sm:p-8 space-y-6">
         <!-- 2 Tabs Switcher -->
         <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl gap-1" role="tablist">
           <button type="button" id="tabBtnLogin" data-tab="login" class="auth-tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-600 shadow-sm transition-all">
@@ -135,16 +135,16 @@
         </div>
 
         <!-- TAB 1: LOGIN -->
-        <form id="loginForm" class="space-y-4">
+        <form id="loginForm" class="space-y-4 pane-fade">
           <div>
-            <h1 class="text-lg font-extrabold text-slate-900">Chào mừng trở lại An Lạc Số</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Hệ thống tự động nhận diện vai trò để mở đúng không gian làm việc hoặc Zalo Mini App của gia đình.</p>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Đăng nhập vào An Lạc Số</h1>
+            <p class="text-xs text-slate-500 mt-1">Hệ thống tự động điều hướng đến Cổng Gia đình Phật tử hoặc Không gian quản trị Nhà chùa theo tài khoản của bạn.</p>
           </div>
 
-          <!-- Selected Demo Role Preview -->
+          <!-- Selected Account Preview (appears when filled from Demo Drawer) -->
           <div id="presetPreviewBox" class="hidden rounded-2xl bg-indigo-50/80 border border-indigo-200 px-4 py-3 flex items-start justify-between gap-3 text-xs">
             <div class="space-y-0.5">
-              <p class="font-bold text-indigo-950">Tài khoản đã chọn: <span id="prevAccName" class="text-brand-700"></span></p>
+              <p class="font-bold text-indigo-950">Tài khoản: <span id="prevAccName" class="text-brand-700"></span></p>
               <p id="prevAccDesc" class="text-[11px] text-indigo-800"></p>
             </div>
             <span id="prevAccTarget" class="px-2 py-0.5 rounded-full bg-white border border-indigo-200 text-[10px] font-bold text-brand-700 shrink-0"></span>
@@ -152,86 +152,86 @@
 
           <div class="space-y-3.5">
             <div>
-              <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại hoặc Mã tài khoản *</label>
-              <input id="loginId" type="text" placeholder="VD: 0903456789 hoặc trikhach" class="field-control field-input tabular-nums" required />
+              <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1.5">Số điện thoại hoặc tên tài khoản *</label>
+              <input id="loginId" type="text" placeholder="Nhập số điện thoại liên hệ (VD: 0903456789)" class="field-control field-input tabular-nums" required />
             </div>
 
             <div>
-              <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center justify-between mb-1.5">
                 <label for="loginPass" class="block text-xs font-semibold text-slate-700">Mật khẩu *</label>
                 <button type="button" id="btnTogglePass" class="text-[11px] font-semibold text-brand-600 hover:underline">Hiện mật khẩu</button>
               </div>
-              <input id="loginPass" type="password" placeholder="Nhập mật khẩu (mặc định demo: 123456)" class="field-control field-input" required />
+              <input id="loginPass" type="password" placeholder="Nhập mật khẩu của bạn" class="field-control field-input" required />
             </div>
           </div>
 
           <div class="flex items-center justify-between text-xs text-slate-600">
             <label class="inline-flex items-center gap-2 cursor-pointer">
               <input type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
-              <span>Duy trì phiên đăng nhập trên trình duyệt này</span>
+              <span>Duy trì đăng nhập trên trình duyệt này</span>
             </label>
             <a href="index.html#tra-cuu" class="text-brand-600 font-semibold hover:underline">Tra cứu vị trí hương linh</a>
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 transition-colors">
+          <button type="submit" id="btnLoginSubmit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 transition-colors">
             <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Đăng nhập vào Cổng Web</span>
+            <span id="btnLoginSubmitText">Đăng nhập hệ thống</span>
           </button>
 
-          <!-- Optional Secondary Channel Button for Family Accounts (Zalo Mini App 430px Simulator) -->
-          <div id="familyChannelOption" class="rounded-2xl bg-sky-50/75 border border-sky-200/90 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+          <!-- Optional Secondary Mobile Experience Channel -->
+          <div id="familyChannelOption" class="rounded-2xl bg-slate-50 border border-slate-200/90 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs">
             <div class="text-slate-600">
-              <span class="font-semibold text-sky-900">Kênh trải nghiệm di động (tùy chọn):</span>
-              <span class="block text-[11px] text-slate-500">Thân nhân đăng nhập trên web mặc định vào Cổng Web Desktop, không tự ép sang khung điện thoại.</span>
+              <span class="font-semibold text-slate-800">Sử dụng trên điện thoại?</span>
+              <span class="block text-[11px] text-slate-500 mt-0.5">Trải nghiệm nhanh giao diện di động dành cho gia đình Phật tử.</span>
             </div>
-            <button type="button" id="btnLoginToMiniApp" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+            <button type="button" id="btnLoginToMiniApp" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-slate-200 hover:border-sky-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors">
               <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i>
-              <span>Mở kênh Zalo Mini App (mô phỏng 430px)</span>
+              <span>Phiên bản Zalo Mini App</span>
             </button>
           </div>
         </form>
 
         <!-- TAB 2: REGISTER RELATIVE ACCOUNT -->
-        <form id="registerForm" class="hidden space-y-4">
+        <form id="registerForm" class="hidden space-y-4 pane-fade">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Đăng ký tài khoản Thân nhân</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Tạo tài khoản khách/thân nhân cơ bản để đặt lễ trực tuyến và gửi yêu cầu kết nối hồ sơ hương linh trên Web.</p>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Đăng ký tài khoản Thân nhân</h2>
+            <p class="text-xs text-slate-500 mt-1">Tạo tài khoản gia đình để đặt lễ cầu siêu trực tuyến và gửi yêu cầu liên kết hồ sơ hương linh.</p>
           </div>
 
           <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2">
-            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-            <span><strong>Lưu ý xác minh:</strong> Tài khoản tự đăng ký mặc định ở mức <strong>Thành viên gia đình (chờ liên kết hồ sơ)</strong>. Quyền <em>Người đại diện (Chủ hợp đồng)</em> do Nhà chùa hoặc Chủ hồ sơ hiện tại phê duyệt sau khi đối chiếu giấy tờ ký gửi / Thẻ An Vị QR.</span>
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <span>Tài khoản đăng ký mới được khởi tạo ở mức <strong>Thành viên gia đình</strong>. Quyền <em>Người đại diện</em> được kích hoạt sau khi Nhà chùa đối chiếu giấy tờ ký gửi hoặc Thẻ An Vị QR.</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label for="regName" class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên thân nhân *</label>
+              <label for="regName" class="block text-xs font-semibold text-slate-700 mb-1.5">Họ và tên thân nhân *</label>
               <input id="regName" type="text" placeholder="VD: Trần Thị Mai" class="field-control field-input" required />
             </div>
             <div>
-              <label for="regPhone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại liên hệ *</label>
+              <label for="regPhone" class="block text-xs font-semibold text-slate-700 mb-1.5">Số điện thoại liên hệ *</label>
               <input id="regPhone" type="tel" placeholder="VD: 0912345678" class="field-control field-input tabular-nums" required />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label for="regRole" class="block text-xs font-semibold text-slate-700 mb-1">Mức quyền khởi tạo</label>
-              <input id="regRole" type="text" value="Thành viên gia đình (Chờ liên kết hồ sơ)" readonly class="field-control field-input bg-slate-100 text-slate-600 font-medium cursor-not-allowed" />
+              <label for="regRole" class="block text-xs font-semibold text-slate-700 mb-1.5">Mức quyền khởi tạo</label>
+              <input id="regRole" type="text" value="Thành viên gia đình" readonly class="field-control field-input bg-slate-100 text-slate-600 font-medium cursor-not-allowed" />
             </div>
             <div>
-              <label for="regSlotRef" class="block text-xs font-semibold text-slate-700 mb-1">Mã ô / Mã hồ sơ xin liên kết (tùy chọn)</label>
-              <input id="regSlotRef" type="text" placeholder="VD: BA-T1-P1-A02 (nhà chùa sẽ duyệt)" class="field-control field-input tabular-nums" />
+              <label for="regSlotRef" class="block text-xs font-semibold text-slate-700 mb-1.5">Mã ô xin liên kết (tùy chọn)</label>
+              <input id="regSlotRef" type="text" placeholder="VD: BA-T1-P1-A02" class="field-control field-input tabular-nums" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label for="regPass" class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu *</label>
+              <label for="regPass" class="block text-xs font-semibold text-slate-700 mb-1.5">Mật khẩu *</label>
               <input id="regPass" type="password" placeholder="Tối thiểu 6 ký tự" minlength="4" class="field-control field-input" required />
             </div>
             <div>
-              <label for="regPassConfirm" class="block text-xs font-semibold text-slate-700 mb-1">Nhập lại mật khẩu *</label>
+              <label for="regPassConfirm" class="block text-xs font-semibold text-slate-700 mb-1.5">Nhập lại mật khẩu *</label>
               <input id="regPassConfirm" type="password" placeholder="Nhập lại mật khẩu" minlength="4" class="field-control field-input" required />
             </div>
           </div>
@@ -243,46 +243,65 @@
 
           <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 transition-colors">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
-            <span>Tạo tài khoản &amp; Vào Cổng Web Thân nhân</span>
+            <span>Tạo tài khoản &amp; Vào Cổng Gia đình</span>
           </button>
         </form>
       </section>
-
-      <!-- Right 5 Cols: Quick Demo Account Presets -->
-      <aside class="lg:col-span-5 modern-card p-6 space-y-4">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wider">Hỗ trợ thuyết trình</span>
-            <h2 class="text-sm font-extrabold text-slate-900 mt-1.5">Điền nhanh tài khoản Demo</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Chọn 1 trong 7 vai trò dưới đây để tự động điền thông tin đăng nhập (hoặc bấm vào thẳng).</p>
-          </div>
-        </div>
-
-        <div class="space-y-3 text-xs">
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nội bộ Nhà chùa → Web Admin</p>
-            <div id="presetGroupInternal" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
-          </div>
-
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Gia đình Phật tử → Cổng Web Thân nhân</p>
-            <div id="presetGroupFamily" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
-          </div>
-
-          <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tác nghiệp tại Tháp cốt → Di động</p>
-            <div id="presetGroupStaff" class="grid grid-cols-1 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Mật khẩu mặc định demo: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold">123456</code></span>
-          <a href="04_mo_rong_vppos.html#tuong-niem" class="text-brand-600 font-semibold hover:underline">Khách viếng công khai →</a>
-        </div>
-      </aside>
-
     </div>
   </main>
+
+  <!-- Compact Footer with Corner Demo Drawer Trigger -->
+  <footer class="border-t border-slate-200/80 bg-white/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-slate-700">Chùa An Lạc · An Lạc Số</span>
+        <span>·</span>
+        <a href="04_mo_rong_vppos.html#tuong-niem" class="text-brand-600 font-medium hover:underline">Trang tưởng niệm công khai</a>
+      </div>
+      <button type="button" data-open-auth-demo class="self-end sm:self-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+        <span>Tài khoản mẫu &amp; Công cụ Demo</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       DRAWER / MODAL GỌN GÓC FOOTER: ĐIỀN NHANH 7 TÀI KHOẢN DEMO & RESET DỮ LIỆU
+       ========================================================================= -->
+  <div id="authDemoDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-end sm:items-center justify-end p-3 sm:p-5">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Tài khoản trải nghiệm &amp; Dữ liệu mẫu</h3>
+          <p class="text-[11px] text-slate-500">Chọn vai trò để tự động điền hoặc đăng nhập nhanh (mật khẩu: <code class="font-semibold">123456</code>)</p>
+        </div>
+        <button type="button" id="btnCloseAuthDemo" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-base font-bold">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Gia đình Phật tử → Cổng Thân nhân</p>
+          <div id="presetGroupFamily" class="grid grid-cols-1 gap-2"></div>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nội bộ Nhà chùa → Web Admin</p>
+          <div id="presetGroupInternal" class="grid grid-cols-1 gap-2"></div>
+        </div>
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tác nghiệp tại Tháp cốt → Di động</p>
+          <div id="presetGroupStaff" class="grid grid-cols-1 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 text-xs">
+        <span class="text-[11px] text-slate-500">Khôi phục dữ liệu mặc định</span>
+        <button type="button" id="btnAuthResetDemo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-semibold transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Đặt lại dữ liệu</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div id="toastWrap" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
 
@@ -341,13 +360,37 @@
       showToast('Đã đăng xuất phiên hiện tại.', 'info');
     });
 
-    // Render 7 Demo Presets
+    // Demo Drawer controls
+    const authDrawer = document.getElementById('authDemoDrawer');
+    document.querySelectorAll('[data-open-auth-demo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        authDrawer.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+    });
+    document.getElementById('btnCloseAuthDemo').addEventListener('click', () => authDrawer.classList.add('hidden'));
+    authDrawer.addEventListener('click', (e) => {
+      if (e.target === authDrawer) authDrawer.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !authDrawer.classList.contains('hidden')) authDrawer.classList.add('hidden');
+    });
+
+    document.getElementById('btnAuthResetDemo').addEventListener('click', () => {
+      if (window.ALSStore) ALSStore.reset();
+      authDrawer.classList.add('hidden');
+      renderSessionBanner();
+      document.getElementById('presetPreviewBox').classList.add('hidden');
+      showToast('Đã đặt lại dữ liệu mẫu và xóa phiên đăng nhập.', 'info');
+    });
+
+    // Render 7 Demo Presets inside Drawer
     const presets = window.ALSStore ? ALSStore.demoAccounts : [];
     const targetBadgeLabel = {
       '01_web_admin.html': 'Web Admin',
-      'index.html#portal': 'Cổng Web Khách',
-      '02_zalo_mini_app.html': 'Zalo Mini App',
-      '03_nhan_vien_hien_truong.html': 'Mobile NV'
+      'index.html#portal': 'Cổng Gia đình',
+      '02_zalo_mini_app.html': 'Phiên bản Zalo Mini App',
+      '03_nhan_vien_hien_truong.html': 'Ứng dụng Hiện trường'
     };
 
     function makePresetCard(acc) {
@@ -360,7 +403,7 @@
             </div>
             <p class="text-[11px] text-slate-500 truncate mt-0.5">${acc.name} · ${acc.desc}</p>
           </button>
-          <button type="button" data-quick-go="${acc.id}" title="Đăng nhập thẳng bằng vai trò này" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-brand-600 text-brand-700 hover:text-white text-[11px] font-bold shrink-0 transition-colors">
+          <button type="button" data-quick-go="${acc.id}" title="Đăng nhập ngay bằng tài khoản này" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-brand-600 text-brand-700 hover:text-white text-[11px] font-bold shrink-0 transition-colors">
             Vào ngay
           </button>
         </div>
@@ -383,10 +426,11 @@
       document.getElementById('prevAccName').textContent = `${acc.name} (${acc.role})`;
       document.getElementById('prevAccDesc').textContent = acc.desc;
       document.getElementById('prevAccTarget').textContent = `→ ${targetBadgeLabel[acc.target] || acc.target}`;
+      authDrawer.classList.add('hidden');
       if (autoSubmit) {
         performLogin(acc.phone, acc.pass);
       } else {
-        showToast(`Đã điền tài khoản ${acc.role} (${acc.phone}). Bấm Đăng nhập để tiếp tục.`, 'info');
+        showToast(`Đã điền thông tin tài khoản ${acc.role}.`, 'info');
       }
     }
 
@@ -404,7 +448,6 @@
       });
     });
 
-    // Show/hide password
     document.getElementById('btnTogglePass').addEventListener('click', (e) => {
       const inp = document.getElementById('loginPass');
       const isPw = inp.type === 'password';
@@ -416,20 +459,22 @@
       if (!window.ALSStore) return;
       const sess = ALSStore.authenticate(idVal, passVal);
       if (!sess) {
-        showToast('Số điện thoại/tài khoản hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại hoặc chọn tài khoản Demo.', 'error');
+        showToast('Số điện thoại/tài khoản hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.', 'error');
         return;
       }
       renderSessionBanner();
+      const btnTxt = document.getElementById('btnLoginSubmitText');
+      if (btnTxt) btnTxt.textContent = 'Đang mở không gian làm việc...';
       const isFam = ALSStore.isFamilyRole && ALSStore.isFamilyRole(sess.role);
       if (overrideChannel === 'miniapp' && !isFam) {
-        showToast(`Vai trò "${sess.role}" không dùng kênh Zalo Mini App thân nhân. Đang mở không gian làm việc phù hợp...`, 'warning');
+        showToast(`Tài khoản "${sess.role}" sử dụng cổng vận hành riêng. Đang chuyển hướng...`, 'warning');
       }
       const finalUrl = (overrideChannel === 'miniapp' && isFam) ? '02_zalo_mini_app.html' : sess.target;
-      const destLabel = finalUrl === '02_zalo_mini_app.html' ? 'Zalo Mini App (430px)' : (targetBadgeLabel[finalUrl] || finalUrl);
-      showToast(`Đăng nhập thành công (${sess.role}) → ${destLabel}...`, 'success');
+      const destLabel = finalUrl === '02_zalo_mini_app.html' ? 'Phiên bản Zalo Mini App' : (targetBadgeLabel[finalUrl] || finalUrl);
+      showToast(`Đăng nhập thành công (${sess.name}) → ${destLabel}`, 'success');
       setTimeout(() => {
         window.location.href = finalUrl;
-      }, 450);
+      }, 280);
     }
 
     document.getElementById('loginForm').addEventListener('submit', (e) => {
@@ -446,7 +491,6 @@
         return;
       }
       if (!idVal || !passVal) {
-        // Mặc định điền nhanh tài khoản Người đại diện nếu chưa nhập để mở thử kênh Mini App
         const famAcc = presets.find(x => x.id === 'nguoidaidien');
         if (famAcc) {
           selectPreset(famAcc, false);
@@ -479,13 +523,12 @@
         return;
       }
       renderSessionBanner();
-      showToast(`Đã tạo tài khoản ${res.session.name} (chờ xác minh hồ sơ). Đang vào Cổng Web Thân nhân...`, 'success');
+      showToast(`Đã tạo tài khoản ${res.session.name}. Đang mở Cổng Gia đình...`, 'success');
       setTimeout(() => {
         window.location.href = res.session.target;
-      }, 500);
+      }, 320);
     });
 
-    // Initialize tab from hash or query
     const initHash = (window.location.hash || '').replace('#', '');
     const initParam = new URLSearchParams(window.location.search).get('tab');
     if (initHash === 'register' || initParam === 'register') {

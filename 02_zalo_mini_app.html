@@ -61,27 +61,32 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes shimmer {
+      0% { background-position: -300px 0; }
+      100% { background-position: 300px 0; }
+    }
+    .als-skeleton {
+      background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+      background-size: 600px 100%;
+      animation: shimmer 1s infinite linear;
+      border-radius: 0.75rem;
+    }
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pane-fade { animation: paneFade 0.16s ease-out; }
   </style>
 </head>
 <body class="py-4 px-3 min-h-screen">
 
-  <!-- Outside Controls: Channel Switcher + Role Switcher -->
-  <div class="max-w-[430px] mx-auto mb-3 space-y-2">
-    <div class="flex items-center justify-between gap-2">
-      <a href="index.html#portal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm" title="Quay về Cổng Web Thân nhân (Desktop)">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-brand-600"></i>
-        <span>Về cổng Web</span>
-      </a>
-      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">Kênh: Zalo Mini App (430px)</span>
-    </div>
-
-    <div class="bg-white border border-slate-200 rounded-2xl p-1.5 flex items-center justify-between gap-2 shadow-sm">
-      <span class="text-[11px] font-semibold text-slate-500 pl-2 shrink-0">Quyền thử nghiệm:</span>
-      <div class="inline-flex bg-slate-100 p-0.5 rounded-xl gap-0.5">
-        <button type="button" data-role="rep" class="role-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-brand-600 shadow-sm">Người đại diện</button>
-        <button type="button" data-role="member" class="role-switch-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-600">Thành viên gia đình</button>
-      </div>
-    </div>
+  <!-- Outside Controls: Clean Channel Return Bar -->
+  <div class="max-w-[430px] mx-auto mb-3 flex items-center justify-between gap-2">
+    <a href="index.html#portal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm transition-colors" title="Quay về Cổng Gia đình trên Web">
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-brand-600"></i>
+      <span>Về Cổng Web</span>
+    </a>
+    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">Phiên bản Zalo Mini App</span>
   </div>
 
   <!-- Mobile Simulator Frame -->
@@ -127,10 +132,17 @@
     <!-- Main Scroll Area -->
     <main class="flex-1 overflow-y-auto p-3.5 pb-20 space-y-3.5">
 
-      <!-- Active Role Permission Banner -->
-      <div id="miniRoleBanner" class="rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-indigo-50/80 border-indigo-200 text-indigo-900">
-        <i data-lucide="shield-check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
-        <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, hợp đồng, gia hạn, di dời và duyệt/thu hồi thành viên.</span>
+      <!-- Lightweight Mobile Screen Skeleton -->
+      <div id="miniScreenSkeleton" class="hidden space-y-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
+          <div class="h-3.5 w-32 als-skeleton"></div>
+          <div class="h-16 w-full als-skeleton"></div>
+          <div class="h-9 w-full als-skeleton"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+          <div class="h-3 w-28 als-skeleton"></div>
+          <div class="h-12 w-full als-skeleton"></div>
+        </div>
       </div>
 
       <!-- ============ SCREEN 1: QUÉT THẺ AN VỊ QR & HỒ SƠ HƯƠNG LINH ============ -->
@@ -162,9 +174,9 @@
             </div>
           </div>
 
-          <button type="button" id="btnSimScanCard" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+          <button type="button" id="btnSimScanCard" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
-            <span>Giả lập Quét Thẻ An Vị QR (Không cần mật khẩu)</span>
+            <span>Quét Thẻ An Vị QR</span>
           </button>
 
           <div class="grid grid-cols-2 gap-2 text-[11px]">
@@ -332,7 +344,7 @@
         </form>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Đơn đặt lễ của gia đình (7 trạng thái)</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Đơn đặt lễ của gia đình</h3>
           <div id="miniOrdersList" class="space-y-2"></div>
         </div>
       </section>
@@ -379,7 +391,7 @@
           </button>
 
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnSimPaid" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Giả lập Khớp tiền</button>
+            <button type="button" id="btnSimPaid" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Xác nhận đã chuyển khoản</button>
             <button type="button" id="btnUploadReceipt" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Tải ảnh biên lai</button>
           </div>
           <button type="button" id="btnPayCash" class="w-full py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold">Chọn đóng tiền mặt tại chùa</button>
@@ -630,13 +642,55 @@
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hưởng thọ (tuổi)</label>
             <input id="epAge" type="number" min="1" max="130" value="84" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs tabular-nums" />
           </div>
-          <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">Lưu ý (WF-ALS-02): Sửa ngày mất sẽ tự tính lại mốc lễ tương lai chưa phát sinh đơn; đơn đã xử lý được giữ nguyên.</p>
+          <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5">Lưu ý: Cập nhật ngày mất sẽ tự động tính lại các mốc lễ tương lai chưa phát sinh đơn; đơn đã xử lý được giữ nguyên.</p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">Lưu cập nhật &amp; Đồng bộ Thẻ QR</button>
         </form>
       </div>
     </div>
 
     <div id="toastWrap" class="absolute bottom-16 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
+  </div>
+
+  <!-- Compact Footer below Phone Frame with Corner Demo Drawer Trigger -->
+  <div class="max-w-[430px] mx-auto mt-3 flex items-center justify-between text-[11px] text-slate-500 px-1">
+    <span>Chùa An Lạc · An Lạc Số</span>
+    <button type="button" id="btnOpenMiniDemo" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-white/80 transition-colors">
+      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+      <span>Công cụ Demo</span>
+    </button>
+  </div>
+
+  <!-- Footer Corner Demo Drawer for Mini App -->
+  <div id="miniDemoDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-end sm:items-center justify-end p-3 sm:p-5">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden pane-fade">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-brand-600"></i>
+          <h3 class="text-sm font-bold text-slate-900">Công cụ Demo &amp; Phân quyền</h3>
+        </div>
+        <button type="button" id="btnCloseMiniDemo" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center text-base font-bold">&times;</button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs">
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Chuyển vai trò Thân nhân</p>
+          <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" data-role="rep" class="role-switch-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white text-brand-600 shadow-sm">Người đại diện</button>
+            <button type="button" data-role="member" class="role-switch-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-600">Thành viên gia đình</button>
+          </div>
+        </div>
+        <div id="miniRoleBanner" class="rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-indigo-50/80 border-indigo-200 text-indigo-900">
+          <i data-lucide="shield-check" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+          <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, hợp đồng, gia hạn, di dời và duyệt/thu hồi thành viên.</span>
+        </div>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Khôi phục dữ liệu gốc</span>
+          <button type="button" id="btnMiniResetDemo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Đặt lại dữ liệu</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -843,10 +897,12 @@
       return true;
     }
 
-    function switchScreen(name) {
+    let activeMiniScreen = 'qr-hoso';
+    let miniSkelTimer = null;
+    function switchScreen(name, withSkeleton = false) {
       const valid = ['qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat'];
       const target = valid.includes(name) ? name : 'qr-hoso';
-      valid.forEach(s => document.getElementById(`scr-${s}`).classList.toggle('hidden', s !== target));
+      activeMiniScreen = target;
       document.querySelectorAll('.pill-nav').forEach(p => p.classList.toggle('active', p.dataset.screen === target));
       document.querySelectorAll('.bot-nav').forEach(b => {
         const active = b.dataset.screen === target;
@@ -854,7 +910,24 @@
         b.classList.toggle('font-semibold', active);
         b.classList.toggle('text-slate-500', !active);
       });
-      if (window.lucide) lucide.createIcons();
+      const skel = document.getElementById('miniScreenSkeleton');
+      if (miniSkelTimer) clearTimeout(miniSkelTimer);
+      const reveal = () => {
+        if (skel) skel.classList.add('hidden');
+        valid.forEach(s => {
+          const el = document.getElementById(`scr-${s}`);
+          el.classList.toggle('hidden', s !== target);
+          el.classList.toggle('pane-fade', s === target);
+        });
+        if (window.lucide) lucide.createIcons();
+      };
+      if (withSkeleton && skel) {
+        valid.forEach(s => document.getElementById(`scr-${s}`).classList.add('hidden'));
+        skel.classList.remove('hidden');
+        miniSkelTimer = setTimeout(reveal, 140);
+      } else {
+        reveal();
+      }
     }
 
     function renderMembers() {
@@ -1178,7 +1251,7 @@
 
     // Navigation bindings
     document.querySelectorAll('[data-screen]').forEach(el => {
-      el.addEventListener('click', () => switchScreen(el.dataset.screen));
+      el.addEventListener('click', () => switchScreen(el.dataset.screen, el.dataset.screen !== activeMiniScreen));
     });
 
     document.getElementById('btnSimScanCard').addEventListener('click', () => {
@@ -1280,12 +1353,13 @@
     document.getElementById('miniOrderForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const [sesText, capState] = document.getElementById('moSession').value.split('|');
+      // Chốt chặn nghiệp vụ BR-ALS-09: chặn khóa lễ đã đầy 20/20 hoặc quá hạn chốt nhận đơn
       if (capState === 'FULL') {
-        showToast('CHẶN (BR-ALS-09): Khóa lễ này đã đầy 20/20! Gợi ý chọn "Tụng kinh chiều Chủ nhật · 27/12".', 'error');
+        showToast('Khóa lễ này đã đủ 20/20 hồ sơ đăng ký. Gợi ý chọn "Tụng kinh chiều Chủ nhật · 27/12".', 'error');
         return;
       }
       if (capState === 'CUTOFF') {
-        showToast('CHẶN (BR-ALS-09): Khóa lễ này đã quá hạn chốt nhận đơn! Gợi ý chọn "Cầu siêu sáng Rằm · 23/12".', 'error');
+        showToast('Khóa lễ này đã hết thời gian nhận đơn. Gợi ý chọn "Cầu siêu sáng Rằm · 23/12".', 'error');
         return;
       }
       const pricing = document.getElementById('moPricing').value;
@@ -1342,7 +1416,7 @@
         document.getElementById('miniContractDue').textContent = '15/01/2032';
       }
       storePaymentMatched(pendingPayment);
-      showToast(`[BẮT BUỘC] Tiền đã về: ${pendingPayment.code} (${fmtVndMini(pendingPayment.amount)}) đã xác nhận & gửi Phiếu công đức!`, 'success');
+      showToast(`Đã xác nhận thanh toán ${pendingPayment.code} (${fmtVndMini(pendingPayment.amount)}) và gửi Phiếu công đức điện tử.`, 'success');
     });
 
     document.getElementById('btnUploadReceipt').addEventListener('click', () => {
@@ -1388,7 +1462,7 @@
         <p class="text-[10px] text-slate-300 mt-0.5">Kỹ thuật chùa đã nhận cảnh báo khẩn. Ảnh mâm lễ thực tế sẽ gửi bù ngay sau lễ.</p>
       `;
       if (window.lucide) lucide.createIcons();
-      showToast('[Ngoại lệ WF-ALS-05A] Tạm hiển thị gián đoạn & hẹn gửi bù ảnh sau lễ.', 'warning');
+      showToast('Tín hiệu camera tạm gián đoạn. Ảnh mâm lễ thực tế sẽ được gửi bù ngay sau khóa lễ.', 'warning');
     });
 
     document.getElementById('btnSavePref').addEventListener('click', () => {
@@ -1407,10 +1481,30 @@
         }
       });
     }
+    // Demo Drawer controls
+    const miniDemoDrawer = document.getElementById('miniDemoDrawer');
+    document.getElementById('btnOpenMiniDemo').addEventListener('click', () => {
+      miniDemoDrawer.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('btnCloseMiniDemo').addEventListener('click', () => miniDemoDrawer.classList.add('hidden'));
+    miniDemoDrawer.addEventListener('click', (e) => {
+      if (e.target === miniDemoDrawer) miniDemoDrawer.classList.add('hidden');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !miniDemoDrawer.classList.contains('hidden')) miniDemoDrawer.classList.add('hidden');
+    });
+    document.getElementById('btnMiniResetDemo').addEventListener('click', () => {
+      if (window.ALSStore) ALSStore.reset();
+      miniDemoDrawer.classList.add('hidden');
+      showToast('Đã đặt lại dữ liệu mặc định. Đang quay về Trang chủ...', 'info');
+      setTimeout(() => { window.location.href = 'index.html'; }, 350);
+    });
+
     applyMiniRoleUi();
     renderLunar();
     renderMiniOrders();
-    switchScreen((window.location.hash || '').replace('#', ''));
+    switchScreen((window.location.hash || '').replace('#', ''), false);
   </script>
 </body>
 </html>
