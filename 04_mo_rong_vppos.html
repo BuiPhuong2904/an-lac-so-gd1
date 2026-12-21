@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Lạc Số — Nhánh mở rộng &amp; Quản trị VPPOS [Chờ chốt phạm vi]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: { brand: { 50: '#EEF2FF', 100: '#E0E7FF', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #F4F6FB;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .modern-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -6px rgba(15, 23, 42, 0.04);
+    }
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) translateY(0); opacity: 0.95; }
+      50% { transform: scale(1.12) translateY(-2px); opacity: 1; }
+    }
+    .incense-glow { animation: flicker 1.4s ease-in-out infinite; }
+    .toast-enter { animation: slideIn 0.2s ease; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors" title="Quay về cổng Role">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Nhánh mở rộng &amp; Quản trị VPPOS</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">[Chờ chốt phạm vi]</span>
+          </div>
+          <p class="text-xs text-slate-500">Trang tưởng niệm công khai cho khách viếng và bảng cấu hình đa mô hình của VPPOS</p>
+        </div>
+      </div>
+
+      <nav class="inline-flex items-center bg-slate-100/90 rounded-xl p-1 self-start sm:self-auto" aria-label="Chuyển tab">
+        <button type="button" data-tab="tuong-niem" class="ext-tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm inline-flex items-center gap-1.5">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span>Trang tưởng niệm công khai</span>
+        </button>
+        <button type="button" data-tab="vppos" class="ext-tab-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+          <span>Quản trị nền tảng VPPOS</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: TRANG TƯỞNG NIỆM CÔNG KHAI ==================== -->
+    <section id="tabMemorial" class="space-y-5">
+      <div class="max-w-3xl mx-auto space-y-5">
+        <!-- Privacy Notice Banner -->
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2.5 text-xs text-emerald-800">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span><strong>Chế độ bảo vệ riêng tư:</strong> Khách viếng mở qua đường dẫn / QR không cần tài khoản. Toàn bộ SĐT, CCCD và tiền công đức được ẩn tuyệt đối.</span>
+          </div>
+          <button type="button" id="toggleVisibilityBtn" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 shrink-0">
+            Trạng thái: Công khai
+          </button>
+        </div>
+
+        <!-- Memorial Card -->
+        <div id="memorialCard" class="modern-card overflow-hidden">
+          <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 text-center relative">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-amber-100/10 border-2 border-amber-300/60 flex items-center justify-center shadow-lg">
+              <svg viewBox="0 0 80 80" class="w-16 h-16 text-amber-200/90" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="40" cy="28" r="14"/>
+                <path d="M16 68c0-13 11-22 24-22s24 9 24 22"/>
+              </svg>
+            </div>
+            <p class="text-[11px] uppercase tracking-widest text-amber-300 font-semibold mt-4">Hương linh · Pháp danh Minh Tâm</p>
+            <h2 class="text-2xl sm:text-3xl font-bold mt-1">Cụ Nguyễn Văn An</h2>
+            <p class="text-xs text-slate-300 mt-2">Sinh năm: 1942 · Mất ngày: 15/06/2025 (20/05 Ất Tỵ) · Hưởng thọ: 84 tuổi</p>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs text-amber-200 mt-4">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span>Chùa An Lạc · Tháp Bảo Ân · Tầng 1 · Phòng 1 · Tủ A · Ô A02</span>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 mb-1.5">Tiểu sử ngắn</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Cả cuộc đời cụ cần mẫn, hiền hòa, luôn hết lòng yêu thương con cháu và tích cực làm công quả tại chùa An Lạc. Gia đình lập trang tưởng niệm này để họ hàng xa và bằng hữu cùng hướng về thắp nén tâm hương.
+              </p>
+            </div>
+
+            <!-- Hidden PII Block -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2 text-slate-500">
+                <i data-lucide="eye-off" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <div><p class="font-semibold text-slate-700">SĐT thân nhân</p><p>Đã ẩn khỏi trang công khai</p></div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2 text-slate-500">
+                <i data-lucide="lock" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <div><p class="font-semibold text-slate-700">Số CCCD</p><p>Đã mã hóa &amp; ẩn tuyệt đối</p></div>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center gap-2 text-slate-500">
+                <i data-lucide="wallet" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                <div><p class="font-semibold text-slate-700">Hợp đồng &amp; công đức</p><p>Không hiển thị công khai</p></div>
+              </div>
+            </div>
+
+            <!-- Online Incense Action -->
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="flame" class="w-6 h-6 text-amber-600 incense-glow"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-slate-900">Thắp hương trực tuyến</p>
+                    <p class="text-xs text-slate-600">Đã có <strong id="incenseCount" class="text-amber-800 tabular-nums text-sm">128</strong> lượt thắp hương tưởng niệm</p>
+                  </div>
+                </div>
+                <button type="button" id="btnLightIncense" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
+                  <i data-lucide="flame" class="w-4 h-4"></i>
+                  <span>Thắp hương</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="tributeName" type="text" placeholder="Tên người viếng (VD: Cháu họ Minh)" class="sm:w-52 h-10 px-3 rounded-xl bg-white border border-amber-200 text-xs focus:outline-none focus:border-amber-500" />
+                <input id="tributeMsg" type="text" placeholder="Gửi lời tưởng niệm, cầu nguyện..." class="flex-1 h-10 px-3 rounded-xl bg-white border border-amber-200 text-xs focus:outline-none focus:border-amber-500" />
+                <button type="button" id="btnSendTribute" class="h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0">Gửi lời nhắn</button>
+              </div>
+            </div>
+
+            <!-- Tribute List -->
+            <div class="space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Lời tưởng niệm gần đây</h3>
+              <div id="tributeList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="memorialPrivateNotice" class="hidden modern-card p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">Trang tưởng niệm đang ở chế độ Riêng tư</h3>
+          <p class="text-xs text-slate-500">Chỉ Người đại diện và Thành viên gia đình đã đăng nhập trên Zalo Mini App mới xem được hồ sơ này.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: QUẢN TRỊ NỀN TẢNG VPPOS ==================== -->
+    <section id="tabVppos" class="hidden space-y-5">
+
+      <!-- Context Switcher Demo (Multi-tenant terminology) -->
+      <div class="modern-card p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Xem thử chuyển đổi thuật ngữ đa mô hình (Cấu hình ngữ cảnh)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Cùng 1 lõi dữ liệu, tự động chuyển đổi nhãn hiển thị &amp; biến mẫu thông báo theo loại đơn vị</p>
+          </div>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start">
+            <button type="button" data-model="pagoda" class="model-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-600 shadow-sm">Chế độ Nhà chùa</button>
+            <button type="button" data-model="clan" class="model-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Chế độ Dòng tộc / Hoa viên</button>
+          </div>
+        </div>
+
+        <div id="termPreviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Tenants & Modules -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="modern-card p-5 xl:col-span-7 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Đơn vị (Tenant) &amp; Bật/tắt 9 phân hệ A–I</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Cách ly dữ liệu độc lập theo từng đơn vị trên nền tảng SaaS</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-brand-700 text-xs font-semibold tabular-nums">3 đơn vị</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="tenantSelector"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1" id="moduleToggleGrid"></div>
+        </div>
+
+        <!-- Daily Cap & 6 Alert Groups -->
+        <div class="modern-card p-5 xl:col-span-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Tầng 1 Cảnh báo &amp; Trần gửi tin / ngày</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Giới hạn áp dụng cho đơn vị đang chọn</p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Trần gửi tin / ngày (mọi kênh)</span>
+              <span class="font-extrabold text-brand-600 tabular-nums text-sm"><span id="capValueLabel">500</span> tin/ngày</span>
+            </div>
+            <input id="dailyCapSlider" type="range" min="100" max="2000" step="50" value="500" class="w-full accent-indigo-600 cursor-pointer" />
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>100</span><span>Mặc định GĐ 1: 500</span><span>2.000</span>
+            </div>
+            <button type="button" id="saveCapBtn" class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Lưu trần gửi tin</button>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <label for="zaloOaModeSelect" class="block text-xs font-semibold text-slate-700">Cấu hình Zalo OA đơn vị (DEC-ALS-12)</label>
+            <select id="zaloOaModeSelect" class="w-full h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800">
+              <option value="Dùng chung Zalo OA nền tảng An Lạc Số">Dùng chung Zalo OA nền tảng An Lạc Số</option>
+              <option value="Tách riêng Zalo OA của từng Chùa">Tách riêng Zalo OA của từng Chùa</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="text-xs font-semibold text-slate-700">Thư viện 6 nhóm sự kiện chuẩn (cấp cho Đơn vị)</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">1. Ngày lễ chung âm lịch</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">2. Ngày riêng hương linh</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">3. Hợp đồng &amp; phí</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">4. Đơn đặt lễ &amp; tiền</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">5. Vận hành &amp; sự cố</span>
+              <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-brand-700 font-medium">6. Tự tạo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zalo ZNS Templates Table -->
+      <div class="modern-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Quản lý mẫu tin Zalo ZNS</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kênh Zalo tự động chỉ được phép chọn các mẫu ở trạng thái <strong>Đã duyệt</strong></p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+              <tr>
+                <th class="py-3 px-4">Mã mẫu ZNS</th>
+                <th class="py-3 px-4">Tên mẫu</th>
+                <th class="py-3 px-4">Nhóm sự kiện</th>
+                <th class="py-3 px-4">Trạng thái duyệt</th>
+                <th class="py-3 px-4 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="znsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastWrap" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl pointer-events-auto ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      const target = tab === 'vppos' ? 'vppos' : 'tuong-niem';
+      document.getElementById('tabMemorial').classList.toggle('hidden', target !== 'tuong-niem');
+      document.getElementById('tabVppos').classList.toggle('hidden', target !== 'vppos');
+      document.querySelectorAll('.ext-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === target;
+        btn.className = active
+          ? 'ext-tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-brand-600 shadow-sm inline-flex items-center gap-1.5'
+          : 'ext-tab-btn px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5';
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+    document.querySelectorAll('.ext-tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Memorial interactions
+    let incenseCount = 128;
+    let isPublic = true;
+    const tributes = [
+      { name: 'Cháu Nguyễn Minh Quân', msg: 'Con kính thắp nén hương tưởng nhớ nội.', time: '10 phút trước' },
+      { name: 'Bác Trần Thị Hòa', msg: 'Cầu nguyện hương linh cụ sớm siêu sinh miền cực lạc.', time: '2 giờ trước' }
+    ];
+
+    function renderTributes() {
+      document.getElementById('tributeList').innerHTML = tributes.map(t => `
+        <div class="rounded-xl bg-slate-50 border border-slate-100 p-3 flex items-start justify-between gap-2 text-xs">
+          <div>
+            <p class="font-semibold text-slate-900">${t.name}</p>
+            <p class="text-slate-600 mt-0.5">${t.msg}</p>
+          </div>
+          <span class="text-[11px] text-slate-400 shrink-0">${t.time}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnLightIncense').addEventListener('click', () => {
+      incenseCount += 1;
+      document.getElementById('incenseCount').textContent = incenseCount;
+      showToast('Bạn đã thắp một nén tâm hương tưởng niệm cụ Nguyễn Văn An.', 'success');
+    });
+
+    document.getElementById('btnSendTribute').addEventListener('click', () => {
+      const name = document.getElementById('tributeName').value.trim();
+      const msg = document.getElementById('tributeMsg').value.trim();
+      if (!name || !msg) {
+        showToast('Vui lòng nhập tên người viếng và lời tưởng niệm.', 'warning');
+        return;
+      }
+      tributes.unshift({ name, msg, time: 'Vừa xong' });
+      document.getElementById('tributeName').value = '';
+      document.getElementById('tributeMsg').value = '';
+      renderTributes();
+      showToast('Đã gửi lời tưởng niệm lên trang.', 'success');
+    });
+
+    document.getElementById('toggleVisibilityBtn').addEventListener('click', (e) => {
+      isPublic = !isPublic;
+      e.target.textContent = isPublic ? 'Trạng thái: Công khai' : 'Trạng thái: Riêng tư';
+      document.getElementById('memorialCard').classList.toggle('hidden', !isPublic);
+      document.getElementById('memorialPrivateNotice').classList.toggle('hidden', isPublic);
+      showToast(isPublic ? 'Đã bật chế độ Công khai.' : 'Đã chuyển sang chế độ Riêng tư.', 'info');
+    });
+
+    // VPPOS Context Terminology Switcher
+    const termData = {
+      pagoda: [
+        { k: 'Đơn vị lưu trữ', v: 'Tháp cốt → Tầng → Phòng → Tủ → Ô tro cốt' },
+        { k: 'Người đã khuất', v: 'Hương linh, Pháp danh, Thế danh' },
+        { k: 'Nghi lễ nhập vị trí', v: 'Ký gửi tro cốt, Lễ an vị' },
+        { k: 'Khoản thu tài chính', v: 'Cúng dường, Tịnh tài, Phí lưu giữ, Sổ công đức' },
+        { k: 'Người vận hành', v: 'Trụ trì, Thầy tri khách, Ban hộ tự, Thủ quỹ' },
+        { k: 'Nghiệp vụ đặc thù', v: 'Khóa lễ cầu siêu, Xuất Sớ Cầu Siêu, Hạn gửi cốt' }
+      ],
+      clan: [
+        { k: 'Đơn vị lưu trữ', v: 'Khu lăng mộ → Phân khu → Lô → Hàng → Phần mộ' },
+        { k: 'Người đã khuất', v: 'Người quá cố, Tên húy, Thánh danh' },
+        { k: 'Nghi lễ nhập vị trí', v: 'An táng, Cải táng, Nhập mộ' },
+        { k: 'Khoản thu tài chính', v: 'Phí chăm sóc định kỳ, Quản trang, Quỹ dòng họ' },
+        { k: 'Người vận hành', v: 'Trưởng tộc, Hội đồng gia tộc, Thủ quỹ, Quản trang' },
+        { k: 'Nghiệp vụ đặc thù', v: 'Giỗ họ/giỗ tổ, Tảo mộ cuối năm, Thu chi quỹ họ' }
+      ]
+    };
+
+    function renderTerms(mode) {
+      document.getElementById('termPreviewGrid').innerHTML = termData[mode].map(item => `
+        <div class="rounded-xl border ${mode === 'pagoda' ? 'bg-indigo-50/50 border-indigo-100' : 'bg-emerald-50/50 border-emerald-100'} p-3">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${item.k}</p>
+          <p class="text-xs font-bold text-slate-900 mt-1">${item.v}</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.model-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.model-btn').forEach(b => {
+          b.className = 'model-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'model-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-brand-600 shadow-sm';
+        renderTerms(btn.dataset.model);
+        showToast(`Đã chuyển xem thử sang ${btn.textContent}.`, 'info');
+      });
+    });
+
+    // Tenant & Modules
+    const moduleNames = [
+      'A. Sơ đồ ô / mộ', 'B. Lưu giữ & HĐ', 'C. Hồ sơ & Thân nhân',
+      'D. Lịch âm & Lễ', 'E. Đặt lễ & DV', 'F. VietQR & Công đức',
+      'G. Khóa lễ & Sớ', 'H. Camera & Ảnh', 'I. Cảnh báo 5 bước'
+    ];
+    const tenants = [
+      { id: 't1', name: 'Chùa An Lạc', type: 'Nhà chùa', status: 'Thí điểm', cap: 500, modules: [true, true, true, true, true, true, true, true, true] },
+      { id: 't2', name: 'Chùa Từ Bi', type: 'Nhà chùa', status: 'Hoạt động', cap: 800, modules: [true, true, true, true, true, true, true, false, true] },
+      { id: 't3', name: 'Dòng tộc Nguyễn Hữu', type: 'Dòng tộc', status: 'Khởi tạo', cap: 300, modules: [true, true, true, true, false, true, false, false, true] }
+    ];
+    let selectedTenantId = 't1';
+
+    function renderTenants() {
+      const sel = tenants.find(t => t.id === selectedTenantId);
+      document.getElementById('tenantSelector').innerHTML = tenants.map(t => `
+        <button type="button" data-tenant="${t.id}" class="px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition-all ${t.id === selectedTenantId ? 'bg-indigo-50 border-brand-500 text-brand-700' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+          <span>${t.name}</span>
+          <span class="px-1.5 py-0.5 rounded bg-white/80 text-[10px] border border-slate-200">${t.status}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('moduleToggleGrid').innerHTML = moduleNames.map((m, i) => `
+        <label class="flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer text-xs font-medium transition-colors ${sel.modules[i] ? 'bg-indigo-50/40 border-indigo-200 text-slate-900' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+          <span>${m}</span>
+          <input type="checkbox" data-mod="${i}" class="w-4 h-4 accent-indigo-600 cursor-pointer" ${sel.modules[i] ? 'checked' : ''} />
+        </label>
+      `).join('');
+
+      document.getElementById('dailyCapSlider').value = sel.cap;
+      document.getElementById('capValueLabel').textContent = sel.cap;
+
+      document.querySelectorAll('[data-tenant]').forEach(btn => {
+        btn.addEventListener('click', () => { selectedTenantId = btn.dataset.tenant; renderTenants(); });
+      });
+      document.querySelectorAll('[data-mod]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const idx = Number(cb.dataset.mod);
+          sel.modules[idx] = cb.checked;
+          renderTenants();
+          showToast(`${cb.checked ? 'Đã bật' : 'Đã tắt'} phân hệ "${moduleNames[idx]}" cho ${sel.name}.`, 'success');
+        });
+      });
+    }
+
+    document.getElementById('dailyCapSlider').addEventListener('input', (e) => {
+      document.getElementById('capValueLabel').textContent = e.target.value;
+    });
+    document.getElementById('saveCapBtn').addEventListener('click', () => {
+      const sel = tenants.find(t => t.id === selectedTenantId);
+      sel.cap = Number(document.getElementById('dailyCapSlider').value);
+      showToast(`Đã lưu trần ${sel.cap} tin/ngày cho ${sel.name}.`, 'success');
+    });
+
+    document.getElementById('zaloOaModeSelect').addEventListener('change', (e) => {
+      const sel = tenants.find(t => t.id === selectedTenantId);
+      showToast(`Đã cập nhật chế độ Zalo OA cho ${sel.name}: ${e.target.value}.`, 'success');
+    });
+
+    // ZNS Templates
+    const znsTemplates = [
+      { code: 'ZNS-ALS-01', name: 'Nhắc lễ 49 ngày / 100 ngày / Giỗ', group: 'Ngày riêng hương linh', status: 'Đã duyệt' },
+      { code: 'ZNS-ALS-02', name: 'Báo tiền đã về & xác nhận đơn', group: 'Đơn đặt lễ & tiền', status: 'Đã duyệt' },
+      { code: 'ZNS-ALS-03', name: 'Nhắc hợp đồng sắp hết hạn lưu giữ', group: 'Hợp đồng & phí', status: 'Đã duyệt' },
+      { code: 'ZNS-ALS-04', name: 'Cảnh báo đổi giờ / hủy khóa lễ gấp', group: 'Vận hành & sự cố', status: 'Chờ duyệt' },
+      { code: 'ZNS-ALS-05', name: 'Thông báo Đại lễ Vu Lan / Phật đản', group: 'Ngày lễ chung', status: 'Từ chối' }
+    ];
+
+    function renderZns() {
+      const badge = {
+        'Đã duyệt': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Chờ duyệt': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Từ chối': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      document.getElementById('znsTableBody').innerHTML = znsTemplates.map((z, i) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="py-3 px-4 font-semibold text-slate-900 tabular-nums">${z.code}</td>
+          <td class="py-3 px-4 text-slate-700">${z.name}</td>
+          <td class="py-3 px-4 text-slate-500">${z.group}</td>
+          <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badge[z.status]}">${z.status}</span></td>
+          <td class="py-3 px-4 text-right space-x-1">
+            ${z.status !== 'Đã duyệt' ? `<button type="button" data-zns-approve="${i}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Duyệt</button>` : ''}
+            ${z.status !== 'Từ chối' ? `<button type="button" data-zns-reject="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Từ chối</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-zns-approve]').forEach(b => b.addEventListener('click', () => {
+        znsTemplates[b.dataset.znsApprove].status = 'Đã duyệt';
+        renderZns();
+        showToast(`Đã duyệt mẫu ${znsTemplates[b.dataset.znsApprove].code}.`, 'success');
+      }));
+      document.querySelectorAll('[data-zns-reject]').forEach(b => b.addEventListener('click', () => {
+        znsTemplates[b.dataset.znsReject].status = 'Từ chối';
+        renderZns();
+        showToast(`Đã từ chối mẫu ${znsTemplates[b.dataset.znsReject].code}.`, 'warning');
+      }));
+    }
+
+    renderTributes();
+    renderTerms('pagoda');
+    renderTenants();
+    renderZns();
+    switchTab((window.location.hash || '').replace('#', ''));
+  </script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Lạc Số — Cổng Wireframe Tương tác Giai đoạn 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#EEF2FF', 100: '#E0E7FF', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #F4F6FB;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .modern-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .modern-card:hover {
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 30px -8px rgba(79, 70, 229, 0.1);
+      border-color: rgba(165, 180, 252, 0.9);
+    }
+    .quick-chip {
+      padding: 0.3rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      transition: all 0.15s ease;
+    }
+    .quick-chip:hover {
+      border-color: #a5b4fc;
+      color: #4338ca;
+      background: #eef2ff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="glass-bar sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
+          <i data-lucide="flower-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">An Lạc Số — Wireframe Tương tác Giai đoạn 1</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-brand-700 border border-indigo-200/80">Mô hình Nhà chùa</span>
+          </div>
+          <p class="text-xs text-slate-500">Nền tảng quản lý ô lưu giữ tro cốt, lịch âm, đặt lễ cầu siêu, giám sát từ xa và cảnh báo tự động</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Đơn vị thí điểm: Chùa An Lạc</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <!-- Scope Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Tóm tắt phạm vi Giai đoạn 1">
+      <div class="modern-card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Phân hệ GĐ 1</span>
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span>
+        </div>
+        <p class="text-3xl font-extrabold text-slate-900 tabular-nums mt-3">9</p>
+        <p class="text-xs text-slate-500 mt-1">Phân hệ A → I khép kín vòng đời</p>
+      </div>
+
+      <div class="modern-card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Luồng nghiệp vụ</span>
+          <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="git-branch" class="w-4 h-4"></i></span>
+        </div>
+        <p class="text-3xl font-extrabold text-slate-900 tabular-nums mt-3">9</p>
+        <p class="text-xs text-slate-500 mt-1">Sơ đồ WF-ALS-01 → WF-ALS-07B</p>
+      </div>
+
+      <div class="modern-card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Quy tắc lõi</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+        </div>
+        <p class="text-3xl font-extrabold text-slate-900 tabular-nums mt-3">17</p>
+        <p class="text-xs text-slate-500 mt-1">Quy tắc nghiệp vụ BR-ALS-01..17</p>
+      </div>
+
+      <div class="modern-card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Điểm cần chốt</span>
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="help-circle" class="w-4 h-4"></i></span>
+        </div>
+        <p class="text-3xl font-extrabold text-slate-900 tabular-nums mt-3">14</p>
+        <p class="text-xs text-slate-500 mt-1">Tham số khảo sát DEC-ALS-01..14</p>
+      </div>
+    </section>
+
+    <!-- Quick 5-Step E2E Demo Strip -->
+    <section class="modern-card px-5 py-4 space-y-3" aria-label="Kịch bản demo nhanh 5 bước">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-brand-600 flex items-center justify-center shrink-0"><i data-lucide="route" class="w-4 h-4"></i></span>
+          <h2 class="text-sm font-bold text-slate-900">Kịch bản demo nhanh (5 bước)</h2>
+        </div>
+        <span class="text-[11px] text-slate-500">Nhấn từng bước để nhảy thẳng tới màn hình tương ứng</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="02_zalo_mini_app.html#so-do" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold transition-colors">
+          <span class="w-4.5 h-4.5 px-1 rounded bg-sky-600 text-white text-[10px] font-bold">B1</span>
+          <span>Chọn ô Trống &amp; Đăng ký</span>
+        </a>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+        <a href="02_zalo_mini_app.html#thanh-toan" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-brand-700 border border-indigo-200 font-semibold transition-colors">
+          <span class="w-4.5 h-4.5 px-1 rounded bg-brand-600 text-white text-[10px] font-bold">B2</span>
+          <span>Thanh toán VietQR</span>
+        </a>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+        <a href="01_web_admin.html#luu-giu" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-brand-700 border border-indigo-200 font-semibold transition-colors">
+          <span class="w-4.5 h-4.5 px-1 rounded bg-brand-600 text-white text-[10px] font-bold">B3</span>
+          <span>Xếp lịch &amp; An vị</span>
+        </a>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+        <a href="03_nhan_vien_hien_truong.html#quet-qr" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold transition-colors">
+          <span class="w-4.5 h-4.5 px-1 rounded bg-emerald-600 text-white text-[10px] font-bold">B4</span>
+          <span>NV Quét QR &amp; Chụp ảnh</span>
+        </a>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
+        <a href="01_web_admin.html#khoa-le" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition-colors">
+          <span class="w-4.5 h-4.5 px-1 rounded bg-amber-600 text-white text-[10px] font-bold">B5</span>
+          <span>Xuất Sớ PDF &amp; Khóa lễ</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 Role Cards -->
+    <section aria-label="Chọn nhanh 4 Role">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Chọn Role để trải nghiệm Wireframe tương tác</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Toàn bộ dữ liệu mẫu chạy trực tiếp trên trình duyệt (mock data tiếng Việt chuẩn ngữ cảnh nhà chùa)</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- ROLE 1: WEB ADMIN -->
+        <article class="modern-card p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+                  <i data-lucide="monitor" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">Trong phạm vi GĐ 1</span>
+                  <h3 class="text-base font-bold text-slate-900">1. Đơn vị quản lý Nhà chùa (Web Admin)</h3>
+                  <p class="text-xs text-slate-500">Trụ trì, Thầy tri khách, Ban hộ tự, Thủ quỹ · 10 màn hình</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Vận hành sơ đồ Tháp cốt, hợp đồng lưu giữ, hồ sơ hương linh (CCCD mã hóa NĐ 13), lịch âm, đơn đặt lễ, đối soát VietQR &amp; Sổ công đức, xuất Sớ Cầu Siêu PDF, camera và cảnh báo 5 bước. Hỗ trợ chuyển đổi <strong>RBAC thật (R/W/A/—)</strong> cho 4 vai trò nội bộ kèm banner quyền &amp; khóa nút/modal.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5">
+              <a href="01_web_admin.html#tong-quan" class="quick-chip">Tổng quan</a>
+              <a href="01_web_admin.html#so-do-o" class="quick-chip">Sơ đồ ô tro cốt</a>
+              <a href="01_web_admin.html#luu-giu" class="quick-chip">Lưu giữ &amp; An vị</a>
+              <a href="01_web_admin.html#ho-so" class="quick-chip">Hồ sơ Hương linh</a>
+              <a href="01_web_admin.html#lich-am" class="quick-chip">Lịch âm</a>
+              <a href="01_web_admin.html#don-le" class="quick-chip">Đơn đặt lễ</a>
+              <a href="01_web_admin.html#thanh-toan" class="quick-chip">VietQR &amp; Công đức</a>
+              <a href="01_web_admin.html#khoa-le" class="quick-chip">Xuất Sớ PDF</a>
+              <a href="01_web_admin.html#camera" class="quick-chip">Camera &amp; Ảnh</a>
+              <a href="01_web_admin.html#canh-bao" class="quick-chip">Cảnh báo 5 bước</a>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Tài nguyên: 01_web_admin.html</span>
+            <a href="01_web_admin.html" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-indigo-500/25 transition-colors">
+              <span>Mở Web Admin</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- ROLE 2: ZALO MINI APP -->
+        <article class="modern-card p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+                  <i data-lucide="smartphone" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">Trong phạm vi GĐ 1</span>
+                  <h3 class="text-base font-bold text-slate-900">2. Thân nhân (Zalo Mini App)</h3>
+                  <p class="text-xs text-slate-500">Chuyển đổi quyền Người đại diện ↔ Thành viên · 7 màn hình</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Khung giả lập di động 430px cho phép quét Thẻ An Vị QR, chọn ô trống đăng ký/gia hạn/di dời, phản hồi nhắc lịch âm, đặt lễ, thanh toán VietQR, xem camera và cài đặt nhắc riêng. Chuyển đổi <strong>RBAC thật</strong> giữa <code>Người đại diện</code> ↔ <code>Thành viên gia đình</code> (tự khóa thao tác đặc quyền &amp; đóng modal).
+            </p>
+
+            <div class="flex flex-wrap gap-1.5">
+              <a href="02_zalo_mini_app.html#qr-hoso" class="quick-chip">Quét Thẻ QR</a>
+              <a href="02_zalo_mini_app.html#so-do" class="quick-chip">Sơ đồ &amp; Gia hạn</a>
+              <a href="02_zalo_mini_app.html#lich-am" class="quick-chip">Lịch âm</a>
+              <a href="02_zalo_mini_app.html#dat-le" class="quick-chip">Đặt lễ</a>
+              <a href="02_zalo_mini_app.html#thanh-toan" class="quick-chip">VietQR &amp; Phiếu CĐ</a>
+              <a href="02_zalo_mini_app.html#camera" class="quick-chip">Camera &amp; Ảnh</a>
+              <a href="02_zalo_mini_app.html#cai-dat" class="quick-chip">Cảnh báo cá nhân</a>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Tài nguyên: 02_zalo_mini_app.html</span>
+            <a href="02_zalo_mini_app.html" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-sky-500/25 transition-colors">
+              <span>Mở Zalo Mini App</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- ROLE 3: NHÂN VIÊN HIỆN TRƯỜNG -->
+        <article class="modern-card p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
+                  <i data-lucide="qr-code" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-1">[Chờ chốt phạm vi]</span>
+                  <h3 class="text-base font-bold text-slate-900">3. Nhân viên hiện trường</h3>
+                  <p class="text-xs text-slate-500">Chú tiểu, Phật tử công quả · 3 màn hình di động</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Nhận danh sách việc được giao (Lễ an vị, Chuẩn bị mâm lễ, Chăm sóc định kỳ). Kiểm thử chặn quét sai mã QR ô, chặn tải ảnh cũ từ thư viện, tự động gắn dấu thời gian thực và xác nhận hoàn thành đồng bộ ngay.
+            </p>
+
+            <div class="flex flex-wrap gap-1.5">
+              <a href="03_nhan_vien_hien_truong.html#viec-giao" class="quick-chip">DS việc được giao</a>
+              <a href="03_nhan_vien_hien_truong.html#quet-qr" class="quick-chip">Quét QR &amp; Chụp ảnh</a>
+              <a href="03_nhan_vien_hien_truong.html#hoan-thanh" class="quick-chip">Xác nhận hoàn thành</a>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Tài nguyên: 03_nhan_vien_hien_truong.html</span>
+            <a href="03_nhan_vien_hien_truong.html" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-emerald-500/25 transition-colors">
+              <span>Mở Giao diện NV</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- ROLE 4: NHÁNH MỞ RỘNG & VPPOS -->
+        <article class="modern-card p-6 flex flex-col justify-between gap-5">
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center shadow-md shadow-slate-500/20 shrink-0">
+                  <i data-lucide="settings-2" class="w-6 h-6"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 mb-1">[Chờ chốt phạm vi]</span>
+                  <h3 class="text-base font-bold text-slate-900">4. Nhánh mở rộng &amp; Quản trị VPPOS</h3>
+                  <p class="text-xs text-slate-500">Trang tưởng niệm công khai &amp; Super Admin · 2 tab</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Xem trước Trang tưởng niệm công khai (ẩn tuyệt đối SĐT/CCCD/tiền công đức, có nút thắp hương trực tuyến) và Trang quản trị nền tảng VPPOS (bật/tắt phân hệ, chuyển đổi ngữ cảnh Nhà chùa ↔ Dòng tộc, duyệt mẫu ZNS và trần tin/ngày).
+            </p>
+
+            <div class="flex flex-wrap gap-1.5">
+              <a href="04_mo_rong_vppos.html#tuong-niem" class="quick-chip">Trang tưởng niệm công khai</a>
+              <a href="04_mo_rong_vppos.html#vppos" class="quick-chip">Quản trị nền tảng VPPOS</a>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Tài nguyên: 04_mo_rong_vppos.html</span>
+            <a href="04_mo_rong_vppos.html" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+              <span>Mở Nhánh mở rộng</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Lifecycle Visual Reference -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <div class="modern-card p-5 space-y-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="grid-3x3" class="w-4 h-4 text-brand-600"></i>
+          <h3 class="text-sm font-bold text-slate-900">Vòng đời 6 trạng thái Ô lưu giữ tro cốt</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">1. Trống</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">2. Đang giữ chỗ</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">3. Chờ an vị (Khóa cứng)</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">4. Đang lưu giữ</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">5. Sắp hết hạn</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">6. Quá hạn</span>
+        </div>
+        <p class="text-[11px] text-slate-500">Hết giữ chỗ chưa trả tiền hoặc hoàn tất di dời → trả về <strong>Trống</strong>. Hợp đồng quá hạn không tự ý xóa hồ sơ hay trả ô.</p>
+      </div>
+
+      <div class="modern-card p-5 space-y-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-brand-600"></i>
+          <h3 class="text-sm font-bold text-slate-900">Vòng đời 7 trạng thái Đơn đặt lễ</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">Mới tạo</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Chờ chuyển khoản</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-brand-700 border border-indigo-200">Đã xác nhận</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Đang chuẩn bị</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200">Đang làm lễ</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Hoàn thành</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Đã hủy</span>
+        </div>
+        <p class="text-[11px] text-slate-500">Đơn <strong>Cúng dường tùy tâm miễn trả trước</strong> đi thẳng từ Mới tạo → <strong>Đã xác nhận</strong> và nạp ngay vào Sớ Cầu Siêu.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/70 py-4 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Dự án 041 _ Pagoda / An Lạc Số · Interactive HTML Wireframe GĐ 1</span>
+      <span>Đồng bộ từ AnLacSo_GD1_Sitemap_TOBE.mm &amp; BRD v1.0</span>
+    </div>
+  </footer>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
