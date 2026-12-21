@@ -187,7 +187,7 @@
     <div class="p-3 border-t border-slate-100">
       <a href="index.html" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-        <span>Về Cổng chọn Role</span>
+        <span>Về Trang chủ</span>
       </a>
     </div>
   </aside>
@@ -208,14 +208,22 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 text-brand-700 border border-indigo-200/80 text-[11px] font-semibold">
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 text-brand-700 border border-indigo-200/80 text-[11px] font-semibold">
             <i data-lucide="moon" class="w-3.5 h-3.5"></i>
             <span>12/11 Bính Ngọ</span>
           </span>
-          <a href="02_zalo_mini_app.html" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200/90 text-xs font-semibold text-slate-800 max-w-[220px]">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
+            <span id="headerAdminUser" class="truncate">ĐĐ. Thích Minh Tuệ</span>
+          </span>
+          <a href="02_zalo_mini_app.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
             <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i>
             <span>Mini App</span>
           </a>
+          <button type="button" id="btnLogoutAdmin" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors" title="Đăng xuất và quay về Trang chủ">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Đăng xuất</span>
+          </button>
         </div>
       </div>
     </header>
@@ -1411,7 +1419,37 @@
       return true;
     }
 
+    const ROLE_DEFAULT_NAMES = {
+      'Trụ trì': 'HT. Thích Tâm An',
+      'Thầy tri khách': 'ĐĐ. Thích Minh Tuệ',
+      'Ban hộ tự': 'Cư sĩ Phúc Thành',
+      'Thủ quỹ': 'Cô Diệu Hoa'
+    };
+
+    function syncAdminHeaderSession(fromSelectChange) {
+      const roleSelect = document.getElementById('adminRoleSelect');
+      const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
+      if (!fromSelectChange && sess && ROLE_MATRIX[sess.role]) {
+        roleSelect.value = sess.role;
+      }
+      const curRole = roleSelect.value;
+      let displayName = ROLE_DEFAULT_NAMES[curRole] || curRole;
+      if (sess && sess.name && sess.role === curRole) {
+        displayName = sess.name;
+      } else if (fromSelectChange && sess && window.ALSStore && ALSStore.setSession) {
+        ALSStore.setSession({ name: displayName, role: curRole, phone: sess.phone || '', target: '01_web_admin.html', loginAt: Date.now() });
+      }
+      const userEl = document.getElementById('headerAdminUser');
+      if (userEl) userEl.textContent = `${displayName} · ${curRole}`;
+    }
+
+    document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+      if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession();
+      window.location.href = 'index.html';
+    });
+
     document.getElementById('adminRoleSelect').addEventListener('change', (e) => {
+      syncAdminHeaderSession(true);
       closeAllModals();
       applyAdminRoleUi();
       showToast(`Đã áp dụng phân quyền vai trò: ${e.target.value} (đã đóng modal đang mở).`, 'info');
@@ -2471,7 +2509,8 @@
     }
 
     // ==================== INITIALIZE ALL ====================
-    if (window.ALSStore) ALSStore.onChange(() => { applyAdminRoleUi(); });
+    syncAdminHeaderSession(false);
+    if (window.ALSStore) ALSStore.onChange(() => { syncAdminHeaderSession(false); applyAdminRoleUi(); });
     updateAlertSummary();
     applyAdminRoleUi();
     switchView((window.location.hash || '').replace('#', '') || 'tong-quan');

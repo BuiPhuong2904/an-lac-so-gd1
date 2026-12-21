@@ -69,7 +69,7 @@
   <div class="max-w-[430px] mx-auto mb-3 flex items-center justify-between gap-2">
     <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm">
       <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-      <span>Cổng Role</span>
+      <span>Trang chủ</span>
     </a>
     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
       [Chờ chốt phạm vi]
@@ -94,12 +94,15 @@
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
           <i data-lucide="clipboard-check" class="w-4.5 h-4.5"></i>
         </div>
-        <div>
-          <h1 class="text-sm font-bold text-slate-900 leading-tight">Nhân viên hiện trường</h1>
-          <p class="text-[11px] text-slate-500">Chú tiểu Minh Đức · Chùa An Lạc</p>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold text-slate-900 leading-tight truncate">Nhân viên hiện trường</h1>
+          <p id="headerStaffUser" class="text-[11px] text-slate-500 truncate">Chú tiểu Minh Đức · Chùa An Lạc</p>
         </div>
       </div>
-      <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">Mini App / Mobile</span>
+      <button type="button" id="btnLogoutStaff" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors" title="Đăng xuất và quay về Trang chủ">
+        <i data-lucide="log-out" class="w-3 h-3"></i>
+        <span>Đăng xuất</span>
+      </button>
     </header>
 
     <!-- Scrollable Screen Area -->
@@ -675,7 +678,21 @@
       el.addEventListener('click', () => switchScreen(el.dataset.nav));
     });
 
-    if (window.ALSStore) ALSStore.onChange(() => { tasks.forEach(normTask); renderTasks(); });
+    function syncStaffSession() {
+      const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
+      const el = document.getElementById('headerStaffUser');
+      if (el && sess && sess.name) {
+        el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;
+      }
+    }
+
+    document.getElementById('btnLogoutStaff').addEventListener('click', () => {
+      if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession();
+      window.location.href = 'index.html';
+    });
+
+    syncStaffSession();
+    if (window.ALSStore) ALSStore.onChange(() => { syncStaffSession(); tasks.forEach(normTask); renderTasks(); });
     renderTasks();
     switchScreen(window.location.hash || 'viec-giao');
   </script>

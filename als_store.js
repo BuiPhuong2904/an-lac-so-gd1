@@ -9,7 +9,19 @@
 (function (global) {
   'use strict';
   var KEY = 'ALS_DEMO_STATE_V1';
+  var SESSION_KEY = 'ALS_SESSION_V1';
+  var ACCOUNTS_KEY = 'ALS_ACCOUNTS_V1';
   var VERSION = 1;
+
+  var DEMO_ACCOUNTS = [
+    { id: 'trutri', phone: '0901000001', pass: '123456', name: 'HT. Thích Tâm An', role: 'Trụ trì', group: 'internal', target: '01_web_admin.html', desc: 'Toàn quyền vận hành, audit & duyệt ngoại lệ' },
+    { id: 'trikhach', phone: '0901000002', pass: '123456', name: 'ĐĐ. Thích Minh Tuệ', role: 'Thầy tri khách', group: 'internal', target: '01_web_admin.html', desc: 'Sơ đồ ô, an vị, lịch âm, đặt lễ & xuất Sớ' },
+    { id: 'banhotu', phone: '0901000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Giám sát vận hành & duyệt đối soát' },
+    { id: 'thuquy', phone: '0901000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
+    { id: 'nguoidaidien', phone: '0903456789', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: '02_zalo_mini_app.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
+    { id: 'thanhvien', phone: '0903888999', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: '02_zalo_mini_app.html', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
+    { id: 'nhanvien', phone: '0901000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp' }
+  ];
 
   var SEED = {
     slots: [
@@ -172,6 +184,10 @@
 
   function reset() {
     write({ version: VERSION, updatedAt: Date.now(), data: clone(SEED) });
+    try {
+      global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(clone(DEMO_ACCOUNTS)));
+      global.localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* ignore */ }
     reload();
   }
 
@@ -180,14 +196,104 @@
     return clone(s.data[name] || []);
   }
 
+  function getAccounts() {
+    try {
+      var raw = global.localStorage.getItem(ACCOUNTS_KEY);
+      if (raw) {
+        var list = JSON.parse(raw);
+        if (Array.isArray(list) && list.length) return list;
+      }
+      global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(clone(DEMO_ACCOUNTS)));
+    } catch (e) { /* ignore */ }
+    return clone(DEMO_ACCOUNTS);
+  }
+
+  function getSession() {
+    try {
+      var raw = global.localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function setSession(sess) {
+    try { global.localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (e) { /* ignore */ }
+    return sess;
+  }
+
+  function clearSession() {
+    try { global.localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function resolveTarget(role) {
+    if (['Trụ trì', 'Thầy tri khách', 'Ban hộ tự', 'Thủ quỹ'].indexOf(role) !== -1) return '01_web_admin.html';
+    if (role === 'Nhân viên hiện trường') return '03_nhan_vien_hien_truong.html';
+    return '02_zalo_mini_app.html';
+  }
+
+  function authenticate(identifier, password) {
+    var q = String(identifier || '').trim().toLowerCase().replace(/\s+/g, '');
+    var p = String(password || '');
+    if (!q || !p) return null;
+    var accs = getAccounts();
+    for (var i = 0; i < accs.length; i++) {
+      var a = accs[i];
+      var phoneNorm = String(a.phone || '').replace(/\s+/g, '').toLowerCase();
+      var idNorm = String(a.id || '').toLowerCase();
+      if ((q === phoneNorm || q === idNorm) && a.pass === p) {
+        var sess = { name: a.name, role: a.role, phone: a.phone, target: a.target || resolveTarget(a.role), loginAt: Date.now() };
+        setSession(sess);
+        return sess;
+      }
+    }
+    return null;
+  }
+
+  function registerAccount(payload) {
+    var phoneClean = String(payload.phone || '').replace(/\s+/g, '');
+    var accs = getAccounts();
+    for (var i = 0; i < accs.length; i++) {
+      if (String(accs[i].phone || '').replace(/\s+/g, '') === phoneClean) {
+        return { ok: false, error: 'Số điện thoại này đã được đăng ký tài khoản.' };
+      }
+    }
+    var role = payload.role || 'Người đại diện';
+    var target = resolveTarget(role);
+    var newAcc = {
+      id: 'user_' + Date.now(),
+      phone: phoneClean,
+      pass: String(payload.pass || '123456'),
+      name: String(payload.name || 'Thân nhân').trim(),
+      role: role,
+      group: 'family',
+      slotRef: String(payload.slotRef || '').trim(),
+      target: target,
+      desc: 'Tài khoản thân nhân đăng ký mới'
+    };
+    accs.unshift(newAcc);
+    try { global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (e) { /* ignore */ }
+    var sess = { name: newAcc.name, role: newAcc.role, phone: newAcc.phone, target: target, slotRef: newAcc.slotRef, loginAt: Date.now() };
+    setSession(sess);
+    return { ok: true, session: sess, account: newAcc };
+  }
+
   global.ALSStore = {
     KEY: KEY,
+    SESSION_KEY: SESSION_KEY,
+    ACCOUNTS_KEY: ACCOUNTS_KEY,
     seed: SEED,
+    demoAccounts: DEMO_ACCOUNTS,
     attach: attach,
     persist: persist,
     reload: reload,
     onChange: onChange,
     reset: reset,
-    get: get
+    get: get,
+    getAccounts: getAccounts,
+    getSession: getSession,
+    setSession: setSession,
+    clearSession: clearSession,
+    resolveTarget: resolveTarget,
+    authenticate: authenticate,
+    registerAccount: registerAccount
   };
 })(window);
