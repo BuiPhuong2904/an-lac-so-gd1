@@ -68,8 +68,8 @@
   <!-- Top Utility Bar outside phone -->
   <div class="max-w-[430px] mx-auto mb-3 flex items-center justify-between gap-2">
     <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm">
-      <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-      <span>Trang chủ</span>
+      <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-brand-600"></i>
+      <span>Về cổng Web</span>
     </a>
     <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
       [Chờ chốt phạm vi]
@@ -678,8 +678,18 @@
       el.addEventListener('click', () => switchScreen(el.dataset.nav));
     });
 
+    let staffRedirecting = false;
     function syncStaffSession() {
       const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
+      if (sess && sess.role && sess.role !== 'Nhân viên hiện trường') {
+        if (!staffRedirecting) {
+          staffRedirecting = true;
+          const dest = (window.ALSStore && ALSStore.resolveTarget) ? ALSStore.resolveTarget(sess.role) : 'index.html';
+          showToast(`Vai trò "${sess.role}" không có quyền truy cập giao diện Nhân viên hiện trường. Đang chuyển về cổng phù hợp...`, 'warning');
+          setTimeout(() => { window.location.href = dest; }, 650);
+        }
+        return;
+      }
       const el = document.getElementById('headerStaffUser');
       if (el && sess && sess.name) {
         el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;

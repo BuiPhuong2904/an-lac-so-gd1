@@ -216,7 +216,11 @@
             <i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
             <span id="headerAdminUser" class="truncate">ĐĐ. Thích Minh Tuệ</span>
           </span>
-          <a href="02_zalo_mini_app.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          <a href="index.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700" title="Về Cổng Web Trang chủ">
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span>Cổng Web</span>
+          </a>
+          <a href="02_zalo_mini_app.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700" title="Mở kênh mô phỏng Zalo Mini App (430px)">
             <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i>
             <span>Mini App</span>
           </a>
@@ -1426,9 +1430,19 @@
       'Thủ quỹ': 'Cô Diệu Hoa'
     };
 
+    let adminRedirecting = false;
     function syncAdminHeaderSession(fromSelectChange) {
       const roleSelect = document.getElementById('adminRoleSelect');
       const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
+      if (!fromSelectChange && sess && sess.role && !ROLE_MATRIX[sess.role]) {
+        if (!adminRedirecting) {
+          adminRedirecting = true;
+          const dest = (window.ALSStore && ALSStore.resolveTarget) ? ALSStore.resolveTarget(sess.role) : 'index.html';
+          showToast(`Vai trò "${sess.role}" không có quyền truy cập Web Admin nội bộ. Đang chuyển về cổng phù hợp...`, 'warning');
+          setTimeout(() => { window.location.href = dest; }, 650);
+        }
+        return;
+      }
       if (!fromSelectChange && sess && ROLE_MATRIX[sess.role]) {
         roleSelect.value = sess.role;
       }

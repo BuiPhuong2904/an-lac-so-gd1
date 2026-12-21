@@ -84,6 +84,9 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="navSessionText">Vào ứng dụng</span>
         </a>
+        <button type="button" id="navLogoutBtn" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors">
+          Đăng xuất
+        </button>
 
         <a id="navLoginBtn" href="auth.html#login" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
           Đăng nhập
@@ -96,6 +99,164 @@
   </header>
 
   <main class="flex-1">
+    <!-- ==================== DESKTOP CUSTOMER WEB PORTAL (#portal) ==================== -->
+    <section id="portal" class="hidden bg-gradient-to-b from-indigo-50/80 via-slate-50 to-white border-b border-indigo-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+        <!-- Portal Top Bar -->
+        <div class="modern-card p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-indigo-200/90">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-brand-600 text-white text-[11px] font-bold">Cổng Web Thân nhân (Desktop)</span>
+              <span id="portalRoleBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-brand-700 border border-indigo-200 text-[11px] font-semibold">Người đại diện</span>
+              <span id="portalPendingBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold">Chờ nhà chùa xác minh liên kết</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Xin chào, <span id="portalUserName" class="text-brand-700">Chị Nguyễn Thị Lan</span>
+            </h2>
+            <p class="text-xs text-slate-500">
+              Quản lý hồ sơ hương linh, gia hạn lưu giữ và đặt lễ cầu siêu trực tiếp trên trình duyệt Web — đồng bộ tức thời với Nhà chùa &amp; Zalo.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <!-- In-place Family Role Switcher (stay on Web Portal & update RBAC) -->
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
+              <span class="text-[11px] text-slate-500 font-medium px-2">Quyền:</span>
+              <button type="button" id="portalRoleRep" class="px-2.5 py-1 rounded-lg font-semibold bg-white text-brand-700 shadow-sm">Người đại diện</button>
+              <button type="button" id="portalRoleMember" class="px-2.5 py-1 rounded-lg font-medium text-slate-600">Thành viên</button>
+            </div>
+
+            <!-- Optional Channel Switcher to Zalo Mini App 430px -->
+            <a href="02_zalo_mini_app.html" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>Mở Zalo Mini App (430px)</span>
+            </a>
+
+            <button type="button" id="btnPortalLogout" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pending Verification Notice for newly registered family accounts -->
+        <div id="portalPendingNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Tài khoản mới đăng ký đang ở quyền Thành viên gia đình:</strong> Bạn có thể tra cứu lịch lễ và đặt lễ cầu siêu ngay trên Web. Các thao tác hợp đồng/chủ hồ sơ sẽ mở sau khi Thầy tri khách hoặc Người đại diện hiện tại xác minh liên kết (<span id="portalPendingSlotRef" class="font-semibold">chưa gắn mã ô</span>).
+          </div>
+        </div>
+
+        <!-- 3-Column Desktop Portal Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Column 1: Hồ sơ Hương linh & Hợp đồng -->
+          <div class="lg:col-span-4 modern-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-600">1. Hồ sơ &amp; Ô lưu giữ</span>
+                <span id="portalContractState" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200">Sắp hết hạn</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-1.5 text-xs">
+                <p class="text-sm font-extrabold text-slate-900">Nguyễn Văn An <span class="text-brand-600">(Pháp danh Minh Tâm)</span></p>
+                <p class="text-slate-600">Vị trí: <strong>Tháp Bảo Ân · Tầng 1 · Ô BA-T1-P1-A02</strong></p>
+                <p class="text-slate-600">Ngày mất / Giỗ âm: <strong>15/06/2025 · 20/05 ÂL</strong> (Hưởng thọ 84 tuổi)</p>
+                <p class="text-slate-600">Hợp đồng: <strong id="portalContractCode" class="tabular-nums">ALS-HD-2026-011</strong> · Hạn: <strong id="portalContractDue" class="tabular-nums">15/01/2027</strong></p>
+              </div>
+
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs space-y-1">
+                <p class="font-bold text-emerald-900 inline-flex items-center gap-1.5">
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Nhật ký hương khói gần nhất</span>
+                </p>
+                <p id="portalLatestPhoto" class="text-[11px] text-emerald-800">10:15 19/12/2026 · 10/11 ÂL — Đã vệ sinh &amp; thay hoa sen Minh Tâm</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btnPortalRenew" class="flex-1 py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
+                  Gia hạn 5 năm (12.000.000 ₫)
+                </button>
+                <a href="02_zalo_mini_app.html#so-do" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                  Sơ đồ tháp
+                </a>
+              </div>
+              <p id="portalRepLockNote" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                🔒 Quyền Thành viên gia đình: Chỉ xem hồ sơ. Thao tác gia hạn/di dời hợp đồng dành riêng cho Người đại diện.
+              </p>
+            </div>
+          </div>
+
+          <!-- Column 2: Đặt lễ Cầu siêu trực tuyến (Web Form) -->
+          <div class="lg:col-span-4 modern-card p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">2. Đặt lễ cầu siêu (Web)</span>
+              <span class="text-[11px] text-slate-400">Đồng bộ Sớ nhà chùa</span>
+            </div>
+
+            <form id="portalOrderForm" class="space-y-2.5 text-xs">
+              <div>
+                <label for="poSoul" class="block text-[11px] font-semibold text-slate-600 mb-1">Hương linh thụ lễ</label>
+                <input id="poSoul" type="text" value="Nguyễn Văn An (Minh Tâm)" required class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="poDonor" class="block text-[11px] font-semibold text-slate-600 mb-1">Tên tín chủ</label>
+                  <input id="poDonor" type="text" value="Chị Nguyễn Thị Lan" required class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="poAttend" class="block text-[11px] font-semibold text-slate-600 mb-1">Hình thức</label>
+                  <select id="poAttend" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none">
+                    <option value="Ủy thác từ xa">Ủy thác từ xa</option>
+                    <option value="Dự trực tiếp">Dự trực tiếp</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="poSession" class="block text-[11px] font-semibold text-slate-600 mb-1">Khóa lễ đăng ký</label>
+                <select id="poSession" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none">
+                  <option value="Cầu siêu sáng Rằm|23/12|OK">Cầu siêu sáng Rằm · 23/12 (Còn chỗ)</option>
+                  <option value="Tụng kinh chiều Chủ nhật|27/12|OK">Tụng kinh chiều Chủ nhật · 27/12 (Còn chỗ)</option>
+                  <option value="Đại lễ Cầu an|25/12|FULL">Đại lễ Cầu an · 25/12 (Đầy 20/20 - Chặn BR-ALS-09)</option>
+                </select>
+              </div>
+              <div>
+                <label for="poPricing" class="block text-[11px] font-semibold text-slate-600 mb-1">Hình thức công đức</label>
+                <select id="poPricing" class="w-full h-9 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none">
+                  <option value="free">Tùy tâm miễn trả trước (Xác nhận ngay)</option>
+                  <option value="suggest">Mức gợi ý · 500.000 ₫ (VietQR)</option>
+                  <option value="fixed">Mâm lễ cố định · 1.200.000 ₫ (VietQR)</option>
+                </select>
+              </div>
+              <div>
+                <label for="poPrayer" class="block text-[11px] font-semibold text-slate-600 mb-1">Lời cầu nguyện trên Sớ</label>
+                <input id="poPrayer" type="text" value="Cầu siêu độ hương linh sớm vãng sinh Tịnh độ" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-brand-600 focus:outline-none" />
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors">
+                Gửi đơn đặt lễ từ Cổng Web
+              </button>
+            </form>
+          </div>
+
+          <!-- Column 3: Đơn đặt lễ của gia đình & Thanh toán VietQR -->
+          <div class="lg:col-span-4 modern-card p-5 flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-700">3. Đơn lễ &amp; Công đức</span>
+                <span class="text-[11px] text-slate-500">STK Chùa: <strong class="tabular-nums">0071001234568</strong></span>
+              </div>
+              <div id="portalOrdersList" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Cần xem Camera khóa lễ / Thẻ QR bỏ túi?</span>
+              <a href="02_zalo_mini_app.html#camera" class="font-bold text-sky-700 hover:underline">Mở Mini App →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== HERO SECTION ==================== -->
     <section id="gioi-thieu" class="hero-surface border-b border-slate-200/70">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -339,24 +500,149 @@
       setTimeout(function () { t.classList.add('hidden'); }, 3200);
     }
 
+    var portalSlots = [];
+    var portalContracts = [];
+    var portalOrders = [];
+    var portalMiniOrders = [];
+    var portalTransactions = [];
+    var portalMeritLedger = [];
+    var portalPhotoLogs = [];
+
+    if (window.ALSStore) {
+      ALSStore.attach('slots', portalSlots);
+      ALSStore.attach('contracts', portalContracts);
+      ALSStore.attach('orders', portalOrders);
+      ALSStore.attach('miniOrders', portalMiniOrders);
+      ALSStore.attach('transactions', portalTransactions);
+      ALSStore.attach('meritLedger', portalMeritLedger);
+      ALSStore.attach('photoLogs', portalPhotoLogs);
+    }
+
+    function fmtVndPortal(n) {
+      return Number(n || 0).toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function renderFamilyPortal(sess) {
+      var portalSec = document.getElementById('portal');
+      var isFam = Boolean(sess && window.ALSStore && ALSStore.isFamilyRole && ALSStore.isFamilyRole(sess.role));
+      portalSec.classList.toggle('hidden', !isFam);
+      if (!isFam) return;
+
+      var isRep = sess.role === 'Người đại diện';
+      document.getElementById('portalUserName').textContent = sess.name || 'Thân nhân';
+      document.getElementById('portalRoleBadge').textContent = sess.role;
+      document.getElementById('portalPendingBadge').classList.toggle('hidden', !sess.pendingVerify);
+      document.getElementById('portalPendingNotice').classList.toggle('hidden', !sess.pendingVerify);
+      if (sess.pendingVerify) {
+        document.getElementById('portalPendingSlotRef').textContent = sess.slotRef ? ('Mã tham chiếu: ' + sess.slotRef) : 'Chưa khai báo mã ô';
+      }
+
+      document.getElementById('portalRoleRep').className = isRep
+        ? 'px-2.5 py-1 rounded-lg font-semibold bg-white text-brand-700 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900';
+      document.getElementById('portalRoleMember').className = !isRep
+        ? 'px-2.5 py-1 rounded-lg font-semibold bg-white text-brand-700 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg font-medium text-slate-600 hover:text-slate-900';
+
+      var donorInput = document.getElementById('poDonor');
+      if (donorInput && sess.name) donorInput.value = sess.name;
+
+      // Sync contract ALS-HD-2026-011 (Ô BA-T1-P1-A02)
+      var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; }) || portalContracts[0];
+      if (c) {
+        document.getElementById('portalContractCode').textContent = c.id;
+        document.getElementById('portalContractDue').textContent = c.due;
+        var stEl = document.getElementById('portalContractState');
+        stEl.textContent = c.state;
+        stEl.className = c.state === 'Đang lưu giữ'
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-50 text-orange-700 border border-orange-200';
+      }
+
+      var pLog = portalPhotoLogs.find(function (p) { return p.slot === 'BA-T1-P1-A02'; }) || portalPhotoLogs[0];
+      if (pLog) {
+        document.getElementById('portalLatestPhoto').textContent = pLog.time + ' — ' + pLog.note;
+      }
+
+      var renewBtn = document.getElementById('btnPortalRenew');
+      renewBtn.disabled = !isRep;
+      renewBtn.classList.toggle('opacity-45', !isRep);
+      renewBtn.classList.toggle('cursor-not-allowed', !isRep);
+      document.getElementById('portalRepLockNote').classList.toggle('hidden', isRep);
+
+      // Family orders list
+      var listEl = document.getElementById('portalOrdersList');
+      var famOrders = portalOrders.slice(0, 6);
+      listEl.innerHTML = famOrders.map(function (o) {
+        var badgeCls = o.status === 'Đã xác nhận' || o.status === 'Hoàn thành'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : (o.status === 'Chờ chuyển khoản' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200');
+        var payBtn = o.status === 'Chờ chuyển khoản'
+          ? '<button type="button" data-po-pay="' + o.code + '" class="mt-1.5 px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold">Giả lập Khớp tiền VietQR</button>'
+          : '';
+        return (
+          '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 space-y-1">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-bold text-slate-900 tabular-nums">' + o.code + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ' + badgeCls + '">' + o.status + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-700 font-medium">' + o.session + ' (' + o.date + ') · ' + o.soul + '</p>' +
+            '<p class="text-[11px] text-slate-500">' + o.attend + ' · ' + (o.amount ? fmtVndPortal(o.amount) : 'Tùy tâm miễn trả trước') + '</p>' +
+            payBtn +
+          '</div>'
+        );
+      }).join('');
+
+      listEl.querySelectorAll('[data-po-pay]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-po-pay');
+          var ord = portalOrders.find(function (x) { return x.code === code; });
+          if (!ord) return;
+          ord.status = 'Đã xác nhận';
+          var mo = portalMiniOrders.find(function (x) { return x.code === code; });
+          if (mo) mo.status = 'Đã xác nhận';
+          var tx = portalTransactions.find(function (t) { return t.order === code; });
+          if (tx) { tx.status = 'Đã thanh toán'; tx.actual = tx.expected; }
+          else { portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: ord.amount, actual: ord.amount, status: 'Đã thanh toán' }); }
+          portalMeritLedger.unshift({ date: '21/12/2026', donor: ord.donor || 'Thân nhân', soul: ord.soul, cat: 'Cúng dường lễ', amount: ord.amount || 500000 });
+          ALSStore.persist();
+          syncLandingState();
+          notifyIndex('Đã khớp tiền VietQR cho đơn ' + code + ' → Đã xác nhận & ghi Sổ công đức.');
+        });
+      });
+    }
+
     function syncLandingState() {
       if (!window.ALSStore) return;
-      var slots = ALSStore.get('slots');
-      var emptyCount = slots.filter(function (s) { return s.state === 'Trống'; }).length;
+      ALSStore.reload();
+      var emptyCount = portalSlots.filter(function (s) { return s.state === 'Trống'; }).length;
       document.getElementById('heroEmptySlots').textContent = emptyCount;
 
       var sess = ALSStore.getSession();
       var pill = document.getElementById('navSessionPill');
-      if (sess && sess.target) {
-        pill.href = sess.target;
-        document.getElementById('navSessionText').textContent = sess.name + ' (' + sess.role + ') →';
+      var logoutBtn = document.getElementById('navLogoutBtn');
+      var loginBtn = document.getElementById('navLoginBtn');
+      var regBtn = document.getElementById('navRegisterBtn');
+
+      if (sess) {
+        var dest = ALSStore.resolveTarget ? ALSStore.resolveTarget(sess.role) : (sess.target || 'auth.html');
+        pill.href = dest;
+        document.getElementById('navSessionText').textContent = sess.name + ' (' + sess.role + ')' + (ALSStore.isFamilyRole(sess.role) ? ' · Cổng Web' : ' →');
         pill.classList.remove('hidden');
         pill.classList.add('inline-flex');
+        logoutBtn.classList.remove('hidden');
+        loginBtn.classList.add('hidden');
+        regBtn.classList.add('hidden');
       } else {
         pill.classList.add('hidden');
         pill.classList.remove('inline-flex');
+        logoutBtn.classList.add('hidden');
+        loginBtn.classList.remove('hidden');
+        regBtn.classList.remove('hidden');
       }
+      renderFamilyPortal(sess);
       renderMemorialLookup(document.getElementById('memorialSearchInput').value);
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderMemorialLookup(rawQuery) {
@@ -412,10 +698,119 @@
       notifyIndex(ok ? 'Đã đặt lại dữ liệu demo & phiên đăng nhập về mặc định.' : 'Không tìm thấy als_store.js.');
     });
 
+    function handleIndexLogout() {
+      if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession();
+      if (window.location.hash === '#portal') history.replaceState(null, '', 'index.html');
+      syncLandingState();
+      notifyIndex('Đã đăng xuất khỏi phiên làm việc.');
+    }
+    document.getElementById('navLogoutBtn').addEventListener('click', handleIndexLogout);
+    document.getElementById('btnPortalLogout').addEventListener('click', handleIndexLogout);
+
+    function switchPortalFamilyRole(newRole) {
+      if (!window.ALSStore) return;
+      var cur = ALSStore.getSession() || {};
+      var defName = newRole === 'Người đại diện' ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân';
+      ALSStore.setSession({
+        name: cur.role === newRole && cur.name ? cur.name : defName,
+        role: newRole,
+        phone: cur.phone || '',
+        target: 'index.html#portal',
+        pendingVerify: false,
+        loginAt: Date.now()
+      });
+      syncLandingState();
+      notifyIndex('Đã cập nhật quyền ngay trên Cổng Web: ' + newRole + ' (không chuyển trang).');
+    }
+    document.getElementById('portalRoleRep').addEventListener('click', function () { switchPortalFamilyRole('Người đại diện'); });
+    document.getElementById('portalRoleMember').addEventListener('click', function () { switchPortalFamilyRole('Thành viên gia đình'); });
+
+    document.getElementById('btnPortalRenew').addEventListener('click', function () {
+      var sess = ALSStore.getSession();
+      if (!sess || sess.role !== 'Người đại diện') {
+        notifyIndex('CHẶN RBAC: Chỉ Người đại diện mới có quyền gia hạn hợp đồng lưu giữ.');
+        return;
+      }
+      var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; });
+      var s = portalSlots.find(function (x) { return x.code === 'BA-T1-P1-A02'; });
+      if (c) { c.state = 'Đang lưu giữ'; c.due = '15/01/2032'; }
+      if (s) { s.state = 'Đang lưu giữ'; }
+      portalMeritLedger.unshift({ date: '21/12/2026', donor: sess.name || 'Chị Nguyễn Thị Lan', soul: 'Minh Tâm', cat: 'Phí lưu giữ', amount: 12000000 });
+      ALSStore.persist();
+      syncLandingState();
+      notifyIndex('Đã gia hạn hợp đồng ô BA-T1-P1-A02 thêm 5 năm (đến 15/01/2032) & đồng bộ Web Admin.');
+    });
+
+    document.getElementById('portalOrderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var parts = document.getElementById('poSession').value.split('|');
+      var sesName = parts[0];
+      var sesDate = parts[1];
+      var capState = parts[2];
+      if (capState === 'FULL') {
+        notifyIndex('CHẶN (BR-ALS-09): Khóa lễ "' + sesName + '" đã đầy 20/20! Vui lòng chọn khóa lễ còn chỗ.');
+        return;
+      }
+      var pricing = document.getElementById('poPricing').value;
+      var isFree = pricing === 'free';
+      var amt = isFree ? 0 : (pricing === 'suggest' ? 500000 : 1200000);
+      var modeLabel = isFree ? 'Tùy tâm' : (pricing === 'suggest' ? 'Gợi ý' : 'Cố định');
+      var code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 75);
+      var soul = document.getElementById('poSoul').value.trim();
+      var donor = document.getElementById('poDonor').value.trim();
+      var attend = document.getElementById('poAttend').value;
+      var prayer = document.getElementById('poPrayer').value.trim();
+      var st = isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản';
+
+      portalOrders.unshift({
+        code: code,
+        session: sesName,
+        date: sesDate,
+        soul: soul,
+        slot: 'BA-T1-P1-A02',
+        deathDate: '15/06/2025 (20/05 ÂL)',
+        age: 84,
+        donor: donor,
+        prayer: prayer,
+        attend: attend,
+        guests: attend === 'Dự trực tiếp' ? 2 : 0,
+        vegMeals: attend === 'Dự trực tiếp' ? 2 : 0,
+        mode: modeLabel,
+        amount: amt,
+        status: st,
+        extra: false
+      });
+      portalMiniOrders.unshift({
+        code: code,
+        title: sesName,
+        attend: attend,
+        status: st,
+        note: isFree ? 'Tùy tâm miễn trả trước' : fmtVndPortal(amt)
+      });
+      if (!isFree) {
+        portalTransactions.unshift({
+          id: 'GD-' + Math.floor(910 + Math.random() * 85),
+          order: code,
+          method: 'VietQR',
+          expected: amt,
+          actual: 0,
+          status: 'Chờ thanh toán'
+        });
+      }
+      ALSStore.persist();
+      syncLandingState();
+      notifyIndex(isFree
+        ? ('Đã tạo đơn ' + code + ' (Tùy tâm miễn trả trước → Đã xác nhận) & đồng bộ Sớ nhà chùa!')
+        : ('Đã tạo đơn ' + code + ' (' + fmtVndPortal(amt) + ') → Chờ chuyển khoản VietQR.'));
+    });
+
     if (window.ALSStore) {
       ALSStore.onChange(syncLandingState);
     }
     syncLandingState();
+    if (window.location.hash === '#portal' && !document.getElementById('portal').classList.contains('hidden')) {
+      document.getElementById('portal').scrollIntoView({ behavior: 'smooth' });
+    }
     if (window.lucide) lucide.createIcons();
   </script>
 </body>

@@ -65,14 +65,14 @@
 </head>
 <body class="py-4 px-3 min-h-screen">
 
-  <!-- Outside Controls: Back + Role Switcher -->
+  <!-- Outside Controls: Channel Switcher + Role Switcher -->
   <div class="max-w-[430px] mx-auto mb-3 space-y-2">
     <div class="flex items-center justify-between gap-2">
-      <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm">
-        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-        <span>Trang chủ</span>
+      <a href="index.html#portal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm" title="Quay về Cổng Web Thân nhân (Desktop)">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-brand-600"></i>
+        <span>Về cổng Web</span>
       </a>
-      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">Zalo Mini App · GĐ 1</span>
+      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">Kênh: Zalo Mini App (430px)</span>
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl p-1.5 flex items-center justify-between gap-2 shadow-sm">
@@ -1065,10 +1065,25 @@
     }
 
     let activeMiniSession = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
-    if (activeMiniSession) {
-      if (activeMiniSession.role === 'Thành viên gia đình') currentRole = 'member';
-      else if (activeMiniSession.role === 'Người đại diện') currentRole = 'rep';
+    let miniRedirecting = false;
+    function syncMiniSurfaceSession() {
+      activeMiniSession = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
+      if (activeMiniSession && activeMiniSession.role && window.ALSStore && ALSStore.isFamilyRole && !ALSStore.isFamilyRole(activeMiniSession.role)) {
+        if (!miniRedirecting) {
+          miniRedirecting = true;
+          const dest = ALSStore.resolveTarget ? ALSStore.resolveTarget(activeMiniSession.role) : 'index.html';
+          showToast(`Vai trò "${activeMiniSession.role}" không thuộc kênh Thân nhân. Đang chuyển về cổng phù hợp...`, 'warning');
+          setTimeout(() => { window.location.href = dest; }, 650);
+        }
+        return false;
+      }
+      if (activeMiniSession) {
+        if (activeMiniSession.role === 'Thành viên gia đình') currentRole = 'member';
+        else if (activeMiniSession.role === 'Người đại diện') currentRole = 'rep';
+      }
+      return true;
     }
+    syncMiniSurfaceSession();
 
     function applyMiniRoleUi() {
       const isRep = currentRole === 'rep';
@@ -1142,14 +1157,14 @@
       window.location.href = 'index.html';
     });
 
-    // Bind role switch
+    // Bind role switch (stay on Mini App channel & update RBAC in place)
     document.querySelectorAll('.role-switch-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentRole = btn.dataset.role;
         if (activeMiniSession && window.ALSStore && ALSStore.setSession) {
           const rLabel = currentRole === 'rep' ? 'Người đại diện' : 'Thành viên gia đình';
           const nLabel = currentRole === 'rep' ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân';
-          activeMiniSession = ALSStore.setSession({ ...activeMiniSession, role: rLabel, name: activeMiniSession.role === rLabel ? activeMiniSession.name : nLabel, target: '02_zalo_mini_app.html' });
+          activeMiniSession = ALSStore.setSession({ ...activeMiniSession, role: rLabel, name: activeMiniSession.role === rLabel ? activeMiniSession.name : nLabel, target: 'index.html#portal' });
         }
         applyMiniRoleUi();
         showToast(
@@ -1382,6 +1397,8 @@
 
     if (window.ALSStore) {
       ALSStore.onChange(() => {
+        if (!syncMiniSurfaceSession()) return;
+        applyMiniRoleUi();
         syncMiniSlotsFromStore();
         renderMiniSlots();
         renderMiniOrders();

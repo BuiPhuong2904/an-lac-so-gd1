@@ -110,14 +110,17 @@
       <!-- Left 7 Cols: Auth Form Card (2 Tabs) -->
       <section class="lg:col-span-7 modern-card p-6 sm:p-8 space-y-6">
         <!-- Active Session Banner (if already logged in) -->
-        <div id="activeSessionBar" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 text-emerald-900">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-            <span>Đang đăng nhập: <strong id="sessUserName"></strong> (<span id="sessUserRole"></span>)</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <a id="sessContinueLink" href="02_zalo_mini_app.html" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Vào tiếp →</a>
-            <button type="button" id="btnLogoutSess" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">Đăng xuất</button>
+        <div id="activeSessionBar" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-emerald-900">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>Đang đăng nhập: <strong id="sessUserName"></strong> (<span id="sessUserRole"></span>)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="sessContinueLink" href="index.html#portal" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Vào Cổng chính →</a>
+              <a id="sessMiniChannelBtn" href="02_zalo_mini_app.html" class="hidden px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold">Mở kênh Zalo Mini App (mô phỏng 430px)</a>
+              <button type="button" id="btnLogoutSess" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-semibold hover:bg-emerald-100">Đăng xuất</button>
+            </div>
           </div>
         </div>
 
@@ -167,20 +170,37 @@
               <input type="checkbox" checked class="accent-indigo-600 w-3.5 h-3.5" />
               <span>Duy trì phiên đăng nhập trên trình duyệt này</span>
             </label>
-            <a href="02_zalo_mini_app.html#qr-hoso" class="text-brand-600 font-semibold hover:underline">Quét Thẻ An Vị QR?</a>
+            <a href="index.html#tra-cuu" class="text-brand-600 font-semibold hover:underline">Tra cứu vị trí hương linh</a>
           </div>
 
           <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 transition-colors">
             <i data-lucide="log-in" class="w-4 h-4"></i>
-            <span>Đăng nhập &amp; Vào hệ thống</span>
+            <span>Đăng nhập vào Cổng Web</span>
           </button>
+
+          <!-- Optional Secondary Channel Button for Family Accounts (Zalo Mini App 430px Simulator) -->
+          <div id="familyChannelOption" class="rounded-2xl bg-sky-50/75 border border-sky-200/90 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+            <div class="text-slate-600">
+              <span class="font-semibold text-sky-900">Kênh trải nghiệm di động (tùy chọn):</span>
+              <span class="block text-[11px] text-slate-500">Thân nhân đăng nhập trên web mặc định vào Cổng Web Desktop, không tự ép sang khung điện thoại.</span>
+            </div>
+            <button type="button" id="btnLoginToMiniApp" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>Mở kênh Zalo Mini App (mô phỏng 430px)</span>
+            </button>
+          </div>
         </form>
 
         <!-- TAB 2: REGISTER RELATIVE ACCOUNT -->
         <form id="registerForm" class="hidden space-y-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Đăng ký tài khoản Thân nhân</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Dành cho Người đại diện đăng ký lưu giữ mới hoặc Thành viên gia đình kết nối theo dõi lịch lễ, hương khói.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Tạo tài khoản khách/thân nhân cơ bản để đặt lễ trực tuyến và gửi yêu cầu kết nối hồ sơ hương linh trên Web.</p>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <span><strong>Lưu ý xác minh:</strong> Tài khoản tự đăng ký mặc định ở mức <strong>Thành viên gia đình (chờ liên kết hồ sơ)</strong>. Quyền <em>Người đại diện (Chủ hợp đồng)</em> do Nhà chùa hoặc Chủ hồ sơ hiện tại phê duyệt sau khi đối chiếu giấy tờ ký gửi / Thẻ An Vị QR.</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -189,22 +209,19 @@
               <input id="regName" type="text" placeholder="VD: Trần Thị Mai" class="field-control field-input" required />
             </div>
             <div>
-              <label for="regPhone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại Zalo *</label>
+              <label for="regPhone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại liên hệ *</label>
               <input id="regPhone" type="tel" placeholder="VD: 0912345678" class="field-control field-input tabular-nums" required />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label for="regRole" class="block text-xs font-semibold text-slate-700 mb-1">Nhóm quyền thân nhân *</label>
-              <select id="regRole" class="field-control field-select font-medium">
-                <option value="Người đại diện">Người đại diện (Đứng tên hồ sơ / HĐ)</option>
-                <option value="Thành viên gia đình">Thành viên gia đình (Con cháu theo dõi lễ)</option>
-              </select>
+              <label for="regRole" class="block text-xs font-semibold text-slate-700 mb-1">Mức quyền khởi tạo</label>
+              <input id="regRole" type="text" value="Thành viên gia đình (Chờ liên kết hồ sơ)" readonly class="field-control field-input bg-slate-100 text-slate-600 font-medium cursor-not-allowed" />
             </div>
             <div>
-              <label for="regSlotRef" class="block text-xs font-semibold text-slate-700 mb-1">Mã ô / Thẻ An Vị QR (nếu có)</label>
-              <input id="regSlotRef" type="text" placeholder="VD: BA-T1-P1-A02 (tùy chọn)" class="field-control field-input tabular-nums" />
+              <label for="regSlotRef" class="block text-xs font-semibold text-slate-700 mb-1">Mã ô / Mã hồ sơ xin liên kết (tùy chọn)</label>
+              <input id="regSlotRef" type="text" placeholder="VD: BA-T1-P1-A02 (nhà chùa sẽ duyệt)" class="field-control field-input tabular-nums" />
             </div>
           </div>
 
@@ -226,7 +243,7 @@
 
           <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm shadow-indigo-500/25 transition-colors">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
-            <span>Tạo tài khoản &amp; Mở cổng Thân nhân</span>
+            <span>Tạo tài khoản &amp; Vào Cổng Web Thân nhân</span>
           </button>
         </form>
       </section>
@@ -248,7 +265,7 @@
           </div>
 
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Gia đình Phật tử → Zalo Mini App</p>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Gia đình Phật tử → Cổng Web Thân nhân</p>
             <div id="presetGroupFamily" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2"></div>
           </div>
 
@@ -304,6 +321,7 @@
     function renderSessionBanner() {
       const sess = window.ALSStore ? ALSStore.getSession() : null;
       const bar = document.getElementById('activeSessionBar');
+      const miniBtn = document.getElementById('sessMiniChannelBtn');
       if (!sess) {
         bar.classList.add('hidden');
         return;
@@ -311,7 +329,10 @@
       bar.classList.remove('hidden');
       document.getElementById('sessUserName').textContent = sess.name;
       document.getElementById('sessUserRole').textContent = sess.role;
-      document.getElementById('sessContinueLink').href = sess.target || '02_zalo_mini_app.html';
+      const dest = ALSStore.resolveTarget ? ALSStore.resolveTarget(sess.role) : (sess.target || 'index.html#portal');
+      document.getElementById('sessContinueLink').href = dest;
+      const isFam = ALSStore.isFamilyRole ? ALSStore.isFamilyRole(sess.role) : false;
+      if (miniBtn) miniBtn.classList.toggle('hidden', !isFam);
     }
 
     document.getElementById('btnLogoutSess').addEventListener('click', () => {
@@ -324,7 +345,8 @@
     const presets = window.ALSStore ? ALSStore.demoAccounts : [];
     const targetBadgeLabel = {
       '01_web_admin.html': 'Web Admin',
-      '02_zalo_mini_app.html': 'Mini App',
+      'index.html#portal': 'Cổng Web Khách',
+      '02_zalo_mini_app.html': 'Zalo Mini App',
       '03_nhan_vien_hien_truong.html': 'Mobile NV'
     };
 
@@ -390,7 +412,7 @@
       e.target.textContent = isPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
     });
 
-    function performLogin(idVal, passVal) {
+    function performLogin(idVal, passVal, overrideChannel) {
       if (!window.ALSStore) return;
       const sess = ALSStore.authenticate(idVal, passVal);
       if (!sess) {
@@ -398,9 +420,15 @@
         return;
       }
       renderSessionBanner();
-      showToast(`Đăng nhập thành công (${sess.role}). Đang chuyển hướng...`, 'success');
+      const isFam = ALSStore.isFamilyRole && ALSStore.isFamilyRole(sess.role);
+      if (overrideChannel === 'miniapp' && !isFam) {
+        showToast(`Vai trò "${sess.role}" không dùng kênh Zalo Mini App thân nhân. Đang mở không gian làm việc phù hợp...`, 'warning');
+      }
+      const finalUrl = (overrideChannel === 'miniapp' && isFam) ? '02_zalo_mini_app.html' : sess.target;
+      const destLabel = finalUrl === '02_zalo_mini_app.html' ? 'Zalo Mini App (430px)' : (targetBadgeLabel[finalUrl] || finalUrl);
+      showToast(`Đăng nhập thành công (${sess.role}) → ${destLabel}...`, 'success');
       setTimeout(() => {
-        window.location.href = sess.target;
+        window.location.href = finalUrl;
       }, 450);
     }
 
@@ -409,30 +437,49 @@
       performLogin(document.getElementById('loginId').value, document.getElementById('loginPass').value);
     });
 
+    document.getElementById('btnLoginToMiniApp').addEventListener('click', () => {
+      const idVal = document.getElementById('loginId').value.trim();
+      const passVal = document.getElementById('loginPass').value;
+      const existing = window.ALSStore ? ALSStore.getSession() : null;
+      if (!idVal && existing && ALSStore.isFamilyRole && ALSStore.isFamilyRole(existing.role)) {
+        window.location.href = '02_zalo_mini_app.html';
+        return;
+      }
+      if (!idVal || !passVal) {
+        // Mặc định điền nhanh tài khoản Người đại diện nếu chưa nhập để mở thử kênh Mini App
+        const famAcc = presets.find(x => x.id === 'nguoidaidien');
+        if (famAcc) {
+          selectPreset(famAcc, false);
+          performLogin(famAcc.phone, famAcc.pass, 'miniapp');
+          return;
+        }
+      }
+      performLogin(idVal, passVal, 'miniapp');
+    });
+
     document.getElementById('registerForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('regName').value.trim();
       const phone = document.getElementById('regPhone').value.trim();
-      const role = document.getElementById('regRole').value;
       const slotRef = document.getElementById('regSlotRef').value.trim();
       const pass = document.getElementById('regPass').value;
       const passConfirm = document.getElementById('regPassConfirm').value;
 
       if (!name || !phone) {
-        showToast('Vui lòng nhập đầy đủ Họ tên và Số điện thoại Zalo.', 'error');
+        showToast('Vui lòng nhập đầy đủ Họ tên và Số điện thoại.', 'error');
         return;
       }
       if (pass !== passConfirm) {
         showToast('Mật khẩu nhập lại không khớp.', 'error');
         return;
       }
-      const res = ALSStore.registerAccount({ name, phone, role, slotRef, pass });
+      const res = ALSStore.registerAccount({ name, phone, slotRef, pass });
       if (!res.ok) {
         showToast(res.error, 'error');
         return;
       }
       renderSessionBanner();
-      showToast(`Đã tạo tài khoản ${res.session.name} (${res.session.role}). Đang mở cổng Thân nhân...`, 'success');
+      showToast(`Đã tạo tài khoản ${res.session.name} (chờ xác minh hồ sơ). Đang vào Cổng Web Thân nhân...`, 'success');
       setTimeout(() => {
         window.location.href = res.session.target;
       }, 500);
