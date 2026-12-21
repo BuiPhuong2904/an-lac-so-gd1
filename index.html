@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="als_store.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -86,6 +87,10 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>Đơn vị thí điểm: Chùa An Lạc</span>
         </span>
+        <button type="button" id="btnResetDemo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition-colors" title="Xóa dữ liệu demo đã lưu trong trình duyệt và nạp lại dữ liệu mẫu ban đầu">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Đặt lại dữ liệu demo</span>
+        </button>
       </div>
     </div>
   </header>
@@ -389,8 +394,18 @@
     </div>
   </footer>
 
+  <div id="indexToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl border border-emerald-700 bg-emerald-900 text-white text-xs font-medium shadow-xl"></div>
+
   <script>
     if (window.lucide) lucide.createIcons();
+    document.getElementById('btnResetDemo').addEventListener('click', function () {
+      var ok = window.ALSStore;
+      if (ok) ALSStore.reset();
+      var t = document.getElementById('indexToast');
+      t.textContent = ok ? 'Đã đặt lại dữ liệu demo về trạng thái ban đầu (mọi tab đang mở sẽ tự cập nhật).' : 'Không tìm thấy als_store.js.';
+      t.classList.remove('hidden');
+      setTimeout(function () { t.classList.add('hidden'); }, 3200);
+    });
   </script>
 </body>
 </html>

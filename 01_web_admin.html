@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="als_store.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -1148,6 +1149,10 @@
       { time: '06:30 21/12', event: 'Nhắc việc mâm lễ quá hạn', rec: 'Cô Tâm Hạnh', ch: 'In-app', status: 'Quá hạn chưa phản hồi' }
     ];
 
+    // ===== ALS STORE (localStorage ALS_DEMO_STATE_V1) — đồng bộ chéo với Mini App & NV hiện trường =====
+    const ALS_BINDINGS = { slots, contracts, profiles, orders, transactions, meritLedger, photoLogs, tasks: adminTasks };
+    if (window.ALSStore) Object.entries(ALS_BINDINGS).forEach(([k, arr]) => ALSStore.attach(k, arr));
+
     const slotColorMap = {
       'Trống': 'bg-slate-50 border-slate-300 text-slate-700 hover:border-brand-500',
       'Đang giữ chỗ': 'bg-amber-50 border-amber-300 text-amber-900',
@@ -1170,6 +1175,7 @@
     const fmtVnd = v => Number(v || 0).toLocaleString('vi-VN') + ' ₫';
 
     function showToast(msg, type = 'info') {
+      if (window.ALSStore) ALSStore.persist();
       const wrap = document.getElementById('toastWrap');
       const colors = {
         success: 'bg-emerald-900 text-white border-emerald-700',
@@ -1450,6 +1456,7 @@
     }
 
     function renderOverview() {
+      if (window.ALSStore) ALSStore.persist();
       const data = getFilteredOvSlots();
       const states = ['Trống', 'Đang giữ chỗ', 'Chờ an vị', 'Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'];
       const counts = states.map(st => data.filter(s => s.state === st).length);
@@ -2464,6 +2471,7 @@
     }
 
     // ==================== INITIALIZE ALL ====================
+    if (window.ALSStore) ALSStore.onChange(() => { applyAdminRoleUi(); });
     updateAlertSummary();
     applyAdminRoleUi();
     switchView((window.location.hash || '').replace('#', '') || 'tong-quan');

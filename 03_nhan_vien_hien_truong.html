@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="als_store.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -319,6 +320,37 @@
       }
     ];
 
+    // ===== ALS STORE (localStorage ALS_DEMO_STATE_V1) =====
+    const contracts = [];
+    const photoLogs = [];
+    function normTask(t) {
+      if (!t.slot) t.slot = t.ref || '';
+      if (!t.deadline) t.deadline = t.due || '';
+      if (!t.type) t.type = /^Lễ an vị/.test(t.title || '') ? 'Lễ an vị' : (/mâm/i.test(t.title || '') ? 'Chuẩn bị mâm lễ' : 'Chăm sóc định kỳ');
+      if (!t.dharmaName) t.dharmaName = '';
+      if (!t.orderCode) t.orderCode = t.ref || '';
+      if (!t.note) t.note = '';
+      if (t.completedAt === undefined) t.completedAt = null;
+      return t;
+    }
+    if (window.ALSStore) {
+      ALSStore.attach('tasks', tasks);
+      ALSStore.attach('contracts', contracts);
+      ALSStore.attach('photoLogs', photoLogs);
+    }
+    tasks.forEach(normTask);
+
+    // Đồng bộ chéo sau khi NV hoàn thành việc: bật nvVerified (BR-ALS-05) + ghi nhật ký ảnh
+    function storeAfterTaskDone(t) {
+      if (t.type === 'Lễ an vị') {
+        const c = contracts.find(x => x.slot === t.slot && x.state === 'Chờ an vị');
+        if (c) c.nvVerified = true;
+      }
+      const typeMap = { 'Lễ an vị': 'Lễ an vị', 'Chuẩn bị mâm lễ': 'Mâm lễ', 'Chăm sóc định kỳ': 'Chăm sóc định kỳ' };
+      const note = (document.getElementById('careNote').value || '').trim() || t.title;
+      photoLogs.unshift({ type: typeMap[t.type] || t.type, slot: t.slot, time: photoTimestamp || formatNow(), staff: 'Minh Đức', note });
+    }
+
     let activeFilter = 'all';
     let selectedTaskId = 'NV-01';
     let qrMatched = false;
@@ -333,6 +365,7 @@
     };
 
     function showToast(msg, type = 'info') {
+      if (window.ALSStore) ALSStore.persist();
       const wrap = document.getElementById('toastWrap');
       const colors = {
         success: 'bg-emerald-900 text-white border-emerald-700',
@@ -630,6 +663,7 @@
       }
       t.status = t.type === 'Chuẩn bị mâm lễ' ? 'Đã chuẩn bị' : 'Hoàn thành';
       t.completedAt = formatNow();
+      storeAfterTaskDone(t);
       renderTasks();
       renderConfirm();
       showToast(t.status === 'Đã chuẩn bị'
@@ -641,6 +675,7 @@
       el.addEventListener('click', () => switchScreen(el.dataset.nav));
     });
 
+    if (window.ALSStore) ALSStore.onChange(() => { tasks.forEach(normTask); renderTasks(); });
     renderTasks();
     switchScreen(window.location.hash || 'viec-giao');
   </script>

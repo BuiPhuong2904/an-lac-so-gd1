@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="als_store.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -679,6 +680,113 @@
       { code: 'ALS-DL-2026-087', title: 'Đổi lịch thất thứ 6', attend: 'Dự trực tiếp', status: 'Đã hủy', note: 'Hủy trước hạn chốt' }
     ];
 
+    // ===== ALS STORE (localStorage ALS_DEMO_STATE_V1) — đồng bộ chéo với Web Admin =====
+    const slots = [], contracts = [], profiles = [], orders = [], transactions = [], meritLedger = [];
+    if (window.ALSStore) {
+      [['slots', slots], ['contracts', contracts], ['profiles', profiles], ['orders', orders], ['transactions', transactions], ['meritLedger', meritLedger], ['miniOrders', miniOrders]]
+        .forEach(([k, a]) => ALSStore.attach(k, a));
+    }
+    const miniFullCode = c => (c.startsWith('B') ? 'BA-T2-P1-' : 'BA-T1-P1-') + c;
+    function syncMiniSlotsFromStore() {
+      miniSlots.forEach(ms => {
+        const s = slots.find(x => x.code === miniFullCode(ms.code));
+        if (s) ms.state = s.state;
+      });
+    }
+    syncMiniSlotsFromStore();
+    let heldContractCode = null;
+    const STORE_TODAY = '21/12/2026';
+    const nextTxId = () => 'GD-' + Math.floor(910 + Math.random() * 85);
+
+    function storeRegisterSlot(ms, contractCode, pkg, fee, soul, rep, phone) {
+      const full = miniFullCode(ms.code);
+      const dharma = document.getElementById('mrDharma').value.trim() || 'Đang cập nhật';
+      const lunarOnly = document.getElementById('mrLunarOnly').checked;
+      const solar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('mrDeathSolar').value || 'Chưa cập nhật');
+      const lunar = document.getElementById('mrDeathLunar').value.trim() || 'Chưa cập nhật';
+      const cccd = document.getElementById('mrRepCccd').value.trim() || '079000000000';
+      const hasPhoto = Boolean(document.getElementById('mrPhoto').files && document.getElementById('mrPhoto').files.length);
+      let sl = slots.find(x => x.code === full);
+      if (!sl) {
+        sl = { code: full, tower: 'BA', floor: full.includes('-T2-') ? 'Tầng 2' : 'Tầng 1', type: ms.type, state: 'Trống', soul: '', dharma: '', rep: '', souls: [] };
+        slots.push(sl);
+      }
+      Object.assign(sl, { state: 'Đang giữ chỗ', soul, dharma, rep, souls: [{ name: soul, dharma }] });
+      contracts.unshift({ id: contractCode, slot: full, soul: `${soul} (${dharma})`, rep, pkg, fee, due: pkg === 'Dài hạn' ? '—' : '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false });
+      profiles.unshift({ id: `HL-${Math.floor(10 + Math.random() * 89)}`, name: soul, dharma, lunar, solar, age: 0, slot: full, rep, phone, cccd, members: 0, state: 'Chờ thanh toán', hasPhoto });
+      transactions.unshift({ id: nextTxId(), order: contractCode, method: 'VietQR', expected: fee, actual: 0, status: 'Chờ thanh toán' });
+      heldContractCode = contractCode;
+    }
+
+    function storeCancelHold(ms) {
+      const full = miniFullCode(ms.code);
+      const sl = slots.find(x => x.code === full);
+      if (sl) Object.assign(sl, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
+      const c = contracts.find(x => x.id === heldContractCode);
+      if (c) c.state = 'Đã hủy giữ chỗ';
+      for (let i = transactions.length - 1; i >= 0; i--) { if (transactions[i].order === heldContractCode) transactions.splice(i, 1); }
+      for (let i = profiles.length - 1; i >= 0; i--) { if (profiles[i].slot === full && profiles[i].state === 'Chờ thanh toán') profiles.splice(i, 1); }
+      heldContractCode = null;
+    }
+
+    function storePaymentMatched(p) {
+      const tx = transactions.find(t => t.order === p.code && t.status !== 'Đã thanh toán');
+      if (tx) { tx.status = 'Đã thanh toán'; tx.actual = tx.expected; }
+      if (p.kind === 'order') {
+        const o = orders.find(x => x.code === p.code);
+        if (o) {
+          o.status = 'Đã xác nhận';
+          meritLedger.unshift({ date: STORE_TODAY, donor: o.donor, soul: o.soul, cat: 'Cúng dường lễ', amount: p.amount });
+        }
+      } else if (p.kind === 'contract') {
+        const c = contracts.find(x => x.id === p.code);
+        if (c) {
+          c.state = 'Chờ an vị'; c.scheduled = false; c.nvVerified = false;
+          const sl = slots.find(x => x.code === c.slot);
+          if (sl) sl.state = 'Chờ an vị';
+          const pf = profiles.find(x => x.slot === c.slot && x.state === 'Chờ thanh toán');
+          if (pf) pf.state = 'Chờ kích hoạt';
+          meritLedger.unshift({ date: STORE_TODAY, donor: c.rep, soul: c.soul, cat: 'Phí lưu giữ', amount: p.amount });
+        }
+      } else if (p.kind === 'renew') {
+        const c = contracts.find(x => x.id === 'ALS-HD-2026-011');
+        if (c) {
+          c.state = 'Đang lưu giữ'; c.due = '15/01/2032';
+          const sl = slots.find(x => x.code === c.slot);
+          if (sl) sl.state = 'Đang lưu giữ';
+          transactions.unshift({ id: nextTxId(), order: c.id, method: 'VietQR', expected: p.amount, actual: p.amount, status: 'Đã thanh toán' });
+          meritLedger.unshift({ date: STORE_TODAY, donor: c.rep, soul: c.soul, cat: 'Phí lưu giữ', amount: p.amount });
+        }
+      }
+    }
+
+    function storeAddOrder(newOrder, ctx) {
+      const parts = ctx.sesText.split('·');
+      const dm = ctx.sesText.match(/\d{1,2}\/\d{1,2}/);
+      const donor = document.getElementById('moDonor').value.trim();
+      const prayer = document.getElementById('moPrayer').value.trim() || 'Cầu siêu độ hương linh vãng sinh Tịnh độ';
+      const soul = document.getElementById('moSoul').value.replace('Pháp danh ', '').trim();
+      const vegMeals = currentAttend === 'Dự trực tiếp' ? (Number(document.getElementById('moVegMeals').value) || 0) : 0;
+      orders.unshift({
+        code: newOrder.code, session: parts[0].trim(), date: dm ? dm[0] : '', soul, slot: 'BA-T1-P1-A02',
+        deathDate: `${document.getElementById('cardDeathSolar').textContent.trim()} (${document.getElementById('cardDeathLunar').textContent.trim()})`,
+        age: 84, donor, prayer, attend: currentAttend, guests: ctx.guests, vegMeals,
+        mode: ctx.isFree ? 'Tùy tâm' : (ctx.pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
+        amount: ctx.amt, status: newOrder.status, extra: true
+      });
+      if (!ctx.isFree) {
+        transactions.unshift({ id: nextTxId(), order: newOrder.code, method: 'VietQR', expected: ctx.amt, actual: 0, status: 'Chờ thanh toán' });
+      }
+    }
+    function storeOrderPatch(code, patch) {
+      const o = orders.find(x => x.code === code);
+      if (o) Object.assign(o, patch);
+    }
+    function storeOrderSession(mo) {
+      const dm = mo.title.match(/\((\d{1,2}\/\d{1,2})\)/);
+      storeOrderPatch(mo.code, { session: mo.title.replace(/\s*\(\d{1,2}\/\d{1,2}\)/, '').trim(), date: dm ? dm[1] : '' });
+    }
+
     let pendingSlotIdx = null;
     let heldSlotIdx = null;
     let pendingPayment = { code: 'ALS-DL-2026-109', amount: 1200000, kind: 'order', label: 'Cúng dường khóa lễ' };
@@ -706,6 +814,7 @@
     };
 
     function showToast(msg, type = 'info') {
+      if (window.ALSStore) ALSStore.persist();
       const wrap = document.getElementById('toastWrap');
       const colors = {
         success: 'bg-emerald-900 text-white border-emerald-700',
@@ -841,6 +950,7 @@
       }
       const contractCode = `ALS-HD-2026-${Math.floor(20 + Math.random() * 75)}`;
       s.state = 'Đang giữ chỗ';
+      storeRegisterSlot(s, contractCode, pkg, Number(feeStr), soul, rep, phone);
       heldSlotIdx = pendingSlotIdx;
       pendingPayment = { code: contractCode, amount: Number(feeStr), kind: 'contract', slotCode: s.code, label: `Phí lưu giữ ${pkg} · Ô ${s.code}` };
       updateVietQrDisplay();
@@ -860,6 +970,7 @@
       if (heldSlotIdx !== null && miniSlots[heldSlotIdx].state === 'Đang giữ chỗ') {
         const s = miniSlots[heldSlotIdx];
         s.state = 'Trống';
+        storeCancelHold(s);
         document.getElementById('miniHoldBanner').classList.add('hidden');
         renderMiniSlots();
         showToast(`Đã hủy giữ chỗ & trả ô ${s.code} về Trống.`, 'warning');
@@ -936,10 +1047,12 @@
           o.title = 'Tụng kinh chiều Chủ nhật (27/12)';
         }
         renderMiniOrders();
+        storeOrderSession(o);
         showToast(`Đã chuyển đơn ${o.code} sang khóa lễ "${o.title}".`, 'info');
       }));
       document.querySelectorAll('[data-mo-cancel]').forEach(b => b.addEventListener('click', () => {
         miniOrders[b.dataset.moCancel].status = 'Đã hủy';
+        storeOrderPatch(miniOrders[b.dataset.moCancel].code, { status: 'Đã hủy' });
         renderMiniOrders();
         showToast(`Đã hủy đơn ${miniOrders[b.dataset.moCancel].code} trước hạn chốt.`, 'warning');
       }));
@@ -1146,6 +1259,7 @@
         note: isFree ? 'Tùy tâm miễn trả trước' : `${pricing === 'suggest' ? 'Gợi ý' : 'Cố định'} ${fmtVndMini(amt)}`
       };
       miniOrders.unshift(newOrder);
+      storeAddOrder(newOrder, { sesText, pricing, amt, isFree, guests });
       renderMiniOrders();
       if (isFree) {
         showToast(`Đã xác nhận đơn ${newOrder.code} (Tùy tâm miễn trả trước) & nạp tên vào Sớ!`, 'success');
@@ -1186,6 +1300,7 @@
         cb.textContent = 'Đang lưu giữ';
         document.getElementById('miniContractDue').textContent = '15/01/2032';
       }
+      storePaymentMatched(pendingPayment);
       showToast(`[BẮT BUỘC] Tiền đã về: ${pendingPayment.code} (${fmtVndMini(pendingPayment.amount)}) đã xác nhận & gửi Phiếu công đức!`, 'success');
     });
 
@@ -1239,6 +1354,16 @@
       showToast(`Đã lưu cài đặt cảnh báo cá nhân (${document.getElementById('prefChannel').value}).`, 'success');
     });
 
+    if (window.ALSStore) {
+      ALSStore.onChange(() => {
+        syncMiniSlotsFromStore();
+        renderMiniSlots();
+        renderMiniOrders();
+        if (heldSlotIdx !== null && miniSlots[heldSlotIdx].state !== 'Đang giữ chỗ') {
+          document.getElementById('miniHoldBanner').classList.add('hidden');
+        }
+      });
+    }
     applyMiniRoleUi();
     renderLunar();
     renderMiniOrders();
