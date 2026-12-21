@@ -18,8 +18,8 @@
     { id: 'trikhach', phone: '0901000002', pass: '123456', name: 'ĐĐ. Thích Minh Tuệ', role: 'Thầy tri khách', group: 'internal', target: '01_web_admin.html', desc: 'Sơ đồ ô, an vị, lịch âm, đặt lễ & xuất Sớ' },
     { id: 'banhotu', phone: '0901000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Giám sát vận hành & duyệt đối soát' },
     { id: 'thuquy', phone: '0901000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
-    { id: 'nguoidaidien', phone: '0903456789', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'index.html#portal', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
-    { id: 'thanhvien', phone: '0903888999', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'index.html#portal', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
+    { id: 'nguoidaidien', phone: '0903456789', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
+    { id: 'thanhvien', phone: '0903888999', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
     { id: 'nhanvien', phone: '0901000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp' }
   ];
 
@@ -235,7 +235,7 @@
   function resolveTarget(role) {
     if (isInternalRole(role)) return '01_web_admin.html';
     if (role === 'Nhân viên hiện trường') return '03_nhan_vien_hien_truong.html';
-    return 'index.html#portal';
+    return 'portal_gia_dinh.html';
   }
 
   function authenticate(identifier, password) {
@@ -273,7 +273,9 @@
         return { ok: false, error: 'Số điện thoại này đã được đăng ký tài khoản.' };
       }
     }
-    // Tài khoản tự đăng ký trên web mặc định là Thành viên gia đình (chờ nhà chùa xác minh nếu xin quyền chủ hồ sơ)
+    var slotRef = String(payload.slotRef || '').trim();
+    var pendingVerify = payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) : Boolean(slotRef);
+    // Tài khoản tự đăng ký trên web mặc định là Thành viên gia đình (chỉ chờ xác minh khi có nhập mã ô/HĐ)
     var role = 'Thành viên gia đình';
     var target = resolveTarget(role);
     var newAcc = {
@@ -283,10 +285,10 @@
       name: String(payload.name || 'Thân nhân').trim(),
       role: role,
       group: 'family',
-      slotRef: String(payload.slotRef || '').trim(),
-      pendingVerify: true,
+      slotRef: slotRef,
+      pendingVerify: pendingVerify,
       target: target,
-      desc: 'Tài khoản thân nhân mới (chờ xác minh liên kết hồ sơ)'
+      desc: pendingVerify ? 'Tài khoản thân nhân mới (chờ xác minh liên kết hồ sơ)' : 'Tài khoản khách mới (chưa gắn ô lưu giữ)'
     };
     accs.unshift(newAcc);
     try { global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (e) { /* ignore */ }
@@ -296,7 +298,7 @@
       phone: newAcc.phone,
       target: target,
       slotRef: newAcc.slotRef,
-      pendingVerify: true,
+      pendingVerify: pendingVerify,
       loginAt: Date.now()
     };
     setSession(sess);
