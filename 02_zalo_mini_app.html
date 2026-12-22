@@ -628,6 +628,25 @@
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Giấy tờ định danh</label><input id="mrRepCccd" type="text" placeholder="VD: 000000001234" class="m-input tabular-nums" /></div>
             </div>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm">Khóa giữ chỗ &amp; Sinh mã VietQR</button>
+            
+            <div class="border-t border-[#EAE2D6] pt-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-wood-700">Giấy tờ đính kèm (tùy chọn)</p>
+                <span class="text-[10px] text-gold-700 font-medium">Không bắt buộc</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ảnh Giấy báo tử / Chứng tử</label>
+                <input id="mrDeathCertFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ảnh Giấy xác nhận hỏa táng</label>
+                <input id="mrCremationFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
+              </div>
+              <label class="flex items-start gap-1.5 text-[10px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-2.5 py-2 cursor-pointer">
+                <input id="mrBringOriginals" type="checkbox" checked class="accent-[#B0852B] mt-0.5 shrink-0" />
+                <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
+              </label>
+            </div>
           </form>
         </div>
       </div>
@@ -825,9 +844,20 @@
       const lunar = document.getElementById('mrDeathLunar').value.trim() || 'Chưa cập nhật';
       const cccd = document.getElementById('mrRepCccd').value.trim() || '000000000000';
       const hasPhoto = Boolean(document.getElementById('mrPhoto').files && document.getElementById('mrPhoto').files.length);
+      const hasDeathCert = Boolean(document.getElementById('mrDeathCertFile').files && document.getElementById('mrDeathCertFile').files.length);
+      const hasCremationCert = Boolean(document.getElementById('mrCremationFile').files && document.getElementById('mrCremationFile').files.length);
+      const bringOriginals = document.getElementById('mrBringOriginals').checked;
+      const docsNote = (hasDeathCert || hasCremationCert)
+        ? `Khách đã tải: ${[hasDeathCert ? 'Giấy chứng tử' : '', hasCremationCert ? 'Giấy hỏa táng' : ''].filter(Boolean).join(', ')}${bringOriginals ? ' (sẽ mang bản gốc)' : ''}`
+        : (bringOriginals ? 'Gia đình mang bản gốc đối chiếu khi làm lễ an vị' : 'Chưa đính kèm giấy tờ');
 
       Object.assign(sl, { state: 'Đang giữ chỗ', soul: soulFull, dharma: dharmaFull, rep });
-      contracts.unshift({ id: contractCode, slot: sl.code, soul: `${soulFull} (${dharmaFull})`, rep, pkg, fee, due: pkg === 'Dài hạn' ? '—' : '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false });
+      contracts.unshift({
+        id: contractCode, slot: sl.code, soul: `${soulFull} (${dharmaFull})`, rep, pkg, fee,
+        due: pkg === 'Dài hạn' ? '—' : '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false,
+        docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
+        docsNote
+      });
       profiles.unshift({ id: `HL-${Math.floor(10 + Math.random() * 89)}`, name: soulFull, dharma: dharmaFull, lunar, solar, age: 0, slot: sl.code, rep, phone, cccd, members: 0, state: 'Chờ thanh toán', hasPhoto });
       transactions.unshift({ id: nextTxId(), order: contractCode, method: 'VietQR', expected: fee, actual: 0, status: 'Chờ thanh toán' });
       heldSlotCode = sl.code; heldContractCode = contractCode;

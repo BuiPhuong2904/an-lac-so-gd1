@@ -8,7 +8,7 @@
   var KEY = 'ALS_DEMO_STATE_V1';
   var SESSION_KEY = 'ALS_SESSION_V1';
   var ACCOUNTS_KEY = 'ALS_ACCOUNTS_V1';
-  var VERSION = 2;
+  var VERSION = 4;
   var ACCOUNTS_VERSION = 2;
 
   var DEMO_ACCOUNTS = [
@@ -46,11 +46,11 @@
     ],
 
     contracts: [
-      { id: 'ALS-HD-2026-018', slot: 'BA-T1-P1-A04', soul: 'Phạm Văn Đức (Quảng Trí) & Phạm Thị Xuân (Diệu Xuân)', rep: 'Phạm Thị Hoa', pkg: 'Dài hạn', fee: 45000000, due: '—', state: 'Chờ an vị', scheduled: true, nvVerified: false },
-      { id: 'ALS-HD-2026-019', slot: 'BA-T1-P1-A05', soul: 'Vũ Thị Mùi (Tâm An)', rep: 'Vũ Minh Tuấn', pkg: '5 năm', fee: 12000000, due: '20/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false },
-      { id: 'ALS-HD-2026-011', slot: 'BA-T1-P1-A02', soul: 'Nguyễn Văn An (Minh Tâm)', rep: 'Nguyễn Thị Lan', pkg: '5 năm', fee: 12000000, due: '15/01/2027', state: 'Sắp hết hạn', scheduled: true, nvVerified: true },
-      { id: 'ALS-HD-2026-004', slot: 'BA-T2-P1-B01', soul: 'Đỗ Văn Long (Tịnh Hải)', rep: 'Đỗ Thị Nga', pkg: '3 năm', fee: 8000000, due: '01/11/2026', state: 'Quá hạn', scheduled: true, nvVerified: true },
-      { id: 'ALS-HD-2026-009', slot: 'TB-T1-P1-C01', soul: 'Bùi Văn Hòa (Thiện Tâm) & Bùi Thị Sen (Diệu Ngọc)', rep: 'Bùi Quốc Bảo', pkg: 'Dài hạn', fee: 45000000, due: '—', state: 'Đang lưu giữ', scheduled: true, nvVerified: true }
+      { id: 'ALS-HD-2026-018', slot: 'BA-T1-P1-A04', soul: 'Phạm Văn Đức (Quảng Trí) & Phạm Thị Xuân (Diệu Xuân)', rep: 'Phạm Thị Hoa', pkg: 'Dài hạn', fee: 45000000, due: '—', state: 'Chờ an vị', scheduled: true, nvVerified: false, docsVerified: { deathCert: true, cremationCert: false, repCccd: true }, docsNote: 'Gia đình hẹn mang bản gốc giấy hỏa táng khi an vị' },
+      { id: 'ALS-HD-2026-019', slot: 'BA-T1-P1-A05', soul: 'Vũ Thị Mùi (Tâm An)', rep: 'Vũ Minh Tuấn', pkg: '5 năm', fee: 12000000, due: '20/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false, docsVerified: { deathCert: false, cremationCert: false, repCccd: false }, docsNote: 'Mang bản gốc khi làm lễ an vị' },
+      { id: 'ALS-HD-2026-011', slot: 'BA-T1-P1-A02', soul: 'Nguyễn Văn An (Minh Tâm)', rep: 'Nguyễn Thị Lan', pkg: '5 năm', fee: 12000000, due: '15/01/2027', state: 'Sắp hết hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2026-004', slot: 'BA-T2-P1-B01', soul: 'Đỗ Văn Long (Tịnh Hải)', rep: 'Đỗ Thị Nga', pkg: '3 năm', fee: 8000000, due: '01/11/2026', state: 'Quá hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2026-009', slot: 'TB-T1-P1-C01', soul: 'Bùi Văn Hòa (Thiện Tâm) & Bùi Thị Sen (Diệu Ngọc)', rep: 'Bùi Quốc Bảo', pkg: 'Dài hạn', fee: 45000000, due: '—', state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' }
     ],
 
     profiles: [
@@ -155,6 +155,12 @@
       if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
       if (!s.data.alertSteps) s.data.alertSteps = clone(SEED.alertSteps);
+      if (Array.isArray(s.data.contracts)) {
+        s.data.contracts.forEach(function (c) {
+          if (!c.docsVerified) c.docsVerified = { deathCert: false, cremationCert: false, repCccd: false };
+          if (c.docsNote === undefined) c.docsNote = '';
+        });
+      }
     }
     return s;
   }
@@ -361,6 +367,68 @@
     return { ok: true, session: sess, account: newAcc };
   }
 
+  function registerSlotHold(payload) {
+    var s = ensure();
+    var d = s.data;
+    var sl = (d.slots || []).find(function (x) { return x.code === payload.slotCode; });
+    if (sl && sl.state !== 'Trống') {
+      return { ok: false, error: 'Ô ' + payload.slotCode + ' không còn trống.' };
+    }
+    var contractCode = payload.contractCode || ('ALS-HD-2026-' + Math.floor(20 + Math.random() * 75));
+    var txId = payload.txId || ('GD-' + Math.floor(910 + Math.random() * 85));
+    if (sl) {
+      sl.state = 'Đang giữ chỗ';
+      sl.soul = payload.soulFull;
+      sl.dharma = payload.dharmaFull;
+      sl.rep = payload.rep;
+      sl.souls = payload.souls || [{ name: payload.soulFull, dharma: payload.dharmaFull }];
+    }
+    d.contracts = d.contracts || [];
+    d.contracts.unshift({
+      id: contractCode,
+      slot: payload.slotCode,
+      soul: payload.soulFull + ' (' + payload.dharmaFull + ')',
+      rep: payload.rep,
+      pkg: payload.pkg,
+      fee: Number(payload.fee) || 12000000,
+      due: payload.due || '21/12/2031',
+      state: 'Đang giữ chỗ',
+      scheduled: false,
+      nvVerified: false,
+      docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
+      docsNote: payload.docsNote || ''
+    });
+    d.profiles = d.profiles || [];
+    d.profiles.unshift({
+      id: 'HL-' + Math.floor(10 + Math.random() * 89),
+      name: payload.soulFull,
+      dharma: payload.dharmaFull,
+      lunar: payload.lunar || 'Chưa cập nhật',
+      solar: payload.solar || 'Chưa cập nhật',
+      age: Number(payload.age) || 0,
+      slot: payload.slotCode,
+      rep: payload.rep,
+      phone: payload.phone,
+      cccd: payload.cccd || '000000000000',
+      members: 0,
+      state: 'Chờ thanh toán',
+      hasPhoto: Boolean(payload.hasPhoto)
+    });
+    d.transactions = d.transactions || [];
+    d.transactions.unshift({
+      id: txId,
+      order: contractCode,
+      method: 'VietQR',
+      expected: Number(payload.fee) || 12000000,
+      actual: 0,
+      status: 'Chờ thanh toán'
+    });
+    s.updatedAt = Date.now();
+    write(s);
+    reload();
+    return { ok: true, contractCode: contractCode, txId: txId };
+  }
+
   global.ALSStore = {
     KEY: KEY,
     SESSION_KEY: SESSION_KEY,
@@ -382,6 +450,7 @@
     isFamilyRole: isFamilyRole,
     resolveTarget: resolveTarget,
     authenticate: authenticate,
-    registerAccount: registerAccount
+    registerAccount: registerAccount,
+    registerSlotHold: registerSlotHold
   };
 })(window);

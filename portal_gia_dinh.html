@@ -220,7 +220,7 @@
               <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i><span>Đăng ký khóa lễ mới</span>
             </button>
             <button type="button" id="btnSideHoldRequest" class="w-full py-2.5 px-3.5 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-gold-700"></i><span>Gửi yêu cầu giữ ô</span>
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-gold-700"></i><span id="btnSideHoldLabel">Đăng ký giữ chỗ ô</span>
             </button>
           </div>
 
@@ -255,7 +255,7 @@
               <p class="text-xs text-wood-700 leading-relaxed">Gia đình vẫn có thể đăng ký khóa lễ cầu siêu ngay, gửi yêu cầu liên kết hồ sơ cũ hoặc giữ ô trống để Ban Tri khách hỗ trợ.</p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              <button type="button" data-open-hold-modal class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold transition-colors">Gửi yêu cầu giữ / liên kết ô</button>
+              <button type="button" data-open-hold-modal class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold transition-colors">Đăng ký giữ chỗ ô</button>
               <button type="button" data-open-order-modal class="px-4 py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold transition-colors">Đăng ký khóa lễ</button>
             </div>
           </div>
@@ -340,7 +340,7 @@
                   Gia hạn 5 năm giữ nguyên ô (12.000.000 ₫)
                 </button>
                 <button type="button" data-open-hold-modal class="py-2.5 px-4 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#EAE2D6] text-xs font-semibold transition-colors">
-                  Gửi yêu cầu giữ thêm ô
+                  Đăng ký giữ chỗ ô
                 </button>
               </div>
 
@@ -351,7 +351,7 @@
           </div>
 
           <div id="holdRequestsCard" class="hidden warm-card p-6 space-y-3">
-            <h3 class="text-sm font-extrabold text-wood-900">Yêu cầu giữ ô đã gửi Ban Tri khách</h3>
+            <h3 class="text-sm font-extrabold text-wood-900">Yêu cầu liên kết hồ sơ đã gửi Ban Tri khách</h3>
             <div id="holdRequestsList" class="space-y-2 text-xs"></div>
           </div>
         </section>
@@ -495,31 +495,80 @@
     </form>
   </div>
 
-  <!-- MODAL 2: GỬI YÊU CẦU GIỮ Ô (CHỜ BAN TRI KHÁCH XÁC NHẬN) -->
+  <!-- MODAL 2: FORM ĐĂNG KÝ GIỮ CHỖ Ô THỐNG NHẤT (GIỐNG WEB & MINI APP) -->
   <div id="holdRequestModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <form id="holdRequestForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden pane-fade">
-      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-wood-900">Gửi yêu cầu giữ ô lưu giữ</h3>
+    <form id="holdRequestForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="hrModalTitle" class="text-sm font-extrabold text-wood-900">Đăng ký lưu giữ tro cốt</h3>
+          <p id="hrContextHint" class="text-[11px] text-wood-700">Thông tin liên hệ được điền sẵn từ hồ sơ hiện tại</p>
+        </div>
         <button type="button" data-close-pmodal="holdRequestModal" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-xs">
-        <p class="p-3 rounded-xl bg-gold-50 border border-gold-400/50 text-wood-700 leading-relaxed">
-          Yêu cầu sẽ ở trạng thái <strong>Chờ Ban Tri khách xác nhận</strong> để giữ chỗ và lập biên nhận — không tự chiếm ô trên sơ đồ.
-        </p>
-        <div>
-          <label class="block font-semibold mb-1">Chọn ô trống mong muốn *</label>
-          <select id="hrSlot" class="field-input tabular-nums" required></select>
+      <div class="p-5 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Chọn ô trống mong muốn *</label>
+            <select id="hrSlot" class="field-input tabular-nums" required></select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Gói thời hạn lưu giữ *</label>
+            <select id="hrPkg" class="field-input font-medium">
+              <option value="5 năm|12000000|21/12/2031">5 năm (12.000.000 ₫)</option>
+              <option value="10 năm|20000000|21/12/2036">10 năm (20.000.000 ₫)</option>
+              <option value="Dài hạn|45000000|—">Dài hạn (45.000.000 ₫)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Thế danh hương linh *</label><input id="hrSoul" type="text" required placeholder="VD: Trần Văn Bình" class="field-input" /></div>
+          <div><label class="block font-semibold mb-1">Pháp danh</label><input id="hrDharma" type="text" placeholder="VD: Thiện Hải" class="field-input" /></div>
+        </div>
+        <div id="hrSecondSoulWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-gold-50/70 border border-gold-400/50">
+          <div><label class="block font-semibold text-gold-700 mb-1">Thế danh 2 (Ô đôi)</label><input id="hrSoul2" type="text" placeholder="VD: Lê Thị Hoa" class="field-input bg-white" /></div>
+          <div><label class="block font-semibold text-gold-700 mb-1">Pháp danh 2</label><input id="hrDharma2" type="text" placeholder="VD: Diệu Tâm" class="field-input bg-white" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Ngày mất (Dương)</label>
+            <input id="hrDeathSolar" type="date" class="field-input" />
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="hrLunarOnly" type="checkbox" class="accent-[#B0852B]" />Chỉ nhớ giỗ âm</label>
+          </div>
+          <div><label class="block font-semibold mb-1">Ngày giỗ (Âm)</label><input id="hrDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="field-input" /></div>
         </div>
         <div>
-          <label class="block font-semibold mb-1">Thời hạn dự kiến</label>
-          <select id="hrTerm" class="field-input">
-            <option value="5 năm · 12.000.000 ₫">5 năm · 12.000.000 ₫</option>
-            <option value="10 năm · 20.000.000 ₫">10 năm · 20.000.000 ₫</option>
-            <option value="Dài hạn · 45.000.000 ₫">Dài hạn · 45.000.000 ₫</option>
-          </select>
+          <label class="block font-semibold mb-1">Di ảnh hương linh (tùy chọn)</label>
+          <input id="hrPhoto" type="file" accept="image/*" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gold-50 file:text-gold-700 file:font-semibold" />
         </div>
-        <div><label class="block font-semibold mb-1">Ghi chú cho Ban Tri khách</label><input id="hrNote" type="text" placeholder="VD: Xin hẹn lịch tới chùa trao đổi trực tiếp" class="field-input" /></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Gửi yêu cầu giữ ô</button>
+        <div class="border-t border-[#EAE2D6] pt-2.5 space-y-2.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-wood-700">Người đại diện hồ sơ</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block font-semibold mb-1">Họ tên *</label><input id="hrRep" type="text" required class="field-input" /></div>
+            <div><label class="block font-semibold mb-1">Số điện thoại *</label><input id="hrPhone" type="tel" required class="field-input tabular-nums" /></div>
+          </div>
+          <div><label class="block font-semibold mb-1">Giấy tờ định danh</label><input id="hrCccd" type="text" placeholder="VD: 000000001234" class="field-input tabular-nums" /></div>
+        </div>
+        <div class="border-t border-[#EAE2D6] pt-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-wood-700">Giấy tờ đính kèm (tùy chọn)</p>
+            <span class="text-[11px] text-gold-700 font-medium">Không bắt buộc</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">Ảnh Giấy báo tử / Chứng tử</label>
+              <input id="hrDeathCertFile" type="file" accept="image/*" class="w-full text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Ảnh Giấy xác nhận hỏa táng</label>
+              <input id="hrCremationFile" type="file" accept="image/*" class="w-full text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
+            </div>
+          </div>
+          <label class="flex items-start gap-2 text-[11px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-3 py-2 cursor-pointer">
+            <input id="hrBringOriginals" type="checkbox" checked class="accent-[#B0852B] mt-0.5 shrink-0" />
+            <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm">Khóa giữ chỗ &amp; Sinh mã VietQR</button>
       </div>
     </form>
   </div>
@@ -647,18 +696,37 @@
       document.getElementById('quickOrderModal').classList.remove('hidden');
     }
 
+    function toggleHrSecondSoul() {
+      var code = document.getElementById('hrSlot').value;
+      var sl = portalSlots.find(function (s) { return s.code === code; });
+      document.getElementById('hrSecondSoulWrap').classList.toggle('hidden', !(sl && sl.type === 'Ô đôi'));
+    }
+
     function openHoldRequestModal() {
       var sess = ALSStore ? ALSStore.getSession() : null;
+      var linked = isLinkedDemoFamily(sess);
       var empties = portalSlots.filter(function (s) { return s.state === 'Trống'; });
       var sel = document.getElementById('hrSlot');
       sel.innerHTML = empties.length
         ? empties.map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + (s.tower === 'BA' ? 'Tháp Bảo Ân' : 'Tháp Từ Bi') + ' (' + s.type + ')</option>'; }).join('')
         : '<option value="">Liên hệ Ban Tri khách</option>';
-      if (sess && sess.slotRef && !isLinkedDemoFamily(sess)) {
-        document.getElementById('hrNote').value = 'Xin liên kết hồ sơ cũ mã ' + sess.slotRef;
-      }
+
+      document.getElementById('hrModalTitle').textContent = 'Đăng ký lưu giữ tro cốt';
+      document.getElementById('hrContextHint').textContent = linked
+        ? 'Đã tự điền sẵn thông tin từ hồ sơ hiện tại (BA-T1-P1-A02)'
+        : 'Thông tin liên hệ được điền sẵn từ tài khoản hiện tại';
+      document.getElementById('hrRep').value = (sess && sess.name) ? sess.name : '';
+      document.getElementById('hrPhone').value = (sess && sess.phone) ? sess.phone : '';
+      toggleHrSecondSoul();
       document.getElementById('holdRequestModal').classList.remove('hidden');
     }
+
+    document.getElementById('hrSlot').addEventListener('change', toggleHrSecondSoul);
+    document.getElementById('hrLunarOnly').addEventListener('change', function (e) {
+      var solar = document.getElementById('hrDeathSolar');
+      solar.disabled = e.target.checked;
+      if (e.target.checked) { solar.value = ''; document.getElementById('hrDeathLunar').focus(); }
+    });
 
     document.getElementById('btnOpenQuickOrderModal').addEventListener('click', openQuickOrderModal);
     document.getElementById('btnSideOrder').addEventListener('click', openQuickOrderModal);
@@ -709,21 +777,58 @@
 
     document.getElementById('holdRequestForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      var sess = ALSStore.getSession();
-      var slotCode = document.getElementById('hrSlot').value || 'Tư vấn trực tiếp';
-      var term = document.getElementById('hrTerm').value;
-      var note = document.getElementById('hrNote').value.trim();
-      var who = (sess && sess.name) ? (sess.name + (sess.phone ? ' (' + sess.phone + ')' : '')) : 'Thân nhân';
-      holdRequests.unshift({
-        code: 'YC-' + Math.floor(200 + Math.random() * 700),
-        slot: slotCode, term: term, by: who,
-        note: note || 'Chờ Ban Tri khách liên hệ xác nhận', status: 'Chờ Ban Tri khách xác nhận'
+      var slotCode = document.getElementById('hrSlot').value;
+      if (!slotCode) { notifyPortal('Hiện không còn ô trống để giữ chỗ.', 'warning'); return; }
+      var pkgParts = document.getElementById('hrPkg').value.split('|');
+      var pkg = pkgParts[0];
+      var fee = Number(pkgParts[1]) || 12000000;
+      var due = pkgParts[2] || '21/12/2031';
+      var soul1 = document.getElementById('hrSoul').value.trim();
+      var dharma1 = document.getElementById('hrDharma').value.trim() || 'Đang cập nhật';
+      var soul2 = document.getElementById('hrSoul2').value.trim();
+      var dharma2 = document.getElementById('hrDharma2').value.trim();
+      var soulFull = soul2 ? (soul1 + ' & ' + soul2) : soul1;
+      var dharmaFull = soul2 ? (dharma1 + ' & ' + (dharma2 || 'Đang cập nhật')) : dharma1;
+      var souls = soul2
+        ? [{ name: soul1, dharma: dharma1 }, { name: soul2, dharma: dharma2 || 'Đang cập nhật' }]
+        : [{ name: soul1, dharma: dharma1 }];
+      var lunarOnly = document.getElementById('hrLunarOnly').checked;
+      var solar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('hrDeathSolar').value || 'Chưa cập nhật');
+      var lunar = document.getElementById('hrDeathLunar').value.trim() || 'Chưa cập nhật';
+      var rep = document.getElementById('hrRep').value.trim();
+      var phone = document.getElementById('hrPhone').value.trim();
+      var cccd = document.getElementById('hrCccd').value.trim() || '000000000000';
+      var hasPhoto = Boolean(document.getElementById('hrPhoto').files && document.getElementById('hrPhoto').files.length);
+      var hasDeathCert = Boolean(document.getElementById('hrDeathCertFile').files && document.getElementById('hrDeathCertFile').files.length);
+      var hasCremationCert = Boolean(document.getElementById('hrCremationFile').files && document.getElementById('hrCremationFile').files.length);
+      var bringOriginals = document.getElementById('hrBringOriginals').checked;
+      var docsNote = (hasDeathCert || hasCremationCert)
+        ? ('Khách đã tải: ' + [hasDeathCert ? 'Giấy chứng tử' : '', hasCremationCert ? 'Giấy hỏa táng' : ''].filter(Boolean).join(', ') + (bringOriginals ? ' (sẽ mang bản gốc)' : ''))
+        : (bringOriginals ? 'Gia đình mang bản gốc đối chiếu khi làm lễ an vị' : 'Chưa đính kèm giấy tờ');
+
+      var res = ALSStore.registerSlotHold({
+        slotCode: slotCode,
+        pkg: pkg,
+        fee: fee,
+        due: due,
+        soulFull: soulFull,
+        dharmaFull: dharmaFull,
+        souls: souls,
+        lunar: lunar,
+        solar: solar,
+        rep: rep,
+        phone: phone,
+        cccd: cccd,
+        hasPhoto: hasPhoto,
+        docsNote: docsNote
       });
-      if (window.ALSStore) ALSStore.persist();
+      if (!res.ok) { notifyPortal(res.error, 'error'); return; }
+
       document.getElementById('holdRequestModal').classList.add('hidden');
       e.target.reset();
-      renderHoldRequests();
-      notifyPortal('Đã gửi yêu cầu giữ ô ' + slotCode + ' tới Ban Tri khách.', 'success');
+      document.getElementById('hrDeathSolar').disabled = false;
+      syncPortalState();
+      notifyPortal('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') & sinh giao dịch VietQR.', 'success');
     });
 
     function renderHoldRequests() {
