@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Admin Nhà chùa — An Lạc Số · Chùa An Lạc</title>
+  <title>Web Admin Nhà chùa - An Lạc Số · Chùa An Lạc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -518,7 +518,7 @@
                 <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">TRỰC TUYẾN</span>
                 <i data-lucide="video" class="w-7 h-7 opacity-80"></i><span class="text-white font-semibold">Camera Chánh điện</span>
               </div>
-              <p class="text-wood-700">Phát khóa lễ theo quyền riêng tư — chỉ gia đình có đơn mới xem được.</p>
+              <p class="text-wood-700">Phát khóa lễ theo quyền riêng tư - chỉ gia đình có đơn mới xem được.</p>
             </div>
             <div class="warm-card p-4 space-y-2">
               <div class="h-32 rounded-xl bg-wood-900 text-gold-400 flex flex-col items-center justify-center gap-1.5 relative">
@@ -626,9 +626,9 @@
           <div>
             <label class="block font-semibold text-wood-900 mb-1">Gói thời hạn *</label>
             <select id="ncPkg" class="field-input">
-              <option value="5 năm|12000000|21/12/2031">Gói 5 năm — 12.000.000 ₫</option>
-              <option value="10 năm|20000000|21/12/2036">Gói 10 năm — 20.000.000 ₫</option>
-              <option value="Dài hạn|45000000|—">Gói dài hạn — 45.000.000 ₫</option>
+              <option value="5 năm|12000000|21/12/2031">Gói 5 năm - 12.000.000 ₫</option>
+              <option value="10 năm|20000000|21/12/2036">Gói 10 năm - 20.000.000 ₫</option>
+              <option value="Dài hạn|45000000|-">Gói dài hạn - 45.000.000 ₫</option>
             </select>
           </div>
         </div>
@@ -771,9 +771,9 @@
         <div>
           <label class="block font-semibold mb-1">Cúng dường / Thanh toán</label>
           <select id="woPricing" class="field-input">
-            <option value="Tùy tâm|0">Cúng dường tùy tâm (0 ₫ — Xác nhận ngay)</option>
-            <option value="Gợi ý|500000">Mức gợi ý — 500.000 ₫ (Thu tại quầy)</option>
-            <option value="Cố định|1200000">Mâm lễ chay — 1.200.000 ₫ (Thu tại quầy)</option>
+            <option value="Tùy tâm|0">Cúng dường tùy tâm (0 ₫ - Xác nhận ngay)</option>
+            <option value="Gợi ý|500000">Mức gợi ý - 500.000 ₫ (Thu tại quầy)</option>
+            <option value="Cố định|1200000">Mâm lễ chay - 1.200.000 ₫ (Thu tại quầy)</option>
           </select>
         </div>
         <div><label class="block font-semibold mb-1">Lời cầu nguyện ghi Sớ</label><input id="woPrayer" type="text" value="Cầu siêu độ hương linh sớm vãng sinh Tịnh độ" class="field-input" /></div>
@@ -1145,9 +1145,9 @@
           var html = '<div class="space-y-2">' +
             '<div class="flex justify-between"><span class="text-wood-700">Khu vực:</span><strong>' + (s.tower === 'BA' ? 'Tháp Bảo Ân' : 'Tháp Từ Bi') + ' · ' + s.floor + '</strong></div>' +
             '<div class="flex justify-between"><span class="text-wood-700">Trạng thái:</span>' + statePill(s.state) + '</div>' +
-            '<div class="flex justify-between"><span class="text-wood-700">Hương linh:</span><strong class="text-right">' + (s.soul || '—') + '</strong></div>' +
-            '<div class="flex justify-between"><span class="text-wood-700">Pháp danh:</span><strong>' + (s.dharma || '—') + '</strong></div>' +
-            '<div class="flex justify-between"><span class="text-wood-700">Đại diện:</span><strong>' + (s.rep || '—') + '</strong></div>' +
+            '<div class="flex justify-between"><span class="text-wood-700">Hương linh:</span><strong class="text-right">' + (s.soul || '-') + '</strong></div>' +
+            '<div class="flex justify-between"><span class="text-wood-700">Pháp danh:</span><strong>' + (s.dharma || '-') + '</strong></div>' +
+            '<div class="flex justify-between"><span class="text-wood-700">Đại diện:</span><strong>' + (s.rep || '-') + '</strong></div>' +
           '</div>';
           if (s.state === 'Trống' && canEdit('contracts')) html += '<button type="button" id="btnSlotToContract" class="w-full mt-3 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Tạo hợp đồng giữ chỗ ô này</button>';
           else if (s.state === 'Chờ an vị') html += '<button type="button" id="btnSlotToAnVi" class="w-full mt-3 py-2.5 rounded-xl bg-wood-900 text-gold-400 font-bold">Đi tới màn Lưu giữ &amp; An vị →</button>';
@@ -1215,7 +1215,7 @@
           var pkg = String(r.term || '').split('·')[0].trim() || '5 năm';
           var hdId = 'ALS-HD-2026-' + Math.floor(20 + Math.random() * 79);
           var repName = String(r.by || 'Thân nhân').split('(')[0].trim();
-          if (sl) { sl.state = 'Đang giữ chỗ'; sl.soul = 'Chờ cập nhật hương linh'; sl.dharma = '—'; sl.rep = repName; }
+          if (sl) { sl.state = 'Đang giữ chỗ'; sl.soul = 'Chờ cập nhật hương linh'; sl.dharma = '-'; sl.rep = repName; }
           contracts.unshift({
             id: hdId, slot: r.slot, soul: 'Chờ cập nhật hương linh', rep: repName, pkg: pkg, fee: fee,
             due: '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false,
@@ -1377,7 +1377,7 @@
           btns.push('<button type="button" data-edit-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/50 font-semibold">Sửa</button>');
           if (p.state !== 'Đã bảo lưu') btns.push('<button type="button" data-archive-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Di dời</button>');
         }
-        var pdText = (p.dharma && p.dharma !== '—') ? (' · PD: ' + p.dharma) : '';
+        var pdText = (p.dharma && p.dharma !== '-') ? (' · PD: ' + p.dharma) : '';
         return '<tr class="hover:bg-wood-50/70">' +
           '<td class="px-4 py-3"><p class="font-bold text-wood-900">' + p.name + '</p><p class="text-[11px] text-gold-700 font-semibold">' + p.id + pdText + fmtAgeMeta(p.age) + '</p></td>' +
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + p.lunar + '</p><p class="text-[11px] text-wood-700">' + p.solar + '</p></td>' +
@@ -1403,7 +1403,7 @@
           document.getElementById('pfModalTitle').textContent = 'Chỉnh sửa hồ sơ ' + p.id;
           document.getElementById('pfEditId').value = p.id;
           document.getElementById('pfName').value = p.name;
-          document.getElementById('pfDharma').value = p.dharma === '—' ? '' : p.dharma;
+          document.getElementById('pfDharma').value = p.dharma === '-' ? '' : p.dharma;
           document.getElementById('pfLunar').value = p.lunar;
           document.getElementById('pfSolar').value = p.solar;
           document.getElementById('pfAge').value = p.age;
@@ -1469,7 +1469,7 @@
           '<td class="px-4 py-3"><p class="font-medium text-wood-900">' + o.attend + '</p><p class="text-[11px] text-wood-700">' + (o.guests ? (o.guests + ' người · ' + o.vegMeals + ' cơm chay') : 'Ủy thác từ xa') + '</p></td>' +
           '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm (0 ₫)') + '</p><p class="text-[11px] text-wood-700">' + o.mode + '</p></td>' +
           '<td class="px-4 py-3">' + statePill(o.status) + '</td>' +
-          '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + (btns.join('') || '<span class="text-wood-700/50">—</span>') + '</td>' +
+          '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + (btns.join('') || '<span class="text-wood-700/50">-</span>') + '</td>' +
         '</tr>';
       }).join('');
 
@@ -1540,7 +1540,7 @@
 
       var tbody = document.getElementById('txTableBody');
       tbody.innerHTML = transactions.map(function (t) {
-        var btn = '<span class="text-wood-700/50">—</span>';
+        var btn = '<span class="text-wood-700/50">-</span>';
         if (editable && t.status !== 'Đã thanh toán') {
           var lbl = t.status === 'Chưa khớp đơn' ? 'Gán đơn & Khớp' : (t.status === 'Thiếu tiền' ? 'Thu bổ sung' : (t.status === 'Chuyển thừa' ? 'Ghi thừa vào công đức' : 'Xác nhận đã thu'));
           btn = '<button type="button" data-tx-fix="' + t.id + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">' + lbl + '</button>';
@@ -1674,11 +1674,11 @@
       e.preventDefault();
       var code = document.getElementById('ncSlot').value;
       var soul1 = document.getElementById('ncSoul').value.trim();
-      var dharma1 = document.getElementById('ncDharma').value.trim() || '—';
+      var dharma1 = document.getElementById('ncDharma').value.trim() || '-';
       var soul2 = document.getElementById('ncSoul2').value.trim();
       var dharma2 = document.getElementById('ncDharma2').value.trim();
       var fullSoul = soul2 ? (soul1 + ' & ' + soul2) : soul1;
-      var fullDharma = soul2 ? (dharma1 + ' & ' + (dharma2 || '—')) : dharma1;
+      var fullDharma = soul2 ? (dharma1 + ' & ' + (dharma2 || '-')) : dharma1;
       var rep = document.getElementById('ncRep').value.trim();
       var phone = document.getElementById('ncPhone').value.trim();
       var cccd = document.getElementById('ncCccd').value.trim();
@@ -1698,7 +1698,7 @@
       var s = slots.find(function (x) { return x.code === code; });
       if (s) { s.state = 'Đang giữ chỗ'; s.soul = fullSoul; s.dharma = fullDharma; s.rep = rep; }
       contracts.unshift({
-        id: hdId, slot: code, soul: fullSoul + (fullDharma !== '—' ? (' (' + fullDharma + ')') : ''),
+        id: hdId, slot: code, soul: fullSoul + (fullDharma !== '-' ? (' (' + fullDharma + ')') : ''),
         rep: rep, pkg: pkgParts[0], fee: fee, due: pkgParts[2], state: 'Đang giữ chỗ',
         scheduled: false, nvVerified: false, docsVerified: docsVerified,
         docsNote: dvCount === 3 ? 'Đã đối chiếu đủ bản gốc tại quầy' : 'Cần đối chiếu đủ bản gốc khi an vị'
@@ -1743,7 +1743,7 @@
       var editId = document.getElementById('pfEditId').value;
       var payload = {
         name: document.getElementById('pfName').value.trim(),
-        dharma: document.getElementById('pfDharma').value.trim() || '—',
+        dharma: document.getElementById('pfDharma').value.trim() || '-',
         lunar: document.getElementById('pfLunar').value.trim(),
         solar: document.getElementById('pfSolar').value.trim() || 'Chỉ nhớ giỗ âm',
         age: Number(document.getElementById('pfAge').value) || 0,
@@ -1760,7 +1760,7 @@
       } else {
         var newId = 'HL-' + Math.floor(10 + Math.random() * 89);
         profiles.unshift(Object.assign({ id: newId, members: 1, state: 'Đang hoạt động', hasPhoto: false }, payload));
-        pushAudit('Thêm hồ sơ mới', newId, 'Nhập hồ sơ ' + payload.name + (payload.dharma !== '—' ? (' (' + payload.dharma + ')') : ''));
+        pushAudit('Thêm hồ sơ mới', newId, 'Nhập hồ sơ ' + payload.name + (payload.dharma !== '-' ? (' (' + payload.dharma + ')') : ''));
         notify('Đã thêm hồ sơ hương linh ' + newId + '.', 'success');
       }
       ALSStore.persist();
@@ -1770,7 +1770,7 @@
 
     document.getElementById('btnOpenWalkinOrder').addEventListener('click', function () {
       document.getElementById('woSession').innerHTML = sessionsList.map(function (s) {
-        return '<option value="' + s.name + '|' + s.shortDate + '|' + (s.full ? 'FULL' : 'OK') + '">' + s.name + ' (' + s.shortDate + ')' + (s.full ? ' — ĐÃ ĐỦ CHỖ' : '') + '</option>';
+        return '<option value="' + s.name + '|' + s.shortDate + '|' + (s.full ? 'FULL' : 'OK') + '">' + s.name + ' (' + s.shortDate + ')' + (s.full ? ' - ĐÃ ĐỦ CHỖ' : '') + '</option>';
       }).join('');
       document.getElementById('walkinOrderModal').classList.remove('hidden');
     });

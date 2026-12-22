@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hồ sơ gia đình — An Lạc Số · Chùa An Lạc</title>
+  <title>Hồ sơ gia đình - An Lạc Số · Chùa An Lạc</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -484,7 +484,7 @@
         <div>
           <label class="block font-semibold mb-1">Cúng dường</label>
           <select id="qoPricing" class="field-input">
-            <option value="free">Tùy tâm — Miễn trả trước (Xác nhận ngay)</option>
+            <option value="free">Tùy tâm - Miễn trả trước (Xác nhận ngay)</option>
             <option value="suggest">Mức gợi ý · 500.000 ₫</option>
             <option value="fixed">Ủy thác chuẩn bị lễ phẩm chay · 1.200.000 ₫</option>
           </select>
@@ -516,7 +516,7 @@
             <select id="hrPkg" class="field-input font-medium">
               <option value="5 năm|12000000|21/12/2031">5 năm (12.000.000 ₫)</option>
               <option value="10 năm|20000000|21/12/2036">10 năm (20.000.000 ₫)</option>
-              <option value="Dài hạn|45000000|—">Dài hạn (45.000.000 ₫)</option>
+              <option value="Dài hạn|45000000|-">Dài hạn (45.000.000 ₫)</option>
             </select>
           </div>
         </div>
@@ -917,7 +917,7 @@
         if (pf) {
           var ageTxt = fmtAgeLabel(pf.age);
           document.getElementById('profSoulName').textContent = pf.name;
-          document.getElementById('profDharma').textContent = (pf.dharma && pf.dharma !== '—') ? ('(Pháp danh ' + pf.dharma + ')') : '';
+          document.getElementById('profDharma').textContent = (pf.dharma && pf.dharma !== '-') ? ('(Pháp danh ' + pf.dharma + ')') : '';
           document.getElementById('profStateBadge').textContent = pf.state || 'Đang hoạt động';
           document.getElementById('profSlot').textContent = 'Tháp Bảo Ân · Tầng 1 · Ô ' + pf.slot;
           document.getElementById('profDates').textContent = pf.solar + ' · ' + pf.lunar + (ageTxt ? ' (' + ageTxt + ')' : '');
