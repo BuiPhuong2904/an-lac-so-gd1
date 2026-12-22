@@ -2,26 +2,32 @@
    ALSStore — kho dữ liệu demo dùng chung (localStorage) cho wireframes An Lạc Số GĐ 1
    Key: ALS_DEMO_STATE_V1
    API: attach(name, arr) · persist() · reload() · onChange(cb) · reset() · get(name)
-   - attach: nạp dữ liệu đã lưu (hoặc seed) vào mảng của trang (thay nội dung tại chỗ).
-   - persist: ghi các mảng đã attach vào localStorage (chỉ ghi khi có thay đổi).
-   - onChange: lắng nghe sự kiện `storage` (tab khác ghi) -> nạp lại mảng rồi gọi cb.
    ============================================================================= */
 (function (global) {
   'use strict';
   var KEY = 'ALS_DEMO_STATE_V1';
   var SESSION_KEY = 'ALS_SESSION_V1';
   var ACCOUNTS_KEY = 'ALS_ACCOUNTS_V1';
-  var VERSION = 1;
+  var VERSION = 2;
+  var ACCOUNTS_VERSION = 2;
 
   var DEMO_ACCOUNTS = [
-    { id: 'trutri', phone: '0901000001', pass: '123456', name: 'HT. Thích Tâm An', role: 'Trụ trì', group: 'internal', target: '01_web_admin.html', desc: 'Toàn quyền vận hành, audit & duyệt ngoại lệ' },
-    { id: 'trikhach', phone: '0901000002', pass: '123456', name: 'ĐĐ. Thích Minh Tuệ', role: 'Thầy tri khách', group: 'internal', target: '01_web_admin.html', desc: 'Sơ đồ ô, an vị, lịch âm, đặt lễ & xuất Sớ' },
-    { id: 'banhotu', phone: '0901000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Giám sát vận hành & duyệt đối soát' },
-    { id: 'thuquy', phone: '0901000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
-    { id: 'nguoidaidien', phone: '0903456789', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
-    { id: 'thanhvien', phone: '0903888999', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
-    { id: 'nhanvien', phone: '0901000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp' }
+    { id: 'trutri', phone: '0900000001', pass: '123456', name: 'HT. Thích Tâm An', role: 'Trụ trì', group: 'internal', target: '01_web_admin.html', desc: 'Toàn quyền vận hành, audit & duyệt ngoại lệ' },
+    { id: 'trikhach', phone: '0900000002', pass: '123456', name: 'ĐĐ. Thích Minh Tuệ', role: 'Thầy tri khách', group: 'internal', target: '01_web_admin.html', desc: 'Sơ đồ ô, an vị, lịch âm, đặt lễ & xuất Sớ' },
+    { id: 'banhotu', phone: '0900000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Giám sát vận hành & duyệt đối soát' },
+    { id: 'thuquy', phone: '0900000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
+    { id: 'nguoidaidien', phone: '0900000005', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
+    { id: 'thanhvien', phone: '0900000006', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
+    { id: 'nhanvien', phone: '0900000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp' }
   ];
+
+  function getTodayVi() {
+    var d = new Date();
+    var dd = String(d.getDate()).padStart(2, '0');
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    var yyyy = d.getFullYear();
+    return dd + '/' + mm + '/' + yyyy;
+  }
 
   var SEED = {
     slots: [
@@ -48,10 +54,10 @@
     ],
 
     profiles: [
-      { id: 'HL-01', name: 'Nguyễn Văn An', dharma: 'Minh Tâm', lunar: '20/05 ÂL', solar: '15/06/2025', age: 84, slot: 'BA-T1-P1-A02', rep: 'Nguyễn Thị Lan', phone: '0903 456 789', cccd: '079042008812', members: 2, state: 'Đang hoạt động', hasPhoto: true },
-      { id: 'HL-02', name: 'Phạm Văn Đức & Phạm Thị Xuân', dharma: 'Quảng Trí & Diệu Xuân', lunar: '11/11 ÂL', solar: '20/12/2026', age: 76, slot: 'BA-T1-P1-A04', rep: 'Phạm Thị Hoa', phone: '0918 221 334', cccd: '079055003219', members: 1, state: 'Chờ kích hoạt', hasPhoto: true },
-      { id: 'HL-03', name: 'Đỗ Văn Long', dharma: 'Tịnh Hải', lunar: '03/12 ÂL (lùi từ nhuận)', solar: 'Chỉ nhớ giỗ âm', age: 78, slot: 'BA-T2-P1-B01', rep: 'Đỗ Thị Nga', phone: '0987 654 321', cccd: '079048009102', members: 0, state: 'Đang hoạt động', hasPhoto: false },
-      { id: 'HL-04', name: 'Lê Văn Bình', dharma: 'Tịnh Tâm', lunar: '19/02 ÂL', solar: '12/03/2022', age: 62, slot: 'Đã di dời', rep: 'Lê Minh Tuấn', phone: '0932 118 445', cccd: '079060004411', members: 1, state: 'Đã bảo lưu', hasPhoto: false }
+      { id: 'HL-01', name: 'Nguyễn Văn An', dharma: 'Minh Tâm', lunar: '20/05 ÂL', solar: '15/06/2025', age: 84, slot: 'BA-T1-P1-A02', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 2, state: 'Đang hoạt động', hasPhoto: true },
+      { id: 'HL-02', name: 'Phạm Văn Đức & Phạm Thị Xuân', dharma: 'Quảng Trí & Diệu Xuân', lunar: '11/11 ÂL', solar: '20/12/2026', age: 76, slot: 'BA-T1-P1-A04', rep: 'Phạm Thị Hoa', phone: '0900 000 012', cccd: '000000003219', members: 1, state: 'Chờ kích hoạt', hasPhoto: true },
+      { id: 'HL-03', name: 'Đỗ Văn Long', dharma: 'Tịnh Hải', lunar: '03/12 ÂL (lùi từ nhuận)', solar: 'Chỉ nhớ giỗ âm', age: 78, slot: 'BA-T2-P1-B01', rep: 'Đỗ Thị Nga', phone: '0900 000 013', cccd: '000000009102', members: 0, state: 'Đang hoạt động', hasPhoto: false },
+      { id: 'HL-04', name: 'Lê Văn Bình', dharma: 'Tịnh Tâm', lunar: '19/02 ÂL', solar: '12/03/2022', age: 62, slot: 'Đã di dời', rep: 'Lê Minh Tuấn', phone: '0900 000 014', cccd: '000000004411', members: 1, state: 'Đã bảo lưu', hasPhoto: false }
     ],
 
     orders: [
@@ -87,7 +93,6 @@
       { type: 'Chăm sóc định kỳ', slot: 'TB-T1-P1-C01', time: '14:20 19/12/2026', staff: 'Tâm Hạnh', note: 'Lau tủ kính ô đôi sạch sẽ' }
     ],
 
-    /* tasks: dùng chung 2 shape (NV hiện trường: type/slot/deadline/note... ; Web Admin: ref/staff/due) */
     tasks: [
       { id: 'NV-01', type: 'Lễ an vị', title: 'Lễ an vị Quảng Trí & Diệu Xuân', dharmaName: 'Quảng Trí & Diệu Xuân', slot: 'BA-T1-P1-A04', orderCode: 'ALS-HD-2026-018', deadline: '10:30 hôm nay', note: 'Ô đôi · Đặt hoa sen trắng trước giờ an vị 15 phút', status: 'Mới giao', completedAt: null, ref: 'BA-T1-P1-A04', staff: 'Chú tiểu Minh Đức', due: '10:30 hôm nay' },
       { id: 'NV-02', type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ chay 49 ngày Diệu Hạnh', dharmaName: 'Diệu Hạnh', slot: 'BA-T2-P1-B02', orderCode: 'ALS-DL-2026-104', deadline: '09:00 hôm nay (Gấp)', note: '1 mâm chay cao, 1 bình hoa cúc, 5 trái cây', status: 'Quá hạn', completedAt: null, ref: 'ALS-DL-2026-104', staff: 'Cô Tâm Hạnh', due: '09:00 hôm nay' },
@@ -95,7 +100,6 @@
       { id: 'NV-04', type: 'Chăm sóc định kỳ', title: 'Vệ sinh định kỳ Minh Tâm', dharmaName: 'Minh Tâm', slot: 'BA-T1-P1-A02', orderCode: 'ALS-CS-2026-077', deadline: '19/12/2026 · 10/11 ÂL', note: 'Đã vệ sinh và gửi ảnh về Zalo thân nhân', status: 'Hoàn thành', completedAt: '10:15 19/12/2026 · 10/11 ÂL', ref: 'BA-T1-P1-A02', staff: 'Chú tiểu Minh Đức', due: '19/12/2026 · 10/11 ÂL' }
     ],
 
-    /* Danh sách đơn hiển thị trên Zalo Mini App (Màn 4) */
     miniOrders: [
       { code: 'ALS-DL-2026-112', title: 'Đơn nháp lễ cầu an', attend: 'Dự trực tiếp', status: 'Mới tạo', note: 'Chờ chọn gói lễ' },
       { code: 'ALS-DL-2026-109', title: 'Cầu siêu sáng Rằm', attend: 'Ủy thác từ xa', status: 'Chờ chuyển khoản', note: '1.200.000 ₫' },
@@ -104,7 +108,22 @@
       { code: 'ALS-DL-2026-105', title: 'Tụng kinh chiều', attend: 'Ủy thác từ xa', status: 'Đang làm lễ', note: 'Đang phát trực tiếp' },
       { code: 'ALS-DL-2026-091', title: 'Lễ cầu siêu Rằm tháng 10', attend: 'Ủy thác từ xa', status: 'Hoàn thành', note: 'Đã gửi ảnh & bản ghi' },
       { code: 'ALS-DL-2026-087', title: 'Đổi lịch thất thứ 6', attend: 'Dự trực tiếp', status: 'Đã hủy', note: 'Hủy trước hạn chốt' }
-    ]
+    ],
+
+    holdRequests: [],
+
+    sessions: [
+      { name: 'Cầu siêu sáng Rằm', date: '23/12/2026 · 08:00', shortDate: '23/12', cap: 20, full: false, desc: 'Chánh điện · Tự động tổng hợp đơn Đã xác nhận vào Sớ Cầu Siêu.' },
+      { name: 'Tụng kinh chiều Chủ nhật', date: '27/12/2026 · 14:00', shortDate: '27/12', cap: 20, full: false, desc: 'Chánh điện · Phù hợp cúng tuần thất, 49 ngày, 100 ngày.' },
+      { name: 'Đại lễ Cầu an', date: '25/12/2026 · 08:30', shortDate: '25/12', cap: 20, full: true, desc: 'Đã đủ 20/20 hồ sơ (Hệ thống tự khóa nhận thêm đơn mới).' }
+    ],
+
+    auditLogs: [
+      { time: '09:10 21/12/2026', actor: 'HT. Thích Tâm An (Trụ trì)', action: 'Xem CCCD (NĐ 13)', target: 'HL-01', detail: 'Đối chiếu hồ sơ gia hạn ô BA-T1-P1-A02' },
+      { time: '16:40 20/12/2026', actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', action: 'Lên lịch an vị', target: 'ALS-HD-2026-018', detail: 'Giao việc quét QR ô đôi BA-T1-P1-A04' }
+    ],
+
+    alertSteps: { 'ALS-HD-2026-011': 2, 'ALS-HD-2026-004': 4 }
   };
 
   var attached = {};
@@ -131,21 +150,32 @@
     if (!s) {
       s = { version: VERSION, updatedAt: Date.now(), data: clone(SEED) };
       write(s);
+    } else {
+      if (!s.data.holdRequests) s.data.holdRequests = [];
+      if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
+      if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
+      if (!s.data.alertSteps) s.data.alertSteps = clone(SEED.alertSteps);
     }
     return s;
   }
 
-  function fill(arr, src) {
-    arr.length = 0;
-    src.forEach(function (x) { arr.push(x); });
+  function fill(target, src) {
+    if (Array.isArray(target)) {
+      target.length = 0;
+      (src || []).forEach(function (x) { target.push(x); });
+    } else if (target && typeof target === 'object') {
+      Object.keys(target).forEach(function (k) { delete target[k]; });
+      Object.keys(src || {}).forEach(function (k) { target[k] = src[k]; });
+    }
   }
 
-  function attach(name, arr) {
+  function attach(name, ref) {
     var s = ensure();
-    var src = s.data[name] ? s.data[name] : clone(SEED[name] || []);
-    fill(arr, clone(src));
-    attached[name] = arr;
-    return arr;
+    var fallback = Array.isArray(ref) ? [] : {};
+    var src = s.data[name] !== undefined ? s.data[name] : clone(SEED[name] || fallback);
+    fill(ref, clone(src));
+    attached[name] = ref;
+    return ref;
   }
 
   function persist() {
@@ -168,7 +198,8 @@
   function reload() {
     var s = ensure();
     Object.keys(attached).forEach(function (name) {
-      var src = s.data[name] ? s.data[name] : clone(SEED[name] || []);
+      var fallback = Array.isArray(attached[name]) ? [] : {};
+      var src = s.data[name] !== undefined ? s.data[name] : clone(SEED[name] || fallback);
       fill(attached[name], clone(src));
     });
   }
@@ -182,10 +213,16 @@
     });
   }
 
+  function writeAccountsBox(items) {
+    try {
+      global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify({ v: ACCOUNTS_VERSION, items: items }));
+    } catch (e) { /* ignore */ }
+  }
+
   function reset() {
     write({ version: VERSION, updatedAt: Date.now(), data: clone(SEED) });
+    writeAccountsBox(clone(DEMO_ACCOUNTS));
     try {
-      global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(clone(DEMO_ACCOUNTS)));
       global.localStorage.removeItem(SESSION_KEY);
     } catch (e) { /* ignore */ }
     reload();
@@ -200,10 +237,14 @@
     try {
       var raw = global.localStorage.getItem(ACCOUNTS_KEY);
       if (raw) {
-        var list = JSON.parse(raw);
-        if (Array.isArray(list) && list.length) return list;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.v === ACCOUNTS_VERSION && Array.isArray(parsed.items) && parsed.items.length) {
+          return clone(parsed.items);
+        }
       }
-      global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(clone(DEMO_ACCOUNTS)));
+      var fresh = clone(DEMO_ACCOUNTS);
+      writeAccountsBox(fresh);
+      return clone(fresh);
     } catch (e) { /* ignore */ }
     return clone(DEMO_ACCOUNTS);
   }
@@ -275,8 +316,7 @@
     }
     var slotRef = String(payload.slotRef || '').trim();
     var pendingVerify = payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) : Boolean(slotRef);
-    // Tài khoản tự đăng ký trên web mặc định là Thành viên gia đình (chỉ chờ xác minh khi có nhập mã ô/HĐ)
-    var role = 'Thành viên gia đình';
+    var role = 'Người đại diện';
     var target = resolveTarget(role);
     var newAcc = {
       id: 'user_' + Date.now(),
@@ -288,10 +328,26 @@
       slotRef: slotRef,
       pendingVerify: pendingVerify,
       target: target,
-      desc: pendingVerify ? 'Tài khoản thân nhân mới (chờ xác minh liên kết hồ sơ)' : 'Tài khoản khách mới (chưa gắn ô lưu giữ)'
+      desc: pendingVerify ? 'Người đại diện mới (chờ xác minh liên kết hồ sơ)' : 'Người đại diện mới (chưa gắn ô lưu giữ)'
     };
     accs.unshift(newAcc);
-    try { global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (e) { /* ignore */ }
+    writeAccountsBox(accs);
+
+    if (pendingVerify && slotRef) {
+      var s = ensure();
+      s.data.holdRequests = s.data.holdRequests || [];
+      s.data.holdRequests.unshift({
+        code: 'LK-' + Math.floor(200 + Math.random() * 700),
+        slot: slotRef,
+        term: 'Liên kết hồ sơ hiện có',
+        by: newAcc.name + ' (' + newAcc.phone + ')',
+        note: 'Yêu cầu xác minh quyền Người đại diện khi đăng ký tài khoản',
+        status: 'Chờ Ban Tri khách xác nhận'
+      });
+      write(s);
+      reload();
+    }
+
     var sess = {
       name: newAcc.name,
       role: newAcc.role,
@@ -311,6 +367,7 @@
     ACCOUNTS_KEY: ACCOUNTS_KEY,
     seed: SEED,
     demoAccounts: DEMO_ACCOUNTS,
+    getTodayVi: getTodayVi,
     attach: attach,
     persist: persist,
     reload: reload,

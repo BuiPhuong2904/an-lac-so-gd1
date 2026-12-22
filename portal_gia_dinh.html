@@ -39,34 +39,48 @@
     }
     .nav-link {
       position: relative;
-      padding: 0.75rem 0.25rem;
       font-size: 0.8125rem;
       font-weight: 500;
-      color: rgba(250, 247, 242, 0.78);
+      color: rgba(250, 247, 242, 0.8);
       transition: color 0.15s ease;
       white-space: nowrap;
     }
-    .nav-link:hover { color: #FFFFFF; }
-    .acc-nav-btn {
-      width: 100%;
-      display: flex;
+    .nav-link:hover, .nav-link.active { color: #D9B462; font-weight: 600; }
+    .portal-tab-btn {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
-      padding: 0.7rem 0.9rem;
+      gap: 0.5rem;
+      padding: 0.55rem 0.9rem;
       border-radius: 0.75rem;
       font-size: 0.8125rem;
-      font-weight: 500;
+      font-weight: 600;
       color: #54423B;
       transition: all 0.15s ease;
-      text-align: left;
+      white-space: nowrap;
     }
-    .acc-nav-btn:hover { background: #FAF7F2; color: #2B211D; }
-    .acc-nav-btn.active {
+    .portal-tab-btn:hover { background: #FAF7F2; color: #2B211D; }
+    .portal-tab-btn.active {
       background: #FDF9F0;
       color: #9A7220;
       font-weight: 700;
-      box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.5);
+    }
+    .field-input {
+      width: 100%;
+      height: 2.55rem;
+      padding: 0 0.8rem;
+      border-radius: 0.7rem;
+      border: 1px solid #E2D9CC;
+      background: #FAF7F2;
+      color: #231C19;
+      font-size: 0.8125rem;
+      transition: all 0.15s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: #C89B3C;
+      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
     }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -79,16 +93,18 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== THANH DEMO MỎNG TRÊN CÙNG (CÓ THỂ ẨN) ==================== -->
+  <!-- Thanh Demo mỏng trên cùng -->
   <div id="demoBar" class="bg-wood-950 text-wood-100 border-b border-wood-800 text-[11px]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 font-bold tracking-wide uppercase text-[10px]">Bản trải nghiệm</span>
         <span class="text-wood-100/40 hidden sm:inline">|</span>
-        <a href="index.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Cổng khách</a>
+        <a href="index.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Trang chủ</a>
+        <a href="portal_gia_dinh.html" class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">Hồ sơ Web</a>
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">NV Hiện trường</a>
+        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Tưởng niệm &amp; VPPOS</a>
       </div>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
         <span class="text-wood-100/60 hidden md:inline">Đổi quyền nhanh:</span>
@@ -103,29 +119,38 @@
     </div>
   </div>
 
-  <!-- ==================== HEADER 2 TẦNG ĐỒNG NHẤT VỚI TRANG CHỦ ==================== -->
-  <header class="bg-wood-900 text-white sticky top-0 z-40 shadow-md shadow-wood-950/15">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 border-b border-wood-800/80">
-      <a href="index.html" class="flex items-center gap-3 shrink-0 group">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shadow-sm">
+  <!-- Header 1 tầng đồng nhất với trang chủ -->
+  <header class="bg-wood-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-wood-800 shadow-md shadow-wood-950/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shadow-sm">
           <i data-lucide="flower-2" class="w-5 h-5"></i>
         </div>
-        <div>
-          <span class="block text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors leading-tight">CHÙA AN LẠC</span>
-          <span class="block text-[11px] font-medium text-wood-100/70">An Lạc Số · Hộ niệm &amp; Tưởng niệm</span>
+        <div class="leading-tight">
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors">CHÙA AN LẠC</span>
+          <span class="block text-[10px] font-medium text-wood-100/70">An Lạc Số · Tưởng niệm &amp; Cầu siêu</span>
         </div>
       </a>
 
-      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        <div class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-gold-500/40 text-xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="headerUserName" class="font-semibold text-gold-100 max-w-[160px] truncate">Chị Nguyễn Thị Lan</span>
-        </div>
+      <nav class="hidden lg:flex items-center gap-6" aria-label="Điều hướng chính">
+        <a href="index.html#trang-chu" class="nav-link">Trang chủ</a>
+        <a href="index.html#loi-ich" class="nav-link">Hỗ trợ Phật tử</a>
+        <a href="index.html#so-do" class="nav-link">Sơ đồ &amp; Tịnh tài</a>
+        <a href="index.html#dat-le" class="nav-link">Đăng ký khóa lễ</a>
+        <a href="portal_gia_dinh.html" class="nav-link active">Hồ sơ của tôi</a>
+        <a href="index.html#lien-he" class="nav-link">Liên hệ</a>
+      </nav>
 
-        <a href="index.html#dat-le" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
-          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
-          <span>Đặt lễ mới</span>
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <a href="#ptab-profile" data-ptab-jump="profile" class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-gold-500/40 text-xs transition-colors">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="headerUserName" class="font-semibold text-gold-100 max-w-[150px] truncate">Chị Nguyễn Thị Lan</span>
         </a>
+
+        <button type="button" id="btnOpenQuickOrderModal" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+          <span>Đăng ký lễ</span>
+        </button>
 
         <button type="button" id="btnPortalLogout" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-rose-900/60 border border-white/15 text-xs font-medium text-wood-100 inline-flex items-center gap-1.5 transition-colors">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -133,37 +158,42 @@
         </button>
       </div>
     </div>
-
-    <!-- Menu quay lại các mục công khai trên Trang chủ -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <nav class="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar" aria-label="Điều hướng chính">
-        <a href="index.html#trang-chu" class="nav-link">Trang chủ</a>
-        <a href="index.html#so-do" class="nav-link">Lưu giữ &amp; Sơ đồ tháp</a>
-        <a href="index.html#dat-le" class="nav-link">Đặt lễ cầu siêu</a>
-        <a href="index.html#tra-cuu" class="nav-link">Tra cứu an vị</a>
-        <a href="index.html#lien-he" class="nav-link">Liên hệ</a>
-        <span class="ml-auto text-[11px] font-semibold text-gold-400 py-2.5 hidden sm:inline">Hồ sơ gia đình của tôi</span>
-      </nav>
-    </div>
   </header>
 
-  <!-- ==================== THÂN TRANG: LAYOUT "TÀI KHOẢN CỦA TÔI" CĂN GIỮA ==================== -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
 
-    <!-- Thông báo chờ xác minh (nếu tài khoản mới đăng ký gắn mã ô) -->
+    <!-- Thanh tab ngang 4 mục hồ sơ -->
+    <div class="warm-card p-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Menu tài khoản gia đình">
+        <button type="button" data-ptab="profile" class="portal-tab-btn active">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i><span>Hồ sơ &amp; Lưu giữ</span>
+        </button>
+        <button type="button" data-ptab="merit" class="portal-tab-btn">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i><span>Phiếu lễ &amp; Công đức</span>
+          <span id="navPendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-gold-500 text-wood-950 text-[10px] font-bold tabular-nums">1</span>
+        </button>
+        <button type="button" data-ptab="care" class="portal-tab-btn">
+          <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i><span>Lịch âm &amp; Ảnh tại ô</span>
+        </button>
+        <button type="button" data-ptab="members" class="portal-tab-btn">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Thành viên gia đình</span>
+        </button>
+      </div>
+      <span class="text-[11px] font-semibold text-wood-700 px-2 hidden sm:inline">Hồ sơ gia đình của tôi</span>
+    </div>
+
+    <!-- Thông báo chờ xác minh -->
     <div id="portalPendingNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5">
       <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
       <div>
-        <strong>Tài khoản đang chờ Nhà chùa xác minh liên kết:</strong> Bạn có thể xem lịch lễ và đặt lễ cầu siêu trực tuyến ngay. Các thao tác gia hạn hợp đồng sẽ mở sau khi Nhà chùa hoặc Người đại diện duyệt liên kết (<span id="portalPendingSlotRef" class="font-semibold"></span>).
+        <strong>Đang chờ Ban Tri khách xác minh liên kết:</strong> Gia đình vẫn có thể đăng ký khóa lễ ngay. Thông tin ô lưu giữ sẽ hiện đầy đủ sau khi hoàn tất đối chiếu (<span id="portalPendingSlotRef" class="font-semibold"></span>).
       </div>
     </div>
 
-    <!-- Bố cục 2 cột B2C: Trái (Thẻ tài khoản + Menu trắng) · Phải (Nội dung chi tiết) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- CỘT TRÁI (3/12): THẺ THÔNG TIN & MENU GỌN -->
-      <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
-        <!-- Thẻ tài khoản -->
+      <!-- CỘT TRÁI -->
+      <aside class="lg:col-span-4 space-y-4">
         <div class="warm-card p-5 space-y-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-full bg-gold-100 border border-gold-400/60 text-gold-700 flex items-center justify-center font-extrabold text-sm shrink-0" id="avatarInitials">NL</div>
@@ -176,33 +206,25 @@
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-xs space-y-1">
+          <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] text-xs space-y-1">
             <div class="flex items-center justify-between gap-1">
               <span class="text-[10px] font-bold uppercase tracking-wider text-gold-700">Hồ sơ liên kết</span>
               <span id="sideContractState" class="text-[10px] font-bold text-amber-800">Sắp hết hạn</span>
             </div>
-            <p class="font-bold text-wood-900">Hương linh Minh Tâm</p>
-            <p class="text-[11px] text-wood-700 tabular-nums">Tháp Bảo Ân · Ô BA-T1-P1-A02</p>
+            <p id="sideSoulName" class="font-bold text-wood-900">Hương linh Minh Tâm</p>
+            <p id="sideSlotMeta" class="text-[11px] text-wood-700 tabular-nums">Tháp Bảo Ân · Ô BA-T1-P1-A02</p>
           </div>
 
-          <!-- Menu 4 mục -->
-          <nav class="space-y-1 pt-1" aria-label="Menu tài khoản gia đình">
-            <button type="button" data-ptab="profile" class="acc-nav-btn active">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i><span>Hồ sơ &amp; Hợp đồng</span></span>
+          <div class="space-y-2 pt-1">
+            <button type="button" id="btnSideOrder" class="w-full py-2.5 px-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i><span>Đăng ký khóa lễ mới</span>
             </button>
-            <button type="button" data-ptab="merit" class="acc-nav-btn">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="wallet" class="w-4 h-4 shrink-0"></i><span>Đơn lễ &amp; Công đức</span></span>
-              <span id="navPendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-gold-500 text-wood-950 text-[10px] font-bold tabular-nums">1</span>
+            <button type="button" id="btnSideHoldRequest" class="w-full py-2.5 px-3.5 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5 text-gold-700"></i><span>Gửi yêu cầu giữ ô</span>
             </button>
-            <button type="button" data-ptab="care" class="acc-nav-btn">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i><span>Lịch âm &amp; Ảnh tại ô</span></span>
-            </button>
-            <button type="button" data-ptab="members" class="acc-nav-btn">
-              <span class="inline-flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Thành viên gia đình</span></span>
-            </button>
-          </nav>
+          </div>
 
-          <div class="pt-3 border-t border-[#EAE2D6] space-y-1.5 text-xs">
+          <div class="pt-2 border-t border-[#EAE2D6] space-y-1.5 text-xs">
             <a href="02_zalo_mini_app.html" class="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-wood-50 text-wood-700 hover:text-wood-900 font-medium transition-colors">
               <span class="inline-flex items-center gap-2"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-gold-700"></i>Mở trên Zalo Mini App</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
@@ -211,130 +233,149 @@
               <span class="inline-flex items-center gap-2"><i data-lucide="flame" class="w-3.5 h-3.5 text-gold-700"></i>Trang tưởng niệm</span>
               <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
             </a>
+            <a href="index.html#so-do" class="flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-wood-50 text-wood-700 hover:text-wood-900 font-medium transition-colors">
+              <span class="inline-flex items-center gap-2"><i data-lucide="grid-3x3" class="w-3.5 h-3.5 text-gold-700"></i>Sơ đồ ô còn trống</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
+            </a>
           </div>
         </div>
       </aside>
 
-      <!-- CỘT PHẢI (9/12): NỘI DUNG TỪNG MỤC -->
-      <div class="lg:col-span-8 xl:col-span-9 space-y-6">
+      <!-- CỘT PHẢI -->
+      <div class="lg:col-span-8 space-y-6">
 
-        <!-- ==================== TAB 1: HỒ SƠ & HỢP ĐỒNG ==================== -->
+        <!-- TAB 1: HỒ SƠ & LƯU GIỮ -->
         <section id="ptab-profile" class="portal-pane pane-fade space-y-5">
-          <!-- Hồ sơ hương linh + Thẻ QR -->
-          <div class="warm-card p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAE2D6]">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700">Hồ sơ hương linh</span>
-                <h1 class="text-xl font-extrabold text-wood-900 mt-0.5">Nguyễn Văn An <span class="text-gold-700 font-bold">(Pháp danh Minh Tâm)</span></h1>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Đang hoạt động</span>
+          <div id="unlinkedProfileEmpty" class="hidden warm-card p-8 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gold-50 border border-gold-400/50 text-gold-700 flex items-center justify-center">
+              <i data-lucide="heart-handshake" class="w-6 h-6"></i>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-              <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
-                  <span class="text-wood-700">Vị trí an vị</span>
-                  <p class="font-bold text-wood-900">Tháp Bảo Ân · Tầng 1 · Ô BA-T1-P1-A02</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
-                  <span class="text-wood-700">Ngày mất / Giỗ âm</span>
-                  <p class="font-bold text-wood-900">15/06/2025 · 20/05 ÂL (84 tuổi)</p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
-                  <span class="text-wood-700">Người đại diện</span>
-                  <p class="font-bold text-wood-900">Chị Nguyễn Thị Lan · <span class="tabular-nums text-wood-700">0903 456 789</span></p>
-                </div>
-                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
-                  <span class="text-wood-700">CCCD (Nghị định 13)</span>
-                  <p class="font-bold text-wood-900 tabular-nums">••••••••8812 <span class="text-[10px] font-semibold text-emerald-800">(Đã mã hóa)</span></p>
-                </div>
-              </div>
-
-              <!-- Thẻ QR định danh -->
-              <div class="md:col-span-5 p-4 rounded-xl bg-gold-50/70 border border-gold-400/50 flex items-center gap-3.5">
-                <div class="w-16 h-16 rounded-xl bg-white border border-gold-400/60 flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 60 60" class="w-12 h-12 text-wood-900" fill="currentColor">
-                    <rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
-                    <rect x="9" y="9" width="6" height="6"/>
-                    <rect x="39" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
-                    <rect x="45" y="9" width="6" height="6"/>
-                    <rect x="3" y="39" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
-                    <rect x="9" y="45" width="6" height="6"/>
-                    <rect x="27" y="27" width="8" height="8"/><rect x="40" y="39" width="6" height="6"/>
-                    <rect x="49" y="48" width="7" height="7"/><rect x="27" y="45" width="6" height="10"/>
-                  </svg>
-                </div>
-                <div class="text-xs space-y-0.5">
-                  <p class="font-bold text-wood-900">Thẻ An Vị QR</p>
-                  <p class="text-[11px] text-wood-700 leading-relaxed">Quét trực tiếp tại Tháp Bảo Ân để mở nhanh hồ sơ hương linh.</p>
-                </div>
-              </div>
+            <div class="max-w-md mx-auto space-y-1.5">
+              <h2 id="unlinkedTitle" class="text-base font-extrabold text-wood-900">Tài khoản chưa liên kết ô lưu giữ</h2>
+              <p class="text-xs text-wood-700 leading-relaxed">Gia đình vẫn có thể đăng ký khóa lễ cầu siêu ngay, gửi yêu cầu liên kết hồ sơ cũ hoặc giữ ô trống để Ban Tri khách hỗ trợ.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button type="button" data-open-hold-modal class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold transition-colors">Gửi yêu cầu giữ / liên kết ô</button>
+              <button type="button" data-open-order-modal class="px-4 py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold transition-colors">Đăng ký khóa lễ</button>
             </div>
           </div>
 
-          <!-- Hợp đồng lưu giữ & Gia hạn -->
-          <div class="warm-card p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-wood-700">Hợp đồng lưu giữ tro cốt</span>
-                <h2 class="text-base font-extrabold text-wood-900 mt-0.5">Mã hợp đồng: <span id="portalContractCode" class="tabular-nums text-gold-700">ALS-HD-2026-011</span></h2>
+          <div id="linkedProfileContent" class="space-y-5">
+            <div class="warm-card p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAE2D6]">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gold-700">Hồ sơ hương linh</span>
+                  <h1 class="text-xl font-extrabold text-wood-900 mt-0.5"><span id="profSoulName">Nguyễn Văn An</span> <span id="profDharma" class="text-gold-700 font-bold">(Pháp danh Minh Tâm)</span></h1>
+                </div>
+                <span id="profStateBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">Đang hoạt động</span>
               </div>
-              <span id="portalContractState" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Sắp hết hạn</span>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
+                    <span class="text-wood-700">Vị trí an vị</span>
+                    <p id="profSlot" class="font-bold text-wood-900">Tháp Bảo Ân · Tầng 1 · Ô BA-T1-P1-A02</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
+                    <span class="text-wood-700">Ngày mất / Giỗ âm</span>
+                    <p id="profDates" class="font-bold text-wood-900">15/06/2025 · 20/05 ÂL (Hưởng thọ 84 tuổi)</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
+                    <span class="text-wood-700">Người đại diện</span>
+                    <p id="profRep" class="font-bold text-wood-900">Nguyễn Thị Lan · <span class="tabular-nums text-wood-700">0900 000 005</span></p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
+                    <span class="text-wood-700">Giấy tờ định danh</span>
+                    <p class="font-bold text-wood-900 tabular-nums"><span id="profCccd">••••••••8812</span></p>
+                  </div>
+                </div>
+
+                <div class="md:col-span-5 p-4 rounded-xl bg-gold-50/70 border border-gold-400/50 flex items-center gap-3.5">
+                  <div class="w-16 h-16 rounded-xl bg-white border border-gold-400/60 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 60 60" class="w-12 h-12 text-wood-900" fill="currentColor">
+                      <rect x="3" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
+                      <rect x="9" y="9" width="6" height="6"/>
+                      <rect x="39" y="3" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
+                      <rect x="45" y="9" width="6" height="6"/>
+                      <rect x="3" y="39" width="18" height="18" fill="none" stroke="currentColor" stroke-width="4"/>
+                      <rect x="9" y="45" width="6" height="6"/>
+                      <rect x="27" y="27" width="8" height="8"/><rect x="40" y="39" width="6" height="6"/>
+                      <rect x="49" y="48" width="7" height="7"/><rect x="27" y="45" width="6" height="10"/>
+                    </svg>
+                  </div>
+                  <div class="text-xs space-y-0.5">
+                    <p class="font-bold text-wood-900">Thẻ An Vị QR</p>
+                    <p class="text-[11px] text-wood-700 leading-relaxed">Quét trực tiếp tại Tháp Bảo Ân để mở nhanh hồ sơ hương linh.</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
-                <span class="text-wood-700 block">Loại ô &amp; Gói</span>
-                <strong class="text-wood-900 mt-0.5 block">Ô đơn · Gói 5 năm</strong>
+            <div class="warm-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-wood-700">Biên nhận lưu giữ</span>
+                  <h2 class="text-base font-extrabold text-wood-900 mt-0.5">Mã hồ sơ: <span id="portalContractCode" class="tabular-nums text-gold-700">ALS-HD-2026-011</span></h2>
+                </div>
+                <span id="portalContractState" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Sắp hết hạn</span>
               </div>
-              <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
-                <span class="text-wood-700 block">Ngày hết hạn</span>
-                <strong id="portalContractDue" class="text-wood-900 tabular-nums mt-0.5 block">15/01/2027</strong>
-              </div>
-              <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
-                <span class="text-wood-700 block">Phí gia hạn 5 năm</span>
-                <strong class="text-gold-700 tabular-nums mt-0.5 block">12.000.000 ₫</strong>
-              </div>
-            </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <button type="button" id="btnPortalRenew" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm transition-colors">
-                Gia hạn 5 năm giữ nguyên ô (12.000.000 ₫)
-              </button>
-              <a href="index.html#so-do" class="py-2.5 px-4 rounded-xl bg-wood-50 hover:bg-wood-100 text-wood-900 border border-[#EAE2D6] text-xs font-semibold transition-colors">
-                Xem sơ đồ Tháp Bảo Ân
-              </a>
-            </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
+                  <span class="text-wood-700 block">Loại ô &amp; Thời hạn</span>
+                  <strong class="text-wood-900 mt-0.5 block">Ô đơn · Thời hạn 5 năm</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
+                  <span class="text-wood-700 block">Ngày hết hạn</span>
+                  <strong id="portalContractDue" class="text-wood-900 tabular-nums mt-0.5 block">15/01/2027</strong>
+                </div>
+                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
+                  <span class="text-wood-700 block">Tịnh tài gia hạn 5 năm</span>
+                  <strong class="text-gold-700 tabular-nums mt-0.5 block">12.000.000 ₫</strong>
+                </div>
+              </div>
 
-            <p id="portalRepLockNote" class="hidden text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-              🔒 Tài khoản Thành viên gia đình chỉ xem thông tin hồ sơ. Thao tác gia hạn hợp đồng dành riêng cho Người đại diện.
-            </p>
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button type="button" id="btnPortalRenew" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm transition-colors">
+                  Gia hạn 5 năm giữ nguyên ô (12.000.000 ₫)
+                </button>
+                <button type="button" data-open-hold-modal class="py-2.5 px-4 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#EAE2D6] text-xs font-semibold transition-colors">
+                  Gửi yêu cầu giữ thêm ô
+                </button>
+              </div>
+
+              <p id="portalRepLockNote" class="hidden text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+                Tài khoản Thành viên gia đình chỉ xem hồ sơ. Thao tác gia hạn lưu giữ dành riêng cho Người đại diện.
+              </p>
+            </div>
+          </div>
+
+          <div id="holdRequestsCard" class="hidden warm-card p-6 space-y-3">
+            <h3 class="text-sm font-extrabold text-wood-900">Yêu cầu giữ ô đã gửi Ban Tri khách</h3>
+            <div id="holdRequestsList" class="space-y-2 text-xs"></div>
           </div>
         </section>
 
-        <!-- ==================== TAB 2: ĐƠN LỄ & CÔNG ĐỨC CỦA RIÊNG GIA ĐÌNH ==================== -->
+        <!-- TAB 2: PHIẾU LỄ & CÔNG ĐỨC -->
         <section id="ptab-merit" class="portal-pane pane-fade hidden space-y-5">
-          <!-- Đơn đặt lễ của gia đình -->
           <div class="warm-card p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EAE2D6]">
               <div>
-                <h2 class="text-base font-extrabold text-wood-900">Đơn đặt lễ của gia đình</h2>
-                <p class="text-xs text-wood-700 mt-0.5">Chỉ hiển thị các đơn gắn với hồ sơ gia đình bạn · STK Chùa An Lạc: <strong class="tabular-nums text-wood-900">0071001234568</strong></p>
+                <h2 class="text-base font-extrabold text-wood-900">Phiếu đăng ký khóa lễ của gia đình</h2>
+                <p class="text-xs text-wood-700 mt-0.5">STK Chùa An Lạc (Mẫu): <strong class="tabular-nums text-wood-900">0071 0000 00000</strong></p>
               </div>
-              <a href="index.html#dat-le" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Đặt lễ mới</span>
-              </a>
+              <button type="button" data-open-order-modal class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Đăng ký lễ mới</span>
+              </button>
             </div>
             <div id="portalOrdersList" class="space-y-3 text-xs"></div>
           </div>
 
-          <!-- Phiếu công đức điện tử của riêng gia đình -->
           <div class="warm-card p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
               <div>
                 <h2 class="text-base font-extrabold text-wood-900">Phiếu công đức điện tử của gia đình</h2>
-                <p class="text-xs text-wood-700 mt-0.5">Lưu giữ minh bạch mọi khoản phí lưu giữ và tịnh tài cúng dường của gia đình</p>
+                <p class="text-xs text-wood-700 mt-0.5">Lưu giữ tịnh tài lưu giữ và cúng dường khóa lễ của gia đình</p>
               </div>
               <span class="text-xs font-semibold text-wood-700">Tổng đã ghi nhận: <strong id="myMeritTotal" class="text-emerald-800 tabular-nums text-sm">0 ₫</strong></span>
             </div>
@@ -342,74 +383,152 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 3: LỊCH ÂM & NHẬT KÝ ẢNH TẠI Ô ==================== -->
+        <!-- TAB 3: LỊCH ÂM & ẢNH TẠI Ô -->
         <section id="ptab-care" class="portal-pane pane-fade hidden space-y-5">
-          <div class="warm-card p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
-              <div>
-                <h2 class="text-base font-extrabold text-wood-900">Lịch lễ âm sắp tới · Hương linh Minh Tâm</h2>
-                <p class="text-xs text-wood-700 mt-0.5">Tự động quy đổi từ ngày mất 15/06/2025 (20/05 ÂL)</p>
-              </div>
-              <a href="index.html#dat-le" class="text-xs font-bold text-gold-700 hover:underline">Đăng ký khóa lễ →</a>
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              <div class="p-3.5 rounded-xl bg-gold-50/70 border border-gold-400/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-wood-900">Lễ 100 ngày (Tốt khốc)</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">Còn 3 ngày</span>
-                  </div>
-                  <p class="text-wood-700 mt-0.5">Âm lịch: <strong>15/11 ÂL</strong> · Dương lịch: 24/12/2026</p>
-                </div>
-                <a href="index.html#dat-le" class="px-3.5 py-1.5 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold shrink-0 text-center">Đặt lễ 100 ngày</a>
-              </div>
-
-              <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <span class="font-bold text-wood-900">Giỗ đầu (Tiểu tường)</span>
-                  <p class="text-wood-700 mt-0.5">Âm lịch: <strong>20/05 ÂL</strong> · Tự động nhắc qua Zalo trước 7 ngày</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg bg-white border border-[#EAE2D6] text-wood-700 text-[11px] font-medium shrink-0">Đã bật nhắc lịch</span>
-              </div>
-            </div>
+          <div id="unlinkedCareEmpty" class="hidden warm-card p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-wood-900">Chưa có lịch lễ riêng hoặc ảnh chăm sóc tại ô</p>
+            <p class="text-xs text-wood-700">Lịch nhắc giỗ âm lịch và ảnh tại ô sẽ hiện sau khi liên kết hồ sơ hương linh.</p>
           </div>
 
-          <div class="warm-card p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
-              <div>
-                <h2 class="text-base font-extrabold text-wood-900">Nhật ký ảnh chăm sóc tại ô BA-T1-P1-A02</h2>
-                <p class="text-xs text-wood-700 mt-0.5">Ảnh nhân viên nhà chùa chụp trực tiếp có gắn dấu thời gian sau khi quét mã QR tại ô</p>
+          <div id="linkedCareContent" class="space-y-5">
+            <div class="warm-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
+                <div>
+                  <h2 class="text-base font-extrabold text-wood-900">Lịch lễ âm sắp tới · <span id="careSoulLabel">Hương linh Minh Tâm</span></h2>
+                  <p id="careDateSub" class="text-xs text-wood-700 mt-0.5">Tự động quy đổi từ ngày mất 15/06/2025 (20/05 ÂL)</p>
+                </div>
+                <button type="button" data-open-order-modal class="text-xs font-bold text-gold-700 hover:underline">Đăng ký khóa lễ →</button>
               </div>
-              <a href="02_zalo_mini_app.html#camera" class="px-3 py-1.5 rounded-lg bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-xs font-semibold text-wood-900">Xem Camera khóa lễ</a>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="p-3.5 rounded-xl bg-gold-50/70 border border-gold-400/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-wood-900">Lễ 100 ngày (Tốt khốc)</span>
+                      <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">Còn 3 ngày</span>
+                    </div>
+                    <p class="text-wood-700 mt-0.5">Âm lịch: <strong>15/11 ÂL</strong> · Dương lịch: 24/12/2026</p>
+                  </div>
+                  <button type="button" data-open-order-modal class="px-3.5 py-1.5 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold shrink-0 text-center">Đăng ký lễ 100 ngày</button>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <span class="font-bold text-wood-900">Giỗ đầu (Tiểu tường)</span>
+                    <p class="text-wood-700 mt-0.5">Âm lịch: <strong>20/05 ÂL</strong> · Nhắc qua Zalo trước 7 ngày</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-[#EAE2D6] text-wood-700 text-[11px] font-medium shrink-0">Đã bật nhắc lịch</span>
+                </div>
+              </div>
             </div>
-            <div id="portalPhotoHistoryList" class="space-y-2.5 text-xs"></div>
+
+            <div class="warm-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
+                <div>
+                  <h2 class="text-base font-extrabold text-wood-900">Nhật ký ảnh chăm sóc tại ô BA-T1-P1-A02</h2>
+                  <p class="text-xs text-wood-700 mt-0.5">Ảnh chụp trực tiếp có gắn giờ sau khi quét mã QR tại ô</p>
+                </div>
+                <a href="02_zalo_mini_app.html#camera" class="px-3 py-1.5 rounded-lg bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-xs font-semibold text-wood-900">Xem Camera khóa lễ</a>
+              </div>
+              <div id="portalPhotoHistoryList" class="space-y-2.5 text-xs"></div>
+            </div>
           </div>
         </section>
 
-        <!-- ==================== TAB 4: THÀNH VIÊN GIA ĐÌNH ==================== -->
+        <!-- TAB 4: THÀNH VIÊN GIA ĐÌNH -->
         <section id="ptab-members" class="portal-pane pane-fade hidden">
           <div class="warm-card p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
               <div>
                 <h2 class="text-base font-extrabold text-wood-900">Thành viên gia đình liên kết</h2>
-                <p class="text-xs text-wood-700 mt-0.5">Người đại diện duyệt hoặc thu hồi quyền xem hồ sơ hương linh của người thân</p>
+                <p class="text-xs text-wood-700 mt-0.5">Người đại diện duyệt hoặc thu hồi quyền xem hồ sơ hương linh</p>
               </div>
-              <span class="text-xs font-semibold text-wood-700">3 thành viên</span>
+              <span id="membersCountBadge" class="text-xs font-semibold text-wood-700">3 thành viên</span>
             </div>
             <div id="portalMembersList" class="space-y-2.5 text-xs"></div>
           </div>
         </section>
-
       </div>
     </div>
   </main>
 
-  <!-- Footer gọn đồng nhất -->
+  <!-- MODAL 1: ĐĂNG KÝ KHÓA LỄ NGAY TẠI CHỖ -->
+  <div id="quickOrderModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="quickOrderForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-wood-900">Đăng ký khóa lễ cầu siêu</h3>
+        <button type="button" data-close-pmodal="quickOrderModal" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Hương linh &amp; pháp danh *</label><input id="qoSoul" type="text" required class="field-input" /></div>
+          <div><label class="block font-semibold mb-1">Tín chủ đứng lễ *</label><input id="qoDonor" type="text" required class="field-input" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Khóa lễ *</label>
+            <select id="qoSession" class="field-input">
+              <option value="Cầu siêu sáng Rằm|23/12|OK">Cầu siêu sáng Rằm · 23/12</option>
+              <option value="Tụng kinh chiều Chủ nhật|27/12|OK">Tụng kinh chiều Chủ nhật · 27/12</option>
+              <option value="Đại lễ Cầu an|25/12|FULL">Đại lễ Cầu an · 25/12 (Đã đủ chỗ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Hình thức tham dự</label>
+            <select id="qoAttend" class="field-input">
+              <option value="Ủy thác từ xa">Ủy thác cho Nhà chùa từ xa</option>
+              <option value="Dự trực tiếp">Gia đình dự trực tiếp</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Cúng dường</label>
+          <select id="qoPricing" class="field-input">
+            <option value="free">Tùy tâm — Miễn trả trước (Xác nhận ngay)</option>
+            <option value="suggest">Mức gợi ý · 500.000 ₫</option>
+            <option value="fixed">Ủy thác chuẩn bị lễ phẩm chay · 1.200.000 ₫</option>
+          </select>
+        </div>
+        <div><label class="block font-semibold mb-1">Lời hồi hướng ghi Sớ</label><input id="qoPrayer" type="text" value="Cầu siêu độ hương linh sớm vãng sinh Tịnh độ, gia đạo bình an" class="field-input" /></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Gửi phiếu đăng ký</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL 2: GỬI YÊU CẦU GIỮ Ô (CHỜ BAN TRI KHÁCH XÁC NHẬN) -->
+  <div id="holdRequestModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="holdRequestForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-wood-900">Gửi yêu cầu giữ ô lưu giữ</h3>
+        <button type="button" data-close-pmodal="holdRequestModal" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="p-3 rounded-xl bg-gold-50 border border-gold-400/50 text-wood-700 leading-relaxed">
+          Yêu cầu sẽ ở trạng thái <strong>Chờ Ban Tri khách xác nhận</strong> để giữ chỗ và lập biên nhận — không tự chiếm ô trên sơ đồ.
+        </p>
+        <div>
+          <label class="block font-semibold mb-1">Chọn ô trống mong muốn *</label>
+          <select id="hrSlot" class="field-input tabular-nums" required></select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Thời hạn dự kiến</label>
+          <select id="hrTerm" class="field-input">
+            <option value="5 năm · 12.000.000 ₫">5 năm · 12.000.000 ₫</option>
+            <option value="10 năm · 20.000.000 ₫">10 năm · 20.000.000 ₫</option>
+            <option value="Dài hạn · 45.000.000 ₫">Dài hạn · 45.000.000 ₫</option>
+          </select>
+        </div>
+        <div><label class="block font-semibold mb-1">Ghi chú cho Ban Tri khách</label><input id="hrNote" type="text" placeholder="VD: Xin hẹn lịch tới chùa trao đổi trực tiếp" class="field-input" /></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Gửi yêu cầu giữ ô</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
   <footer class="bg-wood-900 text-wood-100/80 border-t border-wood-800 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
-      <span>Chùa An Lạc · An Lạc Số · Bảo mật dữ liệu theo Nghị định 13/2023/NĐ-CP</span>
-      <span>Hotline văn phòng: <strong class="text-white tabular-nums">028 3899 1234</strong></span>
+      <span>Chùa An Lạc · An Lạc Số · Đồng hành cùng gia đình Phật tử</span>
+      <span>Hotline Ban Tri khách: <strong class="text-white tabular-nums">028 3800 0000 (Mẫu)</strong></span>
     </div>
   </footer>
 
@@ -432,14 +551,7 @@
       toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 3400);
     }
 
-    var portalSlots = [];
-    var portalContracts = [];
-    var portalOrders = [];
-    var portalMiniOrders = [];
-    var portalTransactions = [];
-    var portalMeritLedger = [];
-    var portalPhotoLogs = [];
-
+    var portalSlots = [], portalContracts = [], portalProfiles = [], portalOrders = [], portalMiniOrders = [], portalTransactions = [], portalMeritLedger = [], portalPhotoLogs = [], holdRequests = [];
     var familyMembers = [
       { name: 'Chị Nguyễn Thị Lan', rel: 'Con gái (Người đại diện)', status: 'Chủ hồ sơ', isRep: true },
       { name: 'Anh Nguyễn Minh Quân', rel: 'Con trai', status: 'Đã duyệt', isRep: false },
@@ -449,39 +561,66 @@
     if (window.ALSStore) {
       ALSStore.attach('slots', portalSlots);
       ALSStore.attach('contracts', portalContracts);
+      ALSStore.attach('profiles', portalProfiles);
       ALSStore.attach('orders', portalOrders);
       ALSStore.attach('miniOrders', portalMiniOrders);
       ALSStore.attach('transactions', portalTransactions);
       ALSStore.attach('meritLedger', portalMeritLedger);
       ALSStore.attach('photoLogs', portalPhotoLogs);
+      ALSStore.attach('holdRequests', holdRequests);
     }
 
-    function fmtVnd(n) {
-      return Number(n || 0).toLocaleString('vi-VN') + ' ₫';
+    function todayVi() {
+      return (window.ALSStore && ALSStore.getTodayVi) ? ALSStore.getTodayVi() : new Date().toLocaleDateString('vi-VN');
+    }
+    function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
+    function fmtAgeLabel(age) { var a = Number(age || 0); return a ? (a >= 60 ? ('Hưởng thọ ' + a + ' tuổi') : ('Hưởng dương ' + a + ' tuổi')) : ''; }
+
+    function isLinkedDemoFamily(sess) {
+      if (!sess || sess.pendingVerify) return false;
+      var p = String(sess.phone || '').replace(/\s+/g, '');
+      var n = String(sess.name || '').toLowerCase();
+      return p === '0900000005' || p === '0900000006' || p === '0903456789' || p === '0903888999'
+        || n.indexOf('nguyễn thị lan') !== -1 || n.indexOf('nguyễn minh quân') !== -1;
     }
 
-    // Lọc nghiêm ngặt dữ liệu thuộc đúng gia đình đang đăng nhập (không lộ dữ liệu nhà khác)
-    function isMyFamilyOrder(o, sess) {
-      var uName = (sess && sess.name ? sess.name : '').toLowerCase();
-      var soul = String(o.soul || '').toLowerCase();
+    function syncPendingVerifyFromAdmin(sess) {
+      if (!sess || !sess.pendingVerify || !sess.slotRef) return sess;
+      var phoneNorm = String(sess.phone || '').replace(/\s+/g, '');
+      var slotNorm = String(sess.slotRef || '').trim().toLowerCase();
+      var approved = holdRequests.some(function (r) {
+        if (r.status !== 'Đã lập hợp đồng') return false;
+        var rSlot = String(r.slot || '').trim().toLowerCase();
+        var rBy = String(r.by || '').replace(/\s+/g, '').toLowerCase();
+        return rSlot === slotNorm && (phoneNorm && rBy.indexOf(phoneNorm) !== -1);
+      });
+      if (approved) {
+        sess.pendingVerify = false;
+        sess.role = 'Người đại diện';
+        if (window.ALSStore && ALSStore.setSession) ALSStore.setSession(sess);
+        notifyPortal('Ban Tri khách đã xác minh liên kết ô ' + sess.slotRef + ' cho tài khoản của bạn.', 'success');
+      }
+      return sess;
+    }
+
+    function isMyFamilyOrder(o, sess, linked) {
+      var uName = (sess && sess.name ? sess.name : '').toLowerCase().replace(/^(chị|anh|cô|chú)\s+/i, '').trim();
       var donor = String(o.donor || '').toLowerCase();
-      return o.slot === 'BA-T1-P1-A02'
-        || soul.indexOf('minh tâm') !== -1
-        || soul.indexOf('nguyễn văn an') !== -1
-        || donor.indexOf('nguyễn thị lan') !== -1
-        || donor.indexOf('nguyễn minh quân') !== -1
-        || (uName && donor.indexOf(uName.replace(/^(chị|anh|cô|chú)\s+/i, '')) !== -1);
+      if (uName && donor.indexOf(uName) !== -1) return true;
+      if (!linked) return false;
+      var soul = String(o.soul || '').toLowerCase();
+      return o.slot === 'BA-T1-P1-A02' || soul.indexOf('minh tâm') !== -1 || soul.indexOf('nguyễn văn an') !== -1
+        || donor.indexOf('nguyễn thị lan') !== -1 || donor.indexOf('nguyễn minh quân') !== -1;
     }
 
-    function isMyFamilyMerit(m, sess) {
-      var uName = (sess && sess.name ? sess.name : '').toLowerCase();
-      var soul = String(m.soul || '').toLowerCase();
+    function isMyFamilyMerit(m, sess, linked) {
+      var uName = (sess && sess.name ? sess.name : '').toLowerCase().replace(/^(chị|anh|cô|chú)\s+/i, '').trim();
       var donor = String(m.donor || '').toLowerCase();
-      return soul.indexOf('minh tâm') !== -1
-        || soul.indexOf('nguyễn văn an') !== -1
-        || donor.indexOf('nguyễn thị lan') !== -1
-        || donor.indexOf('nguyễn minh quân') !== -1
-        || (uName && donor.indexOf(uName.replace(/^(chị|anh|cô|chú)\s+/i, '')) !== -1);
+      if (uName && donor.indexOf(uName) !== -1) return true;
+      if (!linked) return false;
+      var soul = String(m.soul || '').toLowerCase();
+      return soul.indexOf('minh tâm') !== -1 || soul.indexOf('nguyễn văn an') !== -1
+        || donor.indexOf('nguyễn thị lan') !== -1 || donor.indexOf('nguyễn minh quân') !== -1;
     }
 
     var validTabs = ['profile', 'merit', 'care', 'members'];
@@ -489,62 +628,145 @@
       var mapAlias = { hoso: 'profile', donle: 'merit', licham: 'care', thanhvien: 'members' };
       var norm = mapAlias[tabName] || tabName;
       var target = validTabs.indexOf(norm) !== -1 ? norm : 'profile';
-      document.querySelectorAll('[data-ptab]').forEach(function (btn) {
-        btn.classList.toggle('active', btn.getAttribute('data-ptab') === target);
-      });
-      document.querySelectorAll('.portal-pane').forEach(function (p) {
-        p.classList.toggle('hidden', p.id !== 'ptab-' + target);
-      });
+      document.querySelectorAll('[data-ptab]').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-ptab') === target); });
+      document.querySelectorAll('.portal-pane').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'ptab-' + target); });
       if (window.lucide) lucide.createIcons();
     }
 
-    document.querySelectorAll('[data-ptab]').forEach(function (btn) {
-      btn.addEventListener('click', function () { switchPortalTab(btn.getAttribute('data-ptab')); });
+    document.querySelectorAll('[data-ptab]').forEach(function (btn) { btn.addEventListener('click', function () { switchPortalTab(btn.getAttribute('data-ptab')); }); });
+    document.querySelectorAll('[data-ptab-jump]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); switchPortalTab(el.getAttribute('data-ptab-jump')); });
+    });
+    document.getElementById('btnHideDemoBar').addEventListener('click', function () { document.getElementById('demoBar').classList.add('hidden'); });
+
+    function openQuickOrderModal() {
+      var sess = ALSStore ? ALSStore.getSession() : null;
+      var linked = isLinkedDemoFamily(sess);
+      document.getElementById('qoSoul').value = linked ? 'Nguyễn Văn An (Minh Tâm)' : '';
+      document.getElementById('qoDonor').value = (sess && sess.name) ? sess.name : '';
+      document.getElementById('quickOrderModal').classList.remove('hidden');
+    }
+
+    function openHoldRequestModal() {
+      var sess = ALSStore ? ALSStore.getSession() : null;
+      var empties = portalSlots.filter(function (s) { return s.state === 'Trống'; });
+      var sel = document.getElementById('hrSlot');
+      sel.innerHTML = empties.length
+        ? empties.map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + (s.tower === 'BA' ? 'Tháp Bảo Ân' : 'Tháp Từ Bi') + ' (' + s.type + ')</option>'; }).join('')
+        : '<option value="">Liên hệ Ban Tri khách</option>';
+      if (sess && sess.slotRef && !isLinkedDemoFamily(sess)) {
+        document.getElementById('hrNote').value = 'Xin liên kết hồ sơ cũ mã ' + sess.slotRef;
+      }
+      document.getElementById('holdRequestModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnOpenQuickOrderModal').addEventListener('click', openQuickOrderModal);
+    document.getElementById('btnSideOrder').addEventListener('click', openQuickOrderModal);
+    document.querySelectorAll('[data-open-order-modal]').forEach(function (b) { b.addEventListener('click', openQuickOrderModal); });
+
+    document.getElementById('btnSideHoldRequest').addEventListener('click', openHoldRequestModal);
+    document.querySelectorAll('[data-open-hold-modal]').forEach(function (b) { b.addEventListener('click', openHoldRequestModal); });
+
+    document.querySelectorAll('[data-close-pmodal]').forEach(function (b) {
+      b.addEventListener('click', function () { document.getElementById(b.getAttribute('data-close-pmodal')).classList.add('hidden'); });
+    });
+    ['quickOrderModal', 'holdRequestModal'].forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
 
-    document.getElementById('btnHideDemoBar').addEventListener('click', function () {
-      document.getElementById('demoBar').classList.add('hidden');
+    document.getElementById('quickOrderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var parts = document.getElementById('qoSession').value.split('|');
+      if (parts[2] === 'FULL') { notifyPortal('Khóa lễ "' + parts[0] + '" đã đủ hồ sơ.', 'error'); return; }
+      var pricing = document.getElementById('qoPricing').value;
+      var isFree = pricing === 'free';
+      var amt = isFree ? 0 : (pricing === 'suggest' ? 500000 : 1200000);
+      var code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 75);
+      var sess = ALSStore.getSession();
+      var linked = isLinkedDemoFamily(sess);
+      var st = isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản';
+      var soul = document.getElementById('qoSoul').value.trim();
+      var donor = document.getElementById('qoDonor').value.trim();
+      var attend = document.getElementById('qoAttend').value;
+
+      portalOrders.unshift({
+        code: code, session: parts[0], date: parts[1], soul: soul,
+        slot: linked ? 'BA-T1-P1-A02' : (sess && sess.slotRef ? sess.slotRef : 'Chờ liên kết ô'),
+        deathDate: linked ? '15/06/2025 (20/05 ÂL)' : 'Theo hồ sơ',
+        age: linked ? 84 : 0, donor: donor,
+        prayer: document.getElementById('qoPrayer').value.trim(), attend: attend,
+        guests: 0, vegMeals: 0, mode: isFree ? 'Tùy tâm' : (pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
+        amount: amt, status: st, extra: false
+      });
+      portalMiniOrders.unshift({ code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
+      if (!isFree) portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
+      ALSStore.persist();
+      document.getElementById('quickOrderModal').classList.add('hidden');
+      switchPortalTab('merit');
+      syncPortalState();
+      notifyPortal('Đã gửi phiếu đăng ký ' + code + '.', 'success');
     });
 
-    function renderMembers(isRep) {
+    document.getElementById('holdRequestForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var sess = ALSStore.getSession();
+      var slotCode = document.getElementById('hrSlot').value || 'Tư vấn trực tiếp';
+      var term = document.getElementById('hrTerm').value;
+      var note = document.getElementById('hrNote').value.trim();
+      var who = (sess && sess.name) ? (sess.name + (sess.phone ? ' (' + sess.phone + ')' : '')) : 'Thân nhân';
+      holdRequests.unshift({
+        code: 'YC-' + Math.floor(200 + Math.random() * 700),
+        slot: slotCode, term: term, by: who,
+        note: note || 'Chờ Ban Tri khách liên hệ xác nhận', status: 'Chờ Ban Tri khách xác nhận'
+      });
+      if (window.ALSStore) ALSStore.persist();
+      document.getElementById('holdRequestModal').classList.add('hidden');
+      e.target.reset();
+      renderHoldRequests();
+      notifyPortal('Đã gửi yêu cầu giữ ô ' + slotCode + ' tới Ban Tri khách.', 'success');
+    });
+
+    function renderHoldRequests() {
+      var card = document.getElementById('holdRequestsCard');
+      var list = document.getElementById('holdRequestsList');
+      if (!holdRequests.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+      list.innerHTML = holdRequests.map(function (r) {
+        var badgeCls = r.status === 'Đã lập hợp đồng'
+          ? 'bg-emerald-100 text-emerald-900'
+          : (r.status === 'Đã từ chối' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900');
+        return '<div class="p-3.5 rounded-xl bg-gold-50/70 border border-gold-400/50 flex flex-wrap items-center justify-between gap-2">' +
+          '<div><p class="font-bold text-wood-900 tabular-nums">' + r.code + ' · Ô ' + r.slot + ' (' + r.term + ')</p><p class="text-[11px] text-wood-700">' + r.by + ' · ' + r.note + '</p></div>' +
+          '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ' + badgeCls + '">' + r.status + '</span></div>';
+      }).join('');
+    }
+
+    function renderMembers(isRep, linked, sess) {
       var box = document.getElementById('portalMembersList');
+      if (!linked) {
+        document.getElementById('membersCountBadge').textContent = '1 tài khoản';
+        box.innerHTML = '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2">' +
+          '<div><p class="font-bold text-wood-900">' + (sess.name || 'Phật tử') + '</p><p class="text-[11px] text-wood-700">' + (sess.phone || 'Tài khoản cá nhân') + '</p></div>' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">' + (sess.pendingVerify ? 'Chờ xác minh' : 'Chưa liên kết ô') + '</span></div>';
+        return;
+      }
+      document.getElementById('membersCountBadge').textContent = familyMembers.length + ' thành viên';
       box.innerHTML = familyMembers.map(function (m, i) {
-        var right = '';
-        if (m.isRep) {
-          right = '<span class="px-2.5 py-0.5 rounded-full bg-gold-50 text-gold-700 border border-gold-400/50 text-[10px] font-semibold">Chủ hồ sơ</span>';
-        } else if (m.status === 'Chờ duyệt') {
-          right = isRep
-            ? '<button type="button" data-approve-mem="' + i + '" class="px-3 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Duyệt</button>'
-            : '<span class="px-2.5 py-0.5 rounded-full bg-wood-100 text-wood-700 text-[10px] font-semibold">Chờ NĐD duyệt</span>';
-        } else if (m.status === 'Đã thu hồi') {
-          right = '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">Đã thu hồi</span>';
-        } else {
-          right = isRep
-            ? '<div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span><button type="button" data-revoke-mem="' + i + '" class="px-2.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold">Thu hồi</button></div>'
-            : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span>';
-        }
-        return (
-          '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2">' +
-            '<div><p class="font-bold text-wood-900">' + m.name + '</p><p class="text-[11px] text-wood-700">' + m.rel + '</p></div>' +
-            '<div>' + right + '</div>' +
-          '</div>'
-        );
+        var right = m.isRep
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-50 text-gold-700 border border-gold-400/50 text-[10px] font-semibold">Chủ hồ sơ</span>'
+          : (m.status === 'Chờ duyệt'
+            ? (isRep ? '<button type="button" data-approve-mem="' + i + '" class="px-3 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Duyệt</button>' : '<span class="px-2.5 py-0.5 rounded-full bg-wood-100 text-wood-700 text-[10px] font-semibold">Chờ NĐD duyệt</span>')
+            : (m.status === 'Đã thu hồi'
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">Đã thu hồi</span>'
+              : (isRep ? '<div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span><button type="button" data-revoke-mem="' + i + '" class="px-2.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold">Thu hồi</button></div>' : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span>')));
+        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2"><div><p class="font-bold text-wood-900">' + m.name + '</p><p class="text-[11px] text-wood-700">' + m.rel + '</p></div><div>' + right + '</div></div>';
       }).join('');
 
       box.querySelectorAll('[data-approve-mem]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          familyMembers[b.getAttribute('data-approve-mem')].status = 'Đã duyệt';
-          renderMembers(true);
-          notifyPortal('Đã duyệt thành viên gia đình mới.', 'success');
-        });
+        b.addEventListener('click', function () { familyMembers[b.getAttribute('data-approve-mem')].status = 'Đã duyệt'; renderMembers(true, true, sess); notifyPortal('Đã duyệt thành viên gia đình.', 'success'); });
       });
       box.querySelectorAll('[data-revoke-mem]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var m = familyMembers[b.getAttribute('data-revoke-mem')];
-          m.status = 'Đã thu hồi';
-          renderMembers(true);
-          notifyPortal('Đã thu hồi quyền truy cập của ' + m.name + '.', 'warning');
-        });
+        b.addEventListener('click', function () { var m = familyMembers[b.getAttribute('data-revoke-mem')]; m.status = 'Đã thu hồi'; renderMembers(true, true, sess); notifyPortal('Đã thu hồi quyền của ' + m.name + '.', 'warning'); });
       });
     }
 
@@ -553,80 +775,82 @@
       if (!window.ALSStore) return;
       ALSStore.reload();
       var sess = ALSStore.getSession();
+      if (!sess) { if (!redirecting) { redirecting = true; window.location.href = 'auth.html#login'; } return; }
+      if (!ALSStore.isFamilyRole(sess.role)) { if (!redirecting) { redirecting = true; window.location.href = ALSStore.resolveTarget(sess.role); } return; }
 
-      if (!sess) {
-        if (!redirecting) { redirecting = true; window.location.href = 'auth.html#login'; }
-        return;
-      }
-      if (!ALSStore.isFamilyRole(sess.role)) {
-        if (!redirecting) { redirecting = true; window.location.href = ALSStore.resolveTarget(sess.role); }
-        return;
-      }
-
-      var isRep = sess.role === 'Người đại diện';
+      sess = syncPendingVerifyFromAdmin(sess);
+      var linked = isLinkedDemoFamily(sess);
+      var isRep = linked && sess.role === 'Người đại diện';
       var dispName = sess.name || 'Thân nhân';
+
       document.getElementById('headerUserName').textContent = dispName;
       document.getElementById('cardUserName').textContent = dispName;
       document.getElementById('cardRoleBadge').textContent = sess.role;
       var words = dispName.trim().split(/\s+/);
-      document.getElementById('avatarInitials').textContent = words.length >= 2
-        ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
-        : dispName.slice(0, 2).toUpperCase();
+      document.getElementById('avatarInitials').textContent = words.length >= 2 ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase() : dispName.slice(0, 2).toUpperCase();
 
       document.getElementById('cardPendingBadge').classList.toggle('hidden', !sess.pendingVerify);
       document.getElementById('portalPendingNotice').classList.toggle('hidden', !sess.pendingVerify);
-      if (sess.pendingVerify) {
-        document.getElementById('portalPendingSlotRef').textContent = sess.slotRef ? ('Mã tham chiếu: ' + sess.slotRef) : 'Chưa khai báo mã ô';
+      if (sess.pendingVerify) document.getElementById('portalPendingSlotRef').textContent = sess.slotRef ? ('Mã tham chiếu: ' + sess.slotRef) : 'Chưa khai báo mã ô';
+
+      document.getElementById('btnSwitchRep').className = isRep ? 'px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors' : 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors';
+      document.getElementById('btnSwitchMember').className = (linked && !isRep) ? 'px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors' : 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors';
+
+      document.getElementById('linkedProfileContent').classList.toggle('hidden', !linked);
+      document.getElementById('unlinkedProfileEmpty').classList.toggle('hidden', linked);
+      document.getElementById('linkedCareContent').classList.toggle('hidden', !linked);
+      document.getElementById('unlinkedCareEmpty').classList.toggle('hidden', linked);
+
+      if (!linked) {
+        document.getElementById('sideSoulName').textContent = sess.pendingVerify ? 'Đang chờ xác minh' : 'Chưa liên kết ô lưu giữ';
+        document.getElementById('sideSlotMeta').textContent = sess.slotRef ? ('Mã tham chiếu: ' + sess.slotRef) : 'Có thể đăng ký khóa lễ ngay';
+        document.getElementById('sideContractState').textContent = sess.pendingVerify ? 'Chờ duyệt' : 'Mới tạo';
+        document.getElementById('sideContractState').className = 'text-[10px] font-bold text-amber-800';
+        document.getElementById('unlinkedTitle').textContent = sess.pendingVerify ? 'Đang chờ Ban Tri khách xác minh liên kết ô ' + (sess.slotRef || '') : 'Tài khoản chưa liên kết ô lưu giữ';
+      } else {
+        var pf = portalProfiles.find(function (p) { return p.slot === 'BA-T1-P1-A02' || p.id === 'HL-01'; });
+        if (pf) {
+          var ageTxt = fmtAgeLabel(pf.age);
+          document.getElementById('profSoulName').textContent = pf.name;
+          document.getElementById('profDharma').textContent = (pf.dharma && pf.dharma !== '—') ? ('(Pháp danh ' + pf.dharma + ')') : '';
+          document.getElementById('profStateBadge').textContent = pf.state || 'Đang hoạt động';
+          document.getElementById('profSlot').textContent = 'Tháp Bảo Ân · Tầng 1 · Ô ' + pf.slot;
+          document.getElementById('profDates').textContent = pf.solar + ' · ' + pf.lunar + (ageTxt ? ' (' + ageTxt + ')' : '');
+          document.getElementById('profRep').innerHTML = pf.rep + ' · <span class="tabular-nums text-wood-700">' + pf.phone + '</span>';
+          document.getElementById('profCccd').textContent = '••••••••' + String(pf.cccd || '8812').slice(-4);
+          document.getElementById('sideSoulName').textContent = 'Hương linh ' + (pf.dharma || pf.name);
+          document.getElementById('sideSlotMeta').textContent = 'Tháp Bảo Ân · Ô ' + pf.slot;
+          document.getElementById('careSoulLabel').textContent = 'Hương linh ' + (pf.dharma || pf.name);
+          document.getElementById('careDateSub').textContent = 'Tự động quy đổi từ ngày mất ' + pf.solar + ' (' + pf.lunar + ')';
+        }
+        var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; }) || portalContracts[0];
+        if (c) {
+          document.getElementById('portalContractCode').textContent = c.id;
+          document.getElementById('portalContractDue').textContent = c.due;
+          var isGood = c.state === 'Đang lưu giữ';
+          var stEl = document.getElementById('portalContractState');
+          stEl.textContent = c.state;
+          stEl.className = isGood ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200' : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          var sideSt = document.getElementById('sideContractState');
+          sideSt.textContent = c.state;
+          sideSt.className = isGood ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-amber-800';
+        }
+        var renewBtn = document.getElementById('btnPortalRenew');
+        renewBtn.disabled = !isRep;
+        renewBtn.classList.toggle('opacity-45', !isRep);
+        renewBtn.classList.toggle('cursor-not-allowed', !isRep);
+        document.getElementById('portalRepLockNote').classList.toggle('hidden', isRep);
+
+        var myPhotos = portalPhotoLogs.filter(function (p) { return p.slot === 'BA-T1-P1-A02'; });
+        document.getElementById('portalPhotoHistoryList').innerHTML = myPhotos.length
+          ? myPhotos.map(function (p) { return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + p.note + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + p.slot + ' · ' + p.time + ' · NV: ' + p.staff + '</p></div><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">' + p.type + '</span></div>'; }).join('')
+          : '<p class="text-wood-700 text-center py-4">Chưa có ảnh chăm sóc mới tại ô này.</p>';
       }
 
-      document.getElementById('btnSwitchRep').className = isRep
-        ? 'px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors'
-        : 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors';
-      document.getElementById('btnSwitchMember').className = !isRep
-        ? 'px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors'
-        : 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors';
+      renderHoldRequests();
+      renderMembers(isRep, linked, sess);
 
-      // Hợp đồng ô BA-T1-P1-A02
-      var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; }) || portalContracts[0];
-      if (c) {
-        document.getElementById('portalContractCode').textContent = c.id;
-        document.getElementById('portalContractDue').textContent = c.due;
-        var isGood = c.state === 'Đang lưu giữ';
-
-        var stEl = document.getElementById('portalContractState');
-        stEl.textContent = c.state;
-        stEl.className = isGood
-          ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200'
-          : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
-
-        var sideSt = document.getElementById('sideContractState');
-        sideSt.textContent = c.state;
-        sideSt.className = isGood ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-amber-800';
-      }
-
-      // Khóa RBAC gia hạn
-      var renewBtn = document.getElementById('btnPortalRenew');
-      renewBtn.disabled = !isRep;
-      renewBtn.classList.toggle('opacity-45', !isRep);
-      renewBtn.classList.toggle('cursor-not-allowed', !isRep);
-      document.getElementById('portalRepLockNote').classList.toggle('hidden', isRep);
-      renderMembers(isRep);
-
-      // Chỉ lọc ảnh của ô BA-T1-P1-A02
-      var myPhotos = portalPhotoLogs.filter(function (p) { return p.slot === 'BA-T1-P1-A02'; });
-      document.getElementById('portalPhotoHistoryList').innerHTML = myPhotos.length
-        ? myPhotos.map(function (p) {
-            return (
-              '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2">' +
-                '<div><p class="font-bold text-wood-900">' + p.note + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + p.slot + ' · ' + p.time + ' · Nhân viên: ' + p.staff + '</p></div>' +
-                '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">' + p.type + '</span>' +
-              '</div>'
-            );
-          }).join('')
-        : '<p class="text-wood-700 text-center py-4">Chưa có ảnh chăm sóc mới tại ô này.</p>';
-
-      // Chỉ lọc đơn đặt lễ của riêng gia đình
-      var myOrders = portalOrders.filter(function (o) { return isMyFamilyOrder(o, sess); });
+      var myOrders = portalOrders.filter(function (o) { return isMyFamilyOrder(o, sess, linked); });
       var waitingPayCount = myOrders.filter(function (o) { return o.status === 'Chờ chuyển khoản'; }).length;
       var navBadge = document.getElementById('navPendingBadge');
       navBadge.textContent = waitingPayCount;
@@ -635,110 +859,67 @@
       var listEl = document.getElementById('portalOrdersList');
       listEl.innerHTML = myOrders.length
         ? myOrders.map(function (o) {
-            var badgeCls = (o.status === 'Đã xác nhận' || o.status === 'Hoàn thành')
-              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-              : (o.status === 'Chờ chuyển khoản'
-                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                : (o.status === 'Đã hủy' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gold-50 text-gold-700 border-gold-400/50'));
+            var badgeCls = (o.status === 'Đã xác nhận' || o.status === 'Hoàn thành') ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : (o.status === 'Chờ chuyển khoản' ? 'bg-amber-50 text-amber-800 border-amber-200'
+              : (o.status === 'Chờ đối soát' ? 'bg-sky-50 text-sky-900 border-sky-200'
+              : (o.status === 'Đã hủy' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gold-50 text-gold-700 border-gold-400/50')));
             var payBtn = o.status === 'Chờ chuyển khoản'
-              ? '<div class="pt-2.5 mt-2.5 border-t border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2">' +
-                  '<span class="text-[11px] text-wood-700">Nội dung CK: <strong class="tabular-nums text-wood-900">' + o.code + '</strong></span>' +
-                  '<button type="button" data-po-pay="' + o.code + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold transition-colors">Xác nhận chuyển khoản VietQR</button>' +
-                '</div>'
+              ? '<div class="pt-2.5 mt-2.5 border-t border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-wood-700">Nội dung CK: <strong class="tabular-nums text-wood-900">' + o.code + '</strong></span><button type="button" data-po-pay="' + o.code + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Báo đã chuyển khoản VietQR</button></div>'
               : '';
-            return (
-              '<div class="p-4 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">' +
-                '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="font-bold text-wood-900 tabular-nums">' + o.code + '</span>' +
-                  '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ' + badgeCls + '">' + o.status + '</span>' +
-                '</div>' +
-                '<p class="text-xs text-wood-900 font-semibold">' + o.session + ' (' + o.date + ') · ' + o.soul + '</p>' +
-                '<p class="text-[11px] text-wood-700">' + o.attend + ' · ' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm miễn trả trước') + '</p>' +
-                payBtn +
-              '</div>'
-            );
+            return '<div class="p-4 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-bold text-wood-900 tabular-nums">' + o.code + '</span><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ' + badgeCls + '">' + o.status + '</span></div><p class="text-xs text-wood-900 font-semibold">' + o.session + ' (' + o.date + ') · ' + o.soul + '</p><p class="text-[11px] text-wood-700">' + o.attend + ' · ' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm miễn trả trước') + '</p>' + payBtn + '</div>';
           }).join('')
-        : '<div class="p-6 rounded-xl bg-wood-50 border border-[#EAE2D6] text-center space-y-2"><p class="text-wood-700">Gia đình chưa có đơn đặt lễ nào.</p><a href="index.html#dat-le" class="inline-block text-gold-700 font-bold hover:underline">Đặt lễ cầu siêu ngay →</a></div>';
+        : '<div class="p-6 rounded-xl bg-wood-50 border border-[#EAE2D6] text-center space-y-2"><p class="text-wood-700">Gia đình chưa có phiếu đăng ký khóa lễ nào.</p><button type="button" data-open-order-modal class="inline-block text-gold-700 font-bold hover:underline">Đăng ký khóa lễ ngay →</button></div>';
 
+      listEl.querySelectorAll('[data-open-order-modal]').forEach(function (b) { b.addEventListener('click', openQuickOrderModal); });
       listEl.querySelectorAll('[data-po-pay]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var code = btn.getAttribute('data-po-pay');
           var ord = portalOrders.find(function (x) { return x.code === code; });
           if (!ord) return;
-          ord.status = 'Đã xác nhận';
-          var mo = portalMiniOrders.find(function (x) { return x.code === code; });
-          if (mo) mo.status = 'Đã xác nhận';
+          ord.status = 'Chờ đối soát';
+          var mo = portalMiniOrders.find(function (x) { return x.code === code; }); if (mo) mo.status = 'Chờ đối soát';
           var tx = portalTransactions.find(function (t) { return t.order === code; });
-          if (tx) { tx.status = 'Đã thanh toán'; tx.actual = tx.expected; }
-          else { portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: ord.amount, actual: ord.amount, status: 'Đã thanh toán' }); }
-          portalMeritLedger.unshift({ date: '21/12/2026', donor: ord.donor || dispName, soul: ord.soul, cat: 'Cúng dường lễ', amount: ord.amount || 500000 });
-          ALSStore.persist();
-          syncPortalState();
-          notifyPortal('Đã xác nhận thanh toán VietQR cho đơn ' + code + ' và cấp Phiếu công đức điện tử.', 'success');
+          if (tx) { tx.status = 'Chờ đối soát'; }
+          else { portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR (Báo chuyển)', expected: ord.amount, actual: 0, status: 'Chờ đối soát' }); }
+          ALSStore.persist(); syncPortalState();
+          notifyPortal('Đã gửi báo chuyển khoản ' + code + '. Chờ Thủ quỹ đối soát trên Web Admin.', 'info');
         });
       });
 
-      // Chỉ lọc công đức của riêng gia đình
-      var myMerit = portalMeritLedger.filter(function (m) { return isMyFamilyMerit(m, sess); });
-      var totalMerit = myMerit.reduce(function (acc, item) { return acc + Number(item.amount || 0); }, 0);
-      document.getElementById('myMeritTotal').textContent = fmtVnd(totalMerit);
-
+      var myMerit = portalMeritLedger.filter(function (m) { return isMyFamilyMerit(m, sess, linked); });
+      document.getElementById('myMeritTotal').textContent = fmtVnd(myMerit.reduce(function (acc, item) { return acc + Number(item.amount || 0); }, 0));
       document.getElementById('portalMeritList').innerHTML = myMerit.length
-        ? myMerit.map(function (m) {
-            return (
-              '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2">' +
-                '<div class="min-w-0"><p class="font-bold text-wood-900 truncate">' + m.cat + ' · ' + m.soul + '</p><p class="text-[11px] text-wood-700 truncate">' + m.date + ' · Tín chủ: ' + m.donor + '</p></div>' +
-                '<span class="font-extrabold text-emerald-800 tabular-nums shrink-0">' + fmtVnd(m.amount) + '</span>' +
-              '</div>'
-            );
-          }).join('')
+        ? myMerit.map(function (m) { return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold text-wood-900 truncate">' + m.cat + ' · ' + m.soul + '</p><p class="text-[11px] text-wood-700 truncate">' + m.date + ' · Tín chủ: ' + m.donor + '</p></div><span class="font-extrabold text-emerald-800 tabular-nums shrink-0">' + fmtVnd(m.amount) + '</span></div>'; }).join('')
         : '<p class="text-wood-700 text-center py-4">Chưa có phiếu công đức nào được ghi nhận.</p>';
 
       if (window.lucide) lucide.createIcons();
     }
 
     function switchFamilyRole(newRole) {
-      var cur = ALSStore.getSession() || {};
-      var defName = newRole === 'Người đại diện' ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân';
+      var isRep = newRole === 'Người đại diện';
       ALSStore.setSession({
-        name: cur.role === newRole && cur.name ? cur.name : defName,
-        role: newRole,
-        phone: cur.phone || '',
-        target: 'portal_gia_dinh.html',
-        pendingVerify: Boolean(cur.pendingVerify),
-        slotRef: cur.slotRef || '',
-        loginAt: Date.now()
+        name: isRep ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân',
+        role: newRole, phone: isRep ? '0900000005' : '0900000006',
+        target: 'portal_gia_dinh.html', pendingVerify: false, slotRef: 'BA-T1-P1-A02', loginAt: Date.now()
       });
       syncPortalState();
       notifyPortal('Đã chuyển sang vai trò: ' + newRole + '.', 'info');
     }
     document.getElementById('btnSwitchRep').addEventListener('click', function () { switchFamilyRole('Người đại diện'); });
     document.getElementById('btnSwitchMember').addEventListener('click', function () { switchFamilyRole('Thành viên gia đình'); });
-
-    document.getElementById('btnResetDemo').addEventListener('click', function () {
-      if (window.ALSStore) ALSStore.reset();
-      window.location.href = 'index.html';
-    });
-
-    document.getElementById('btnPortalLogout').addEventListener('click', function () {
-      if (window.ALSStore) ALSStore.clearSession();
-      window.location.href = 'index.html';
-    });
+    document.getElementById('btnResetDemo').addEventListener('click', function () { if (window.ALSStore) ALSStore.reset(); window.location.href = 'index.html'; });
+    document.getElementById('btnPortalLogout').addEventListener('click', function () { if (window.ALSStore) ALSStore.clearSession(); window.location.href = 'index.html'; });
 
     document.getElementById('btnPortalRenew').addEventListener('click', function () {
       var sess = ALSStore.getSession();
-      if (!sess || sess.role !== 'Người đại diện') {
-        notifyPortal('Chỉ Người đại diện mới có quyền gia hạn hợp đồng.', 'warning');
-        return;
+      if (!sess || sess.role !== 'Người đại diện' || !isLinkedDemoFamily(sess)) {
+        notifyPortal('Chỉ Người đại diện mới có quyền gia hạn hồ sơ lưu giữ.', 'warning'); return;
       }
       var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; });
-      var s = portalSlots.find(function (x) { return x.code === 'BA-T1-P1-A02'; });
-      if (c) { c.state = 'Đang lưu giữ'; c.due = '15/01/2032'; }
-      if (s) { s.state = 'Đang lưu giữ'; }
-      portalMeritLedger.unshift({ date: '21/12/2026', donor: sess.name || 'Chị Nguyễn Thị Lan', soul: 'Minh Tâm', cat: 'Phí lưu giữ', amount: 12000000 });
-      ALSStore.persist();
-      syncPortalState();
-      notifyPortal('Đã gia hạn hợp đồng ô BA-T1-P1-A02 thêm 5 năm (đến 15/01/2032) và đồng bộ về Nhà chùa.', 'success');
+      var code = c ? (c.id + '-GH') : 'ALS-HD-2026-011-GH';
+      portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR (Báo chuyển)', expected: 12000000, actual: 0, status: 'Chờ đối soát' });
+      ALSStore.persist(); syncPortalState();
+      notifyPortal('Đã gửi yêu cầu gia hạn 5 năm & giao dịch ' + code + ' sang Chờ đối soát (chờ Thủ quỹ xác nhận).', 'info');
     });
 
     if (window.ALSStore) ALSStore.onChange(syncPortalState);

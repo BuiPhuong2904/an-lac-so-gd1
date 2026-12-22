@@ -15,7 +15,10 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: { brand: { 50: '#EEF2FF', 100: '#E0E7FF', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA' } }
+          colors: {
+            wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
+            gold: { 700: '#9A7220', 600: '#B0852B', 500: '#C89B3C', 400: '#D9B462', 100: '#F8F0DC', 50: '#FDF9F0' }
+          }
         }
       }
     };
@@ -23,309 +26,337 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #E8ECF4;
-      color: #0F172A;
+      background: #EFE9E0;
+      color: #231C19;
       -webkit-font-smoothing: antialiased;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .phone-frame {
       max-width: 430px;
       margin: 0 auto;
-      background: #F4F6FB;
-      min-height: calc(100vh - 90px);
+      background: #FAF7F2;
+      min-height: calc(100vh - 118px);
       border-radius: 28px;
-      border: 6px solid #0F172A;
-      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.35);
+      border: 6px solid #1D1613;
+      box-shadow: 0 24px 60px -15px rgba(29, 22, 19, 0.32);
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .quick-chip {
-      padding: 0.32rem 0.7rem;
-      border-radius: 9999px;
-      font-size: 0.72rem;
-      font-weight: 500;
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      color: #475569;
+    .warm-card {
+      background: #FFFFFF;
+      border: 1px solid #EAE2D6;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px -4px rgba(43, 33, 29, 0.05);
+    }
+    .kpi-btn {
+      background: #FFFFFF;
+      border: 1px solid #EAE2D6;
+      border-radius: 14px;
       transition: all 0.15s ease;
       cursor: pointer;
     }
+    .kpi-btn.active {
+      border-color: #C89B3C;
+      background: #FDF9F0;
+      box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.45);
+    }
+    .quick-chip {
+      padding: 0.32rem 0.72rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid #E2D9CC;
+      background: #FFFFFF;
+      color: #54423B;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .quick-chip:hover { border-color: #C89B3C; color: #2B211D; }
     .quick-chip.active {
-      background: #4F46E5;
-      border-color: #4F46E5;
-      color: #ffffff;
+      background: #2B211D;
+      border-color: #2B211D;
+      color: #D9B462;
+      font-weight: 700;
     }
     .toast-enter { animation: slideUp 0.22s ease; }
     @keyframes slideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pane-fade { animation: paneFade 0.16s ease-out; }
   </style>
 </head>
-<body class="py-4 px-3 min-h-screen">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Utility Bar outside phone -->
-  <div class="max-w-[430px] mx-auto mb-3 flex items-center justify-between gap-2">
-    <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-sm">
-      <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-brand-600"></i>
-      <span>Về cổng Web</span>
-    </a>
-    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-      Ứng dụng Hiện trường
-    </span>
+  <!-- Thanh Demo mỏng trên cùng -->
+  <div id="demoBar" class="bg-wood-950 text-wood-100 border-b border-wood-800 text-[11px] sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 font-bold uppercase text-[10px]">Bản trải nghiệm</span>
+        <span class="text-wood-100/35 hidden sm:inline">|</span>
+        <a href="index.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Cổng khách</a>
+        <a href="portal_gia_dinh.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Hồ sơ Web</a>
+        <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
+        <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Zalo Mini App</a>
+        <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">NV Hiện trường</a>
+        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Tưởng niệm &amp; VPPOS</a>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <button type="button" id="btnResetDemo" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-rose-900/70 text-wood-100">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>Đặt lại dữ liệu</span>
+        </button>
+        <button type="button" id="btnHideDemoBar" class="text-wood-100/60 hover:text-white underline">Ẩn thanh này</button>
+      </div>
+    </div>
   </div>
 
-  <!-- Mobile Frame -->
-  <div class="phone-frame relative">
-    <!-- Simulated Notch / Status Bar -->
-    <div class="bg-slate-900 text-white px-5 py-2 flex items-center justify-between text-[11px] font-medium">
-      <span>09:15</span>
-      <span class="w-16 h-3.5 bg-slate-800 rounded-full"></span>
-      <span class="inline-flex items-center gap-1">
-        <i data-lucide="wifi" class="w-3 h-3"></i>
-        <i data-lucide="battery-full" class="w-3.5 h-3.5"></i>
+  <div class="flex-1 py-4 px-3">
+    <!-- Top Utility Bar outside phone -->
+    <div class="max-w-[430px] mx-auto mb-3 flex items-center justify-between gap-2">
+      <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#EAE2D6] hover:border-gold-500 text-xs font-semibold text-wood-900 shadow-sm transition-colors">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-gold-700"></i>
+        <span>Về Cổng Web</span>
+      </a>
+      <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gold-50 text-gold-700 border border-gold-400/60">
+        Ứng dụng Hiện trường
       </span>
     </div>
 
-    <!-- App Header -->
-    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
-          <i data-lucide="clipboard-check" class="w-4.5 h-4.5"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold text-slate-900 leading-tight truncate">Nhân viên hiện trường</h1>
-          <p id="headerStaffUser" class="text-[11px] text-slate-500 truncate">Chú tiểu Minh Đức · Chùa An Lạc</p>
-        </div>
+    <!-- Mobile Frame -->
+    <div class="phone-frame relative">
+      <!-- Simulated Notch / Status Bar -->
+      <div class="bg-wood-950 text-wood-100 px-5 py-2 flex items-center justify-between text-[11px] font-medium">
+        <span class="tabular-nums">09:15</span>
+        <span class="w-16 h-3.5 bg-wood-800 rounded-full"></span>
+        <span class="inline-flex items-center gap-1">
+          <i data-lucide="wifi" class="w-3 h-3"></i>
+          <i data-lucide="battery-full" class="w-3.5 h-3.5"></i>
+        </span>
       </div>
-      <button type="button" id="btnLogoutStaff" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors" title="Đăng xuất và quay về Trang chủ">
-        <i data-lucide="log-out" class="w-3 h-3"></i>
-        <span>Đăng xuất</span>
-      </button>
-    </header>
 
-    <!-- Scrollable Screen Area -->
-    <main class="flex-1 overflow-y-auto p-4 pb-24 space-y-4">
-
-      <!-- ==================== SCREEN 1: DS VIỆC ĐƯỢC GIAO ==================== -->
-      <section id="screenTasks" class="space-y-4">
-        <!-- Quick KPIs -->
-        <div class="grid grid-cols-4 gap-2" id="staffKpis"></div>
-
-        <!-- Filter Chips -->
-        <div class="flex flex-wrap gap-1.5" id="taskFilterChips">
-          <button type="button" data-filter="all" class="quick-chip active">Tất cả</button>
-          <button type="button" data-filter="Lễ an vị" class="quick-chip">Lễ an vị</button>
-          <button type="button" data-filter="Chuẩn bị mâm lễ" class="quick-chip">Mâm lễ</button>
-          <button type="button" data-filter="Chăm sóc định kỳ" class="quick-chip">Chăm sóc</button>
+      <!-- App Header -->
+      <header class="bg-gradient-to-r from-wood-900 to-wood-800 text-white border-b border-wood-800 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="clipboard-check" class="w-4.5 h-4.5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold text-white leading-tight truncate">Nhân viên hiện trường</h1>
+            <p id="headerStaffUser" class="text-[11px] text-gold-100/80 truncate">Chú tiểu Minh Đức · Chùa An Lạc</p>
+          </div>
         </div>
+        <button type="button" id="btnLogoutStaff" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-800/80 text-white border border-white/15 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors" title="Đăng xuất và quay về Trang chủ">
+          <i data-lucide="log-out" class="w-3 h-3"></i>
+          <span>Thoát</span>
+        </button>
+      </header>
 
-        <!-- Task Cards -->
-        <div id="taskListContainer" class="space-y-3"></div>
-      </section>
+      <!-- Scrollable Screen Area -->
+      <main class="flex-1 overflow-y-auto p-4 pb-24 space-y-3.5">
 
-      <!-- ==================== SCREEN 2: QUÉT QR & CHỤP ẢNH TRỰC TIẾP ==================== -->
-      <section id="screenCapture" class="hidden space-y-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2">
+        <!-- ==================== SCREEN 1: DS VIỆC ĐƯỢC GIAO ==================== -->
+        <section id="screenTasks" class="pane-fade space-y-3.5">
+          <!-- Quick KPIs (bấm để lọc theo trạng thái khi có nhiều việc) -->
+          <div class="grid grid-cols-4 gap-2" id="staffKpis"></div>
+
+          <!-- Tìm nhanh theo mã ô/tên + lọc tháp -->
+          <div class="warm-card p-2.5 flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-wood-700/60 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input id="taskSearchInput" type="text" placeholder="Tìm mã ô (BA-T1), tên..." class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-wood-50 border border-[#E2D9CC] text-xs focus:outline-none focus:border-gold-500 focus:bg-white tabular-nums" />
+            </div>
+            <select id="taskTowerFilter" class="h-8 px-2 rounded-lg bg-wood-50 border border-[#E2D9CC] text-[11px] font-semibold text-wood-900 focus:outline-none focus:border-gold-500">
+              <option value="all">Mọi tháp</option>
+              <option value="BA">Tháp BA</option>
+              <option value="TB">Tháp TB</option>
+            </select>
+          </div>
+
+          <!-- Filter Chips + tổng số đang hiện -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="taskFilterChips">
+              <button type="button" data-filter="all" class="quick-chip active">Tất cả</button>
+              <button type="button" data-filter="Lễ an vị" class="quick-chip">Lễ an vị</button>
+              <button type="button" data-filter="Chuẩn bị mâm lễ" class="quick-chip">Mâm lễ</button>
+              <button type="button" data-filter="Chăm sóc định kỳ" class="quick-chip">Chăm sóc</button>
+            </div>
+            <span id="taskVisibleCount" class="text-[11px] font-semibold text-wood-700 tabular-nums shrink-0">0 việc</span>
+          </div>
+
+          <!-- Task Cards -->
+          <div id="taskListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== SCREEN 2: QUÉT QR & CHỤP ẢNH TRỰC TIẾP ==================== -->
+        <section id="screenCapture" class="hidden pane-fade space-y-4">
+          <div class="warm-card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="capTaskTypeBadge" class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-50 text-gold-700 border border-gold-400/60">Lễ an vị</span>
+                <h2 id="capTaskTitle" class="text-sm font-extrabold text-wood-900 mt-1">Chưa chọn công việc</h2>
+                <p id="capTaskMeta" class="text-xs text-wood-700 mt-0.5"></p>
+              </div>
+              <button type="button" data-nav="viec-giao" class="text-xs font-bold text-gold-700 hover:underline shrink-0">Đổi việc</button>
+            </div>
+            <div class="bg-wood-50 border border-[#EAE2D6] rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+              <span class="text-wood-700">Mã ô bắt buộc khớp:</span>
+              <strong id="capExpectedCode" class="text-wood-900 tabular-nums">BA-T1-P1-A04</strong>
+            </div>
+          </div>
+
+          <div class="warm-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 1 · Quét mã QR tại ô</h3>
+              <span id="qrStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700">Chưa quét</span>
+            </div>
+
+            <div id="qrPreviewBox" class="rounded-2xl border-2 border-dashed border-[#D9CEBE] bg-wood-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors">
+              <div class="w-24 h-24 rounded-xl bg-white border border-[#EAE2D6] flex items-center justify-center shadow-sm">
+                <svg viewBox="0 0 80 80" class="w-16 h-16 text-wood-900" fill="currentColor">
+                  <rect x="4" y="4" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="11" y="11" width="10" height="10"/>
+                  <rect x="52" y="4" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="59" y="11" width="10" height="10"/>
+                  <rect x="4" y="52" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="11" y="59" width="10" height="10"/>
+                  <rect x="35" y="10" width="6" height="6"/><rect x="35" y="22" width="6" height="6"/>
+                  <rect x="35" y="35" width="10" height="10" fill="#C89B3C"/><rect x="52" y="38" width="8" height="8"/>
+                  <rect x="14" y="36" width="10" height="6"/><rect x="50" y="56" width="8" height="8"/>
+                  <rect x="64" y="56" width="10" height="10"/><rect x="36" y="62" width="8" height="10"/>
+                </svg>
+              </div>
+              <p id="qrStatusText" class="text-xs text-wood-700">Đưa camera vào mã QR dán trên ô tro cốt</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnScanOk" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="scan-line" class="w-3.5 h-3.5"></i><span>Quét đúng mã ô</span>
+              </button>
+              <button type="button" id="btnScanWrong" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Quét sai mã → Chặn</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="warm-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 2 · Chụp ảnh trực tiếp</h3>
+              <span id="photoStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700">Chưa chụp</span>
+            </div>
+
+            <div id="cameraFrame" class="rounded-2xl bg-wood-900 text-white overflow-hidden relative aspect-[4/3] flex flex-col items-center justify-center p-4 text-center">
+              <i data-lucide="camera" class="w-10 h-10 text-gold-400/80 mb-2"></i>
+              <p class="text-xs text-wood-100">Chỉ mở máy ảnh trực tiếp trong ứng dụng</p>
+              <p class="text-[11px] text-gold-400 mt-1">Đã khóa chọn ảnh từ thư viện thiết bị</p>
+            </div>
+
             <div>
-              <span id="capTaskTypeBadge" class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-brand-700 border border-indigo-200">Lễ an vị</span>
-              <h2 id="capTaskTitle" class="text-sm font-bold text-slate-900 mt-1">Chưa chọn công việc</h2>
-              <p id="capTaskMeta" class="text-xs text-slate-500 mt-0.5"></p>
+              <label for="careNote" class="block text-xs font-semibold text-wood-900 mb-1">Ghi chú hương khói (tùy chọn)</label>
+              <input id="careNote" type="text" placeholder="VD: Đã thay hoa sen tươi, lau dọn sạch sẽ..." class="w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] text-xs focus:outline-none focus:border-gold-500 focus:bg-white" />
             </div>
-            <button type="button" data-nav="viec-giao" class="text-xs font-semibold text-brand-600 hover:underline shrink-0">Đổi việc</button>
-          </div>
-          <div class="bg-slate-50 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
-            <span class="text-slate-500">Mã ô bắt buộc khớp:</span>
-            <strong id="capExpectedCode" class="text-slate-900 tabular-nums">BA-T1-P1-A02</strong>
-          </div>
-        </div>
 
-        <!-- Step 1: QR Scanner -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Bước 1 · Quét mã QR tại ô</h3>
-            <span id="qrStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Chưa quét</span>
-          </div>
-
-          <div id="qrPreviewBox" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors">
-            <div class="w-24 h-24 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-              <svg viewBox="0 0 80 80" class="w-16 h-16 text-slate-800" fill="currentColor">
-                <rect x="4" y="4" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
-                <rect x="11" y="11" width="10" height="10"/>
-                <rect x="52" y="4" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
-                <rect x="59" y="11" width="10" height="10"/>
-                <rect x="4" y="52" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
-                <rect x="11" y="59" width="10" height="10"/>
-                <rect x="35" y="10" width="6" height="6"/><rect x="35" y="22" width="6" height="6"/>
-                <rect x="35" y="35" width="10" height="10"/><rect x="52" y="38" width="8" height="8"/>
-                <rect x="14" y="36" width="10" height="6"/><rect x="50" y="56" width="8" height="8"/>
-                <rect x="64" y="56" width="10" height="10"/><rect x="36" y="62" width="8" height="10"/>
-              </svg>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnTakePhoto" class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="aperture" class="w-3.5 h-3.5"></i><span>Chụp ảnh trực tiếp</span>
+              </button>
+              <button type="button" id="btnGalleryBlocked" class="py-2.5 px-3 rounded-xl bg-wood-50 hover:bg-rose-50 text-wood-700 hover:text-rose-700 border border-[#E2D9CC] hover:border-rose-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="image-off" class="w-3.5 h-3.5"></i><span>Thư viện (Bị chặn)</span>
+              </button>
             </div>
-            <p id="qrStatusText" class="text-xs text-slate-500">Đưa camera vào mã QR dán trên ô tro cốt</p>
-          </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnScanOk" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
-              <span>Quét đúng mã ô</span>
-            </button>
-            <button type="button" id="btnScanWrong" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-              <span>Quét sai mã → Chặn</span>
+            <button type="button" id="btnGoConfirm" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+              <span>Tiếp tục Xác nhận hoàn thành</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-        </div>
+        </section>
 
-        <!-- Step 2: Live Camera Capture (Block Gallery) -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Bước 2 · Chụp ảnh trực tiếp</h3>
-            <span id="photoStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Chưa chụp</span>
+        <!-- ==================== SCREEN 3: XÁC NHẬN HOÀN THÀNH ==================== -->
+        <section id="screenConfirm" class="hidden pane-fade space-y-4">
+          <div class="warm-card p-4 space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-gold-50 border border-gold-400/60 text-gold-700 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-sm font-extrabold text-wood-900">Xác nhận hoàn thành công việc</h2>
+                <p class="text-[11px] text-wood-700">Kiểm tra đủ điều kiện trước khi đồng bộ về hệ thống</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs" id="confirmChecklist"></div>
+            <div id="confirmPhotoPreview" class="hidden rounded-xl border border-[#EAE2D6] overflow-hidden"></div>
+
+            <div class="rounded-xl bg-gold-50/80 border border-gold-400/60 p-3 text-xs text-wood-900 space-y-1">
+              <p class="font-bold text-gold-700">Tác động tự động sau khi xác nhận:</p>
+              <p id="confirmOutcomeText" class="leading-relaxed text-wood-700"></p>
+            </div>
+
+            <button type="button" id="btnSubmitComplete" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận hoàn thành</span>
+            </button>
           </div>
 
-          <div id="cameraFrame" class="rounded-2xl bg-slate-900 text-white overflow-hidden relative aspect-[4/3] flex flex-col items-center justify-center p-4 text-center">
-            <i data-lucide="camera" class="w-10 h-10 text-slate-400 mb-2"></i>
-            <p class="text-xs text-slate-300">Chỉ mở máy ảnh trực tiếp trong ứng dụng</p>
-            <p class="text-[11px] text-amber-300 mt-1">Đã khóa chọn ảnh từ thư viện thiết bị</p>
+          <div class="warm-card p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-700">Đã hoàn thành hôm nay</h3>
+            <div id="completedList" class="space-y-2 text-xs"></div>
           </div>
+        </section>
+      </main>
 
+      <!-- Bottom Navigation -->
+      <nav class="bg-white border-t border-[#EAE2D6] px-3 py-2 grid grid-cols-3 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng nhân viên">
+        <button type="button" data-nav="viec-giao" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-gold-700 bg-gold-50 font-bold text-[11px]">
+          <i data-lucide="list-checks" class="w-4 h-4"></i><span>Việc giao</span>
+        </button>
+        <button type="button" data-nav="quet-qr" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-wood-700 hover:bg-wood-50 font-medium text-[11px]">
+          <i data-lucide="scan-line" class="w-4 h-4"></i><span>Quét &amp; Chụp</span>
+        </button>
+        <button type="button" data-nav="hoan-thanh" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-wood-700 hover:bg-wood-50 font-medium text-[11px]">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Hoàn thành</span>
+        </button>
+      </nav>
+
+      <!-- Màn hình Đăng nhập Nhân viên nội bộ -->
+      <div id="staffAuthGate" class="hidden absolute inset-0 z-30 bg-[#FAF7F2] flex flex-col justify-between p-5 overflow-y-auto">
+        <div class="pt-6 text-center space-y-2.5">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-wood-900 to-wood-800 text-gold-400 border border-gold-500/40 flex items-center justify-center shadow-md">
+            <i data-lucide="clipboard-check" class="w-7 h-7"></i>
+          </div>
           <div>
-            <label for="careNote" class="block text-xs font-semibold text-slate-700 mb-1">Ghi chú hương khói (tùy chọn)</label>
-            <input id="careNote" type="text" placeholder="VD: Đã thay hoa tươi, lau dọn sạch sẽ..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-brand-500 focus:bg-white" />
+            <p class="text-[11px] font-bold uppercase tracking-widest text-gold-700">Nội bộ Chùa An Lạc</p>
+            <h2 class="text-lg font-extrabold text-wood-900 mt-0.5">Đăng nhập NV Hiện trường</h2>
+            <p class="text-xs text-wood-700 mt-1">Mọi thao tác quét QR và chụp ảnh tại ô đều gắn đích danh tài khoản đang đăng nhập.</p>
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="btnTakePhoto" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
-              <span>Chụp ảnh trực tiếp</span>
-            </button>
-            <button type="button" id="btnGalleryBlocked" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-700 border border-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <i data-lucide="image-off" class="w-3.5 h-3.5"></i>
-              <span>Thư viện (Bị chặn)</span>
-            </button>
-          </div>
-
-          <button type="button" id="btnGoConfirm" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5">
-            <span>Tiếp tục Xác nhận hoàn thành</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </section>
-
-      <!-- ==================== SCREEN 3: XÁC NHẬN HOÀN THÀNH ==================== -->
-      <section id="screenConfirm" class="hidden space-y-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-4">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Xác nhận hoàn thành công việc</h2>
-              <p class="text-[11px] text-slate-500">Kiểm tra đủ điều kiện trước khi gửi về hệ thống</p>
-            </div>
-          </div>
-
-          <div class="space-y-2 text-xs" id="confirmChecklist"></div>
-
-          <div id="confirmPhotoPreview" class="hidden rounded-xl border border-slate-200 overflow-hidden"></div>
-
-          <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3 text-xs text-slate-700 space-y-1">
-            <p class="font-semibold text-brand-700">Tác động tự động sau khi xác nhận:</p>
-            <p id="confirmOutcomeText" class="leading-relaxed"></p>
-          </div>
-
-          <button type="button" id="btnSubmitComplete" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Xác nhận hoàn thành</span>
-          </button>
         </div>
 
-        <!-- History of completed tasks -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Đã hoàn thành hôm nay</h3>
-          <div id="completedList" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-    </main>
+        <form id="staffLoginForm" class="warm-card p-4 space-y-3 my-4 text-xs">
+          <div>
+            <label class="block font-semibold text-wood-900 mb-1">Số điện thoại / Mã NV</label>
+            <input id="stLoginPhone" type="text" value="0900000007" required class="w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] tabular-nums focus:outline-none focus:border-gold-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-wood-900 mb-1">Mật khẩu</label>
+            <input id="stLoginPass" type="password" value="123456" required class="w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] focus:outline-none focus:border-gold-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold transition-colors">Đăng nhập vào ca trực</button>
+          <button type="button" id="btnStaffQuickLogin" class="w-full py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold transition-colors">Vào nhanh: Chú tiểu Minh Đức</button>
+        </form>
 
-    <!-- Bottom Navigation -->
-    <nav class="bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-3 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng nhân viên">
-      <button type="button" data-nav="viec-giao" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-brand-600 bg-indigo-50 font-semibold text-[11px]">
-        <i data-lucide="list-checks" class="w-4 h-4"></i>
-        <span>Việc giao</span>
-      </button>
-      <button type="button" data-nav="quet-qr" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium text-[11px]">
-        <i data-lucide="scan-line" class="w-4 h-4"></i>
-        <span>Quét &amp; Chụp</span>
-      </button>
-      <button type="button" data-nav="hoan-thanh" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-slate-500 hover:bg-slate-50 font-medium text-[11px]">
-        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-        <span>Hoàn thành</span>
-      </button>
-    </nav>
-
-    <!-- Toast inside phone -->
-    <div id="toastWrap" class="absolute bottom-20 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
+        <p class="text-[10px] text-center text-wood-700/80">Tài khoản nội bộ do Trụ trì / Quản trị Chùa An Lạc cấp</p>
+      </div>
+      <div id="toastWrap" class="absolute bottom-20 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
+    </div>
   </div>
 
   <script>
-    const tasks = [
-      {
-        id: 'NV-01',
-        type: 'Lễ an vị',
-        title: 'Lễ an vị Quảng Trí & Diệu Xuân',
-        dharmaName: 'Quảng Trí & Diệu Xuân',
-        slot: 'BA-T1-P1-A04',
-        orderCode: 'ALS-HD-2026-018',
-        deadline: '10:30 hôm nay',
-        note: 'Ô đôi · Đặt hoa sen trắng trước giờ an vị 15 phút',
-        status: 'Mới giao',
-        completedAt: null
-      },
-      {
-        id: 'NV-02',
-        type: 'Chuẩn bị mâm lễ',
-        title: 'Mâm lễ chay 49 ngày Diệu Hạnh',
-        dharmaName: 'Diệu Hạnh',
-        slot: 'BA-T2-P1-B02',
-        orderCode: 'ALS-DL-2026-104',
-        deadline: '09:00 hôm nay (Gấp)',
-        note: '1 mâm chay cao, 1 bình hoa cúc, 5 trái cây',
-        status: 'Quá hạn',
-        completedAt: null
-      },
-      {
-        id: 'NV-03',
-        type: 'Chăm sóc định kỳ',
-        title: 'Vệ sinh & thay hoa định kỳ ô đôi',
-        dharmaName: 'Thiện Tâm & Diệu Ngọc',
-        slot: 'TB-T1-P1-C01',
-        orderCode: 'ALS-CS-2026-089',
-        deadline: '16:00 hôm nay',
-        note: 'Lau tủ kính, thay nước bình hoa',
-        status: 'Đã nhận việc',
-        completedAt: null
-      },
-      {
-        id: 'NV-04',
-        type: 'Chăm sóc định kỳ',
-        title: 'Vệ sinh định kỳ Minh Tâm',
-        dharmaName: 'Minh Tâm',
-        slot: 'BA-T1-P1-A02',
-        orderCode: 'ALS-CS-2026-077',
-        deadline: '19/12/2026 · 10/11 ÂL',
-        note: 'Đã vệ sinh và gửi ảnh về Zalo thân nhân',
-        status: 'Hoàn thành',
-        completedAt: '10:15 19/12/2026 · 10/11 ÂL'
-      }
-    ];
+    const tasks = [], contracts = [], photoLogs = [], orders = [], miniOrders = [];
 
-    // ===== ALS STORE (localStorage ALS_DEMO_STATE_V1) =====
-    const contracts = [];
-    const photoLogs = [];
     function normTask(t) {
       if (!t.slot) t.slot = t.ref || '';
       if (!t.deadline) t.deadline = t.due || '';
@@ -336,36 +367,49 @@
       if (t.completedAt === undefined) t.completedAt = null;
       return t;
     }
+
     if (window.ALSStore) {
       ALSStore.attach('tasks', tasks);
       ALSStore.attach('contracts', contracts);
       ALSStore.attach('photoLogs', photoLogs);
+      ALSStore.attach('orders', orders);
+      ALSStore.attach('miniOrders', miniOrders);
     }
     tasks.forEach(normTask);
 
-    // Đồng bộ chéo sau khi NV hoàn thành việc: bật nvVerified (BR-ALS-05) + ghi nhật ký ảnh
     function storeAfterTaskDone(t) {
+      var sess = (window.ALSStore && ALSStore.getSession) ? ALSStore.getSession() : null;
+      var staffName = (sess && sess.name) ? sess.name : 'Nhân viên hiện trường';
       if (t.type === 'Lễ an vị') {
-        const c = contracts.find(x => x.slot === t.slot && x.state === 'Chờ an vị');
+        const c = contracts.find(x => (x.slot === t.slot || x.id === t.orderCode) && x.state === 'Chờ an vị');
         if (c) c.nvVerified = true;
+      }
+      if (t.type === 'Chuẩn bị mâm lễ' && t.orderCode) {
+        const ord = orders.find(o => o.code === t.orderCode);
+        if (ord && ord.status === 'Đã xác nhận') ord.status = 'Đang chuẩn bị';
+        const mo = miniOrders.find(o => o.code === t.orderCode);
+        if (mo && mo.status === 'Đã xác nhận') mo.status = 'Đang chuẩn bị';
       }
       const typeMap = { 'Lễ an vị': 'Lễ an vị', 'Chuẩn bị mâm lễ': 'Mâm lễ', 'Chăm sóc định kỳ': 'Chăm sóc định kỳ' };
       const note = (document.getElementById('careNote').value || '').trim() || t.title;
-      photoLogs.unshift({ type: typeMap[t.type] || t.type, slot: t.slot, time: photoTimestamp || formatNow(), staff: 'Minh Đức', note });
+      photoLogs.unshift({ type: typeMap[t.type] || t.type, slot: t.slot, time: photoTimestamp || formatNow(), staff: staffName, note });
     }
 
     let activeFilter = 'all';
-    let selectedTaskId = 'NV-01';
+    let activeStatusFilter = 'all';
+    let selectedTaskId = tasks[0] ? tasks[0].id : 'NV-01';
     let qrMatched = false;
     let photoTimestamp = null;
 
     const statusStyles = {
-      'Mới giao': 'bg-indigo-50 text-brand-700 border-indigo-200',
-      'Đã nhận việc': 'bg-sky-50 text-sky-700 border-sky-200',
+      'Mới giao': 'bg-gold-50 text-gold-700 border-gold-400/60',
+      'Đã nhận việc': 'bg-sky-50 text-sky-800 border-sky-200',
       'Quá hạn': 'bg-rose-50 text-rose-700 border-rose-200',
-      'Đã chuẩn bị': 'bg-teal-50 text-teal-700 border-teal-200',
-      'Hoàn thành': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      'Đã chuẩn bị': 'bg-teal-50 text-teal-800 border-teal-200',
+      'Hoàn thành': 'bg-emerald-50 text-emerald-800 border-emerald-200'
     };
+
+    const priorityRank = { 'Quá hạn': 0, 'Mới giao': 1, 'Đã nhận việc': 2, 'Đã chuẩn bị': 3, 'Hoàn thành': 4 };
 
     function showToast(msg, type = 'info') {
       if (window.ALSStore) ALSStore.persist();
@@ -374,7 +418,7 @@
         success: 'bg-emerald-900 text-white border-emerald-700',
         error: 'bg-rose-900 text-white border-rose-700',
         warning: 'bg-amber-900 text-white border-amber-700',
-        info: 'bg-slate-900 text-white border-slate-700'
+        info: 'bg-wood-900 text-white border-wood-700'
       };
       const el = document.createElement('div');
       el.className = `toast-enter px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl pointer-events-auto ${colors[type] || colors.info}`;
@@ -383,9 +427,7 @@
       setTimeout(() => el.remove(), 3200);
     }
 
-    function getSelectedTask() {
-      return tasks.find(t => t.id === selectedTaskId) || tasks[0];
-    }
+    function getSelectedTask() { return tasks.find(t => t.id === selectedTaskId) || tasks[0]; }
 
     function formatNow() {
       const d = new Date();
@@ -395,21 +437,15 @@
 
     function switchScreen(hash) {
       const target = (hash || 'viec-giao').replace('#', '');
-      const map = {
-        'viec-giao': 'screenTasks',
-        'quet-qr': 'screenCapture',
-        'hoan-thanh': 'screenConfirm'
-      };
+      const map = { 'viec-giao': 'screenTasks', 'quet-qr': 'screenCapture', 'hoan-thanh': 'screenConfirm' };
       const screenId = map[target] ? target : 'viec-giao';
-      Object.entries(map).forEach(([k, id]) => {
-        document.getElementById(id).classList.toggle('hidden', k !== screenId);
-      });
+      Object.entries(map).forEach(([k, id]) => { document.getElementById(id).classList.toggle('hidden', k !== screenId); });
       document.querySelectorAll('.staff-nav-btn').forEach(btn => {
         const active = btn.dataset.nav === screenId;
-        btn.classList.toggle('text-brand-600', active);
-        btn.classList.toggle('bg-indigo-50', active);
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('text-gold-700', active);
+        btn.classList.toggle('bg-gold-50', active);
+        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('text-wood-700', !active);
       });
       if (screenId === 'quet-qr') renderCapture();
       if (screenId === 'hoan-thanh') renderConfirm();
@@ -418,62 +454,72 @@
 
     function renderTasks() {
       const counts = {
-        new: tasks.filter(t => t.status === 'Mới giao').length,
-        active: tasks.filter(t => t.status === 'Đã nhận việc').length,
-        overdue: tasks.filter(t => t.status === 'Quá hạn').length,
-        done: tasks.filter(t => t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị').length
+        'Mới giao': tasks.filter(t => t.status === 'Mới giao').length,
+        'Đã nhận việc': tasks.filter(t => t.status === 'Đã nhận việc').length,
+        'Quá hạn': tasks.filter(t => t.status === 'Quá hạn').length,
+        'done': tasks.filter(t => t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị').length
       };
-      document.getElementById('staffKpis').innerHTML = `
-        <div class="bg-white rounded-xl border border-slate-200 p-2.5 text-center">
-          <p class="text-lg font-extrabold text-brand-600 tabular-nums">${counts.new}</p>
-          <p class="text-[10px] text-slate-500 font-medium">Mới giao</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-2.5 text-center">
-          <p class="text-lg font-extrabold text-sky-600 tabular-nums">${counts.active}</p>
-          <p class="text-[10px] text-slate-500 font-medium">Đang làm</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-2.5 text-center">
-          <p class="text-lg font-extrabold text-rose-600 tabular-nums">${counts.overdue}</p>
-          <p class="text-[10px] text-slate-500 font-medium">Quá hạn</p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-2.5 text-center">
-          <p class="text-lg font-extrabold text-emerald-600 tabular-nums">${counts.done}</p>
-          <p class="text-[10px] text-slate-500 font-medium">Đã xong</p>
-        </div>
-      `;
+      const kpiDefs = [
+        { key: 'Mới giao', num: counts['Mới giao'], lbl: 'Mới giao', cls: 'text-gold-700' },
+        { key: 'Đã nhận việc', num: counts['Đã nhận việc'], lbl: 'Đang làm', cls: 'text-sky-700' },
+        { key: 'Quá hạn', num: counts['Quá hạn'], lbl: 'Quá hạn', cls: 'text-rose-700' },
+        { key: 'done', num: counts.done, lbl: 'Đã xong', cls: 'text-emerald-700' }
+      ];
+      document.getElementById('staffKpis').innerHTML = kpiDefs.map(k => `
+        <button type="button" data-status-kpi="${k.key}" class="kpi-btn p-2.5 text-center ${activeStatusFilter === k.key ? 'active' : ''}">
+          <p class="text-lg font-extrabold ${k.cls} tabular-nums">${k.num}</p>
+          <p class="text-[10px] text-wood-700 font-medium">${k.lbl}</p>
+        </button>
+      `).join('');
 
-      const filtered = activeFilter === 'all' ? tasks : tasks.filter(t => t.type === activeFilter);
+      document.querySelectorAll('[data-status-kpi]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.statusKpi;
+          activeStatusFilter = activeStatusFilter === k ? 'all' : k;
+          renderTasks();
+        });
+      });
+
+      const q = (document.getElementById('taskSearchInput').value || '').trim().toLowerCase();
+      const tower = document.getElementById('taskTowerFilter').value;
+
+      const filtered = tasks
+        .filter(t => {
+          if (activeFilter !== 'all' && t.type !== activeFilter) return false;
+          if (tower !== 'all' && !String(t.slot || '').startsWith(tower + '-')) return false;
+          if (activeStatusFilter === 'done' && t.status !== 'Hoàn thành' && t.status !== 'Đã chuẩn bị') return false;
+          if (activeStatusFilter !== 'all' && activeStatusFilter !== 'done' && t.status !== activeStatusFilter) return false;
+          if (q && !(t.slot + ' ' + t.title + ' ' + t.dharmaName + ' ' + t.id).toLowerCase().includes(q)) return false;
+          return true;
+        })
+        .sort((a, b) => (priorityRank[a.status] ?? 9) - (priorityRank[b.status] ?? 9));
+
+      document.getElementById('taskVisibleCount').textContent = `${filtered.length}/${tasks.length} việc`;
+
       document.getElementById('taskListContainer').innerHTML = filtered.map(t => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5 shadow-xs">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${t.type}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusStyles[t.status] || ''}">${t.status}</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900 mt-1.5">${t.title}</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Pháp danh: <strong>${t.dharmaName}</strong> · Mã ô: <strong class="text-slate-800 tabular-nums">${t.slot}</strong></p>
+        <div class="warm-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-800">${t.type}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${statusStyles[t.status] || ''}">${t.status}</span>
             </div>
+            <span class="text-[11px] font-extrabold text-gold-700 tabular-nums">${t.slot}</span>
           </div>
-          <div class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-3 py-2 space-y-0.5">
-            <p><span class="text-slate-400">Hạn hoàn tất:</span> <strong class="${t.status === 'Quá hạn' ? 'text-rose-600' : 'text-slate-800'}">${t.deadline}</strong></p>
-            <p><span class="text-slate-400">Ghi chú:</span> ${t.note}</p>
+          <div>
+            <h3 class="text-sm font-extrabold text-wood-900">${t.title}</h3>
+            <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} · Hạn: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
-            ${t.status === 'Mới giao' ? `<button type="button" data-accept="${t.id}" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Đã nhận việc</button>` : ''}
-            ${(t.status !== 'Hoàn thành' && t.status !== 'Đã chuẩn bị') ? `<button type="button" data-start="${t.id}" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Quét QR &amp; Chụp</span></button>` : `<div class="flex-1 py-1.5 text-center rounded-xl ${t.status === 'Đã chuẩn bị' ? 'bg-teal-50 text-teal-700' : 'bg-emerald-50 text-emerald-700'} text-xs font-semibold">${t.status} lúc ${t.completedAt}</div>`}
+            ${t.status === 'Mới giao' ? `<button type="button" data-accept="${t.id}" class="flex-1 py-2 rounded-xl bg-wood-100 hover:bg-[#E7DFD3] text-wood-900 text-xs font-semibold transition-colors">Nhận việc</button>` : ''}
+            ${(t.status !== 'Hoàn thành' && t.status !== 'Đã chuẩn bị') ? `<button type="button" data-start="${t.id}" class="flex-1 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Quét QR</span></button>` : `<div class="flex-1 py-1.5 text-center rounded-xl ${t.status === 'Đã chuẩn bị' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'} text-xs font-semibold">${t.status} · ${t.completedAt}</div>`}
           </div>
         </div>
-      `).join('');
+      `).join('') || '<div class="warm-card p-6 text-center text-xs text-wood-700">Không có việc khớp bộ lọc hiện tại.</div>';
 
       document.querySelectorAll('[data-accept]').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = tasks.find(x => x.id === btn.dataset.accept);
-          if (t) {
-            t.status = 'Đã nhận việc';
-            renderTasks();
-            showToast(`Đã nhận việc ${t.id} (${t.slot})`, 'success');
-          }
+          if (t) { t.status = 'Đã nhận việc'; renderTasks(); showToast(`Đã nhận việc ${t.id} (${t.slot})`, 'success'); }
         });
       });
 
@@ -491,99 +537,86 @@
 
     function renderCapture() {
       const t = getSelectedTask();
+      if (!t) return;
       document.getElementById('capTaskTypeBadge').textContent = t.type;
       document.getElementById('capTaskTitle').textContent = t.title;
-      document.getElementById('capTaskMeta').textContent = `Pháp danh: ${t.dharmaName} · ${t.orderCode}`;
+      document.getElementById('capTaskMeta').textContent = `Pháp danh: ${t.dharmaName || 'Theo hồ sơ'} · ${t.orderCode}`;
       document.getElementById('capExpectedCode').textContent = t.slot;
 
       const qrBox = document.getElementById('qrPreviewBox');
       const qrBadge = document.getElementById('qrStatusBadge');
       const qrText = document.getElementById('qrStatusText');
-
       if (qrMatched) {
-        qrBox.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
-        qrBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800';
+        qrBox.className = 'rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
+        qrBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
         qrBadge.textContent = 'Khớp đúng ô';
-        qrText.className = 'text-xs font-semibold text-emerald-700';
+        qrText.className = 'text-xs font-bold text-emerald-800';
         qrText.textContent = `Đã xác thực mã QR khớp ô ${t.slot}`;
       } else {
-        qrBox.className = 'rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
-        qrBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500';
+        qrBox.className = 'rounded-2xl border-2 border-dashed border-[#D9CEBE] bg-wood-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
+        qrBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700';
         qrBadge.textContent = 'Chưa quét';
-        qrText.className = 'text-xs text-slate-500';
+        qrText.className = 'text-xs text-wood-700';
         qrText.textContent = 'Đưa camera vào mã QR dán trên ô tro cốt';
       }
 
       const camFrame = document.getElementById('cameraFrame');
       const photoBadge = document.getElementById('photoStatusBadge');
       if (photoTimestamp) {
-        photoBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800';
+        photoBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
         photoBadge.textContent = 'Ảnh trực tiếp hợp lệ';
         camFrame.innerHTML = `
-          <div class="absolute inset-0 bg-gradient-to-br from-amber-900 via-slate-800 to-slate-900 flex flex-col items-center justify-center p-4">
-            <div class="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center mb-2">
-              <i data-lucide="flower-2" class="w-8 h-8 text-amber-300"></i>
+          <div class="absolute inset-0 bg-gradient-to-br from-wood-800 via-wood-900 to-wood-950 flex flex-col items-center justify-center p-4">
+            <div class="w-16 h-16 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center mb-2">
+              <i data-lucide="flower-2" class="w-8 h-8 text-gold-400"></i>
             </div>
-            <p class="text-xs font-semibold text-white">${t.type} · ${t.slot}</p>
-            <p class="text-[11px] text-amber-200 mt-0.5">${t.dharmaName}</p>
+            <p class="text-xs font-bold text-white">${t.type} · ${t.slot}</p>
+            <p class="text-[11px] text-gold-400 mt-0.5">${t.dharmaName || t.title}</p>
           </div>
           <div class="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-sm rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[10px] text-emerald-300 tabular-nums">
-            <span>LIVE CAM · ${t.slot}</span>
-            <span>${photoTimestamp}</span>
-          </div>
-        `;
+            <span>LIVE CAM · ${t.slot}</span><span>${photoTimestamp}</span>
+          </div>`;
       } else {
-        photoBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500';
+        photoBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700';
         photoBadge.textContent = 'Chưa chụp';
         camFrame.innerHTML = `
-          <i data-lucide="camera" class="w-10 h-10 text-slate-400 mb-2"></i>
-          <p class="text-xs text-slate-300">Chỉ mở máy ảnh trực tiếp trong ứng dụng</p>
-          <p class="text-[11px] text-amber-300 mt-1">Đã khóa chọn ảnh từ thư viện thiết bị</p>
-        `;
+          <i data-lucide="camera" class="w-10 h-10 text-gold-400/80 mb-2"></i>
+          <p class="text-xs text-wood-100">Chỉ mở máy ảnh trực tiếp trong ứng dụng</p>
+          <p class="text-[11px] text-gold-400 mt-1">Đã khóa chọn ảnh từ thư viện thiết bị</p>`;
       }
       if (window.lucide) lucide.createIcons();
     }
 
     function renderConfirm() {
       const t = getSelectedTask();
+      if (!t) return;
       const note = document.getElementById('careNote').value.trim();
       const ok = qrMatched && Boolean(photoTimestamp);
 
       document.getElementById('confirmChecklist').innerHTML = `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="text-slate-600">Công việc</span>
-          <strong class="text-slate-900">${t.id} · ${t.type}</strong>
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
+          <span class="text-wood-700">Công việc</span><strong class="text-wood-900">${t.id} · ${t.type}</strong>
         </div>
         <div class="flex items-center justify-between p-2.5 rounded-xl border ${qrMatched ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}">
-          <span>Quét mã QR tại ô ${t.slot}</span>
-          <strong>${qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp'}</strong>
+          <span>Quét mã QR tại ô ${t.slot}</span><strong>${qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp'}</strong>
         </div>
         <div class="flex items-center justify-between p-2.5 rounded-xl border ${photoTimestamp ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}">
-          <span>Ảnh chụp trực tiếp (gắn giờ)</span>
-          <strong>${photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp'}</strong>
+          <span>Ảnh chụp trực tiếp (gắn giờ)</span><strong>${photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp'}</strong>
         </div>
-        ${note ? `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500">Ghi chú: </span><strong class="text-slate-800">${note}</strong></div>` : ''}
-      `;
+        ${note ? `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700">Ghi chú: </span><strong class="text-wood-900">${note}</strong></div>` : ''}`;
 
       const outcomeMap = {
-        'Lễ an vị': `Chuyển ô ${t.slot} từ Chờ an vị → Đang lưu giữ, kích hoạt hồ sơ hương linh, cấp Thẻ An Vị QR và khởi tạo lịch lễ âm lịch.`,
-        'Chuẩn bị mâm lễ': `Đánh dấu đơn lễ đã chuẩn bị xong mâm lễ kèm ảnh timestamp, sẵn sàng cho Thầy thực hiện khóa lễ.`,
-        'Chăm sóc định kỳ': `Gửi ảnh xác nhận kèm dấu thời gian về Zalo thân nhân và cập nhật Trạng thái hương khói mới nhất trên hồ sơ.`
+        'Lễ an vị': `Mở khóa kích hoạt Lễ an vị cho ô ${t.slot} bên Web Admin và khởi tạo lịch lễ âm.`,
+        'Chuẩn bị mâm lễ': `Đánh dấu đơn lễ đã chuẩn bị xong mâm lễ kèm ảnh timestamp.`,
+        'Chăm sóc định kỳ': `Gửi ảnh xác nhận kèm dấu thời gian về Zalo Mini App & Hồ sơ gia đình.`
       };
       document.getElementById('confirmOutcomeText').textContent = outcomeMap[t.type] || '';
 
       const preview = document.getElementById('confirmPhotoPreview');
       if (photoTimestamp) {
         preview.classList.remove('hidden');
-        preview.innerHTML = `
-          <div class="bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between text-[11px]">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-emerald-400"></i>Ảnh trực tiếp: ${t.slot}</span>
-            <span class="text-emerald-300 tabular-nums">${photoTimestamp}</span>
-          </div>
-        `;
-      } else {
-        preview.classList.add('hidden');
-      }
+        preview.innerHTML = `<div class="bg-wood-900 text-white px-3 py-2.5 flex items-center justify-between text-[11px]"><span class="inline-flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-gold-400"></i>Ảnh trực tiếp: ${t.slot}</span><span class="text-emerald-300 tabular-nums">${photoTimestamp}</span></div>`;
+      } else preview.classList.add('hidden');
 
       const isFinished = t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị';
       const btn = document.getElementById('btnSubmitComplete');
@@ -592,28 +625,19 @@
         ? '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận Đã chuẩn bị</span>'
         : '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận hoàn thành</span>';
       btn.className = (!ok || isFinished)
-        ? 'w-full py-3 rounded-xl bg-slate-200 text-slate-500 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed'
-        : 'w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors';
+        ? 'w-full py-3 rounded-xl bg-wood-100 text-wood-700/60 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed'
+        : 'w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors';
 
       const doneTasks = tasks.filter(x => x.status === 'Hoàn thành' || x.status === 'Đã chuẩn bị');
       document.getElementById('completedList').innerHTML = doneTasks.map(x => `
-        <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-semibold text-slate-900">${x.title}</p>
-            <p class="text-[11px] text-slate-500">${x.slot} · ${x.completedAt}</p>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${x.status === 'Đã chuẩn bị' ? 'bg-teal-100 text-teal-800' : 'bg-emerald-100 text-emerald-800'} shrink-0">${x.status}</span>
-        </div>
-      `).join('');
-
+        <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
+          <div class="min-w-0"><p class="font-bold text-wood-900 truncate">${x.title}</p><p class="text-[11px] text-wood-700 tabular-nums">${x.slot} · ${x.completedAt}</p></div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.status === 'Đã chuẩn bị' ? 'bg-teal-100 text-teal-800' : 'bg-emerald-100 text-emerald-800'} shrink-0">${x.status}</span>
+        </div>`).join('') || '<p class="text-wood-700 text-center py-2">Chưa có công việc hoàn thành.</p>';
       if (window.lucide) lucide.createIcons();
     }
 
-    // Event Bindings
-    document.querySelectorAll('.staff-nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchScreen(btn.dataset.nav));
-    });
-
+    document.querySelectorAll('.staff-nav-btn').forEach(btn => btn.addEventListener('click', () => switchScreen(btn.dataset.nav)));
     document.querySelectorAll('#taskFilterChips .quick-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('#taskFilterChips .quick-chip').forEach(c => c.classList.remove('active'));
@@ -622,87 +646,88 @@
         renderTasks();
       });
     });
+    document.getElementById('taskSearchInput').addEventListener('input', renderTasks);
+    document.getElementById('taskTowerFilter').addEventListener('change', renderTasks);
 
     document.getElementById('btnScanOk').addEventListener('click', () => {
-      const t = getSelectedTask();
-      qrMatched = true;
-      renderCapture();
-      showToast(`Khớp đúng mã QR tại ô ${t.slot}!`, 'success');
+      const t = getSelectedTask(); if (!t) return;
+      qrMatched = true; renderCapture(); showToast(`Khớp đúng mã QR tại ô ${t.slot}!`, 'success');
     });
-
     document.getElementById('btnScanWrong').addEventListener('click', () => {
-      const t = getSelectedTask();
-      qrMatched = false;
+      const t = getSelectedTask(); qrMatched = false;
       const qrBox = document.getElementById('qrPreviewBox');
       qrBox.className = 'rounded-2xl border-2 border-rose-400 bg-rose-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
-      document.getElementById('qrStatusBadge').className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800';
+      document.getElementById('qrStatusBadge').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
       document.getElementById('qrStatusBadge').textContent = 'Sai mã → Đã chặn';
-      document.getElementById('qrStatusText').className = 'text-xs font-semibold text-rose-700';
-      document.getElementById('qrStatusText').textContent = `Mã quét được: TB-T3-P2-D09. Sai ô! Vui lòng quét đúng ô ${t.slot}.`;
-      showToast(`CHẶN: Quét nhầm ô! Cần quét đúng mã ${t.slot}.`, 'error');
+      document.getElementById('qrStatusText').className = 'text-xs font-bold text-rose-700';
+      document.getElementById('qrStatusText').textContent = `Mã quét được: TB-T3-P2-D09. Sai ô! Cần quét đúng ô ${t ? t.slot : ''}.`;
+      showToast(`CHẶN: Quét nhầm ô! Cần quét đúng mã ${t ? t.slot : ''}.`, 'error');
     });
-
     document.getElementById('btnTakePhoto').addEventListener('click', () => {
-      if (!qrMatched) {
-        showToast('Vui lòng quét đúng mã QR tại ô trước khi chụp ảnh!', 'warning');
-        return;
-      }
-      photoTimestamp = formatNow();
-      renderCapture();
-      showToast(`Đã chụp ảnh trực tiếp & gắn giờ: ${photoTimestamp}`, 'success');
+      if (!qrMatched) { showToast('Vui lòng quét đúng mã QR tại ô trước khi chụp ảnh!', 'warning'); return; }
+      photoTimestamp = formatNow(); renderCapture(); showToast(`Đã chụp ảnh trực tiếp & gắn giờ: ${photoTimestamp}`, 'success');
     });
-
-    document.getElementById('btnGalleryBlocked').addEventListener('click', () => {
-      showToast('CHẶN: Không cho chọn ảnh từ thư viện để chống gửi ảnh cũ!', 'error');
-    });
-
+    document.getElementById('btnGalleryBlocked').addEventListener('click', () => showToast('CHẶN: Không cho chọn ảnh từ thư viện để chống gửi ảnh cũ!', 'error'));
     document.getElementById('btnGoConfirm').addEventListener('click', () => switchScreen('hoan-thanh'));
-
     document.getElementById('btnSubmitComplete').addEventListener('click', () => {
       const t = getSelectedTask();
-      if (!qrMatched || !photoTimestamp) {
-        showToast('Thiếu mã QR khớp hoặc ảnh trực tiếp!', 'error');
-        return;
-      }
+      if (!t || !qrMatched || !photoTimestamp) { showToast('Thiếu mã QR khớp hoặc ảnh trực tiếp!', 'error'); return; }
       t.status = t.type === 'Chuẩn bị mâm lễ' ? 'Đã chuẩn bị' : 'Hoàn thành';
       t.completedAt = formatNow();
       storeAfterTaskDone(t);
-      renderTasks();
-      renderConfirm();
-      showToast(t.status === 'Đã chuẩn bị'
-        ? `Đã cập nhật ${t.id} → "Đã chuẩn bị" kèm ảnh timestamp, sẵn sàng cho Thầy thực hiện khóa lễ!`
-        : `Đã hoàn thành ${t.id} & đồng bộ thông báo về Zalo thân nhân!`, 'success');
+      renderTasks(); renderConfirm();
+      showToast(`Đã cập nhật ${t.id} → "${t.status}" & đồng bộ hệ thống!`, 'success');
     });
-
-    document.querySelectorAll('[data-nav]').forEach(el => {
-      el.addEventListener('click', () => switchScreen(el.dataset.nav));
-    });
+    document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => switchScreen(el.dataset.nav)));
 
     let staffRedirecting = false;
     function syncStaffSession() {
       const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
-      if (sess && sess.role && sess.role !== 'Nhân viên hiện trường') {
+      const gate = document.getElementById('staffAuthGate');
+      if (!sess) { if (gate) gate.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); return; }
+      if (sess.role && sess.role !== 'Nhân viên hiện trường') {
         if (!staffRedirecting) {
           staffRedirecting = true;
           const dest = (window.ALSStore && ALSStore.resolveTarget) ? ALSStore.resolveTarget(sess.role) : 'index.html';
-          showToast(`Vai trò "${sess.role}" không có quyền truy cập giao diện Nhân viên hiện trường. Đang chuyển về cổng phù hợp...`, 'warning');
+          showToast(`Vai trò "${sess.role}" không thuộc cổng NV Hiện trường. Đang chuyển hướng...`, 'warning');
           setTimeout(() => { window.location.href = dest; }, 650);
         }
         return;
       }
+      if (gate) gate.classList.add('hidden');
       const el = document.getElementById('headerStaffUser');
-      if (el && sess && sess.name) {
-        el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;
-      }
+      if (el && sess.name) el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;
     }
 
-    document.getElementById('btnLogoutStaff').addEventListener('click', () => {
-      if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession();
-      window.location.href = 'index.html';
+    function doStaffLogin(name, phone) {
+      if (window.ALSStore && ALSStore.setSession) {
+        ALSStore.setSession({ name: name || 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', phone: phone || '0900000007', target: '03_nhan_vien_hien_truong.html', loginAt: Date.now() });
+      }
+      syncStaffSession();
+      showToast('Đăng nhập ca trực thành công: ' + (name || 'Chú tiểu Minh Đức') + '.', 'success');
+    }
+
+    document.getElementById('staffLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('stLoginPhone').value.trim();
+      const pass = document.getElementById('stLoginPass').value.trim();
+      if (!phone || !pass) { showToast('Vui lòng nhập đầy đủ SĐT và mật khẩu.', 'error'); return; }
+      doStaffLogin(phone === '0900000008' ? 'Cô Tâm Hạnh' : 'Chú tiểu Minh Đức', phone);
+    });
+    document.getElementById('btnStaffQuickLogin').addEventListener('click', () => doStaffLogin('Chú tiểu Minh Đức', '0900000007'));
+    document.getElementById('btnLogoutStaff').addEventListener('click', () => { if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession(); syncStaffSession(); showToast('Đã đăng xuất tài khoản nhân viên.', 'info'); });
+    document.getElementById('btnHideDemoBar').addEventListener('click', () => document.getElementById('demoBar').classList.add('hidden'));
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      if (window.ALSStore) ALSStore.reset();
+      tasks.forEach(normTask); qrMatched = false; photoTimestamp = null; activeStatusFilter = 'all'; activeFilter = 'all';
+      selectedTaskId = tasks[0] ? tasks[0].id : 'NV-01';
+      renderTasks(); switchScreen('viec-giao'); showToast('Đã khôi phục dữ liệu mẫu.', 'info');
     });
 
     syncStaffSession();
-    if (window.ALSStore) ALSStore.onChange(() => { syncStaffSession(); tasks.forEach(normTask); renderTasks(); });
+    if (window.ALSStore) {
+      ALSStore.onChange(() => { syncStaffSession(); tasks.forEach(normTask); renderTasks(); });
+    }
     renderTasks();
     switchScreen(window.location.hash || 'viec-giao');
   </script>
