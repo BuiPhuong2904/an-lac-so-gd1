@@ -351,7 +351,7 @@
                     <th class="px-4 py-3">Gói &amp; Hạn</th>
                     <th class="px-4 py-3">Xác minh QR</th>
                     <th class="px-4 py-3">Giấy tờ pháp lý</th>
-                    <th class="px-4 py-3">Trạng thái</th>
+                    <th class="px-4 py-3">Trạng thái &amp; Bước hiện tại</th>
                     <th class="px-4 py-3 text-right">Thao tác</th>
                   </tr>
                 </thead>
@@ -369,6 +369,9 @@
               <span class="text-xs text-wood-700 inline-flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i><span>Mã hóa CCCD (NĐ 13)</span>
               </span>
+              <button type="button" id="btnOpenMerge" class="px-3.5 py-2 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#E2D9CC] text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="combine" class="w-3.5 h-3.5 text-gold-700"></i><span>Gộp hồ sơ trùng</span>
+              </button>
               <button type="button" id="btnOpenAddProfile" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Thêm hồ sơ</span>
               </button>
@@ -1001,6 +1004,48 @@
     </form>
   </div>
 
+  <!-- ==================== MODAL CHI TIẾT HỒ SƠ HƯƠNG LINH ==================== -->
+  <div id="profileDetailModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="pdTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-4xl h-[92vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0"><h3 id="pdTitle" class="text-sm font-extrabold text-wood-900 truncate"></h3><p id="pdMeta" class="text-[11px] text-wood-700 tabular-nums"></p></div>
+        <button type="button" data-close-modal="profileDetailModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold shrink-0">&times;</button>
+      </div>
+      <div class="overflow-y-auto p-5 space-y-4 text-xs">
+        <div id="pdNotice"></div>
+        <div id="pdProcess"></div>
+        <div role="tablist" aria-label="Chi tiết hồ sơ" class="flex flex-wrap gap-1.5">
+          <button type="button" role="tab" id="pdTab-info" aria-controls="pdBody" data-pd-tab="info">Thông tin chung</button>
+          <button type="button" role="tab" id="pdTab-docs" aria-controls="pdBody" data-pd-tab="docs">Hợp đồng &amp; Giấy tờ</button>
+          <button type="button" role="tab" id="pdTab-rites" aria-controls="pdBody" data-pd-tab="rites">Lịch lễ &amp; Đặt lễ</button>
+          <button type="button" role="tab" id="pdTab-photos" aria-controls="pdBody" data-pd-tab="photos">Nhật ký ảnh &amp; Thành viên</button>
+        </div>
+        <div id="pdBody" role="tabpanel" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL GỘP HỒ SƠ TRÙNG ==================== -->
+  <div id="mergeModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="mergeForm" role="dialog" aria-modal="true" aria-labelledby="mgTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between gap-3 shrink-0">
+        <div><h3 id="mgTitle" class="text-sm font-extrabold text-wood-900">Gộp hồ sơ trùng</h3><p class="text-[11px] text-wood-700">Hồ sơ phụ không bị xóa, chỉ chuyển sang "Đã gộp" để còn truy vết.</p></div>
+        <button type="button" data-close-modal="mergeModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold shrink-0">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs overflow-y-auto">
+        <div id="mgHints" class="space-y-1.5"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="mgKeep" class="block font-semibold text-wood-900 mb-1">Hồ sơ chính (giữ lại) *</label><select id="mgKeep" required class="field-input"></select></div>
+          <div><label for="mgGone" class="block font-semibold text-wood-900 mb-1">Hồ sơ phụ (gộp vào) *</label><select id="mgGone" required class="field-input"></select></div>
+        </div>
+        <button type="button" id="btnMergeSwap" class="px-3 py-1.5 rounded-lg bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-semibold">Đổi hồ sơ chính và phụ</button>
+        <div id="mgPreview" aria-live="polite" class="space-y-2.5"></div>
+        <div><label for="mgReason" class="block font-semibold text-wood-900 mb-1">Lý do gộp *</label><input id="mgReason" type="text" required maxlength="200" placeholder="VD: Gia đình đăng ký hai lần trên Zalo và tại quầy" class="field-input" /></div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[#EAE2D6] shrink-0"><button type="submit" id="btnSubmitMerge" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 disabled:opacity-50 disabled:cursor-not-allowed text-wood-950 font-bold text-xs">Gộp hồ sơ</button></div>
+    </form>
+  </div>
+
   <!-- ==================== MODAL 3: TẠO ĐƠN ĐẶT LỄ TẠI QUẦY ==================== -->
   <div id="walkinOrderModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <form id="walkinOrderForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden pane-fade">
@@ -1285,7 +1330,8 @@
         'Chưa khớp đơn': 'bg-rose-50 text-rose-800 border-rose-200', 'Đã hủy': 'bg-rose-50 text-rose-700 border-rose-200',
         'Chuyển thừa': 'bg-purple-50 text-purple-800 border-purple-200', 'Đã kết nối': 'bg-emerald-50 text-emerald-800 border-emerald-200', 'Trực tuyến': 'bg-emerald-50 text-emerald-800 border-emerald-200',
         'Chưa kiểm tra': 'bg-amber-50 text-amber-800 border-amber-200', 'Tạm ngắt': 'bg-rose-50 text-rose-800 border-rose-200', 'Tạm dừng': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
-        'Bảo trì': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã bảo lưu': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
+        'Bảo trì': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã bảo lưu': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
+        'Đã gộp': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã hủy giữ chỗ': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
       };
       return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ' + (map[state] || 'bg-wood-50 text-wood-700 border-[#EAE2D6]') + '">' + state + '</span>';
     }
@@ -1336,7 +1382,9 @@
     });
 
     function applyRole(role, persistSess) {
-      currentRole = ROLE_NAMES[role] ? role : 'Thầy tri khách';
+      var nextRole = ROLE_NAMES[role] ? role : 'Thầy tri khách';
+      if (nextRole !== currentRole) revealedCccd = {};   // đổi vai trò thì che lại toàn bộ CCCD
+      currentRole = nextRole;
       currentUserName = ROLE_NAMES[currentRole];
       document.getElementById('topbarUserName').textContent = currentUserName;
       document.getElementById('topbarUserRole').textContent = currentRole;
@@ -1558,6 +1606,7 @@
       var html = '<div class="space-y-2">' +
         row('Khu vực', '<strong class="text-right">' + esc(pathLabel(slotPath(s)[3])) + '</strong>') +
         row('Trạng thái', statePill(s.state)) +
+        (free ? '' : row('Bước hiện tại', processBadge(ALSStore.getRelicProcess(s)))) +
         row('Hương linh', '<strong class="text-right">' + esc(s.soul || '-') + '</strong>') +
         row('Pháp danh', '<strong class="text-right">' + esc(s.dharma || '-') + '</strong>') +
         row('Đại diện', '<strong class="text-right">' + esc(s.rep || '-') + '</strong>') +
@@ -1761,15 +1810,18 @@
           ? '<button type="button" data-c-docs="' + c.id + '" title="' + esc(c.docsNote || 'Mở chi tiết hồ sơ & giấy tờ') + '" class="px-2 py-1 rounded-lg border text-[10px] font-semibold whitespace-nowrap ' + dvCls + '">' + dvCount + '/3 giấy tờ · ' + (c.docsFiles || []).length + ' tệp</button>'
           : '<span class="px-2 py-0.5 rounded-lg border text-[10px] font-semibold whitespace-nowrap ' + dvCls + '">' + dvCount + '/3 giấy tờ · ' + (c.docsFiles || []).length + ' tệp</span>';
 
+        var proc = ALSStore.getRelicProcess(c);
         var acts = '';
         if (editable) {
-          if (c.state === 'Đang giữ chỗ') {
+          if (c.state === 'Đã gộp' || c.state === 'Đã hủy giữ chỗ') acts = '<span class="text-wood-700/60">Đã đóng</span>';
+          else if (c.state === 'Đang giữ chỗ') {
             var paidOk = isContractPaid(c.id);
             acts = paidOk
               ? '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>'
               : '<button type="button" data-c-unpaid="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Chờ thu phí</button>';
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
+            if (proc.current === 4) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>';
             if (!c.nvVerified && isTruTri()) acts += ' <button type="button" data-c-override="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Duyệt ngoại lệ</button>';
           } else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Gia hạn ' + esc(renewPkg.term) + ' · ' + fmtVnd(renewPkg.price) + '</button>';
           else acts = '<span class="text-wood-700/60">Ổn định</span>';
@@ -1780,7 +1832,7 @@
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + c.due + '</p></td>' +
           '<td class="px-4 py-3">' + qrBadge + '</td>' +
           '<td class="px-4 py-3">' + docsCell + '</td>' +
-          '<td class="px-4 py-3">' + statePill(c.state) + '</td>' +
+          '<td class="px-4 py-3">' + statePill(c.state) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap">' + acts + '</td>' +
         '</tr>';
       }).join('');
@@ -1867,7 +1919,7 @@
 
     // Hồ sơ & ô chỉ được sửa theo hợp đồng còn hiệu lực mới nhất của ô đó
     function docsContext(c) {
-      var active = contracts.find(function (x) { return x.slot === c.slot && x.state !== 'Đã hủy giữ chỗ'; });
+      var active = contracts.find(function (x) { return x.slot === c.slot && x.state !== 'Đã hủy giữ chỗ' && x.state !== 'Đã gộp'; });
       var sl = slots.find(function (x) { return x.code === c.slot; });
       var linked = active === c && Boolean(sl) && !ALSStore.isSlotFree(sl);
       return { linked: linked, slot: linked ? sl : null, profile: linked ? profiles.find(function (x) { return x.slot === c.slot; }) : null };
@@ -1958,15 +2010,16 @@
     function renderProfiles() {
       var editable = canEdit('profiles');
       document.getElementById('btnOpenAddProfile').classList.toggle('hidden', !editable);
+      el('btnOpenMerge').classList.toggle('hidden', !editable);
       var q = document.getElementById('profileSearchInput').value.trim().toLowerCase();
       var list = profiles.filter(function (p) { return !q || (p.name + ' ' + p.dharma + ' ' + p.rep + ' ' + p.phone + ' ' + p.slot).toLowerCase().indexOf(q) !== -1; });
       var tbody = document.getElementById('profilesTableBody');
       tbody.innerHTML = list.map(function (p) {
-        var isRev = Boolean(revealedCccd[p.id]);
+        var isRev = isTruTri() && Boolean(revealedCccd[p.id]);
         var masked = '••••••••' + String(p.cccd || '').slice(-4);
-        var btns = [];
+        var btns = ['<button type="button" data-view-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-semibold">Xem chi tiết</button>'];
         if (isTruTri()) btns.push('<button type="button" data-rev-cccd="' + p.id + '" class="px-2 py-1 rounded-lg bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-semibold">' + (isRev ? 'Ẩn CCCD' : 'Xem CCCD') + '</button>');
-        if (editable) {
+        if (editable && !p.mergedInto) {
           btns.push('<button type="button" data-edit-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/50 font-semibold">Sửa</button>');
           if (p.state !== 'Đã bảo lưu') btns.push('<button type="button" data-archive-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Di dời</button>');
         }
@@ -1976,18 +2029,19 @@
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + p.lunar + '</p><p class="text-[11px] text-wood-700">' + p.solar + '</p></td>' +
           '<td class="px-4 py-3 font-bold tabular-nums text-wood-900">' + p.slot + '</td>' +
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + p.rep + ' · <span class="tabular-nums">' + p.phone + '</span></p><p class="text-[11px] text-wood-700 tabular-nums">CCCD: <strong>' + (isRev ? p.cccd : masked) + '</strong></p></td>' +
-          '<td class="px-4 py-3">' + statePill(p.state) + '</td>' +
-          '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + (btns.join('') || '<span class="text-wood-700/50">Chỉ xem</span>') + '</td>' +
+          '<td class="px-4 py-3">' + statePill(p.state) + '<div class="mt-1.5">' + (p.mergedInto ? '<span class="text-[11px] text-wood-700">Vào hồ sơ ' + esc(p.mergedInto) + '</span>' : processBadge(ALSStore.getRelicProcess(p))) + '</div></td>' +
+          '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + btns.join('') + '</td>' +
         '</tr>';
       }).join('');
 
       tbody.querySelectorAll('[data-rev-cccd]').forEach(function (b) {
         b.addEventListener('click', function () {
           var id = b.getAttribute('data-rev-cccd');
-          revealedCccd[id] = !revealedCccd[id];
-          if (revealedCccd[id]) { pushAudit('Xem CCCD (NĐ 13)', id, 'Trụ trì giải mã CCCD hồ sơ ' + id); notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + id + '.', 'warning'); }
-          renderProfiles();
+          toggleCccd(id);
         });
+      });
+      tbody.querySelectorAll('[data-view-pf]').forEach(function (b) {
+        b.addEventListener('click', function () { openProfileDetail(b.getAttribute('data-view-pf')); });
       });
       tbody.querySelectorAll('[data-edit-pf]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -2019,6 +2073,201 @@
           ALSStore.persist(); notify('Đã chuyển hồ sơ ' + p.id + ' sang Đã bảo lưu và trả ô ' + oldSlot + ' về Trống.', 'warning'); renderAll();
         });
       });
+    }
+
+    // ==================== CHI TIẾT HỒ SƠ HƯƠNG LINH ====================
+    var detailId = '', detailTab = 'info';
+
+    function newProfileId() {
+      var max = profiles.reduce(function (m, p) { var n = String(p.id).match(/^HL-(\d+)$/); return n ? Math.max(m, Number(n[1])) : m; }, 0);
+      return 'HL-' + String(max + 1).padStart(2, '0');
+    }
+
+    function toggleCccd(id) {
+      if (!isTruTri()) return;
+      revealedCccd[id] = !revealedCccd[id];
+      if (revealedCccd[id]) { pushAudit('Xem CCCD (NĐ 13)', id, 'Trụ trì giải mã CCCD hồ sơ ' + id); notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + id + '.', 'warning'); }
+      if (activeScreen === 'profiles') renderProfiles();
+      renderProfileDetail();
+    }
+
+    var PROCESS_TONES = { ok: 'text-emerald-800 bg-emerald-50 border-emerald-200', warn: 'text-amber-800 bg-amber-50 border-amber-200', danger: 'text-rose-800 bg-rose-50 border-rose-200', muted: 'text-wood-700 bg-wood-100 border-[#D9CEBE]' };
+    function processBadge(p) {
+      return '<span class="inline-block px-2 py-0.5 rounded-lg border text-[10px] font-semibold whitespace-nowrap ' + PROCESS_TONES[p.tone] + '">' + (p.ended ? '' : 'Bước ' + p.current + '/6 · ') + esc(p.shortLabel) + '</span>' +
+        (p.attention.length ? '<p class="text-[10px] font-semibold text-rose-700 mt-1">' + esc(p.attention.join(' · ')) + '</p>' : '');
+    }
+
+    var STEP_LOOKS = {
+      done: { box: 'bg-emerald-50/60 border-emerald-200', dot: 'bg-emerald-700 text-white', icon: 'check', text: 'text-emerald-800', label: 'Đã xong' },
+      current: { box: 'bg-gold-50 border-gold-400', dot: 'bg-gold-500 text-wood-950', icon: '', text: 'text-gold-700', label: 'Đang ở bước này' },
+      pending: { box: 'bg-rose-50/60 border-rose-200', dot: 'bg-rose-700 text-white', icon: 'alert-circle', text: 'text-rose-700', label: 'Còn thiếu' },
+      waiting: { box: 'bg-sky-50/60 border-sky-200', dot: 'bg-sky-700 text-white', icon: 'clock', text: 'text-sky-900', label: 'Chờ đối soát' },
+      unknown: { box: 'bg-white border-dashed border-[#D9CEBE]', dot: 'bg-wood-100 text-wood-700', icon: 'minus', text: 'text-wood-700', label: 'Chưa có số liệu' },
+      ended: { box: 'bg-wood-100 border-[#D9CEBE]', dot: 'bg-wood-700 text-white', icon: 'archive', text: 'text-wood-700', label: 'Đã kết thúc' },
+      todo: { box: 'bg-white border-[#EAE2D6]', dot: 'bg-wood-100 text-wood-700', icon: '', text: 'text-wood-700', label: 'Chưa tới' }
+    };
+    function processStepper(p) {
+      return '<section class="space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-wood-900">Quy trình an vị &amp; lưu giữ</h4><div class="text-right">' + processBadge(p) + '</div></div>' +
+        '<ol class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2">' + p.steps.map(function (s) {
+          var k = STEP_LOOKS[s.status];
+          return '<li ' + (s.status === 'current' ? 'aria-current="step" ' : '') + 'class="p-2.5 rounded-xl border flex lg:flex-col gap-2 min-w-0 ' + k.box + '">' +
+            '<span class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 font-bold ' + k.dot + '">' + (k.icon ? '<i data-lucide="' + k.icon + '" class="w-3.5 h-3.5"></i>' : s.no) + '</span>' +
+            '<div class="min-w-0"><p class="font-bold text-wood-900 leading-snug">' + s.no + '. ' + esc(s.label) + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + esc(s.detail) + '</p>' +
+            '<p class="text-[11px] font-semibold mt-1 ' + k.text + '">' + k.label + '</p></div></li>';
+        }).join('') + '</ol></section>';
+    }
+
+    function pdRow(k, v) { return '<div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] min-w-0"><dt class="text-wood-700">' + k + '</dt><dd class="font-semibold text-wood-900 mt-0.5 break-words">' + (v || '-') + '</dd></div>'; }
+    function pdItem(title, sub, right) { return '<li class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div class="min-w-0"><p class="font-bold text-wood-900 break-words">' + title + '</p><p class="text-[11px] text-wood-700 mt-0.5 break-words">' + sub + '</p></div><div class="shrink-0">' + (right || '') + '</div></li>'; }
+    function pdList(title, items, empty) { return '<section class="space-y-2"><h4 class="font-bold text-wood-900">' + title + ' (' + items.length + ')</h4>' + (items.length ? '<ul class="space-y-2">' + items.join('') + '</ul>' : '<p class="text-wood-700">' + empty + '</p>') + '</section>'; }
+
+    function pdInfo(p) {
+      var rev = isTruTri() && revealedCccd[p.id];
+      var cccd = p.cccd ? (rev ? esc(p.cccd) : '••••••••' + esc(String(p.cccd).slice(-4))) : 'Chưa có';
+      var s = ALSStore.findSlot(slotGroups, slots, p.slot), oldAge = Number(p.age) || 0;
+      return '<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">' +
+        pdRow('Thế danh', esc(p.name)) + pdRow('Pháp danh', esc(p.dharma)) +
+        pdRow('Tuổi thọ', oldAge ? (oldAge >= 60 ? 'Hưởng thọ ' : 'Hưởng dương ') + oldAge + ' tuổi' : 'Chưa cập nhật') +
+        pdRow('Ngày mất (âm lịch)', esc(p.lunar)) + pdRow('Ngày mất (dương lịch)', esc(p.solar)) +
+        pdRow('Vị trí ô', esc(p.slot) + (s ? '<span class="block text-[11px] font-normal text-wood-700">' + esc(pathLabel(slotPath(s)[3])) + ' · ' + esc(s.type) + '</span>' : '')) +
+        pdRow('Trạng thái hồ sơ', statePill(esc(p.state))) +
+        pdRow('Người đại diện', esc(p.rep) + (p.relation ? ' (' + esc(p.relation) + ')' : '') + '<span class="block text-[11px] font-normal text-wood-700 tabular-nums">' + esc(p.phone) + '</span>') +
+        pdRow('CCCD người đại diện', '<span class="tabular-nums">' + cccd + '</span>' + (isTruTri() && p.cccd ? ' <button type="button" data-pd-cccd="' + esc(p.id) + '" class="ml-1 px-2 py-0.5 rounded-lg bg-white hover:bg-gold-50 border border-gold-400/60 text-gold-700 font-semibold">' + (rev ? 'Ẩn' : 'Bấm để xem') + '</button>' : '<span class="block text-[11px] font-normal text-wood-700">Chỉ Trụ trì được mở xem</span>')) +
+        (p.address ? pdRow('Địa chỉ liên hệ', esc(p.address)) : '') +
+      '</dl>';
+    }
+
+    function pdDocs(links) {
+      if (!links.contracts.length) return '<p class="text-wood-700">Hồ sơ này chưa có hợp đồng trên hệ thống nên chưa có giấy tờ để đối chiếu.</p>';
+      return links.contracts.map(function (c) {
+        var pay = ALSStore.getContractPayment(c), dv = c.docsVerified || {}, files = c.docsFiles || [];
+        var checks = ['deathCert', 'cremationCert', 'repCccd'].map(function (k) {
+          return '<li class="p-2.5 rounded-lg border flex items-center gap-2 ' + (dv[k] ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900') + '"><i data-lucide="' + (dv[k] ? 'check-circle-2' : 'circle-alert') + '" class="w-4 h-4 shrink-0"></i><span><strong class="block">' + DOC_LABELS[k] + '</strong>' + (dv[k] ? 'Đã đối chiếu bản gốc' : 'Chưa đối chiếu bản gốc') + '</span></li>';
+        }).join('');
+        return '<article class="p-4 rounded-xl border border-[#EAE2D6] space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-bold text-wood-900 tabular-nums">' + esc(c.id) + ' · Ô ' + esc(c.slot) + '</h4>' +
+          '<p class="text-wood-700">' + esc(c.pkg) + ' · ' + fmtVnd(c.fee) + ' · Hạn: ' + esc(c.due === '-' ? 'Không thời hạn' : c.due) + (c.mergedFromSlot ? ' · Chuyển từ ô ' + esc(c.mergedFromSlot) : '') + '</p></div>' + statePill(esc(c.state)) + '</div>' +
+          '<p>Thanh toán: <strong class="' + (pay.paid ? 'text-emerald-800' : 'text-rose-700') + '">' + esc(pay.status) + (pay.remaining ? ' · Còn ' + fmtVnd(pay.remaining) : '') + '</strong></p>' +
+          '<ul class="grid grid-cols-1 sm:grid-cols-3 gap-2">' + checks + '</ul>' +
+          (c.docsNote ? '<p class="text-wood-700">Ghi chú: ' + esc(c.docsNote) + '</p>' : '') +
+          pdList('Tệp đính kèm', files.map(function (d) { return pdItem(esc(d.name), esc(DOC_LABELS[d.type] || 'Khác') + ' · ' + fmtSize(d.size) + ' · ' + esc(d.uploadedAt) + ' · ' + esc(d.uploadedBy) + (d.note ? ' · ' + esc(d.note) : '')); }), 'Chưa có tệp nào.') +
+          (canEdit('contracts') && c.state !== 'Đã gộp' ? '<button type="button" data-pd-docs="' + esc(c.id) + '" class="px-3 py-2 rounded-lg bg-gold-50 hover:bg-gold-100 border border-gold-400/60 text-gold-700 font-bold">Cập nhật giấy tờ</button>' : '') + '</article>';
+      }).join('');
+    }
+
+    function pdRites(links) {
+      return pdList('Mốc lễ âm lịch', links.lunarEvents.map(function (ev) {
+        return pdItem(esc(ev.title), esc(ev.lunar) + (ev.solar ? ' (' + esc(ev.solar) + ')' : '') + ' · ' + daysLeftLabel(ev.solar), '<span class="px-2 py-0.5 rounded-full bg-white border border-[#EAE2D6] text-[10px] font-semibold">' + esc(ev.remind) + '</span>');
+      }), 'Chưa có mốc lễ riêng.') +
+      pdList('Đơn đặt lễ', links.orders.map(function (o) {
+        return pdItem(esc(o.code) + ' · ' + esc(o.session), esc(o.date) + ' · Tín chủ: ' + esc(o.donor) + ' · ' + esc(o.attend) + ' · ' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm'), statePill(esc(o.status)));
+      }), 'Chưa có đơn đặt lễ.');
+    }
+
+    function pdPhotos(p, links) {
+      var accs = ALSStore.getAccounts().filter(function (a) { return a.group === 'family' && a.slotRef && a.slotRef === p.slot && !a.pendingVerify && ALSStore.phoneKey(a.phone) !== ALSStore.phoneKey(p.phone); });
+      var people = [pdItem(esc(p.rep), (p.relation ? esc(p.relation) + ' · ' : '') + esc(p.phone), '<span class="px-2 py-0.5 rounded-full bg-gold-50 text-gold-700 border border-gold-400/50 text-[10px] font-bold">Người đại diện</span>')]
+        .concat(accs.map(function (a) { return pdItem(esc(a.name), esc(a.phone), '<span class="px-2 py-0.5 rounded-full bg-white border border-[#EAE2D6] text-[10px] font-semibold">Đã liên kết</span>'); }));
+      return pdList('Ảnh tại ô', links.photoLogs.map(function (x) {
+        return pdItem(esc(x.note), 'Ô ' + esc(x.slot) + ' · ' + esc(x.time) + ' · NV: ' + esc(x.staff), '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">' + esc(x.type) + '</span>');
+      }), 'Chưa có ảnh nào tại ô này.') +
+      '<section class="space-y-2"><h4 class="font-bold text-wood-900">Người đại diện &amp; thành viên</h4><ul class="space-y-2">' + people.join('') + '</ul>' +
+      '<p class="text-wood-700">' + (Number(p.members) ? 'Hồ sơ ghi nhận ' + Number(p.members) + ' thành viên gia đình. Người đại diện quản lý danh sách trên cổng Gia đình.' : 'Chưa ghi nhận thành viên gia đình nào khác.') + '</p></section>';
+    }
+
+    function openProfileDetail(id) {
+      detailId = id; detailTab = 'info';
+      el('profileDetailModal').classList.remove('hidden');
+      renderProfileDetail();
+      el('pdTab-info').focus();
+    }
+
+    function renderProfileDetail() {
+      if (el('profileDetailModal').classList.contains('hidden')) return;
+      var p = profiles.find(function (x) { return x.id === detailId; });
+      if (!p) { el('profileDetailModal').classList.add('hidden'); return; }
+      // Hồ sơ đã gộp: giữ thông tin gốc để đối chiếu, còn liên kết thì xem theo hồ sơ chính
+      var main = ALSStore.resolveProfile(p), links = ALSStore.getProfileLinks(main);
+      el('pdTitle').textContent = p.name + (p.dharma && p.dharma !== '-' ? ' (' + p.dharma + ')' : '');
+      el('pdMeta').textContent = p.id + ' · ' + (p.mergedInto ? 'Đã gộp vào ' + p.mergedInto : (p.slot.indexOf('-') === -1 ? p.slot : 'Ô ' + p.slot)) + ' · Đại diện: ' + p.rep;
+      var note = '';
+      if (p.mergedInto) note = '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-2"><p>Hồ sơ này đã gộp vào <strong>' + esc(p.mergedInto) + '</strong> ngày ' + esc(p.mergedAt) + (p.mergedReason ? '. Lý do: ' + esc(p.mergedReason) : '') + '. Vị trí trước khi gộp: ' + esc(p.mergedFromSlot) + '. Quy trình và các liên kết bên dưới lấy theo hồ sơ chính.</p><button type="button" data-pd-open="' + esc(main.id) + '" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-bold">Mở ' + esc(main.id) + '</button></div>';
+      else if ((p.mergedFrom || []).length) note = '<p class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-700">Hồ sơ chính, đã nhận gộp từ: <strong class="text-wood-900">' + esc(p.mergedFrom.join(', ')) + '</strong></p>';
+      el('pdNotice').innerHTML = note;
+      el('pdNotice').classList.toggle('hidden', !note);
+      el('pdProcess').innerHTML = processStepper(ALSStore.getRelicProcess(main));
+      document.querySelectorAll('[data-pd-tab]').forEach(function (b) {
+        var on = b.getAttribute('data-pd-tab') === detailTab;
+        b.setAttribute('aria-selected', on);
+        b.tabIndex = on ? 0 : -1;
+        b.className = 'px-3 py-2 rounded-lg border font-semibold ' + (on ? 'bg-wood-900 text-gold-400 border-wood-900' : 'bg-white hover:bg-gold-50 text-wood-900 border-[#EAE2D6]');
+      });
+      el('pdBody').setAttribute('aria-labelledby', 'pdTab-' + detailTab);
+      el('pdBody').innerHTML = detailTab === 'docs' ? pdDocs(links) : (detailTab === 'rites' ? pdRites(links) : (detailTab === 'photos' ? pdPhotos(main, links) : pdInfo(p)));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== GỘP HỒ SƠ TRÙNG ====================
+    function duplicateHints() {
+      var live = profiles.filter(function (p) { return !p.mergedInto; }), out = [];
+      live.forEach(function (a, i) {
+        live.slice(i + 1).forEach(function (b) {
+          var name = ALSStore.sharesSoul(a.name, b.name);
+          var phone = ALSStore.phoneKey(a.phone).length >= 9 && ALSStore.phoneKey(a.phone) === ALSStore.phoneKey(b.phone);
+          if (name || phone) out.push({ a: a, b: b, rank: (name ? 2 : 0) + (phone ? 1 : 0), why: name && phone ? 'Trùng tên và SĐT' : (name ? 'Trùng tên hương linh' : 'Trùng SĐT đại diện, có thể là hai người thân khác nhau') });
+        });
+      });
+      return out.sort(function (x, y) { return y.rank - x.rank; }).slice(0, 5);
+    }
+
+    // Gợi ý hồ sơ chính: đang gắn ô thật trước, rồi tới hồ sơ có trước
+    function preferKeep(a, b) {
+      var used = function (p) { return !ALSStore.isSlotFree(slots.find(function (s) { return s.code === p.slot; })); };
+      if (used(a) !== used(b)) return used(a) ? [a, b] : [b, a];
+      return profiles.indexOf(a) > profiles.indexOf(b) ? [a, b] : [b, a];
+    }
+
+    function openMergeModal() {
+      var live = profiles.filter(function (p) { return !p.mergedInto; });
+      var html = '<option value="">Chọn hồ sơ</option>' + live.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.id + ' · ' + p.name + ' · ' + p.slot) + '</option>'; }).join('');
+      el('mergeForm').reset();
+      el('mgKeep').innerHTML = html; el('mgGone').innerHTML = html;
+      var hints = duplicateHints();
+      el('mgHints').innerHTML = hints.length
+        ? '<p class="font-semibold text-wood-900">Có thể trùng</p>' + hints.map(function (h) {
+            var pair = preferKeep(h.a, h.b);
+            return '<button type="button" data-mg-keep="' + esc(pair[0].id) + '" data-mg-gone="' + esc(pair[1].id) + '" class="w-full p-2.5 rounded-xl bg-gold-50/70 hover:bg-gold-100 border border-gold-400/50 text-left"><strong>' + esc(pair[0].id + ' ' + pair[0].name + ' và ' + pair[1].id + ' ' + pair[1].name) + '</strong><span class="block text-[11px] text-wood-700">' + h.why + '</span></button>';
+          }).join('')
+        : '<p class="text-wood-700">Chưa thấy hồ sơ nào trùng tên hoặc SĐT. Vẫn có thể chọn hai hồ sơ bên dưới.</p>';
+      renderMergePreview();
+      el('mergeModal').classList.remove('hidden');
+    }
+
+    function mergeMovedText(r) {
+      if (!r.moved.orders && !r.moved.photoLogs && !r.moved.lunarEvents && !r.moved.contracts) return 'không phát sinh, các liên kết đã thuộc hồ sơ chính';
+      return r.moved.orders + ' đơn lễ, ' + r.moved.photoLogs + ' ảnh, ' + r.moved.lunarEvents + ' mốc lễ, ' + r.moved.contracts + ' hợp đồng';
+    }
+
+    function renderMergePreview() {
+      var k = el('mgKeep').value, g = el('mgGone').value, box = el('mgPreview'), btn = el('btnSubmitMerge');
+      btn.disabled = true; btn.textContent = 'Gộp hồ sơ';
+      if (!k || !g) { box.innerHTML = '<p class="text-wood-700">Chọn hai hồ sơ để xem trước kết quả.</p>'; return; }
+      var r = ALSStore.previewMergeProfiles(k, g);
+      if (!r.ok) { box.innerHTML = '<p class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold">' + esc(r.error) + '</p>'; return; }
+      var a = profiles.find(function (p) { return p.id === k; }), b = profiles.find(function (p) { return p.id === g; });
+      var rows = [['Hương linh', 'name'], ['Pháp danh', 'dharma'], ['Ngày mất (âm)', 'lunar'], ['Ngày mất (dương)', 'solar'], ['Tuổi thọ', 'age'], ['Người đại diện', 'rep'], ['SĐT', 'phone'], ['CCCD', 'cccd'], ['Vị trí ô', 'slot']].map(function (f) {
+        var show = function (p) { return f[1] === 'cccd' ? (p.cccd ? 'Đã có' : 'Chưa có') : (esc(p[f[1]]) || '-'); };
+        var changed = String(a[f[1]] || '') !== String(r.profile[f[1]] || '');
+        return '<tr class="border-t border-[#EAE2D6]"><th scope="row" class="px-3 py-2 text-left font-semibold text-wood-700">' + f[0] + '</th><td class="px-3 py-2">' + show(a) + '</td><td class="px-3 py-2">' + show(b) + '</td><td class="px-3 py-2 font-bold ' + (changed ? 'text-emerald-800' : 'text-wood-900') + '">' + show(r.profile) + (changed ? ' (bổ sung)' : '') + '</td></tr>';
+      }).join('');
+      var warns = [];
+      if (!ALSStore.sharesSoul(a.name, b.name)) warns.push('Hai hồ sơ khác tên hương linh. Hãy chắc chắn đây là cùng một người trước khi gộp.');
+      if (r.conflicts.length) warns.push('Khác nhau ở: ' + r.conflicts.join(', ') + '. Hồ sơ chính giữ giá trị của mình; giá trị còn lại vẫn xem được ở hồ sơ phụ.');
+      if (r.releasedSlot) warns.push('Ô giữ chỗ trùng ' + r.releasedSlot + ' sẽ được trả về Trống' + (r.droppedTx.length ? ', bỏ phiếu chưa thu ' + r.droppedTx.join(', ') : '') + (r.droppedTasks.length ? ', hủy việc an vị ' + r.droppedTasks.join(', ') : '') + '.');
+      if (r.openTx.length) warns.push('Giao dịch ' + r.openTx.join(', ') + ' của hợp đồng phụ được giữ nguyên để Thủ quỹ xử lý.');
+      box.innerHTML = '<div class="overflow-x-auto rounded-xl border border-[#EAE2D6]"><table class="w-full"><thead class="bg-wood-50 text-left text-wood-700"><tr><th class="px-3 py-2">Thông tin</th><th class="px-3 py-2">' + esc(k) + ' (chính)</th><th class="px-3 py-2">' + esc(g) + ' (phụ)</th><th class="px-3 py-2">Sau khi gộp</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p>Liên kết chuyển về hồ sơ chính: <strong>' + mergeMovedText(r) + '</strong>.</p>' +
+        warns.map(function (w) { return '<p class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">' + esc(w) + '</p>'; }).join('');
+      btn.disabled = false; btn.textContent = 'Gộp ' + g + ' vào ' + k;
     }
 
     var LUNAR_TYPES = ['Khóa lễ chung', 'Mốc riêng hương linh', 'Tháng nhuận'];
@@ -2504,6 +2753,7 @@
       if (activeScreen === 'finance') renderFinance();
       if (activeScreen === 'camera') renderCameraAndTasks();
       if (activeScreen === 'alerts') renderAlerts();
+      renderProfileDetail();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2751,6 +3001,52 @@
       });
     });
 
+    // Chi tiết & gộp hồ sơ
+    var pdTabs = Array.prototype.slice.call(document.querySelectorAll('[data-pd-tab]'));
+    pdTabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { detailTab = b.getAttribute('data-pd-tab'); renderProfileDetail(); });
+      b.addEventListener('keydown', function (e) {
+        var step = e.key === 'ArrowRight' ? 1 : (e.key === 'ArrowLeft' ? -1 : 0);
+        if (!step) return;
+        var next = pdTabs[(i + step + pdTabs.length) % pdTabs.length];
+        next.click(); next.focus();
+      });
+    });
+    el('profileDetailModal').addEventListener('click', function (e) {
+      var rev = e.target.closest('[data-pd-cccd]'), docs = e.target.closest('[data-pd-docs]'), open = e.target.closest('[data-pd-open]');
+      if (rev) toggleCccd(rev.getAttribute('data-pd-cccd'));
+      if (open) openProfileDetail(open.getAttribute('data-pd-open'));
+      if (docs && guardEdit('contracts')) { el('profileDetailModal').classList.add('hidden'); openDocsModal(docs.getAttribute('data-pd-docs')); }
+    });
+    el('btnOpenMerge').addEventListener('click', function () { if (guardEdit('profiles')) openMergeModal(); });
+    ['mgKeep', 'mgGone'].forEach(function (id) { el(id).addEventListener('change', renderMergePreview); });
+    el('btnMergeSwap').addEventListener('click', function () {
+      var k = el('mgKeep').value;
+      el('mgKeep').value = el('mgGone').value; el('mgGone').value = k;
+      renderMergePreview();
+    });
+    el('mgHints').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mg-keep]'); if (!b) return;
+      el('mgKeep').value = b.getAttribute('data-mg-keep'); el('mgGone').value = b.getAttribute('data-mg-gone');
+      renderMergePreview();
+    });
+    el('mergeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('profiles')) return;
+      var k = el('mgKeep').value, g = el('mgGone').value, reason = el('mgReason').value.trim();
+      if (!reason) { notify('Vui lòng ghi lý do gộp.', 'error'); el('mgReason').focus(); return; }
+      var r = ALSStore.mergeProfiles(k, g, reason);
+      if (!r.ok) { notify(r.error, 'error'); renderMergePreview(); return; }
+      pushAudit('Gộp hồ sơ trùng', g + ' → ' + k, 'Lý do: ' + reason + ' · Liên kết chuyển: ' + mergeMovedText(r) +
+        (r.filled.length ? ' · Bổ sung: ' + r.filled.join(', ') : '') +
+        (r.releasedSlot ? ' · Trả ô ' + r.releasedSlot + ' về Trống' : '') +
+        (r.droppedTx.length ? ' · Bỏ phiếu chưa thu ' + r.droppedTx.join(', ') : '') +
+        (r.droppedTasks.length ? ' · Hủy việc ' + r.droppedTasks.join(', ') : ''));
+      el('mergeModal').classList.add('hidden');
+      renderAll();
+      notify('Đã gộp ' + g + ' vào ' + k + '.', 'success');
+    });
+
     // Giấy tờ đính kèm
     document.querySelectorAll('[data-dv-upload]').forEach(function (n) {
       n.addEventListener('change', function () { addDraftFiles(n.getAttribute('data-dv-upload'), n.files); n.value = ''; });
@@ -2889,7 +3185,7 @@
         scheduled: false, nvVerified: false, docsVerified: docsVerified,
         docsNote: dvCount === 3 ? 'Đã đối chiếu đủ bản gốc tại quầy' : 'Cần đối chiếu đủ bản gốc khi an vị'
       });
-      profiles.unshift({ id: 'HL-' + Math.floor(10 + Math.random() * 89), name: fullSoul, dharma: fullDharma, lunar: lunar, solar: solar, age: age, slot: code, rep: rep, phone: phone, cccd: cccd, members: 1, state: 'Chờ thanh toán', hasPhoto: false });
+      profiles.unshift({ id: newProfileId(), name: fullSoul, dharma: fullDharma, lunar: lunar, solar: solar, age: age, slot: code, rep: rep, phone: phone, cccd: cccd, members: 1, state: 'Chờ thanh toán', hasPhoto: false });
       transactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: hdId, method: 'VietQR', expected: fee, actual: 0, status: 'Chờ thanh toán' });
       pushAudit('Tạo hợp đồng giữ chỗ', hdId, 'Ô ' + code + ' · Giấy tờ ' + dvCount + '/3 · Chờ thanh toán ' + fmtVnd(fee));
       ALSStore.persist();
@@ -2988,7 +3284,7 @@
         pushAudit('Cập nhật hồ sơ', editId, 'Cập nhật thông tin hương linh / đại diện ' + payload.rep);
         notify('Đã cập nhật hồ sơ ' + editId + '.', 'success');
       } else {
-        var newId = 'HL-' + Math.floor(10 + Math.random() * 89);
+        var newId = newProfileId();
         profiles.unshift(Object.assign({ id: newId, members: 1, state: 'Đang hoạt động', hasPhoto: false }, payload));
         pushAudit('Thêm hồ sơ mới', newId, 'Nhập hồ sơ ' + payload.name + (payload.dharma !== '-' ? (' (' + payload.dharma + ')') : ''));
         notify('Đã thêm hồ sơ hương linh ' + newId + '.', 'success');
@@ -3109,13 +3405,13 @@
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
+    ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!el('filePreviewModal').classList.contains('hidden')) { el('filePreviewModal').classList.add('hidden'); return; }
-        ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
+        ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
       }

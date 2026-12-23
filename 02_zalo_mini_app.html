@@ -257,6 +257,8 @@
             <p id="scr1RepLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chỉ Người đại diện mới có thể sửa hồ sơ, báo mất thẻ QR hoặc gửi yêu cầu đổi chủ.</p>
           </div>
 
+          <div id="miniProcessList" class="space-y-3.5"></div>
+
           <div class="warm-card p-4 space-y-2.5">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-700">Thành viên gia đình</h3>
@@ -984,8 +986,34 @@
       else reveal();
     }
 
+    // Hồ sơ người thân đang ở bước nào (suy ra từ ô, hợp đồng, giao dịch trong kho chung)
+    const MAIN_SLOT = 'BA-T1-P1-A02';
+    const findMainProfile = () => profiles.find(p => p.slot === MAIN_SLOT) || (window.ALSStore ? ALSStore.resolveProfile('HL-01') : null);
+    const escMini = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const stepBar = { done: 'bg-emerald-700', current: 'bg-gold-500', pending: 'bg-rose-700', waiting: 'bg-sky-700', ended: 'bg-wood-700', unknown: 'bg-[#D9CEBE]', todo: 'bg-[#EAE2D6]' };
+    const stepWord = { done: 'Đã xong', current: 'Đang ở đây', pending: 'Cần bổ sung', waiting: 'Đang đối soát', ended: 'Đã kết thúc', unknown: 'Nhà chùa đang cập nhật', todo: 'Chưa tới' };
+    const openMiniSteps = {};
+    function renderMiniProcess() {
+      if (!window.ALSStore) return;
+      const box = document.getElementById('miniProcessList');
+      box.innerHTML = ALSStore.getFamilyProfiles(ALSStore.getSession(), MAIN_SLOT).map(p => {
+        const pr = ALSStore.getRelicProcess(p);
+        const tone = pr.tone === 'ok' ? 'text-emerald-800' : (pr.tone === 'danger' ? 'text-rose-800' : 'text-amber-800');
+        return `<section class="warm-card p-4 space-y-3" aria-label="Tiến trình hồ sơ ${escMini(p.name)}">
+          <div><h3 class="text-sm font-extrabold text-wood-900">Tiến trình hồ sơ</h3><p class="text-[11px] text-wood-700">${escMini(p.name)} · Ô ${escMini(p.slot)}</p></div>
+          <div class="grid grid-cols-6 gap-1" aria-hidden="true">${pr.steps.map(s => `<span class="h-1.5 rounded-full ${stepBar[s.status]}"></span>`).join('')}</div>
+          <p class="text-xs font-bold ${tone}">${pr.ended ? '' : `Bước ${pr.current}/6: `}${escMini(pr.familyNow)}</p>
+          <p class="text-[11px] text-wood-900 bg-gold-50/80 border border-gold-400/50 rounded-xl px-3 py-2 leading-relaxed"><strong>Việc tiếp theo:</strong> ${escMini(pr.familyNext)}</p>
+          <details data-steps-of="${escMini(p.id)}" ${openMiniSteps[p.id] ? 'open' : ''} class="text-[11px]"><summary class="cursor-pointer py-1 font-semibold text-gold-700">Xem đủ 6 bước</summary>
+            <ol class="mt-1.5 space-y-1.5">${pr.steps.map(s => `<li ${s.status === 'current' ? 'aria-current="step"' : ''} class="flex items-center gap-2"><span class="w-2 h-2 rounded-full shrink-0 ${stepBar[s.status]}"></span><span class="flex-1 text-wood-900 ${s.status === 'current' ? 'font-bold' : ''}">${s.no}. ${escMini(s.familyLabel)}</span><span class="${s.status === 'pending' ? 'text-rose-700 font-semibold' : 'text-wood-700'}">${stepWord[s.status]}</span></li>`).join('')}</ol></details>
+        </section>`;
+      }).join('');
+      box.querySelectorAll('[data-steps-of]').forEach(d => d.addEventListener('toggle', () => { openMiniSteps[d.dataset.stepsOf] = d.open; }));
+    }
+
     function syncDynamicStoreViews() {
-      const pf = profiles.find(p => p.slot === 'BA-T1-P1-A02' || p.id === 'HL-01');
+      renderMiniProcess();
+      const pf = findMainProfile();
       if (pf) {
         document.getElementById('cardSoulName').textContent = pf.name;
         document.getElementById('cardDharmaLabel').textContent = `Hương linh · Pháp danh ${pf.dharma}`;
@@ -1070,7 +1098,7 @@
       if (!res.ok) { showToast(res.error, 'error'); renderMiniSlots(); return; }
       const contractCode = res.contractCode;
       pendingPayment = { code: contractCode, amount: Number(feeStr), kind: 'contract', slotCode: s.code, label: `Phí lưu giữ ${pkg} · Ô ${s.code}` };
-      updateVietQrDisplay();
+      updateVietQrDisplay(); renderMiniProcess();
       document.getElementById('miniRegModal').classList.add('hidden'); document.getElementById('miniRegForm').reset(); document.getElementById('mrDeathSolar').disabled = false;
       renderMiniSlots();
       const ban = document.getElementById('miniHoldBanner'); ban.classList.remove('hidden');
@@ -1080,7 +1108,7 @@
 
     document.getElementById('btnCancelHoldMini').addEventListener('click', () => {
       if (!requireRep('Hủy giữ chỗ')) return;
-      if (heldSlotCode) { const oldCode = heldSlotCode; storeCancelHold(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
+      if (heldSlotCode) { const oldCode = heldSlotCode; storeCancelHold(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
     });
 
     function renderLunar() {
@@ -1201,7 +1229,7 @@
       const lunarOnly = document.getElementById('epLunarOnly').checked;
       const newSolar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('epDeathSolar').value.trim() || 'Chưa cập nhật');
       const newLunar = document.getElementById('epDeathLunar').value.trim() || 'Chưa cập nhật', newAge = Number(document.getElementById('epAge').value) || 84;
-      const pf = profiles.find(p => p.slot === 'BA-T1-P1-A02' || p.id === 'HL-01'); if (pf) Object.assign(pf, { name: newSoul, dharma: newDharma, solar: newSolar, lunar: newLunar, age: newAge });
+      const pf = findMainProfile(); if (pf) Object.assign(pf, { name: newSoul, dharma: newDharma, solar: newSolar, lunar: newLunar, age: newAge });
       const sl = slots.find(s => s.code === 'BA-T1-P1-A02'); if (sl) Object.assign(sl, { soul: newSoul, dharma: newDharma });
       document.getElementById('moSoul').value = `${newSoul} (Pháp danh ${newDharma})`;
       if (lunarEvents[0]) { lunarEvents[0].name = `Lễ 100 ngày · ${newDharma}`; lunarEvents[0].note = `Đã tính lại theo ngày giỗ ${newLunar}`; renderLunar(); }

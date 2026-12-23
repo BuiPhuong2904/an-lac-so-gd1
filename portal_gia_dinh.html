@@ -260,6 +260,8 @@
             </div>
           </div>
 
+          <div id="familyProcessList" class="space-y-5"></div>
+
           <div id="linkedProfileContent" class="space-y-5">
             <div class="warm-card p-6 space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#EAE2D6]">
@@ -898,6 +900,26 @@
       });
     }
 
+    // Hồ sơ người thân đang ở bước nào (suy ra từ ô, hợp đồng, giao dịch trong kho chung)
+    var MAIN_SLOT = 'BA-T1-P1-A02';
+    var DOT_LOOK = { done: 'bg-emerald-700 text-white', current: 'bg-gold-500 text-wood-950 ring-4 ring-gold-100', pending: 'bg-rose-700 text-white', waiting: 'bg-sky-700 text-white', ended: 'bg-wood-700 text-white', unknown: 'bg-wood-100 text-wood-700', todo: 'bg-wood-100 text-wood-700' };
+    var DOT_WORD = { done: 'Đã xong', current: 'Đang ở đây', pending: 'Cần bổ sung', waiting: 'Đang đối soát', ended: 'Đã kết thúc', unknown: 'Nhà chùa đang cập nhật', todo: 'Chưa tới' };
+    function renderFamilyProcess(sess, linked) {
+      var list = ALSStore.getFamilyProfiles(sess, linked ? MAIN_SLOT : '');
+      document.getElementById('familyProcessList').innerHTML = list.map(function (p) {
+        var pr = ALSStore.getRelicProcess(p);
+        return '<section class="warm-card p-6 space-y-4" aria-label="Tiến trình hồ sơ ' + escP(p.name) + '">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h2 class="text-base font-extrabold text-wood-900">Tiến trình hồ sơ ' + escP(p.name) + '</h2><p class="text-xs text-wood-700 mt-0.5 tabular-nums">Ô ' + escP(p.slot) + '</p></div>' +
+          '<span class="px-2.5 py-1 rounded-full text-xs font-semibold border ' + (pr.tone === 'ok' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : (pr.tone === 'danger' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')) + '">' + escP(pr.familyNow) + '</span></div>' +
+          '<ol class="grid grid-cols-3 sm:grid-cols-6 gap-x-2 gap-y-3 text-center text-xs">' + pr.steps.map(function (s) {
+            return '<li ' + (s.status === 'current' ? 'aria-current="step" ' : '') + 'class="min-w-0"><span class="mx-auto w-8 h-8 rounded-full flex items-center justify-center font-bold ' + DOT_LOOK[s.status] + '">' + (s.status === 'done' ? '<i data-lucide="check" class="w-4 h-4"></i>' : s.no) + '</span>' +
+              '<p class="mt-1.5 font-semibold text-wood-900 leading-snug">' + escP(s.familyLabel) + '</p><p class="text-[11px] ' + (s.status === 'pending' ? 'text-rose-700 font-semibold' : 'text-wood-700') + '">' + DOT_WORD[s.status] + '</p></li>';
+          }).join('') + '</ol>' +
+          '<p class="text-xs text-wood-900 bg-gold-50/70 border border-gold-400/50 rounded-xl px-3.5 py-3 leading-relaxed"><strong>Việc tiếp theo:</strong> ' + escP(pr.familyNext) + '</p></section>';
+      }).join('');
+      return list.length;
+    }
+
     var redirecting = false;
     function syncPortalState() {
       if (!window.ALSStore) return;
@@ -926,7 +948,8 @@
       document.getElementById('btnSwitchMember').className = (linked && !isRep) ? 'px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors' : 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors';
 
       document.getElementById('linkedProfileContent').classList.toggle('hidden', !linked);
-      document.getElementById('unlinkedProfileEmpty').classList.toggle('hidden', linked);
+      var tracked = renderFamilyProcess(sess, linked);
+      document.getElementById('unlinkedProfileEmpty').classList.toggle('hidden', linked || tracked > 0);
       document.getElementById('linkedCareContent').classList.toggle('hidden', !linked);
       document.getElementById('unlinkedCareEmpty').classList.toggle('hidden', linked);
 
@@ -937,7 +960,7 @@
         document.getElementById('sideContractState').className = 'text-[10px] font-bold text-amber-800';
         document.getElementById('unlinkedTitle').textContent = sess.pendingVerify ? 'Đang chờ Ban Tri khách xác minh liên kết ô ' + (sess.slotRef || '') : 'Tài khoản chưa liên kết ô lưu giữ';
       } else {
-        var pf = portalProfiles.find(function (p) { return p.slot === 'BA-T1-P1-A02' || p.id === 'HL-01'; });
+        var pf = portalProfiles.find(function (p) { return p.slot === MAIN_SLOT; }) || ALSStore.resolveProfile('HL-01');
         if (pf) {
           var ageTxt = fmtAgeLabel(pf.age);
           document.getElementById('profSoulName').textContent = pf.name;

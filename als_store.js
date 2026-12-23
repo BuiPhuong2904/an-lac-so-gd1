@@ -813,6 +813,386 @@
     return { ok: true, contractCode: contractCode, txId: txId };
   }
 
+  // ==================== SO KHỚP TÊN / LIÊN KẾT HỒ SƠ ====================
+  var MERGED = 'Đã gộp';
+  var CLOSED_CONTRACTS = ['Đã hủy giữ chỗ', MERGED];
+  var KEEPING_STATES = ['Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'];
+  var NO_SOUL_YET = 'Chờ cập nhật hương linh';
+  var RELIC_DOCS = [
+    { key: 'deathCert', label: 'Giấy chứng tử' },
+    { key: 'cremationCert', label: 'Giấy xác nhận hỏa táng' },
+    { key: 'repCccd', label: 'CCCD người đại diện' }
+  ];
+
+  // Ưu tiên mảng trang đang giữ trong bộ nhớ, trang nào không attach thì đọc từ kho
+  function view(name) { return attached[name] || ensure().data[name] || []; }
+  function viewAll() {
+    var out = {};
+    ['profiles', 'slots', 'contracts', 'orders', 'lunarEvents', 'photoLogs'].forEach(function (k) { out[k] = view(k); });
+    return out;
+  }
+
+  function normText(v) {
+    return String(v === undefined || v === null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd').replace(/[^a-z0-9&]+/g, ' ').trim();
+  }
+  // "Phạm Văn Đức (Quảng Trí) & Phạm Thị Xuân" -> ['pham van duc', 'pham thi xuan']
+  function soulKeys(v) {
+    return normText(String(v || '').replace(/\([^)]*\)/g, ' ')).split('&').map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function sharesSoul(a, b) {
+    var kb = soulKeys(b);
+    return soulKeys(a).some(function (x) { return kb.indexOf(x) !== -1; });
+  }
+  function personKey(v) { return normText(v).replace(/^(chi|anh|co|chu|ong|ba|bac) /, ''); }
+  function phoneKey(v) { return String(v || '').replace(/\D/g, ''); }
+  function mentionsSoul(text, p) {
+    var t = ' ' + normText(text) + ' ';
+    return soulKeys(p.name).concat(soulKeys(p.dharma)).some(function (k) { return k.length > 3 && t.indexOf(' ' + k + ' ') !== -1; });
+  }
+  function slotCodesIn(text) { return String(text || '').match(/[A-Z0-9]+(?:-[A-Z0-9]+)+/g) || []; }
+  function isSlotCode(v) { return /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(String(v || '')); }
+
+  function activeContract(contracts, code) {
+    return contracts.find(function (c) { return c.slot === code && CLOSED_CONTRACTS.indexOf(c.state) === -1; }) || null;
+  }
+
+  // Hồ sơ đã gộp -> hồ sơ chính đang dùng
+  function resolveProfile(ref, list) {
+    var all = list || view('profiles');
+    var byId = function (id) { return all.find(function (x) { return x.id === id; }) || null; };
+    var p = typeof ref === 'string' ? byId(ref) : ref;
+    for (var i = 0; p && p.mergedInto && i < 20; i++) {
+      var next = byId(p.mergedInto);
+      if (!next) break;
+      p = next;
+    }
+    return p || null;
+  }
+
+  // Bản ghi có profileId thì theo profileId; bản ghi cũ thì suy theo ô, rồi theo tên + người đại diện
+  function profileLinks(p, data) {
+    var d = data || viewAll();
+    var onSlot = isSlotCode(p.slot);
+    var act = onSlot ? activeContract(d.contracts || [], p.slot) : null;
+    var uniqueName = !(d.profiles || []).some(function (x) { return x.id !== p.id && !x.mergedInto && sharesSoul(x.name, p.name); });
+    var pick = function (list, rule) {
+      return (list || []).filter(function (x) { return x.profileId ? x.profileId === p.id : rule(x); });
+    };
+    return {
+      contracts: pick(d.contracts, function (c) { return onSlot && c.slot === p.slot && (c === act || sharesSoul(c.soul, p.name)); }),
+      orders: pick(d.orders, function (o) {
+        if (onSlot && o.slot === p.slot) return true;
+        return sharesSoul(o.soul, p.name) && (personKey(o.donor) === personKey(p.rep) || (!isSlotCode(o.slot) && uniqueName));
+      }),
+      lunarEvents: pick(d.lunarEvents, function (ev) {
+        if (ev.type === 'Khóa lễ chung') return false;
+        var codes = slotCodesIn(ev.title + ' ' + ev.desc);
+        return codes.length ? codes.indexOf(p.slot) !== -1 : mentionsSoul(ev.title + ' ' + ev.desc, p);
+      }),
+      photoLogs: pick(d.photoLogs, function (x) { return onSlot && x.slot === p.slot; })
+    };
+  }
+
+  // Các hồ sơ một tài khoản gia đình được xem: ô chính, ô đã được duyệt liên kết,
+  // và hồ sơ khớp cả họ tên lẫn SĐT người đại diện
+  function getFamilyProfiles(sess, mainSlot) {
+    var ok = sess && !sess.pendingVerify;
+    return view('profiles').filter(function (p) {
+      if (p.mergedInto) return false;
+      if (mainSlot && p.slot === mainSlot) return true;
+      if (!ok) return false;
+      if (sess.slotRef && p.slot === sess.slotRef) return true;
+      return Boolean(phoneKey(sess.phone)) && phoneKey(p.phone) === phoneKey(sess.phone) && personKey(p.rep) === personKey(sess.name);
+    });
+  }
+
+  // ==================== QUY TRÌNH XÁ LỢI (6 BƯỚC) ====================
+  // Chỉ suy ra từ ô, hợp đồng, giao dịch, việc an vị. Không lưu thêm trạng thái nào.
+  function fmtMoney(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
+
+  function getContractPayment(c) {
+    var rel = view('transactions').filter(function (t) { return t.order === c.id; });
+    var open = rel.filter(function (t) { return t.status !== 'Đã thanh toán'; });
+    return {
+      paid: !open.length,
+      status: open.length ? open[0].status : (rel.length ? 'Đã thanh toán' : 'Không còn khoản chờ thu'),
+      remaining: open.reduce(function (a, t) { return a + Math.max(0, Number(t.expected || 0) - Number(t.actual || 0)); }, 0)
+    };
+  }
+
+  function buildRelicProcess(ref) {
+    var slots = view('slots'), contracts = view('contracts');
+    var profile = null, given = null, code = '';
+    if (typeof ref === 'string') { profile = resolveProfile(ref); code = profile ? profile.slot : ref; }
+    else if (ref && ref.code) code = ref.code;
+    else if (ref && (ref.pkg || ref.docsVerified)) { given = ref; code = ref.slot; }
+    else if (ref) { profile = resolveProfile(ref); code = profile.slot; }
+
+    var slot = slots.find(function (s) { return s.code === code; }) || null;
+    if (isSlotFree(slot)) slot = null;
+    var act = slot ? activeContract(contracts, code) : null;
+    var c = given || act;
+    var closed = given && CLOSED_CONTRACTS.indexOf(given.state) !== -1 ? given.state : '';
+    var gone = !closed && Boolean((profile && (profile.state === 'Đã bảo lưu' || profile.slot === 'Đã di dời')) || (given && (!act || act.id !== given.id)));
+
+    var dv = c ? (c.docsVerified || {}) : null;
+    var docs = RELIC_DOCS.map(function (x) { return { key: x.key, label: x.label, done: Boolean(dv && dv[x.key]) }; });
+    var missingDocs = docs.filter(function (x) { return !x.done; }).map(function (x) { return x.label; });
+    var docsCount = 3 - missingDocs.length;
+    var pay = c ? getContractPayment(c) : null;
+    var state = slot ? slot.state : '';
+    var keeping = Boolean(slot) && !gone && !closed && KEEPING_STATES.indexOf(state) !== -1;
+    var scheduled = keeping || Boolean(c && (c.scheduled || c.nvVerified)) || Boolean(slot && view('tasks').some(function (t) {
+      return t.type === 'Lễ an vị' && t.slot === code && t.status !== 'Hoàn thành';
+    }));
+    var scanned = Boolean(c && c.nvVerified);
+    var photo = slot ? view('photoLogs').find(function (x) { return x.type === 'Lễ an vị' && x.slot === code; }) : null;
+    var renewTx = c ? view('transactions').find(function (t) { return t.order === c.id + '-GH' && t.status !== 'Đã thanh toán'; }) : null;
+    var due = c && c.due && c.due !== '-' ? c.due : '';
+
+    var cur;
+    if (closed || gone) cur = gone ? 6 : 1;
+    else if (!slot) cur = 1;
+    else if (keeping) cur = 6;
+    else if (state === 'Chờ an vị') cur = scanned ? 6 : (scheduled ? 5 : 4);
+    else if (!c) cur = 1;
+    else cur = missingDocs.length ? 2 : (!pay.paid ? 3 : 4);
+
+    var noContract = 'Chưa có hợp đồng trên hệ thống';
+    var askDocs = 'mang bản gốc ' + missingDocs.join(', ') + ' đến Ban Tri khách để đối chiếu';
+    var askPay = !pay || pay.paid ? '' : (pay.status === 'Chờ đối soát' || !pay.remaining
+      ? 'nhà chùa đang đối soát khoản chuyển khoản, gia đình chưa cần làm gì thêm'
+      : 'chuyển khoản ' + fmtMoney(pay.remaining) + ' với nội dung "' + transferContent(c.id) + '" hoặc nộp tại Ban Tri khách');
+    var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+    // Kết quả thực của từng bước: true / false / null (không có số liệu)
+    var fact = {
+      1: Boolean(slot),
+      2: c ? !missingDocs.length : null,
+      3: pay ? pay.paid : null,
+      4: scheduled,
+      5: scanned || Boolean(keeping && photo) || (keeping && !c ? null : false),
+      6: false
+    };
+    var last = { short: '', tone: 'ok', detail: 'Chưa tới', now: '', next: '' };
+    if (closed) {
+      last = { short: closed, tone: 'muted', detail: 'Không áp dụng', now: closed, next: closed === MERGED ? 'Hợp đồng đã gộp về ô ' + given.slot + '.' : 'Ô đã được trả lại. Gia đình có thể đăng ký giữ chỗ ô khác.' };
+    } else if (gone) {
+      last = { short: 'Đã di dời', tone: 'muted', detail: 'Đã di dời, hồ sơ được bảo lưu', now: 'Đã di dời khỏi ô', next: 'Hồ sơ vẫn được nhà chùa lưu lại. Liên hệ Ban Tri khách khi cần xác nhận.' };
+    } else if (cur === 6 && !keeping) {
+      last = { short: 'Chờ kích hoạt lưu giữ', tone: 'warn', detail: 'NV đã xác nhận, chờ nhà chùa kích hoạt', now: 'Đã an vị, đang hoàn tất xác nhận', next: 'Nhà chùa đang hoàn tất xác nhận, gia đình chưa cần làm gì thêm.' };
+    } else if (keeping && state === 'Đang lưu giữ') {
+      last = { short: 'Đang lưu giữ', tone: 'ok', detail: due ? 'Đang lưu giữ · Hạn ' + due : 'Đang lưu giữ', now: 'Đang lưu giữ & chăm sóc', next: 'Gia đình chưa cần làm gì thêm. Nhà chùa chăm sóc định kỳ và gửi ảnh tại ô.' };
+    } else if (keeping) {
+      var late = state === 'Quá hạn';
+      last = {
+        short: state, tone: late ? 'danger' : 'warn',
+        detail: state + (due ? ' · Hạn ' + due : '') + (renewTx ? ' · Có phiếu gia hạn chờ đối soát' : ''),
+        now: late ? 'Đã quá hạn lưu giữ' : 'Sắp hết hạn lưu giữ',
+        next: renewTx ? 'Nhà chùa đã nhận yêu cầu gia hạn và đang đối soát, gia đình chưa cần làm gì thêm.'
+          : (late ? 'Ô vẫn được giữ nguyên. Người đại diện vui lòng gia hạn hoặc liên hệ Ban Tri khách.'
+            : 'Người đại diện gia hạn' + (due ? ' trước ngày ' + due : '') + ' để giữ nguyên vị trí ô.')
+      };
+    }
+
+    var now = { short: last.short, tone: last.tone, now: last.now, next: last.next };
+    if (!closed && !gone) {
+      if (cur === 1) now = slot
+        ? { short: 'Chờ lập hợp đồng', tone: 'warn', now: 'Đã giữ chỗ ô', next: 'Ban Tri khách đang lập hợp đồng lưu giữ và sẽ liên hệ gia đình.' }
+        : { short: 'Chưa giữ chỗ ô', tone: 'warn', now: 'Chưa giữ chỗ ô', next: 'Đăng ký giữ chỗ một ô trống hoặc liên hệ Ban Tri khách để được hỗ trợ.' };
+      if (cur === 2) now = { short: 'Chờ đối chiếu giấy tờ', tone: 'warn', now: 'Đối chiếu giấy tờ bản gốc', next: 'Gia đình ' + askDocs + '.' + (askPay ? ' Về tịnh tài lưu giữ: ' + askPay + '.' : '') };
+      if (cur === 3) now = { short: pay.status === 'Chờ đối soát' ? 'Chờ đối soát' : 'Chờ thu đủ phí', tone: 'warn', now: 'Thanh toán tịnh tài lưu giữ', next: cap(askPay) + '.' };
+      if (cur === 4) now = { short: 'Chờ xếp lịch an vị', tone: 'warn', now: 'Hẹn ngày làm lễ an vị', next: 'Ban Tri khách sẽ liên hệ gia đình để hẹn ngày giờ làm lễ.' };
+      if (cur === 5) now = { short: 'Chờ NV quét QR', tone: 'warn', now: 'Đã xếp lịch lễ an vị', next: 'Nhà chùa sẽ quét mã tại ô và gửi ảnh xác nhận sau lễ an vị.' };
+    }
+    // Việc còn sót ở bước khác: vẫn phải nhắc dù hồ sơ đã đi tiếp
+    var attention = [];
+    if (!closed && !gone && c) {
+      if (missingDocs.length && cur !== 2) { attention.push('Thiếu ' + missingDocs.length + ' giấy tờ'); now.next += ' Gia đình cũng cần ' + askDocs + '.'; }
+      if (!pay.paid && cur !== 3) { attention.push(pay.status === 'Chờ đối soát' ? 'Phí chờ đối soát' : 'Chưa thu đủ phí'); if (cur !== 2) now.next += ' Về tịnh tài lưu giữ: ' + askPay + '.'; }
+    }
+
+    var defs = [
+      { key: 'hold', label: 'Tiếp nhận & Giữ chỗ', family: 'Giữ chỗ ô', detail: closed || (slot ? 'Ô ' + code : (gone ? 'Đã trả ô' : (isSlotCode(code) ? 'Ô ' + code + ' chưa được giữ' : 'Chưa gắn ô'))) },
+      { key: 'docs', label: 'Đối chiếu giấy tờ bản gốc', family: 'Đối chiếu giấy tờ', detail: c ? docsCount + '/3 giấy tờ' : noContract },
+      { key: 'payment', label: 'Thanh toán / Đối soát VietQR', family: 'Thanh toán', detail: pay ? pay.status + (pay.remaining ? ' · Còn ' + fmtMoney(pay.remaining) : '') : noContract },
+      { key: 'schedule', label: 'Xếp lịch an vị', family: 'Hẹn ngày an vị', detail: scheduled ? 'Đã xếp lịch' : 'Chưa xếp lịch' },
+      { key: 'verify', label: 'NV quét QR & Ảnh xác nhận an vị', family: 'Lễ an vị', detail: (scanned ? 'Đã quét QR' : (keeping ? 'Không có vết quét QR' : 'Chưa quét QR')) + (photo ? ' · Có ảnh an vị' : '') },
+      { key: 'care', label: 'Đang lưu giữ & Chăm sóc định kỳ', family: 'Lưu giữ & chăm sóc', detail: last.detail }
+    ];
+    var steps = defs.map(function (x, i) {
+      var no = i + 1, st;
+      if (closed) st = no === 1 ? 'ended' : 'todo';
+      else if (gone) st = no === 6 ? 'ended' : (fact[no] === true || no === 1 ? 'done' : 'unknown');
+      else if (no === cur) st = 'current';
+      else if (fact[no] === true) st = 'done';
+      else if (fact[no] === null) st = 'unknown';
+      else st = no < cur || (no === 3 && cur === 2) ? (no === 3 && pay.status === 'Chờ đối soát' ? 'waiting' : 'pending') : 'todo';
+      return { no: no, key: x.key, label: x.label, familyLabel: x.family, status: st, detail: x.detail };
+    });
+    return {
+      steps: steps, current: cur, shortLabel: now.short, tone: now.tone, attention: attention,
+      familyNow: now.now, familyNext: now.next, docs: docs, docsCount: docsCount,
+      slotCode: code, contract: c, payment: pay, ended: Boolean(closed || gone)
+    };
+  }
+
+  // Nhận hồ sơ, ô, hợp đồng hoặc mã; trả về đúng 6 bước
+  function getRelicProcessSteps(profileOrSlot) { return buildRelicProcess(profileOrSlot).steps; }
+
+  // ==================== GỘP HỒ SƠ TRÙNG ====================
+  var MERGE_FIELDS = [
+    { key: 'dharma', label: 'Pháp danh', of: 'soul' }, { key: 'lunar', label: 'Ngày mất (âm)', of: 'soul' },
+    { key: 'solar', label: 'Ngày mất (dương)', of: 'soul' }, { key: 'age', label: 'Tuổi thọ', of: 'soul' },
+    { key: 'rep', label: 'Người đại diện', of: 'rep' }, { key: 'relation', label: 'Quan hệ', of: 'rep' },
+    { key: 'phone', label: 'SĐT', of: 'rep' }, { key: 'cccd', label: 'CCCD', of: 'rep' }, { key: 'address', label: 'Địa chỉ', of: 'rep' }
+  ];
+  function isBlankField(v) {
+    var s = String(v === undefined || v === null ? '' : v).trim();
+    return ['', '0', '-', 'Chưa cập nhật', 'Đang cập nhật', 'Chỉ nhớ giỗ âm'].indexOf(s) !== -1 || /^0{9,}$/.test(s);
+  }
+
+  // Sửa trực tiếp trên d. Mọi kiểm tra nằm trước thay đổi đầu tiên.
+  function applyMerge(d, keepId, mergeId, reason) {
+    var fail = function (msg) { return { ok: false, error: msg }; };
+    if (!keepId || !mergeId) return fail('Vui lòng chọn đủ hai hồ sơ.');
+    if (keepId === mergeId) return fail('Không thể gộp hồ sơ với chính nó.');
+    var byId = function (id) { return (d.profiles || []).find(function (x) { return x.id === id; }); };
+    var keep = byId(keepId), gone = byId(mergeId);
+    if (!keep || !gone) return fail('Không tìm thấy hồ sơ ' + (keep ? mergeId : keepId) + '.');
+    var done = [keep, gone].find(function (x) { return x.mergedInto; });
+    if (done) return fail('Hồ sơ ' + done.id + ' đã được gộp vào ' + done.mergedInto + ' trước đó.');
+    if (soulKeys(gone.name).length > soulKeys(keep.name).length) return fail('Hồ sơ ' + gone.id + ' có nhiều hương linh hơn. Hãy chọn ' + gone.id + ' làm hồ sơ chính để không mất thông tin.');
+
+    ['contracts', 'orders', 'lunarEvents', 'photoLogs', 'tasks', 'transactions', 'slots'].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+    var held = function (p) { return d.slots.find(function (s) { return s.code === p.slot && !isSlotFree(s); }) || null; };
+    var oldCode = gone.slot, sameSlot = keep.slot === oldCode;
+    var ks = held(keep), gs = held(gone);
+    var gc = gs ? activeContract(d.contracts, gs.code) : null, kc = ks ? activeContract(d.contracts, ks.code) : null;
+    var adopt = !sameSlot && !ks && Boolean(gs), release = !sameSlot && Boolean(ks) && Boolean(gs);
+
+    if (adopt || release) {
+      // Ô phải đúng là của hồ sơ đó, tránh đụng nhầm ô của gia đình khác khi mã ô bị gõ sai
+      var wrong = [[gone, gs], [keep, ks]].find(function (x) {
+        if (!x[1]) return false;
+        var claimed = d.profiles.some(function (o) { return o !== keep && o !== gone && !o.mergedInto && o.slot === x[1].code; });
+        return claimed || (x[1].soul !== NO_SOUL_YET && !sharesSoul(x[0].name, x[1].soul));
+      });
+      if (wrong) return fail('Ô ' + wrong[1].code + ' trên sơ đồ đang ghi hương linh "' + wrong[1].soul + '", chưa khớp với hồ sơ ' + wrong[0].id + '. Hãy sửa vị trí ô của hồ sơ này trước khi gộp.');
+    }
+    if (release) {
+      var placed = function (s, c) { return KEEPING_STATES.indexOf(s.state) !== -1 || Boolean(c && c.nvVerified); };
+      if (placed(gs, gc)) {
+        return fail(placed(ks, kc)
+          ? 'Hai hồ sơ đang lưu giữ tro cốt ở hai ô khác nhau (' + ks.code + ' và ' + gs.code + ') nên không thể gộp. Hãy kiểm tra thực tế và làm thủ tục di dời trước.'
+          : 'Hồ sơ ' + gone.id + ' đã an vị tại ô ' + gs.code + '. Hãy chọn ' + gone.id + ' làm hồ sơ chính.');
+      }
+    }
+
+    var links = profileLinks(gone, d), had = profileLinks(keep, d);   // had: đã thuộc hồ sơ chính từ trước, không tính là chuyển
+    var isNew = function (kind) { return function (x) { return had[kind].indexOf(x) === -1; }; };
+    // Ô từng có hợp đồng của người khác: chỉ chuyển bản ghi có nhắc đúng hương linh này
+    var hadPrior = release && d.contracts.some(function (c) { return c !== gc && c.slot === oldCode && c.state !== 'Đã hủy giữ chỗ'; });
+    var mine = function (x, text) { return !hadPrior || x.profileId || mentionsSoul(text, gone); };
+
+    // 1. Bổ sung trường đang trống ở hồ sơ chính
+    var filled = [], conflicts = [];
+    var sameSouls = soulKeys(gone.name).length === soulKeys(keep.name).length;
+    var sameRep = isBlankField(keep.rep) || personKey(keep.rep) === personKey(gone.rep);
+    MERGE_FIELDS.forEach(function (f) {
+      var a = keep[f.key], b = gone[f.key];
+      if (isBlankField(b) || String(a) === String(b)) return;
+      if (f.key === 'phone' && phoneKey(a) === phoneKey(b)) return;
+      if (f.key === 'rep' && personKey(a) === personKey(b)) return;
+      if (!isBlankField(a)) { conflicts.push(f.label); return; }
+      // CCCD, SĐT... chỉ có nghĩa khi cùng một người đại diện
+      if (f.of === 'soul' ? !sameSouls : !sameRep) { conflicts.push(f.label); return; }
+      keep[f.key] = b;
+      filled.push(f.label);
+    });
+    keep.hasPhoto = Boolean(keep.hasPhoto || gone.hasPhoto);
+    keep.members = Math.max(Number(keep.members) || 0, Number(gone.members) || 0);
+    if (adopt) { keep.slot = oldCode; filled.push('Vị trí ô'); }
+
+    // 2. Chuyển liên kết tại chỗ, không tạo bản ghi mới
+    var newCode = keep.slot;
+    var moveList = function (list, textOf) {
+      return list.filter(function (x) { return mine(x, textOf(x)); }).map(function (x) {
+        x.profileId = keep.id;
+        if (release && x.slot === oldCode) x.slot = newCode;
+        return x;
+      });
+    };
+    var moved = {
+      orders: moveList(links.orders, function (x) { return x.soul; }).filter(isNew('orders')).length,
+      photoLogs: moveList(links.photoLogs, function (x) { return x.note; }).filter(isNew('photoLogs')).length,
+      lunarEvents: moveList(links.lunarEvents, function (x) { return x.title + ' ' + x.desc; }).map(function (ev) {
+        if (release) ['title', 'desc'].forEach(function (k) { ev[k] = String(ev[k] || '').split(oldCode).join(newCode); });
+        return ev;
+      }).filter(isNew('lunarEvents')).length,
+      contracts: 0
+    };
+    links.contracts.forEach(function (c) {
+      if (hadPrior && c !== gc && !sharesSoul(c.soul, gone.name)) return;
+      c.profileId = keep.id;
+      if (isNew('contracts')(c)) moved.contracts++;
+      if (!release || c.slot !== oldCode) return;
+      c.mergedFromSlot = oldCode;
+      c.slot = newCode;
+      if (c !== gc) return;
+      c.mergedPrevState = c.state;
+      c.state = MERGED;
+      // Xếp cuối để tra theo ô luôn gặp hợp đồng chính trước
+      d.contracts.splice(d.contracts.indexOf(c), 1);
+      d.contracts.push(c);
+    });
+
+    // 3. Trả ô giữ chỗ trùng; không đụng tới ô (và slot.souls) của hồ sơ chính
+    var openTx = [], droppedTx = [], droppedTasks = [];
+    if (release) {
+      Object.assign(gs, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
+      if (gc) d.transactions = d.transactions.filter(function (t) {
+        if (t.order !== gc.id) return true;
+        var nothing = t.status === 'Chờ thanh toán' && !Number(t.actual);
+        (nothing ? droppedTx : openTx).push(t.id);
+        return !nothing;
+      });
+      d.tasks = d.tasks.filter(function (t) {
+        if (t.slot !== oldCode || t.status === 'Hoàn thành') return true;
+        if (t.type === 'Lễ an vị') { droppedTasks.push(t.id); return false; }
+        if (t.ref === oldCode) t.ref = newCode;
+        t.slot = newCode;
+        return true;
+      });
+    }
+
+    // 4. Trạng thái hồ sơ chính theo đúng ô đang giữ; hồ sơ phụ giữ lại để truy vết
+    var fs = held(keep);
+    if (fs) keep.state = KEEPING_STATES.indexOf(fs.state) !== -1 ? 'Đang hoạt động' : (fs.state === 'Chờ an vị' ? 'Chờ kích hoạt' : 'Chờ thanh toán');
+    keep.mergedFrom = (keep.mergedFrom || []).concat(gone.id);
+    gone.mergedPrevState = gone.state;
+    gone.mergedFromSlot = oldCode;
+    gone.mergedInto = keep.id;
+    gone.mergedAt = getTodayVi();
+    gone.mergedReason = String(reason || '').trim();
+    gone.state = MERGED;
+    gone.slot = MERGED;
+    return {
+      ok: true, profile: clone(keep), moved: moved, filled: filled, conflicts: conflicts,
+      releasedSlot: release ? oldCode : '', droppedTx: droppedTx, openTx: openTx, droppedTasks: droppedTasks
+    };
+  }
+
+  function mergeProfiles(keepId, mergeId, reason) {
+    return mutate(function (d) { return applyMerge(d, keepId, mergeId, reason); });
+  }
+  // Chạy thử trên bản đọc tạm, không ghi xuống kho
+  function previewMergeProfiles(keepId, mergeId) {
+    persist();
+    return applyMerge(ensure().data, keepId, mergeId, '');
+  }
+
   global.ALSStore = {
     KEY: KEY,
     SESSION_KEY: SESSION_KEY,
@@ -854,6 +1234,16 @@
     updateSlotGroup: updateSlotGroup,
     removeSlotGroup: removeSlotGroup,
     updateSlot: updateSlot,
-    removeSlot: removeSlot
+    removeSlot: removeSlot,
+    resolveProfile: resolveProfile,
+    getProfileLinks: profileLinks,
+    getFamilyProfiles: getFamilyProfiles,
+    getContractPayment: getContractPayment,
+    getRelicProcess: buildRelicProcess,
+    getRelicProcessSteps: getRelicProcessSteps,
+    sharesSoul: sharesSoul,
+    phoneKey: phoneKey,
+    mergeProfiles: mergeProfiles,
+    previewMergeProfiles: previewMergeProfiles
   };
 })(window);
