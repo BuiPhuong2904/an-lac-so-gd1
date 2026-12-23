@@ -2,6 +2,9 @@
    ALSStore - kho dữ liệu demo dùng chung (localStorage) cho wireframes An Lạc Số GĐ 1
    Key: ALS_DEMO_STATE_V1
    API: attach(name, arr) · persist() · reload() · onChange(cb) · reset() · get(name)
+   Sơ đồ ô (~10.000 ô): `slotGroups` chỉ lưu định nghĩa dãy (Tháp -> Tầng -> Phòng -> Tủ);
+   `slots` chỉ lưu các ô đã phát sinh / tùy chỉnh (override). Ô còn lại được sinh khi đọc
+   qua listSlots() / findSlot(), mặc định là "Trống" theo loại ô của dãy.
    ============================================================================= */
 (function (global) {
   'use strict';
@@ -29,7 +32,54 @@
     return dd + '/' + mm + '/' + yyyy;
   }
 
+  var DEMO_DATE = '21/12/2026';
+  var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
+  var MAINTENANCE = 'Bảo trì';
+
+  // 2 tháp x 5 tầng x 4 phòng x 5 tủ x 50 ô = 10.000 ô (tủ E là ô đôi)
+  function buildSeedGroups() {
+    var out = [];
+    Object.keys(TOWERS).forEach(function (tower) {
+      for (var fl = 1; fl <= 5; fl++) {
+        for (var rm = 1; rm <= 4; rm++) {
+          ['A', 'B', 'C', 'D', 'E'].forEach(function (cab) {
+            var prefix = tower + '-T' + fl + '-P' + rm + '-' + cab;
+            out.push({ id: prefix + '#1', tower: tower, floor: fl, room: rm, cabinet: cab, prefix: prefix, from: 1, count: 50, type: cab === 'E' ? 'Ô đôi' : 'Ô đơn', removed: [] });
+          });
+        }
+      }
+    });
+    return out;
+  }
+
   var SEED = {
+    siteConfig: {
+      name: 'Chùa An Lạc',
+      tagline: 'An Lạc Số · Ký gửi & Cầu siêu',
+      address: 'Số 128 Đường An Lạc, Phường An Lạc, TP. Hồ Chí Minh (Địa chỉ mẫu)',
+      hotline: '028 3800 0000 (Mẫu)',
+      openHours: '07:00 – 18:00',
+      heroTitle: 'Gửi tro cốt, đặt lễ cầu siêu và chăm sóc hương khói - ngay trên điện thoại',
+      heroDesc: 'Dù ở gần hay ở xa, gia đình vẫn dễ dàng xem sơ đồ tháp cốt, đăng ký khóa lễ cầu siêu, nhận nhắc ngày giỗ âm lịch qua Zalo và xem ảnh nhà chùa chăm sóc, thay hoa định kỳ.',
+      bankName: 'Vietcombank',
+      bankAccount: '0071 0000 00000 (TK Mẫu)',
+      bankHolder: 'CHÙA AN LẠC (DEMO)',
+      packages: [
+        { name: 'Ký gửi 5 năm', term: '5 năm', price: 12000000, desc: 'Gồm Thẻ An Vị QR, lau dọn hương khói định kỳ và nhắc ngày giỗ âm lịch qua Zalo.' },
+        { name: 'Ký gửi 10 năm', term: '10 năm', price: 20000000, desc: 'Giữ nguyên vị trí cố định, gửi ảnh chăm sóc thay hoa định kỳ về điện thoại gia đình.' },
+        { name: 'Ký gửi dài hạn', term: 'Dài hạn', price: 45000000, desc: 'Hỗ trợ ô đôi song thân, ưu tiên vị trí tầng 1 Tháp Bảo Ân và Tháp Từ Bi.' }
+      ]
+    },
+
+    slotGroups: buildSeedGroups(),
+
+    lunarEvents: [
+      { id: 'LE-01', title: 'Khóa lễ Cầu siêu sáng Rằm', type: 'Khóa lễ chung', lunar: '14/11 ÂL', solar: '23/12/2026', desc: '08:00 tại Chánh điện', remind: 'Chờ nhắc', session: 'Cầu siêu sáng Rằm' },
+      { id: 'LE-02', title: 'Lễ 100 ngày · Hương linh Minh Tâm (Nguyễn Văn An)', type: 'Mốc riêng hương linh', lunar: '15/11 ÂL', solar: '24/12/2026', desc: 'Ô BA-T1-P1-A02 · Đại diện: Chị Nguyễn Thị Lan (0900 000 005)', remind: 'Chờ nhắc', session: '' },
+      { id: 'LE-03', title: 'Tụng kinh chiều Chủ nhật', type: 'Khóa lễ chung', lunar: '18/11 ÂL', solar: '27/12/2026', desc: '14:00 tại Chánh điện · Tiếp nhận cúng thất & hồi hướng', remind: 'Chờ nhắc', session: 'Tụng kinh chiều Chủ nhật' },
+      { id: 'LE-04', title: 'Giỗ hằng năm · Hương linh Tịnh Hải (Đỗ Văn Long)', type: 'Tháng nhuận', lunar: '03/12 ÂL (lùi từ nhuận)', solar: '', desc: 'Ô BA-T2-P1-B01 · Tự động quy đổi lịch tháng nhuận', remind: 'Chờ nhắc', session: '' }
+    ],
+
     slots: [
       { code: 'BA-T1-P1-A01', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Lê Thị Cúc', dharma: 'Diệu Liên', rep: 'Lê Văn Hùng', souls: [{ name: 'Lê Thị Cúc', dharma: 'Diệu Liên' }] },
       { code: 'BA-T1-P1-A02', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Sắp hết hạn', soul: 'Nguyễn Văn An', dharma: 'Minh Tâm', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Văn An', dharma: 'Minh Tâm' }] },
@@ -142,7 +192,7 @@
   }
 
   function write(state) {
-    try { global.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    try { global.localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; }
   }
 
   function ensure() {
@@ -155,8 +205,15 @@
       if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
       if (!s.data.alertSteps) s.data.alertSteps = clone(SEED.alertSteps);
+      if (!Array.isArray(s.data.slotGroups)) s.data.slotGroups = clone(SEED.slotGroups);
+      if (!Array.isArray(s.data.lunarEvents)) s.data.lunarEvents = clone(SEED.lunarEvents);
+      if (!s.data.siteConfig) s.data.siteConfig = {};
+      Object.keys(SEED.siteConfig).forEach(function (k) {
+        if (s.data.siteConfig[k] === undefined) s.data.siteConfig[k] = clone(SEED.siteConfig[k]);
+      });
       if (Array.isArray(s.data.contracts)) {
         s.data.contracts.forEach(function (c) {
+          if (!Array.isArray(c.docsFiles)) c.docsFiles = [];
           if (!c.docsVerified) c.docsVerified = { deathCert: false, cremationCert: false, repCccd: false };
           if (c.docsNote === undefined) c.docsNote = '';
         });
@@ -367,22 +424,271 @@
     return { ok: true, session: sess, account: newAcc };
   }
 
+  // ==================== SITE CONFIG ====================
+  // Trả về cấu hình trang chủ; trường nào để trống thì dùng giá trị mặc định.
+  function getSiteConfig() {
+    var raw = ensure().data.siteConfig || {};
+    var def = SEED.siteConfig;
+    var out = {};
+    Object.keys(def).forEach(function (k) {
+      if (k === 'packages') return;
+      var v = String(raw[k] === undefined || raw[k] === null ? '' : raw[k]).trim();
+      out[k] = v || def[k];
+    });
+    out.packages = def.packages.map(function (dp, i) {
+      var p = (raw.packages || [])[i] || {};
+      return {
+        name: String(p.name || '').trim() || dp.name,
+        term: String(p.term || '').trim() || dp.term,
+        price: Number(p.price) > 0 ? Number(p.price) : dp.price,
+        desc: String(p.desc || '').trim() || dp.desc
+      };
+    });
+    return out;
+  }
+
+  // Hạn lưu giữ tính từ ngày giả lập của demo: "10 năm" -> 21/12/2036, "Dài hạn" -> "-"
+  function dueForTerm(term) {
+    var m = String(term || '').match(/(\d+)\s*năm/i);
+    if (!m) return '-';
+    var p = DEMO_DATE.split('/');
+    return p[0] + '/' + p[1] + '/' + (Number(p[2]) + Number(m[1]));
+  }
+
+  // ==================== SƠ ĐỒ Ô: DÃY Ô + OVERRIDE ====================
+  function slotCode(g, n) { return g.prefix + String(n).padStart(2, '0'); }
+
+  function buildSlot(g, n) {
+    return { code: slotCode(g, n), tower: g.tower, floor: 'Tầng ' + g.floor, room: g.room, cabinet: g.cabinet, type: g.type, state: 'Trống', soul: '', dharma: '', rep: '', souls: [] };
+  }
+
+  function locateSlot(groups, code) {
+    for (var i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      if (code.indexOf(g.prefix) !== 0) continue;
+      var rest = code.slice(g.prefix.length);
+      if (!/^\d{2,}$/.test(rest)) continue;
+      var n = Number(rest);
+      if (slotCode(g, n) === code && n >= g.from && n < g.from + g.count && (g.removed || []).indexOf(n) === -1) return { group: g, n: n };
+    }
+    return null;
+  }
+
+  function findSlot(groups, overrides, code) {
+    var own = overrides.find(function (x) { return x.code === code; });
+    var loc = locateSlot(groups, String(code || ''));
+    if (!loc) return own || null;
+    return Object.assign(buildSlot(loc.group, loc.n), own || {});
+  }
+
+  // Sinh danh sách ô đầy đủ khi đọc (không lưu lại xuống localStorage)
+  function listSlots(groups, overrides) {
+    var byCode = {};
+    overrides.forEach(function (o) { byCode[o.code] = o; });
+    var out = [];
+    groups.forEach(function (g) {
+      var gone = {};
+      (g.removed || []).forEach(function (n) { gone[n] = true; });
+      for (var n = g.from; n < g.from + g.count; n++) {
+        if (gone[n]) continue;
+        var s = buildSlot(g, n);
+        var own = byCode[s.code];
+        if (own) Object.assign(s, own);
+        s.groupId = g.id;
+        out.push(s);
+      }
+    });
+    return out;
+  }
+
+  function slotStats(groups, overrides) {
+    var total = groups.reduce(function (a, g) { return a + g.count - (g.removed || []).length; }, 0);
+    var by = {}, used = 0;
+    overrides.forEach(function (o) {
+      if (o.state === 'Trống') return;
+      by[o.state] = (by[o.state] || 0) + 1;
+      used++;
+    });
+    by['Trống'] = Math.max(0, total - used);
+    return { total: total, empty: by['Trống'], maintenance: by[MAINTENANCE] || 0, occupied: used - (by[MAINTENANCE] || 0), byState: by };
+  }
+
+  function isSlotFree(s) { return !s || s.state === 'Trống' || s.state === MAINTENANCE; }
+
+  // Lấy (hoặc tạo) bản ghi override cho 1 ô trong mảng overrides
+  function materializeSlot(groups, overrides, code) {
+    var own = overrides.find(function (x) { return x.code === code; });
+    if (own) return own;
+    var loc = locateSlot(groups, String(code || ''));
+    if (!loc) return null;
+    own = buildSlot(loc.group, loc.n);
+    overrides.push(own);
+    return own;
+  }
+
+  function mutate(fn) {
+    persist();
+    var s = ensure();
+    var res = fn(s.data);
+    if (!res.ok) return res;
+    s.updatedAt = Date.now();
+    if (!write(s)) { reload(); return { ok: false, error: 'Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn.' }; }
+    reload();
+    return res;
+  }
+
+  function rangeConflict(groups, prefix, from, count, exceptId) {
+    var others = groups.filter(function (g) { return g.id !== exceptId; });
+    for (var n = from; n < from + count; n++) {
+      var code = slotCode({ prefix: prefix }, n);
+      if (locateSlot(others, code)) return code;
+    }
+    return null;
+  }
+
+  function validCount(n) { return Number.isInteger(n) && n >= 1 && n <= 500; }
+
+  function addSlotGroup(p) {
+    return mutate(function (d) {
+      var prefix = String(p.prefix || '').trim().toUpperCase();
+      var from = Number(p.from), count = Number(p.count), floor = Number(p.floor), room = Number(p.room);
+      var cabinet = String(p.cabinet || '').trim().toUpperCase();
+      if (!TOWERS[p.tower]) return { ok: false, error: 'Tháp không hợp lệ.' };
+      if (!(Number.isInteger(floor) && floor > 0 && Number.isInteger(room) && room > 0)) return { ok: false, error: 'Tầng và Phòng phải là số nguyên dương.' };
+      if (!/^[A-Z0-9]{1,4}$/.test(cabinet)) return { ok: false, error: 'Tủ chỉ gồm 1-4 chữ cái không dấu hoặc số.' };
+      if (!/^[A-Z0-9-]{2,24}$/.test(prefix)) return { ok: false, error: 'Tiền tố mã ô chỉ gồm chữ không dấu, số và dấu gạch ngang.' };
+      if (!(Number.isInteger(from) && from >= 1)) return { ok: false, error: 'Số bắt đầu phải từ 1 trở lên.' };
+      if (!validCount(count)) return { ok: false, error: 'Số lượng ô mỗi dãy phải từ 1 đến 500.' };
+      var dup = rangeConflict(d.slotGroups, prefix, from, count, null);
+      if (dup) return { ok: false, error: 'Mã ô ' + dup + ' đã tồn tại. Hãy đổi tiền tố hoặc số bắt đầu.' };
+      var id = prefix + '#' + from;
+      if (d.slotGroups.some(function (g) { return g.id === id; })) id += '-' + Date.now();
+      var g = { id: id, tower: p.tower, floor: floor, room: room, cabinet: cabinet, prefix: prefix, from: from, count: count, type: p.type === 'Ô đôi' ? 'Ô đôi' : 'Ô đơn', removed: [] };
+      d.slotGroups.push(g);
+      d.slotGroups.sort(function (a, b) {
+        return a.tower.localeCompare(b.tower) || a.floor - b.floor || a.room - b.room || a.cabinet.localeCompare(b.cabinet) || a.from - b.from;
+      });
+      return { ok: true, group: clone(g), first: slotCode(g, from), last: slotCode(g, from + count - 1) };
+    });
+  }
+
+  function hasPendingHold(d, code) {
+    return (d.holdRequests || []).some(function (r) { return r.slot === code && r.status === 'Chờ Ban Tri khách xác nhận'; });
+  }
+
+  // Ô trong dãy (có số >= minN) đang có hồ sơ hoặc yêu cầu giữ chỗ
+  function blockedInGroup(d, g, minN) {
+    var inGroup = function (code) {
+      var loc = locateSlot(d.slotGroups, code);
+      return loc && loc.group === g && loc.n >= minN;
+    };
+    var o = d.slots.find(function (s) { return !isSlotFree(s) && inGroup(s.code); });
+    if (o) return o.code + ' (' + o.state + ')';
+    var r = (d.holdRequests || []).find(function (x) { return x.status === 'Chờ Ban Tri khách xác nhận' && inGroup(String(x.slot || '')); });
+    return r ? r.slot + ' (có yêu cầu chờ duyệt)' : null;
+  }
+
+  function dropGroupOverrides(d, g, minN) {
+    d.slots = d.slots.filter(function (s) {
+      var loc = locateSlot(d.slotGroups, s.code);
+      return !(loc && loc.group === g && loc.n >= minN);
+    });
+  }
+
+  function updateSlotGroup(id, patch) {
+    return mutate(function (d) {
+      var g = d.slotGroups.find(function (x) { return x.id === id; });
+      if (!g) return { ok: false, error: 'Không tìm thấy dãy ô.' };
+      var count = Number(patch.count);
+      if (!validCount(count)) return { ok: false, error: 'Số lượng ô mỗi dãy phải từ 1 đến 500.' };
+      if (count < g.count) {
+        var bad = blockedInGroup(d, g, g.from + count);
+        if (bad) return { ok: false, error: 'Không thể thu gọn dãy: ô ' + bad + ' đang được sử dụng.' };
+        dropGroupOverrides(d, g, g.from + count);
+        g.removed = (g.removed || []).filter(function (n) { return n < g.from + count; });
+      } else if (count > g.count) {
+        var dup = rangeConflict(d.slotGroups, g.prefix, g.from + g.count, count - g.count, g.id);
+        if (dup) return { ok: false, error: 'Không thể mở rộng: mã ô ' + dup + ' đã thuộc dãy khác.' };
+      }
+      g.count = count;
+      g.type = patch.type === 'Ô đôi' ? 'Ô đôi' : 'Ô đơn';
+      return { ok: true, group: clone(g) };
+    });
+  }
+
+  function removeSlotGroup(id) {
+    return mutate(function (d) {
+      var g = d.slotGroups.find(function (x) { return x.id === id; });
+      if (!g) return { ok: false, error: 'Không tìm thấy dãy ô.' };
+      var bad = blockedInGroup(d, g, g.from);
+      if (bad) return { ok: false, error: 'Không thể xóa dãy: ô ' + bad + ' đang được sử dụng.' };
+      dropGroupOverrides(d, g, g.from);
+      d.slotGroups.splice(d.slotGroups.indexOf(g), 1);
+      return { ok: true, group: clone(g) };
+    });
+  }
+
+  function updateSlot(code, patch) {
+    return mutate(function (d) {
+      var loc = locateSlot(d.slotGroups, code);
+      var sl = materializeSlot(d.slotGroups, d.slots, code);
+      if (!sl) return { ok: false, error: 'Không tìm thấy ô ' + code + '.' };
+      var type = patch.type || sl.type;
+      var state = patch.state || sl.state;
+      if (!isSlotFree(sl) && (type !== sl.type || state !== sl.state)) {
+        return { ok: false, error: 'Ô ' + code + ' đang "' + sl.state + '", chỉ sửa được ghi chú.' };
+      }
+      if (state === MAINTENANCE && sl.state !== MAINTENANCE && hasPendingHold(d, code)) {
+        return { ok: false, error: 'Ô ' + code + ' đang có yêu cầu giữ chỗ chờ duyệt.' };
+      }
+      sl.type = type;
+      sl.state = state;
+      sl.note = String(patch.note || '').trim();
+      // Ô quay về đúng mặc định của dãy thì bỏ override cho gọn (giữ nguyên các ô seed)
+      var isSeed = SEED.slots.some(function (x) { return x.code === code; });
+      if (!isSeed && loc && sl.state === 'Trống' && !sl.note && sl.type === loc.group.type) d.slots.splice(d.slots.indexOf(sl), 1);
+      return { ok: true };
+    });
+  }
+
+  function removeSlot(code) {
+    return mutate(function (d) {
+      var loc = locateSlot(d.slotGroups, code);
+      if (!loc) return { ok: false, error: 'Không tìm thấy ô ' + code + '.' };
+      var idx = d.slots.findIndex(function (x) { return x.code === code; });
+      if (idx !== -1 && !isSlotFree(d.slots[idx])) return { ok: false, error: 'Không thể xóa ô ' + code + ' đang "' + d.slots[idx].state + '".' };
+      if (hasPendingHold(d, code)) return { ok: false, error: 'Không thể xóa ô ' + code + ': đang có yêu cầu giữ chỗ chờ duyệt.' };
+      if (idx !== -1) d.slots.splice(idx, 1);
+      loc.group.removed = (loc.group.removed || []).concat(loc.n);
+      return { ok: true };
+    });
+  }
+
+  function uniqueCode(list, field, prefix, min, span) {
+    var code, tries = 0;
+    do {
+      code = prefix + Math.floor(min + Math.random() * span * (tries < 200 ? 1 : 100));
+      tries++;
+    } while ((list || []).some(function (x) { return x[field] === code; }));
+    return code;
+  }
+
   function registerSlotHold(payload) {
+    persist();
     var s = ensure();
     var d = s.data;
-    var sl = (d.slots || []).find(function (x) { return x.code === payload.slotCode; });
-    if (sl && sl.state !== 'Trống') {
+    var sl = materializeSlot(d.slotGroups, d.slots, payload.slotCode);
+    if (!sl) return { ok: false, error: 'Mã ô ' + payload.slotCode + ' không tồn tại trên sơ đồ.' };
+    if (sl.state !== 'Trống') {
       return { ok: false, error: 'Ô ' + payload.slotCode + ' không còn trống.' };
     }
-    var contractCode = payload.contractCode || ('ALS-HD-2026-' + Math.floor(20 + Math.random() * 75));
-    var txId = payload.txId || ('GD-' + Math.floor(910 + Math.random() * 85));
-    if (sl) {
-      sl.state = 'Đang giữ chỗ';
-      sl.soul = payload.soulFull;
-      sl.dharma = payload.dharmaFull;
-      sl.rep = payload.rep;
-      sl.souls = payload.souls || [{ name: payload.soulFull, dharma: payload.dharmaFull }];
-    }
+    var contractCode = payload.contractCode || uniqueCode(d.contracts, 'id', 'ALS-HD-2026-', 20, 75);
+    var txId = payload.txId || uniqueCode(d.transactions, 'id', 'GD-', 910, 85);
+    sl.state = 'Đang giữ chỗ';
+    sl.soul = payload.soulFull;
+    sl.dharma = payload.dharmaFull;
+    sl.rep = payload.rep;
+    sl.souls = payload.souls || [{ name: payload.soulFull, dharma: payload.dharmaFull }];
     d.contracts = d.contracts || [];
     d.contracts.unshift({
       id: contractCode,
@@ -396,11 +702,12 @@
       scheduled: false,
       nvVerified: false,
       docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
-      docsNote: payload.docsNote || ''
+      docsNote: payload.docsNote || '',
+      docsFiles: []
     });
     d.profiles = d.profiles || [];
     d.profiles.unshift({
-      id: 'HL-' + Math.floor(10 + Math.random() * 89),
+      id: uniqueCode(d.profiles, 'id', 'HL-', 10, 89),
       name: payload.soulFull,
       dharma: payload.dharmaFull,
       lunar: payload.lunar || 'Chưa cập nhật',
@@ -424,7 +731,7 @@
       status: 'Chờ thanh toán'
     });
     s.updatedAt = Date.now();
-    write(s);
+    if (!write(s)) { reload(); return { ok: false, error: 'Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn.' }; }
     reload();
     return { ok: true, contractCode: contractCode, txId: txId };
   }
@@ -451,6 +758,21 @@
     resolveTarget: resolveTarget,
     authenticate: authenticate,
     registerAccount: registerAccount,
-    registerSlotHold: registerSlotHold
+    registerSlotHold: registerSlotHold,
+    DEMO_DATE: DEMO_DATE,
+    TOWERS: TOWERS,
+    MAINTENANCE: MAINTENANCE,
+    getSiteConfig: getSiteConfig,
+    dueForTerm: dueForTerm,
+    findSlot: findSlot,
+    listSlots: listSlots,
+    slotStats: slotStats,
+    isSlotFree: isSlotFree,
+    materializeSlot: materializeSlot,
+    addSlotGroup: addSlotGroup,
+    updateSlotGroup: updateSlotGroup,
+    removeSlotGroup: removeSlotGroup,
+    updateSlot: updateSlot,
+    removeSlot: removeSlot
   };
 })(window);

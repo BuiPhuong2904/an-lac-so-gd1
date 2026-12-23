@@ -294,7 +294,7 @@
                 <span id="scr2SlotHint" class="text-[11px] text-wood-700">Chọn ô Trống để đăng ký</span>
               </div>
               <select id="miniTowerFilter" class="m-input w-auto h-8 text-[11px] bg-white font-semibold">
-                <option value="all">Tất cả tháp (12 ô)</option>
+                <option value="all">Tất cả tháp</option>
                 <option value="BA">Tháp Bảo Ân</option>
                 <option value="TB">Tháp Từ Bi</option>
               </select>
@@ -815,6 +815,11 @@
     let heldSlotCode = null, heldContractCode = null, pendingSlotCode = null;
     const STORE_TODAY = (window.ALSStore && ALSStore.getTodayVi) ? ALSStore.getTodayVi() : new Date().toLocaleDateString('vi-VN');
     const nextTxId = () => 'GD-' + Math.floor(910 + Math.random() * 85);
+    function formatNow() {
+      const d = new Date();
+      const pad = x => String(x).padStart(2, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
     const fmtVndMini = v => Number(v || 0).toLocaleString('vi-VN') + ' ₫';
     let pendingPayment = { code: 'ALS-DL-2026-109', amount: 1200000, kind: 'order', label: 'Cúng dường khóa lễ' };
 
@@ -838,7 +843,7 @@
       if (nextAdmin) nextAdmin.classList.add('hidden');
     }
 
-    function storeRegisterSlot(sl, contractCode, pkg, fee, soulFull, dharmaFull, rep, phone) {
+    function storeRegisterSlot(slotCode, pkg, fee, soulFull, dharmaFull, souls, rep, phone) {
       const lunarOnly = document.getElementById('mrLunarOnly').checked;
       const solar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('mrDeathSolar').value || 'Chưa cập nhật');
       const lunar = document.getElementById('mrDeathLunar').value.trim() || 'Chưa cập nhật';
@@ -851,16 +856,12 @@
         ? `Khách đã tải: ${[hasDeathCert ? 'Giấy chứng tử' : '', hasCremationCert ? 'Giấy hỏa táng' : ''].filter(Boolean).join(', ')}${bringOriginals ? ' (sẽ mang bản gốc)' : ''}`
         : (bringOriginals ? 'Gia đình mang bản gốc đối chiếu khi làm lễ an vị' : 'Chưa đính kèm giấy tờ');
 
-      Object.assign(sl, { state: 'Đang giữ chỗ', soul: soulFull, dharma: dharmaFull, rep });
-      contracts.unshift({
-        id: contractCode, slot: sl.code, soul: `${soulFull} (${dharmaFull})`, rep, pkg, fee,
-        due: pkg === 'Dài hạn' ? '-' : '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false,
-        docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
-        docsNote
+      const res = ALSStore.registerSlotHold({
+        slotCode, pkg, fee, due: ALSStore.dueForTerm(pkg), soulFull, dharmaFull, souls,
+        lunar, solar, rep, phone, cccd, hasPhoto, docsNote
       });
-      profiles.unshift({ id: `HL-${Math.floor(10 + Math.random() * 89)}`, name: soulFull, dharma: dharmaFull, lunar, solar, age: 0, slot: sl.code, rep, phone, cccd, members: 0, state: 'Chờ thanh toán', hasPhoto });
-      transactions.unshift({ id: nextTxId(), order: contractCode, method: 'VietQR', expected: fee, actual: 0, status: 'Chờ thanh toán' });
-      heldSlotCode = sl.code; heldContractCode = contractCode;
+      if (res.ok) { heldSlotCode = slotCode; heldContractCode = res.contractCode; }
+      return res;
     }
 
     function storeCancelHold() {
@@ -1040,8 +1041,11 @@
       const soulFull = soul2 ? `${soul1} & ${soul2}` : soul1, dharmaFull = soul2 ? `${dharma1} & ${dharma2 || 'Đang cập nhật'}` : dharma1;
       const rep = document.getElementById('mrRep').value.trim(), phone = document.getElementById('mrRepPhone').value.trim();
       if (!soul1 || !rep || !phone) { showToast('Vui lòng nhập đầy đủ Thế danh*, Họ tên* và SĐT*.', 'error'); return; }
-      const contractCode = `ALS-HD-2026-${Math.floor(20 + Math.random() * 75)}`;
-      storeRegisterSlot(s, contractCode, pkg, Number(feeStr), soulFull, dharmaFull, rep, phone);
+      const souls = [{ name: soul1, dharma: dharma1 }];
+      if (soul2) souls.push({ name: soul2, dharma: dharma2 || 'Đang cập nhật' });
+      const res = storeRegisterSlot(s.code, pkg, Number(feeStr), soulFull, dharmaFull, souls, rep, phone);
+      if (!res.ok) { showToast(res.error, 'error'); renderMiniSlots(); return; }
+      const contractCode = res.contractCode;
       pendingPayment = { code: contractCode, amount: Number(feeStr), kind: 'contract', slotCode: s.code, label: `Phí lưu giữ ${pkg} · Ô ${s.code}` };
       updateVietQrDisplay();
       document.getElementById('miniRegModal').classList.add('hidden'); document.getElementById('miniRegForm').reset(); document.getElementById('mrDeathSolar').disabled = false;
