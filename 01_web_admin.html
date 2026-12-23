@@ -226,6 +226,7 @@
 
         <!-- 1. TỔNG QUAN VẬN HÀNH -->
         <section id="scr-dashboard" class="admin-screen pane-fade space-y-6">
+          <div data-date-bar="dashboard"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="warm-card p-5 space-y-1.5">
               <div class="flex items-center justify-between text-xs text-wood-700"><span class="font-semibold">Tình trạng ô tro cốt</span><i data-lucide="grid-3x3" class="w-4 h-4 text-gold-700"></i></div>
@@ -249,14 +250,24 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 warm-card p-5 space-y-3">
-              <h2 class="text-sm font-bold text-wood-900">Phân bổ ô đã phát sinh (không tính ô trống)</h2>
-              <div class="h-56 flex items-center justify-center"><canvas id="chartSlots"></canvas></div>
+          <div class="warm-card p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-bold text-wood-900">Số lượng theo trạng thái</h2>
+              <p class="text-xs text-wood-700">Nhấn vào một trạng thái để mở danh sách tương ứng, giữ nguyên khoảng ngày đang lọc.</p>
             </div>
-            <div class="lg:col-span-7 warm-card p-5 space-y-3">
-              <h2 class="text-sm font-bold text-wood-900">Công đức &amp; Tịnh tài ký gửi theo hạng mục</h2>
-              <div class="h-56"><canvas id="chartMerit"></canvas></div>
+            <div id="dashStatusSummary" class="space-y-4"></div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 warm-card p-5 space-y-3 min-w-0">
+              <h2 id="chartSlotsTitle" class="text-sm font-bold text-wood-900">Phân bổ ô đã phát sinh (không tính ô trống)</h2>
+              <p id="chartSlotsEmpty" class="hidden h-56 flex items-center justify-center text-xs text-wood-700 text-center">Không có hợp đồng nào đến hạn trong khoảng ngày này.</p>
+              <div id="chartSlotsBox" class="h-56 flex items-center justify-center"><canvas id="chartSlots"></canvas></div>
+            </div>
+            <div class="lg:col-span-7 warm-card p-5 space-y-3 min-w-0">
+              <h2 class="text-sm font-bold text-wood-900">Công đức &amp; Tịnh tài ký gửi theo hạng mục (triệu đồng)</h2>
+              <p id="chartMeritEmpty" class="hidden h-56 flex items-center justify-center text-xs text-wood-700 text-center">Sổ công đức chưa có khoản nào trong khoảng ngày này.</p>
+              <div id="chartMeritBox" class="h-56"><canvas id="chartMerit"></canvas></div>
             </div>
           </div>
 
@@ -340,6 +351,9 @@
             </div>
             <div id="holdRequestsAdminList" class="space-y-2 text-xs"></div>
           </div>
+
+          <div data-date-bar="contracts"></div>
+          <div id="contractsKpi" data-kpi-box="contracts"></div>
 
           <div class="warm-card overflow-hidden">
             <div class="overflow-x-auto">
@@ -429,6 +443,8 @@
 
         <!-- 6. ĐƠN ĐẶT LỄ -->
         <section id="scr-orders" class="admin-screen hidden pane-fade space-y-5">
+          <div data-date-bar="orders"></div>
+          <div id="ordersKpi" data-kpi-box="orders"></div>
           <div class="warm-card p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <select id="orderStatusFilter" class="field-input w-auto bg-white font-semibold">
@@ -490,7 +506,11 @@
             <span id="finRoleNotice" class="text-xs text-wood-700"></span>
           </div>
 
-          <div id="finPane-tx" role="tabpanel" aria-labelledby="finTab-tx" class="fin-pane warm-card overflow-hidden">
+          <div id="finDateBar" data-date-bar="finance"></div>
+
+          <div id="finPane-tx" role="tabpanel" aria-labelledby="finTab-tx" class="fin-pane space-y-5">
+          <div id="txKpi" data-kpi-box="tx"></div>
+          <div class="warm-card overflow-hidden">
             <div class="px-5 py-4 border-b border-[#EAE2D6] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-bold text-wood-900">Đối soát giao dịch VietQR &amp; Tiền mặt</h2>
@@ -505,7 +525,7 @@
               <table class="w-full text-left text-xs">
                 <thead class="bg-wood-50 border-b border-[#EAE2D6] text-wood-700 uppercase text-[11px]">
                   <tr>
-                    <th class="px-4 py-3">Mã GD</th>
+                    <th class="px-4 py-3">Mã GD / Ngày ghi nhận</th>
                     <th class="px-4 py-3">Mã đơn / HĐ</th>
                     <th class="px-4 py-3">Kênh</th>
                     <th class="px-4 py-3 text-right">Cần thu</th>
@@ -517,6 +537,7 @@
                 <tbody id="txTableBody" class="divide-y divide-[#EAE2D6]"></tbody>
               </table>
             </div>
+          </div>
           </div>
 
           <div id="finPane-merit" role="tabpanel" aria-labelledby="finTab-merit" class="fin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -997,7 +1018,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block font-semibold mb-1">SĐT đại diện *</label><input id="pfPhone" type="tel" required class="field-input tabular-nums" /></div>
-          <div><label class="block font-semibold mb-1">CCCD (Mã hóa NĐ 13) *</label><input id="pfCccd" type="text" required class="field-input tabular-nums" /></div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1"><label for="pfCccd" class="font-semibold">CCCD (Mã hóa NĐ 13)<span id="pfCccdStar"> *</span></label><button type="button" id="btnPfCccd" class="hidden shrink-0 whitespace-nowrap text-gold-700 font-bold hover:underline">Hiện số</button></div>
+            <input id="pfCccd" type="text" inputmode="numeric" autocomplete="off" required class="field-input tabular-nums" />
+          </div>
+          <p id="pfCccdHint" class="hidden col-span-2 text-[11px] text-wood-700"></p>
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold mt-1">Lưu hồ sơ hương linh</button>
       </div>
@@ -1100,7 +1125,7 @@
         <div>
           <label class="block font-semibold mb-1">Hình thức xử lý</label>
           <select id="coAction" class="field-input">
-            <option value="reschedule">Đổi sang khóa lễ khác</option>
+            <option id="coOptReschedule" value="reschedule">Đổi sang khóa lễ khác</option>
             <option value="cancel">Hủy đơn đặt lễ</option>
           </select>
         </div>
@@ -1383,7 +1408,7 @@
 
     function applyRole(role, persistSess) {
       var nextRole = ROLE_NAMES[role] ? role : 'Thầy tri khách';
-      if (nextRole !== currentRole) revealedCccd = {};   // đổi vai trò thì che lại toàn bộ CCCD
+      if (nextRole !== currentRole) { revealedCccd = {}; closeCccdForm(); }   // đổi vai trò thì che lại toàn bộ CCCD
       currentRole = nextRole;
       currentUserName = ROLE_NAMES[currentRole];
       document.getElementById('topbarUserName').textContent = currentUserName;
@@ -1409,10 +1434,167 @@
       bankFormDirty = false;
       alertDrafts = {};
       slotScope = ''; slotPage = 1;
+      dateFilters = newDateFilters();
+      ['contracts', 'orders', 'finance'].forEach(clearListFilters);
+      closeCccdForm();
       notify('Đã khôi phục toàn bộ dữ liệu mẫu, lịch khóa lễ, cảnh báo & Audit Log.', 'info');
       renderAll();
     });
     document.getElementById('btnAdminLogout').addEventListener('click', function () { if (window.ALSStore) ALSStore.clearSession(); window.location.href = 'auth.html#login'; });
+
+    // ==================== LỌC THEO NGÀY & THẺ TRẠNG THÁI (dùng chung) ====================
+    var DAY_MS = 86400000;
+    // dir: hướng của "7 ngày" (1 = sắp tới, -1 = vừa qua)
+    var DATE_SOURCES = {
+      contracts: { of: function (x) { return x.due; }, dir: 1, label: 'Hạn lưu giữ', none: 'Không thời hạn' },
+      orders: { of: function (x) { return x.date; }, dir: 1, label: 'Ngày làm lễ', none: 'Chưa có ngày' },
+      tx: { of: function (x) { return x.date; }, dir: -1, label: 'Ngày ghi nhận', none: 'Chưa có ngày' },
+      merit: { of: function (x) { return x.date; }, dir: -1, label: 'Ngày ghi sổ', none: 'Chưa có ngày' }
+    };
+    function newDateFilters() {
+      return { dashboard: { mode: 'all' }, contracts: { mode: 'all' }, orders: { mode: 'all' }, finance: { mode: 'all' } };
+    }
+    var dateFilters = newDateFilters();
+    var contractStatus = 'all';
+
+    // Mọi định dạng dd/mm/yyyy hoặc dd/mm đều đọc qua đây; null = dòng thiếu ngày
+    function rowTime(src, row) { return ALSStore.parseViDate(DATE_SOURCES[src].of(row)); }
+    function isoToTime(v) { return v ? ALSStore.parseViDate(v.split('-').reverse().join('/')) : null; }
+    function timeToVi(t) { var d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear(); }
+
+    // Khoảng ngày [from, to] theo bộ lọc; null = không giới hạn
+    function dateRange(f, dir) {
+      var now = ALSStore.parseViDate(todayVi()), d = new Date(now);
+      if (f.mode === 'today') return { from: now, to: now };
+      if (f.mode === 'week') return dir > 0 ? { from: now, to: now + 6 * DAY_MS } : { from: now - 6 * DAY_MS, to: now };
+      if (f.mode === 'month') return { from: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), to: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0) };
+      if (f.mode === 'range') {
+        var a = isoToTime(f.from), b = isoToTime(f.to);
+        if (a === null && b === null) return null;
+        if (a !== null && b !== null && a > b) { var t = a; a = b; b = t; }
+        return { from: a, to: b };
+      }
+      return null;
+    }
+    function rangeText(r) {
+      if (!r) return 'toàn bộ thời gian';
+      if (r.from === null) return 'đến ' + timeToVi(r.to);
+      if (r.to === null) return 'từ ' + timeToVi(r.from);
+      return r.from === r.to ? timeToVi(r.from) : timeToVi(r.from) + ' – ' + timeToVi(r.to);
+    }
+    function filterByDate(src, rows, f) {
+      if (f.mode === 'none') return rows.filter(function (x) { return rowTime(src, x) === null; });
+      var r = dateRange(f, DATE_SOURCES[src].dir);
+      if (!r) return rows.slice();
+      return rows.filter(function (x) {
+        var t = rowTime(src, x);
+        return t !== null && (r.from === null || t >= r.from) && (r.to === null || t <= r.to);
+      });
+    }
+    function missingDates(src, rows) { return rows.filter(function (x) { return rowTime(src, x) === null; }).length; }
+    function dateOrFlag(src, row) {
+      if (rowTime(src, row) !== null) return esc(DATE_SOURCES[src].of(row));
+      return '<span class="px-1.5 py-0.5 rounded border text-[10px] font-semibold whitespace-nowrap ' + (src === 'contracts' ? 'bg-wood-50 border-[#EAE2D6] text-wood-700' : 'bg-amber-50 border-amber-200 text-amber-800') + '">' + DATE_SOURCES[src].none + '</span>';
+    }
+
+    // Thanh lọc: khung chỉ dựng một lần để không mất ô ngày đang nhập, các lần sau chỉ cập nhật
+    function renderDateBar(key, sources) {
+      var box = document.querySelector('[data-date-bar="' + key + '"]'), f = dateFilters[key];
+      var one = sources.length === 1 ? DATE_SOURCES[sources[0].src] : null;
+      if (!box.firstChild) {
+        box.innerHTML = '<div class="warm-card px-4 py-3 space-y-2 text-xs"><div class="flex flex-wrap items-center gap-1.5">' +
+          '<span data-df-label class="font-semibold text-wood-700 mr-1"></span>' +
+          ['all', 'today', 'week', 'month', 'range', 'none'].map(function (m) { return '<button type="button" data-df-mode="' + m + '"></button>'; }).join('') +
+          '<span data-df-range class="flex flex-wrap items-center gap-1.5"><input type="date" data-df-from aria-label="Từ ngày" class="field-input tabular-nums" style="width:9rem" /><span class="text-wood-700">đến</span><input type="date" data-df-to aria-label="Đến ngày" class="field-input tabular-nums" style="width:9rem" /></span>' +
+          '</div><p data-df-hint class="text-[11px] text-wood-700" aria-live="polite"></p></div>';
+      }
+      var missing = sources.reduce(function (a, x) { return a + missingDates(x.src, x.rows); }, 0);
+      var labels = { all: 'Tất cả', today: 'Hôm nay', week: '7 ngày' + (one ? (one.dir > 0 ? ' tới' : ' qua') : ''), month: 'Tháng này', range: 'Từ ngày - Đến ngày', none: (one ? one.none : '') + ' (' + missing + ')' };
+      box.querySelector('[data-df-label]').textContent = one ? one.label + ':' : 'Khoảng ngày:';
+      box.querySelectorAll('[data-df-mode]').forEach(function (b) {
+        var m = b.getAttribute('data-df-mode'), on = f.mode === m;
+        b.textContent = labels[m];
+        b.setAttribute('aria-pressed', on);
+        b.className = 'px-3 py-1.5 rounded-full border whitespace-nowrap ' + (on ? 'bg-wood-900 text-gold-400 border-wood-900 font-bold' : 'bg-wood-50 hover:bg-gold-50 border-[#EAE2D6] text-wood-900') + (m === 'none' && !on && (!one || !missing) ? ' hidden' : '');
+      });
+      box.querySelector('[data-df-range]').classList.toggle('hidden', f.mode !== 'range');
+      [['[data-df-from]', f.from], ['[data-df-to]', f.to]].forEach(function (x) { var n = box.querySelector(x[0]); if (n !== document.activeElement) n.value = x[1] || ''; });
+
+      var hint;
+      if (f.mode === 'none') hint = 'Đang xem riêng các dòng ' + one.none.toLowerCase() + '.';
+      else if (one) hint = 'Đang xem: ' + rangeText(dateRange(f, one.dir));
+      else if (f.mode === 'week') hint = 'Đơn lễ và hạn hợp đồng: ' + rangeText(dateRange(f, 1)) + ' · Giao dịch và công đức: ' + rangeText(dateRange(f, -1));
+      else hint = 'Đang xem: ' + rangeText(dateRange(f, 1));
+      if (missing && f.mode !== 'none') {
+        hint += dateRange(f, 1)
+          ? ' · ' + missing + ' dòng ' + (one ? one.none.toLowerCase() : 'không có ngày') + ' không nằm trong khoảng này'
+          : ' · gồm cả ' + missing + ' dòng ' + (one ? one.none.toLowerCase() : 'không có ngày');
+      }
+      box.querySelector('[data-df-hint]').textContent = hint;
+    }
+    function rerenderFiltered(key) {
+      ({ dashboard: renderDashboard, contracts: renderContracts, orders: renderOrders, finance: renderFinance })[key]();
+      if (window.lucide) lucide.createIcons();
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-df-mode]'); if (!b) return;
+      var key = b.closest('[data-date-bar]').getAttribute('data-date-bar');
+      dateFilters[key].mode = b.getAttribute('data-df-mode');
+      rerenderFiltered(key);
+    });
+    document.addEventListener('change', function (e) {
+      if (!e.target.matches('[data-df-from],[data-df-to]')) return;
+      var key = e.target.closest('[data-date-bar]').getAttribute('data-date-bar');
+      dateFilters[key][e.target.hasAttribute('data-df-from') ? 'from' : 'to'] = e.target.value;
+      rerenderFiltered(key);
+    });
+
+    var CONTRACT_STATUSES = ['Đang giữ chỗ', 'Chờ an vị', 'Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'];
+    var ORDER_STATUSES = ['Mới tạo', 'Chờ chuyển khoản', 'Chờ đối soát', 'Đã xác nhận', 'Đang chuẩn bị', 'Đang làm lễ', 'Hoàn thành', 'Đã hủy'];
+    var TX_STATUSES = ['Chờ thanh toán', 'Chờ đối soát', 'Chưa khớp đơn', 'Thiếu tiền', 'Chuyển thừa', 'Đã thanh toán'];
+    var KPI_DOTS = {
+      'Đang giữ chỗ': 'bg-gold-500', 'Chờ an vị': 'bg-amber-600', 'Đang lưu giữ': 'bg-emerald-700', 'Sắp hết hạn': 'bg-amber-600', 'Quá hạn': 'bg-rose-700',
+      'Mới tạo': 'bg-wood-700', 'Chờ chuyển khoản': 'bg-amber-600', 'Chờ đối soát': 'bg-sky-700', 'Đã xác nhận': 'bg-emerald-700', 'Đang chuẩn bị': 'bg-sky-700', 'Đang làm lễ': 'bg-indigo-700', 'Hoàn thành': 'bg-emerald-700', 'Đã hủy': 'bg-rose-700',
+      'Chờ thanh toán': 'bg-amber-600', 'Chưa khớp đơn': 'bg-rose-700', 'Thiếu tiền': 'bg-rose-700', 'Chuyển thừa': 'bg-purple-700', 'Đã thanh toán': 'bg-emerald-700'
+    };
+    // rows: đã qua lọc ngày & tìm kiếm nhưng chưa lọc trạng thái, để số trên thẻ khớp với bảng khi bấm vào
+    function kpiCards(kind, base, rows, field, active) {
+      var count = {};
+      rows.forEach(function (x) { count[x[field]] = (count[x[field]] || 0) + 1; });
+      var names = base.concat(Object.keys(count).filter(function (n) { return base.indexOf(n) === -1; }));
+      if (active && active !== 'all' && names.indexOf(active) === -1) names.push(active);
+      var card = function (value, label, n) {
+        var on = active === value;
+        return '<button type="button" data-kpi="' + kind + '" data-kpi-status="' + esc(value) + '"' + (active ? ' aria-pressed="' + on + '"' : '') + ' class="px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 min-w-0 transition-colors ' + (on ? 'bg-gold-50 border-gold-500 ring-1 ring-gold-500' : 'bg-white border-[#EAE2D6] hover:border-gold-500') + '">' +
+          '<span class="flex items-center gap-1.5 min-w-0 text-wood-700"><span class="w-2 h-2 rounded-full shrink-0 ' + (KPI_DOTS[value] || 'bg-wood-700') + '"></span><span class="leading-tight">' + esc(label) + '</span></span>' +
+          '<strong class="text-base tabular-nums ' + (n ? 'text-wood-900' : 'text-wood-700/60') + '">' + n + '</strong></button>';
+      };
+      return '<div class="grid gap-2 text-xs" style="grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))">' + card('all', 'Tất cả', rows.length) + names.map(function (n) { return card(n, n, count[n] || 0); }).join('') + '</div>';
+    }
+    function clearListFilters(screen) {
+      if (dateFilters[screen]) dateFilters[screen] = { mode: 'all' };
+      if (screen === 'contracts') contractStatus = 'all';
+      if (screen === 'orders') { el('orderStatusFilter').value = 'all'; el('orderSearchInput').value = ''; }
+      if (screen === 'finance') { txStatus = 'all'; el('txSearchInput').value = ''; }
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kpi]'); if (!b) return;
+      var kind = b.getAttribute('data-kpi'), st = b.getAttribute('data-kpi-status'), screen = kind === 'tx' ? 'finance' : kind;
+      var fromDash = Boolean(b.closest('#dashStatusSummary'));
+      if (fromDash) {
+        clearListFilters(screen);
+        dateFilters[screen] = Object.assign({}, dateFilters.dashboard);
+        if (kind === 'tx') finTab = 'tx';
+      }
+      var pick = function (cur) { return !fromDash && cur === st ? 'all' : st; };   // bấm lại thẻ đang chọn thì bỏ lọc
+      if (kind === 'contracts') contractStatus = pick(contractStatus);
+      if (kind === 'orders') el('orderStatusFilter').value = pick(el('orderStatusFilter').value);
+      if (kind === 'tx') txStatus = pick(txStatus);
+      if (fromDash) { switchScreen(screen); window.scrollTo(0, 0); return; }
+      rerenderFiltered(screen);
+      var again = document.querySelector('[data-kpi-box="' + kind + '"] [data-kpi-status="' + st + '"]');
+      if (again) again.focus();
+    });
 
     // ==================== URGENT ITEMS ====================
     function getUrgentItems() {
@@ -1437,16 +1619,23 @@
 
     // ==================== RENDER FUNCTIONS ====================
     function renderDashboard() {
+      var df = dateFilters.dashboard, filtered = Boolean(dateRange(df, 1));
+      var dContracts = filterByDate('contracts', contracts, df), dOrders = filterByDate('orders', orders, df);
+      var dTx = filterByDate('tx', transactions, df), dMerit = filterByDate('merit', meritLedger, df);
+      renderDateBar('dashboard', [{ src: 'contracts', rows: contracts }, { src: 'orders', rows: orders }, { src: 'tx', rows: transactions }, { src: 'merit', rows: meritLedger }]);
+      el('dashStatusSummary').innerHTML = [['contracts', 'Hợp đồng lưu giữ', CONTRACT_STATUSES, dContracts, 'state'], ['orders', 'Đơn đặt lễ', ORDER_STATUSES, dOrders, 'status'], ['tx', 'Giao dịch', TX_STATUSES, dTx, 'status']].map(function (g) {
+        return '<div class="space-y-2"><h3 class="text-xs font-bold text-wood-900">' + g[1] + '</h3>' + kpiCards(g[0], g[2], g[3], g[4], '') + '</div>';
+      }).join('');
       var st = ALSStore.slotStats(slotGroups, slots);
       document.getElementById('kpiSlots').textContent = fmtNum(st.occupied) + '/' + fmtNum(st.total) + ' ô';
-      document.getElementById('kpiSlotsSub').textContent = fmtNum(st.empty) + ' ô trống sẵn sàng tiếp nhận' + (st.maintenance ? ' · ' + fmtNum(st.maintenance) + ' ô bảo trì' : '');
-      document.getElementById('kpiExpire').textContent = contracts.filter(function (c) { return c.state === 'Sắp hết hạn' || c.state === 'Quá hạn'; }).length + ' hồ sơ';
-      document.getElementById('kpiOrders').textContent = orders.length + ' đơn';
-      document.getElementById('kpiOrdersSub').textContent = orders.filter(function (o) { return o.status !== 'Đã hủy' && o.status !== 'Hoàn thành'; }).length + ' đơn đang chờ / thực hiện';
-      var totalMerit = meritLedger.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
+      document.getElementById('kpiSlotsSub').textContent = fmtNum(st.empty) + ' ô trống sẵn sàng tiếp nhận' + (st.maintenance ? ' · ' + fmtNum(st.maintenance) + ' ô bảo trì' : '') + (filtered ? ' (hiện tại)' : '');
+      document.getElementById('kpiExpire').textContent = dContracts.filter(function (c) { return c.state === 'Sắp hết hạn' || c.state === 'Quá hạn'; }).length + ' hồ sơ';
+      document.getElementById('kpiOrders').textContent = dOrders.length + ' đơn';
+      document.getElementById('kpiOrdersSub').textContent = dOrders.filter(function (o) { return o.status !== 'Đã hủy' && o.status !== 'Hoàn thành'; }).length + ' đơn đang chờ / thực hiện';
+      var totalMerit = dMerit.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
       var unmatchedTx = transactions.filter(function (t) { return t.status !== 'Đã thanh toán'; }).length;
       document.getElementById('kpiMerit').textContent = fmtVnd(totalMerit);
-      document.getElementById('kpiTxSub').textContent = unmatchedTx + ' giao dịch cần đối soát';
+      document.getElementById('kpiTxSub').textContent = dTx.filter(function (t) { return t.status !== 'Đã thanh toán'; }).length + ' giao dịch cần đối soát';
 
       var urgents = getUrgentItems();
       document.getElementById('badgeUrgent').textContent = urgents.length;
@@ -1477,7 +1666,16 @@
 
       if (activeScreen === 'dashboard' && window.Chart) {
         var states = ['Đang lưu giữ', 'Chờ an vị', 'Sắp hết hạn', 'Đang giữ chỗ', 'Quá hạn', 'Bảo trì'];
-        var counts = states.map(function (name) { return st.byState[name] || 0; });
+        // Ô không có ngày riêng: khi lọc ngày thì đếm ô theo hạn của hợp đồng đang hiệu lực
+        var dueSlots = {};
+        dContracts.forEach(function (c) { if (c.state !== 'Đã gộp' && c.state !== 'Đã hủy giữ chỗ') dueSlots[c.slot] = true; });
+        var counts = states.map(function (name) {
+          return filtered ? slots.filter(function (x) { return x.state === name && dueSlots[x.code]; }).length : (st.byState[name] || 0);
+        });
+        el('chartSlotsTitle').textContent = filtered ? 'Ô có hợp đồng đến hạn trong khoảng ngày đang lọc' : 'Phân bổ ô đã phát sinh (không tính ô trống)';
+        var noSlots = !counts.some(Boolean);
+        el('chartSlotsEmpty').classList.toggle('hidden', !noSlots);
+        el('chartSlotsBox').classList.toggle('hidden', noSlots);
         if (slotChartInst) slotChartInst.destroy();
         slotChartInst = new Chart(document.getElementById('chartSlots'), {
           type: 'doughnut',
@@ -1486,7 +1684,10 @@
         });
 
         var cats = ['Phí lưu giữ', 'Cúng dường lễ', 'Phí chăm sóc', 'Phát tâm thêm'];
-        var totals = cats.map(function (c) { return meritLedger.filter(function (m) { return m.cat === c; }).reduce(function (a, b) { return a + Number(b.amount || 0); }, 0) / 1000000; });
+        var totals = cats.map(function (c) { return dMerit.filter(function (m) { return m.cat === c; }).reduce(function (a, b) { return a + Number(b.amount || 0); }, 0) / 1000000; });
+        var noMerit = !totals.some(Boolean);
+        el('chartMeritEmpty').classList.toggle('hidden', !noMerit);
+        el('chartMeritBox').classList.toggle('hidden', noMerit);
         if (meritChartInst) meritChartInst.destroy();
         meritChartInst = new Chart(document.getElementById('chartMerit'), {
           type: 'bar',
@@ -1796,7 +1997,11 @@
       var renewPkg = ALSStore.getRenewPackage();
       document.getElementById('btnOpenNewContract').classList.toggle('hidden', !editable);
       var tbody = document.getElementById('contractsTableBody');
-      tbody.innerHTML = contracts.map(function (c) {
+      renderDateBar('contracts', [{ src: 'contracts', rows: contracts }]);
+      var inDate = filterByDate('contracts', contracts, dateFilters.contracts);
+      el('contractsKpi').innerHTML = kpiCards('contracts', CONTRACT_STATUSES, inDate, 'state', contractStatus);
+      var list = inDate.filter(function (c) { return contractStatus === 'all' || c.state === contractStatus; });
+      tbody.innerHTML = !list.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có hợp đồng phù hợp. Thử đổi trạng thái hoặc khoảng ngày.</td></tr>' : list.map(function (c) {
         var qrBadge = c.nvVerified
           ? '<span class="text-emerald-700 font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Đã quét QR</span>'
           : '<span class="text-amber-700 font-semibold inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Chờ NV quét QR</span>';
@@ -1829,7 +2034,7 @@
         return '<tr class="hover:bg-wood-50/70">' +
           '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + c.id + '</p><p class="text-[11px] text-gold-700 font-semibold tabular-nums">' + c.slot + '</p></td>' +
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.soul + '</p><p class="text-[11px] text-wood-700">ĐD: ' + c.rep + '</p></td>' +
-          '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + c.due + '</p></td>' +
+          '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + dateOrFlag('contracts', c) + '</p></td>' +
           '<td class="px-4 py-3">' + qrBadge + '</td>' +
           '<td class="px-4 py-3">' + docsCell + '</td>' +
           '<td class="px-4 py-3">' + statePill(c.state) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
@@ -2057,7 +2262,7 @@
           document.getElementById('pfSlot').value = p.slot;
           document.getElementById('pfRep').value = p.rep;
           document.getElementById('pfPhone').value = p.phone;
-          document.getElementById('pfCccd').value = p.cccd;
+          setupCccdField(p);
           document.getElementById('profileModal').classList.remove('hidden');
         });
       });
@@ -2077,6 +2282,20 @@
 
     // ==================== CHI TIẾT HỒ SƠ HƯƠNG LINH ====================
     var detailId = '', detailTab = 'info';
+
+    function maskCccd(v) { return v ? '••••••••' + String(v).slice(-4) : 'chưa có'; }
+    // Form Sửa hồ sơ không bao giờ tự điền CCCD thật. Chỉ Trụ trì có nút mở xem, và mỗi lần mở đều ghi Audit.
+    function setupCccdField(p) {
+      var f = el('pfCccd');
+      f.value = '';
+      f.required = !p;
+      f.placeholder = p ? (p.cccd ? maskCccd(p.cccd) : 'Chưa có') : '';
+      el('pfCccdStar').classList.toggle('hidden', Boolean(p));
+      el('btnPfCccd').classList.toggle('hidden', !(p && p.cccd && isTruTri()));
+      el('pfCccdHint').classList.toggle('hidden', !p);
+      el('pfCccdHint').textContent = 'Để trống nếu giữ nguyên CCCD hiện tại. Chỉ nhập khi cần thay số mới' + (isTruTri() ? '.' : '; chỉ Trụ trì được mở xem số cũ.');
+    }
+    function closeCccdForm() { el('pfCccd').value = ''; el('profileModal').classList.add('hidden'); }
 
     function newProfileId() {
       var max = profiles.reduce(function (m, p) { var n = String(p.id).match(/^HL-(\d+)$/); return n ? Math.max(m, Number(n[1])) : m; }, 0);
@@ -2380,25 +2599,26 @@
       document.getElementById('btnOpenWalkinOrder').classList.toggle('hidden', !editable);
       var st = document.getElementById('orderStatusFilter').value;
       var q = document.getElementById('orderSearchInput').value.trim().toLowerCase();
-      var list = orders.filter(function (o) {
-        if (st !== 'all' && o.status !== st) return false;
-        if (q && (o.code + ' ' + o.soul + ' ' + o.donor + ' ' + o.session).toLowerCase().indexOf(q) === -1) return false;
-        return true;
+      renderDateBar('orders', [{ src: 'orders', rows: orders }]);
+      var found = filterByDate('orders', orders, dateFilters.orders).filter(function (o) {
+        return !q || (o.code + ' ' + o.soul + ' ' + o.donor + ' ' + o.session + ' ' + (o.serviceType || '')).toLowerCase().indexOf(q) !== -1;
       });
+      el('ordersKpi').innerHTML = kpiCards('orders', ORDER_STATUSES, found, 'status', st);
+      var list = found.filter(function (o) { return st === 'all' || o.status === st; });
       var tbody = document.getElementById('ordersTableBody');
-      tbody.innerHTML = list.map(function (o) {
-        var btns = [];
+      tbody.innerHTML = !list.length ? '<tr><td colspan="6" class="px-4 py-8 text-center text-wood-700">Không có đơn phù hợp. Thử đổi trạng thái, khoảng ngày hoặc từ khóa.</td></tr>' : list.map(function (o) {
+        var btns = [], care = o.serviceType === ALSStore.CARE_SERVICE;
         if (editable) {
           if (o.status === 'Mới tạo' || o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') btns.push('<button type="button" data-ord-next="' + o.code + '|Đã xác nhận" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Xác nhận</button>');
           else if (o.status === 'Đã xác nhận') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang chuẩn bị" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Giao chuẩn bị</button>');
-          else if (o.status === 'Đang chuẩn bị') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang làm lễ" class="px-2.5 py-1 rounded-lg bg-wood-900 text-gold-400 font-bold">Bắt đầu lễ</button>');
+          else if (o.status === 'Đang chuẩn bị') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang làm lễ" class="px-2.5 py-1 rounded-lg bg-wood-900 text-gold-400 font-bold">' + (care ? 'Bắt đầu chăm sóc' : 'Bắt đầu lễ') + '</button>');
           else if (o.status === 'Đang làm lễ') btns.push('<button type="button" data-ord-next="' + o.code + '|Hoàn thành" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">Hoàn thành</button>');
-          if (o.status !== 'Hoàn thành' && o.status !== 'Đã hủy') btns.push('<button type="button" data-ord-cancel="' + o.code + '" class="px-2.5 py-1 rounded-lg bg-wood-50 hover:bg-rose-50 text-wood-700 hover:text-rose-700 border border-[#EAE2D6] font-semibold">Hủy/Đổi</button>');
+          if (o.status !== 'Hoàn thành' && o.status !== 'Đã hủy') btns.push('<button type="button" data-ord-cancel="' + o.code + '" class="px-2.5 py-1 rounded-lg bg-wood-50 hover:bg-rose-50 text-wood-700 hover:text-rose-700 border border-[#EAE2D6] font-semibold">' + (care ? 'Hủy đơn' : 'Hủy/Đổi') + '</button>');
         }
         return '<tr class="hover:bg-wood-50/70">' +
-          '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + o.code + '</p><p class="text-[11px] text-wood-700">' + o.session + ' (' + o.date + ')</p></td>' +
-          '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + o.soul + '</p><p class="text-[11px] text-wood-700">TC: ' + o.donor + '</p></td>' +
-          '<td class="px-4 py-3"><p class="font-medium text-wood-900">' + o.attend + '</p><p class="text-[11px] text-wood-700">' + (o.guests ? (o.guests + ' người · ' + o.vegMeals + ' cơm chay') : 'Ủy thác từ xa') + '</p></td>' +
+          '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + o.code + '</p><p class="text-[11px] text-wood-700">' + esc(o.session) + ' · ' + dateOrFlag('orders', o) + '</p>' + (o.serviceType && o.serviceType !== o.session ? '<p class="text-[11px] font-semibold text-gold-700">Dịch vụ: ' + esc(o.serviceType) + '</p>' : '') + '</td>' +
+          '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + esc(o.soul) + '</p><p class="text-[11px] text-wood-700">TC: ' + esc(o.donor) + '</p></td>' +
+          '<td class="px-4 py-3">' + (care ? '<p class="font-medium text-wood-900">Nhà chùa thực hiện</p><p class="text-[11px] text-wood-700 tabular-nums">Ô ' + esc(o.slot) + '</p></td>' : '<p class="font-medium text-wood-900">' + o.attend + '</p><p class="text-[11px] text-wood-700">' + (o.guests ? (o.guests + ' người · ' + o.vegMeals + ' cơm chay') : 'Ủy thác từ xa') + '</p></td>') +
           '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm (0 ₫)') + '</p><p class="text-[11px] text-wood-700">' + o.mode + '</p></td>' +
           '<td class="px-4 py-3">' + statePill(o.status) + '</td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + (btns.join('') || '<span class="text-wood-700/50">-</span>') + '</td>' +
@@ -2412,7 +2632,9 @@
           if (!ord) return;
           ord.status = parts[1];
           var mo = miniOrders.find(function (x) { return x.code === ord.code; }); if (mo) mo.status = parts[1];
-          if (parts[1] === 'Đang chuẩn bị') tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: 'Cô Tâm Hạnh', due: ord.date });
+          var isCare = ord.serviceType === ALSStore.CARE_SERVICE;
+          if (parts[1] === 'Đang chuẩn bị' && isCare) tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chăm sóc định kỳ', title: 'Chăm sóc & thay hoa ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: ord.prayer || 'Lau dọn, thay hoa tại ô', status: 'Mới giao', completedAt: null, ref: ord.slot, staff: 'Chú tiểu Minh Đức', due: ord.date });
+          else if (parts[1] === 'Đang chuẩn bị') tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: 'Cô Tâm Hạnh', due: ord.date });
           ALSStore.persist(); notify('Đã chuyển đơn ' + ord.code + ' sang trạng thái: ' + parts[1] + '.', 'success'); renderAll();
         });
       });
@@ -2424,6 +2646,11 @@
           document.getElementById('coCode').value = ord.code;
           document.getElementById('coInfo').textContent = ord.code + ' · ' + ord.soul + ' (' + ord.session + ')';
           document.getElementById('coNewSession').innerHTML = sessionsList.filter(function (s) { return !s.full; }).map(function (s) { return '<option value="' + s.name + '|' + s.shortDate + '">' + s.name + ' (' + s.shortDate + ')</option>'; }).join('');
+          // Đơn chăm sóc không thuộc khóa lễ nào nên chỉ có thể hủy
+          var onlyCancel = ord.serviceType === ALSStore.CARE_SERVICE;
+          el('coOptReschedule').disabled = onlyCancel;
+          el('coAction').value = onlyCancel ? 'cancel' : 'reschedule';
+          el('coNewSessionWrap').classList.toggle('hidden', onlyCancel);
           document.getElementById('cancelOrderModal').classList.remove('hidden');
         });
       });
@@ -2466,17 +2693,17 @@
 
     var finTab = 'tx';
     var bankFormDirty = false;
-    var TX_STATUSES = ['Chờ thanh toán', 'Chờ đối soát', 'Chưa khớp đơn', 'Thiếu tiền', 'Chuyển thừa', 'Đã thanh toán'];
+    var txStatus = 'all';
     var BANKS = ['Vietcombank', 'BIDV', 'MB', 'Techcombank', 'ACB'];
 
     // Mở thẳng tab Đối soát, lọc sẵn theo mã nếu có
     function showTransactions(q) {
       finTab = 'tx';
+      clearListFilters('finance');
       el('txSearchInput').value = q || '';
-      el('txStatusFilter').value = 'all';
       switchScreen('finance');
     }
-    function jumpToUrgent(screen) { if (screen === 'finance') showTransactions(''); else switchScreen(screen); }
+    function jumpToUrgent(screen) { if (screen === 'finance') showTransactions(''); else { clearListFilters(screen); switchScreen(screen); } }
 
     function renderFinTabs() {
       document.querySelectorAll('[data-fin-tab]').forEach(function (b) {
@@ -2486,6 +2713,8 @@
         b.className = 'px-3.5 py-2 rounded-xl border font-semibold ' + (on ? 'bg-wood-900 text-gold-400 border-wood-900' : 'bg-white hover:bg-gold-50 border-[#EAE2D6] text-wood-900');
       });
       document.querySelectorAll('.fin-pane').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'finPane-' + finTab); });
+      el('finDateBar').classList.toggle('hidden', finTab === 'bank');
+      renderDateBar('finance', [finTab === 'merit' ? { src: 'merit', rows: meritLedger } : { src: 'tx', rows: transactions }]);
     }
 
     function resetBankCheck() { bankConfig.status = 'Chưa kiểm tra'; bankConfig.lastCheckedAt = ''; }
@@ -2538,24 +2767,24 @@
       document.getElementById('btnSubmitManualMerit').disabled = !editable;
       document.getElementById('btnSubmitManualMerit').classList.toggle('opacity-50', !editable);
 
-      var stSel = el('txStatusFilter'), stVal = stSel.value || 'all';
-      stSel.innerHTML = '<option value="all">Tất cả trạng thái (' + transactions.length + ')</option>' + TX_STATUSES.map(function (s) {
-        return '<option value="' + s + '">' + s + ' (' + transactions.filter(function (t) { return t.status === s; }).length + ')</option>';
-      }).join('');
-      stSel.value = stVal;
       var txQ = el('txSearchInput').value.trim().toLowerCase();
-      var txList = transactions.filter(function (t) {
-        return (stVal === 'all' || t.status === stVal) && (!txQ || (t.id + ' ' + t.order).toLowerCase().indexOf(txQ) !== -1);
-      });
+      var txFound = filterByDate('tx', transactions, dateFilters.finance).filter(function (t) { return !txQ || (t.id + ' ' + t.order).toLowerCase().indexOf(txQ) !== -1; });
+      el('txKpi').innerHTML = kpiCards('tx', TX_STATUSES, txFound, 'status', txStatus);
+      var stSel = el('txStatusFilter');
+      stSel.innerHTML = '<option value="all">Tất cả trạng thái (' + txFound.length + ')</option>' + TX_STATUSES.map(function (s) {
+        return '<option value="' + s + '">' + s + ' (' + txFound.filter(function (t) { return t.status === s; }).length + ')</option>';
+      }).join('');
+      stSel.value = txStatus;
+      var txList = txFound.filter(function (t) { return txStatus === 'all' || t.status === txStatus; });
 
       var tbody = document.getElementById('txTableBody');
-      tbody.innerHTML = !txList.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có giao dịch phù hợp. Thử đổi trạng thái hoặc từ khóa tìm kiếm.</td></tr>' : txList.map(function (t) {
+      tbody.innerHTML = !txList.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có giao dịch phù hợp. Thử đổi trạng thái, khoảng ngày hoặc từ khóa tìm kiếm.</td></tr>' : txList.map(function (t) {
         var btn = '<span class="text-wood-700/50">-</span>';
         if (editable && t.status !== 'Đã thanh toán') {
           var lbl = t.status === 'Chưa khớp đơn' ? 'Gán đơn & Khớp' : (t.status === 'Thiếu tiền' ? 'Thu bổ sung' : (t.status === 'Chuyển thừa' ? 'Ghi thừa vào công đức' : 'Xác nhận đã thu'));
           btn = '<button type="button" data-tx-fix="' + t.id + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">' + lbl + '</button>';
         }
-        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-3 font-bold tabular-nums text-wood-900">' + t.id + '</td><td class="px-4 py-3 font-semibold tabular-nums text-wood-900">' + t.order + '</td><td class="px-4 py-3">' + t.method + '</td><td class="px-4 py-3 text-right tabular-nums">' + fmtVnd(t.expected) + '</td><td class="px-4 py-3 text-right font-bold tabular-nums text-wood-900">' + fmtVnd(t.actual) + '</td><td class="px-4 py-3">' + statePill(t.status) + '</td><td class="px-4 py-3 text-right whitespace-nowrap">' + btn + '</td></tr>';
+        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-3 tabular-nums"><p class="font-bold text-wood-900">' + t.id + '</p><p class="text-[11px] text-wood-700">' + dateOrFlag('tx', t) + '</p></td><td class="px-4 py-3 font-semibold tabular-nums text-wood-900">' + t.order + '</td><td class="px-4 py-3">' + t.method + '</td><td class="px-4 py-3 text-right tabular-nums">' + fmtVnd(t.expected) + '</td><td class="px-4 py-3 text-right font-bold tabular-nums text-wood-900">' + fmtVnd(t.actual) + '</td><td class="px-4 py-3">' + statePill(t.status) + '</td><td class="px-4 py-3 text-right whitespace-nowrap">' + btn + '</td></tr>';
       }).join('');
 
       tbody.querySelectorAll('[data-tx-fix]').forEach(function (b) {
@@ -2592,7 +2821,7 @@
             if (sl) sl.state = 'Chờ an vị';
           }
 
-          var cat = extra > 0 ? 'Phát tâm thêm' : (ct ? 'Phí lưu giữ' : 'Cúng dường lễ');
+          var cat = extra > 0 ? 'Phát tâm thêm' : (ct ? 'Phí lưu giữ' : (ord && ord.serviceType === ALSStore.CARE_SERVICE ? 'Phí chăm sóc' : 'Cúng dường lễ'));
           var donor = ord ? ord.donor : (ct ? ct.rep : 'Tín chủ đối soát');
           var soul = ord ? ord.soul : (ct ? ct.soul : t.order);
           meritLedger.unshift({ date: todayVi(), donor: donor, soul: soul, cat: cat, amount: extra > 0 ? extra : t.expected });
@@ -2601,9 +2830,10 @@
         });
       });
 
-      document.getElementById('meritTableTotal').textContent = fmtVnd(meritLedger.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0));
-      document.getElementById('meritTableBody').innerHTML = meritLedger.map(function (m) {
-        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-2.5 tabular-nums text-wood-700">' + m.date + '</td><td class="px-4 py-2.5 font-semibold text-wood-900">' + esc(m.donor) + '</td><td class="px-4 py-2.5 text-wood-700">' + esc(m.soul) + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-wood-50 border border-[#EAE2D6] text-[10px] font-semibold">' + m.cat + '</span></td><td class="px-4 py-2.5 text-right font-extrabold text-emerald-800 tabular-nums">' + fmtVnd(m.amount) + '</td></tr>';
+      var meritList = filterByDate('merit', meritLedger, dateFilters.finance);
+      document.getElementById('meritTableTotal').textContent = fmtVnd(meritList.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0));
+      document.getElementById('meritTableBody').innerHTML = !meritList.length ? '<tr><td colspan="5" class="px-4 py-8 text-center text-wood-700">Không có khoản công đức nào trong khoảng ngày này.</td></tr>' : meritList.map(function (m) {
+        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-2.5 tabular-nums text-wood-700">' + dateOrFlag('merit', m) + '</td><td class="px-4 py-2.5 font-semibold text-wood-900">' + esc(m.donor) + '</td><td class="px-4 py-2.5 text-wood-700">' + esc(m.soul) + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-wood-50 border border-[#EAE2D6] text-[10px] font-semibold">' + m.cat + '</span></td><td class="px-4 py-2.5 text-right font-extrabold text-emerald-800 tabular-nums">' + fmtVnd(m.amount) + '</td></tr>';
       }).join('');
     }
 
@@ -2912,7 +3142,8 @@
         nextBtn.click(); nextBtn.focus();
       });
     });
-    ['txSearchInput', 'txStatusFilter'].forEach(function (id) { el(id).addEventListener('input', renderFinance); });
+    el('txSearchInput').addEventListener('input', renderFinance);
+    el('txStatusFilter').addEventListener('input', function () { txStatus = this.value; renderFinance(); });
     el('bankConfigForm').addEventListener('input', function () { bankFormDirty = true; renderBankPreview(); });
     el('bankConfigForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -3262,10 +3493,20 @@
       document.getElementById('pfModalTitle').textContent = 'Thêm hồ sơ Hương linh mới';
       document.getElementById('pfEditId').value = '';
       document.getElementById('profileForm').reset();
+      setupCccdField(null);
       document.getElementById('profileModal').classList.remove('hidden');
+    });
+    el('btnPfCccd').addEventListener('click', function () {
+      var p = profiles.find(function (x) { return x.id === el('pfEditId').value; });
+      if (!p || !isTruTri()) return;
+      el('pfCccd').value = p.cccd;
+      this.classList.add('hidden');
+      pushAudit('Xem CCCD (NĐ 13)', p.id, 'Trụ trì mở xem CCCD trong form Sửa hồ sơ');
+      notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + p.id + '.', 'warning');
     });
     document.getElementById('profileForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!guardEdit('profiles')) return;
       var editId = document.getElementById('pfEditId').value;
       var payload = {
         name: document.getElementById('pfName').value.trim(),
@@ -3280,7 +3521,15 @@
       };
       if (editId) {
         var p = profiles.find(function (x) { return x.id === editId; });
-        if (p) Object.assign(p, payload);
+        if (!p) { notify('Hồ sơ này không còn trên hệ thống.', 'error'); return; }
+        var newCccd = payload.cccd.replace(/\s+/g, ''), oldCccd = p.cccd;
+        delete payload.cccd;   // để trống = giữ nguyên số cũ trong kho
+        if (newCccd && newCccd !== oldCccd) {
+          if (!/^(\d{9}|\d{12})$/.test(newCccd)) { notify('CCCD mới phải gồm 9 hoặc 12 chữ số. Để trống nếu giữ nguyên số cũ.', 'error'); el('pfCccd').focus(); return; }
+          payload.cccd = newCccd;
+        }
+        Object.assign(p, payload);
+        if (payload.cccd) pushAudit('Thay đổi CCCD (NĐ 13)', editId, maskCccd(oldCccd) + ' → ' + maskCccd(newCccd));
         pushAudit('Cập nhật hồ sơ', editId, 'Cập nhật thông tin hương linh / đại diện ' + payload.rep);
         notify('Đã cập nhật hồ sơ ' + editId + '.', 'success');
       } else {
@@ -3290,7 +3539,7 @@
         notify('Đã thêm hồ sơ hương linh ' + newId + '.', 'success');
       }
       ALSStore.persist();
-      document.getElementById('profileModal').classList.add('hidden');
+      closeCccdForm();
       renderAll();
     });
 

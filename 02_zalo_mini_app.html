@@ -337,8 +337,33 @@
 
         <!-- 4. ĐẶT LỄ -->
         <section id="scr-dat-le" class="hidden space-y-3.5">
-          <form id="miniOrderForm" class="warm-card p-4 space-y-3">
+          <div class="warm-card p-4 space-y-3">
             <h2 class="text-sm font-extrabold text-wood-900">Đặt lễ cầu siêu &amp; Dịch vụ</h2>
+            <ol class="grid grid-cols-2 gap-2 text-[11px]">
+              <li id="moStepTag1" class="rounded-xl border px-2.5 py-1.5">1. Chọn dịch vụ</li>
+              <li id="moStepTag2" class="rounded-xl border px-2.5 py-1.5">2. Điền thông tin</li>
+            </ol>
+            <div id="moStep1" class="space-y-2">
+              <p class="text-[11px] text-wood-700">Gia đình muốn đăng ký dịch vụ nào?</p>
+              <div id="moServiceList" class="space-y-2"></div>
+            </div>
+            <div id="moServiceBar" class="hidden rounded-xl bg-gold-50 border border-gold-400/60 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0"><p id="moServiceName" class="text-xs font-bold text-wood-900"></p><p id="moServiceHint" class="text-[11px] text-wood-700"></p></div>
+              <button type="button" id="btnChangeService" class="px-2.5 py-1.5 rounded-lg bg-white border border-gold-400/60 text-gold-700 text-[11px] font-bold shrink-0">Đổi dịch vụ</button>
+            </div>
+          </div>
+
+          <form id="miniOrderForm" class="hidden warm-card p-4 space-y-3">
+            <div id="moCareWrap" class="hidden space-y-3">
+              <div>
+                <label for="moCareSlot" class="block text-[11px] font-semibold text-wood-900 mb-1">Ô cần chăm sóc *</label>
+                <select id="moCareSlot" class="m-input tabular-nums"></select>
+              </div>
+              <div>
+                <label for="moCareDate" class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày thực hiện dự kiến *</label>
+                <input id="moCareDate" type="date" class="m-input tabular-nums" />
+              </div>
+            </div>
 
             <div>
               <label class="block text-[11px] font-semibold text-wood-900 mb-1">Hương linh</label>
@@ -350,18 +375,12 @@
               <input id="moDonor" type="text" value="Nguyễn Thị Lan" placeholder="VD: Nguyễn Thị Lan" class="m-input font-medium" required />
             </div>
 
-            <div>
-              <label class="block text-[11px] font-semibold text-wood-900 mb-1">Khóa lễ &amp; Ngày</label>
-              <select id="moSession" class="m-input">
-                <option value="Cầu siêu sáng Rằm · 23/12|OK">Cầu siêu sáng Rằm · 23/12 (còn 8 chỗ)</option>
-                <option value="Tụng kinh chiều Chủ nhật · 27/12|OK">Tụng kinh chiều Chủ nhật · 27/12 (còn 14 chỗ)</option>
-                <option value="Trọn 7 tuần thất · Bắt đầu 28/12|OK">Trọn 7 tuần thất · Bắt đầu 28/12 (còn 5 chỗ)</option>
-                <option value="Cầu siêu chiều Rằm · 23/12|FULL">Cầu siêu chiều Rằm · 23/12 (Đã đủ 20/20 hồ sơ)</option>
-                <option value="Lễ Cầu siêu tối nay · 21/12|CUTOFF">Lễ Cầu siêu tối nay · 21/12 (Đã hết hạn chốt Sớ)</option>
-              </select>
+            <div id="moSessionWrap">
+              <label for="moSession" class="block text-[11px] font-semibold text-wood-900 mb-1">Khóa lễ &amp; Ngày</label>
+              <select id="moSession" class="m-input"></select>
             </div>
 
-            <div>
+            <div id="moAttendWrap">
               <label class="block text-[11px] font-semibold text-wood-900 mb-1">Hình thức tham dự</label>
               <div class="grid grid-cols-2 gap-2">
                 <button type="button" data-attend="Dự trực tiếp" class="attend-btn py-2 rounded-xl border text-xs font-bold border-gold-500 bg-gold-50 text-gold-700">Dự trực tiếp</button>
@@ -382,11 +401,7 @@
 
             <div>
               <label class="block text-[11px] font-semibold text-wood-900 mb-1">Hình thức cúng dường</label>
-              <select id="moPricing" class="m-input">
-                <option value="free">Cúng dường tùy tâm (Miễn trả trước)</option>
-                <option value="suggest">Mức gợi ý · 500.000 ₫ (Có thể sửa)</option>
-                <option value="fixed">Mâm lễ chay đầy đủ · 1.200.000 ₫ (Cố định)</option>
-              </select>
+              <select id="moPricing" class="m-input"></select>
             </div>
 
             <div id="moCustomAmtWrap" class="hidden">
@@ -395,11 +410,11 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-wood-900 mb-1">Lời cầu nguyện ghi Sớ</label>
+              <label id="moPrayerLabel" for="moPrayer" class="block text-[11px] font-semibold text-wood-900 mb-1">Lời cầu nguyện ghi Sớ</label>
               <textarea id="moPrayer" rows="2" placeholder="Cầu siêu độ hương linh vãng sinh Tịnh độ, gia đạo bình an..." class="w-full px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#E2D9CC] focus:bg-white focus:border-gold-500 focus:outline-none text-xs resize-none"></textarea>
             </div>
 
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm transition-colors">
+            <button type="submit" id="btnSubmitOrder" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm transition-colors">
               Xác nhận đặt lễ
             </button>
           </form>
@@ -477,17 +492,12 @@
         <section id="scr-camera" class="hidden space-y-3.5">
           <div class="warm-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold text-wood-900">Camera chánh điện trực tiếp</h2>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Trực tuyến
-              </span>
+              <h2 id="miniCamTitle" class="text-sm font-extrabold text-wood-900 min-w-0">Camera tại chùa</h2>
+              <span id="miniCamStatus" class="shrink-0"></span>
             </div>
 
-            <div id="miniCamBox" class="rounded-2xl bg-wood-900 text-white aspect-video flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
-              <i data-lucide="video" class="w-8 h-8 text-gold-400 mb-1.5"></i>
-              <p class="text-xs font-bold">Khóa lễ Cầu siêu Rằm · Chánh điện</p>
-              <p class="text-[10px] text-wood-100/75 mt-0.5">Kiểm tra quyền hợp lệ trước khi phát hình</p>
-            </div>
+            <div id="miniCamList" class="grid grid-cols-2 gap-1.5"></div>
+            <div id="miniCamBox" class="rounded-2xl bg-wood-900 text-white aspect-video flex flex-col items-center justify-center p-4 text-center relative overflow-hidden"></div>
 
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" id="btnCamAllowed" class="py-2 px-1 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">Có đơn (Mở)</button>
@@ -495,7 +505,7 @@
               <button type="button" id="btnCamOffline" class="py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold">Gián đoạn</button>
             </div>
 
-            <p class="text-[10px] text-wood-700">Bản ghi xem lại tự đóng sau <strong>15 ngày</strong> để giữ riêng tư khóa lễ.</p>
+            <p id="miniCamRetention" class="text-[10px] text-wood-700">Bản ghi xem lại tự đóng sau <strong id="miniCamDays">15 ngày</strong> để giữ riêng tư khóa lễ.</p>
           </div>
 
           <div class="warm-card p-4 space-y-2.5">
@@ -799,12 +809,6 @@
       'Quá hạn': 'bg-rose-50 border-rose-300 text-rose-800'
     };
 
-    const lunarEvents = [
-      { name: 'Lễ 100 ngày · Minh Tâm', lunar: '15/11 ÂL', solar: '24/12/2026', note: 'Chuẩn bị mâm chay', status: 'Chờ phản hồi' },
-      { name: 'Rằm tháng 11 (Lễ chung)', lunar: '15/11 ÂL', solar: '24/12/2026', note: 'Khóa lễ chung 08:00', status: 'Chờ phản hồi' },
-      { name: 'Giỗ đầu · Minh Tâm', lunar: '20/05 ÂL', solar: '24/06/2027', note: 'Đã gợi ý gói cầu siêu', status: 'Đã đặt lễ' }
-    ];
-
     const miniOrders = [];
     const slots = [], contracts = [], profiles = [], orders = [], transactions = [], meritLedger = [], photoLogs = [];
     if (window.ALSStore) {
@@ -921,18 +925,14 @@
     }
 
     function storeAddOrder(newOrder, ctx) {
-      const parts = ctx.sesText.split('·');
-      const dm = ctx.sesText.match(/\d{1,2}\/\d{1,2}/);
-      const donor = document.getElementById('moDonor').value.trim();
-      const prayer = document.getElementById('moPrayer').value.trim() || 'Cầu siêu độ hương linh vãng sinh Tịnh độ';
-      const soul = document.getElementById('moSoul').value.replace('Pháp danh ', '').trim();
-      const vegMeals = currentAttend === 'Dự trực tiếp' ? (Number(document.getElementById('moVegMeals').value) || 0) : 0;
+      const p = ctx.profile || {};
       orders.unshift({
-        code: newOrder.code, session: parts[0].trim(), date: dm ? dm[0] : '', soul, slot: 'BA-T1-P1-A02',
-        deathDate: `${document.getElementById('cardDeathSolar').textContent.trim()} (${document.getElementById('cardDeathLunar').textContent.trim()})`,
-        age: 84, donor, prayer, attend: currentAttend, guests: ctx.guests, vegMeals,
+        code: newOrder.code, session: ctx.session, date: ctx.date, soul: ctx.soul, slot: ctx.slot,
+        deathDate: `${p.solar || 'Chưa cập nhật'} (${p.lunar || 'Chưa cập nhật'})`,
+        age: Number(p.age) || 0, donor: ctx.donor, prayer: ctx.prayer, attend: ctx.attend, guests: ctx.guests, vegMeals: ctx.vegMeals,
         mode: ctx.isFree ? 'Tùy tâm' : (ctx.pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
-        amount: ctx.amt, status: newOrder.status, extra: true
+        amount: ctx.amt, status: newOrder.status, extra: true, serviceType: newOrder.serviceType,
+        ...(ctx.lunarEventId ? { lunarEventId: ctx.lunarEventId } : {})
       });
       if (!ctx.isFree) transactions.unshift({ id: nextTxId(), order: newOrder.code, method: 'VietQR', expected: ctx.amt, actual: 0, status: 'Chờ thanh toán' });
     }
@@ -977,6 +977,7 @@
       });
       const skel = document.getElementById('miniScreenSkeleton');
       if (miniSkelTimer) clearTimeout(miniSkelTimer);
+      if (target === 'dat-le') refreshBookingForm();
       const reveal = () => {
         if (skel) skel.classList.add('hidden');
         valid.forEach(s => { const el = document.getElementById(`scr-${s}`); el.classList.toggle('hidden', s !== target); el.classList.toggle('pane-fade', s === target); });
@@ -1012,7 +1013,7 @@
     }
 
     function syncDynamicStoreViews() {
-      renderMiniProcess();
+      renderMiniProcess(); renderLunar(); renderMiniCameras(); refreshBookingForm();
       const pf = findMainProfile();
       if (pf) {
         document.getElementById('cardSoulName').textContent = pf.name;
@@ -1111,36 +1112,242 @@
       if (heldSlotCode) { const oldCode = heldSlotCode; storeCancelHold(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
     });
 
-    function renderLunar() {
-      document.getElementById('miniLunarList').innerHTML = lunarEvents.map((e, i) => `
-        <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div><p class="text-xs font-bold text-wood-900">${e.name}</p><p class="text-[11px] text-wood-700">Âm: <strong>${e.lunar}</strong> · Dương: ${e.solar}</p></div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${e.status === 'Chờ phản hồi' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${e.status}</span>
-          </div>
-          ${e.status === 'Chờ phản hồi' ? `<div class="grid grid-cols-2 gap-2"><button type="button" data-lunar-book="${i}" class="py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Đặt lễ tại chùa</button><button type="button" data-lunar-self="${i}" class="py-1.5 rounded-lg bg-white border border-[#E2D9CC] text-wood-900 text-[11px] font-semibold">Tự cúng tại nhà</button></div>` : ''}
-        </div>`).join('');
-      document.querySelectorAll('[data-lunar-book]').forEach(btn => btn.addEventListener('click', () => {
-        const ev = lunarEvents[btn.dataset.lunarBook]; ev.status = 'Đã đặt lễ';
-        document.getElementById('moSoul').value = `${document.getElementById('cardSoulName').textContent.trim()} (${document.getElementById('cardDharmaLabel').textContent.replace('Hương linh · ', '').trim()})`;
-        document.getElementById('moPrayer').value = `Đăng ký ${ev.name} (${ev.lunar})`;
-        renderLunar(); switchScreen('dat-le'); showToast('Đã điền sẵn thông tin vào form Đặt lễ.', 'info');
-      }));
-      document.querySelectorAll('[data-lunar-self]').forEach(btn => btn.addEventListener('click', () => { lunarEvents[btn.dataset.lunarSelf].status = 'Tự cúng tại nhà'; renderLunar(); showToast('Đã ghi nhận "Tự cúng tại nhà".', 'success'); }));
+    // ==================== ĐẶT LỄ 2 BƯỚC: CHỌN DỊCH VỤ -> THÔNG TIN ====================
+    const CARE_SERVICE = ALSStore.CARE_SERVICE;
+    const isMemorialSession = x => /thất|tụng kinh|49 ngày|100 ngày/i.test(x.name);
+    const isGrandSession = x => /đại lễ|trọn 7/i.test(x.name);
+    const FULL_MEAL = { amount: 1200000, label: 'Mâm lễ chay đầy đủ' };
+    // suggest: mức gợi ý (sửa được) · fixed: gói cố định · pricing: mức chọn sẵn · fits: khóa lễ phù hợp
+    const SERVICES = [
+      { name: 'Cầu siêu chung', icon: 'flame', desc: 'Ghi tên hương linh vào Sớ của khóa lễ chung', suggest: 500000, fixed: FULL_MEAL, pricing: 'free', prayer: 'Cầu siêu độ hương linh vãng sinh Tịnh độ', fits: x => !isMemorialSession(x) },
+      { name: 'Cúng tuần thất / 49 / 100 ngày', icon: 'calendar-days', desc: 'Tụng kinh, hồi hướng theo mốc sau ngày mất', suggest: 800000, fixed: FULL_MEAL, pricing: 'suggest', prayer: 'Cúng thất, hồi hướng công đức cho hương linh', fits: isMemorialSession },
+      { name: 'Giỗ hằng năm', icon: 'flower-2', desc: 'Lễ giỗ theo ngày âm lịch của hương linh', suggest: 500000, fixed: FULL_MEAL, pricing: 'suggest', prayer: 'Tưởng nhớ ngày giỗ, cầu hương linh siêu sinh Tịnh độ', fits: x => !isGrandSession(x) },
+      { name: 'Mâm lễ chay', icon: 'utensils', desc: 'Nhà chùa chuẩn bị mâm chay cúng trong khóa lễ', suggest: 500000, fixed: FULL_MEAL, pricing: 'fixed', prayer: 'Dâng mâm lễ chay, hồi hướng cho hương linh', fits: x => !isGrandSession(x) },
+      { name: CARE_SERVICE, icon: 'sprout', desc: 'Lau dọn, thay hoa tại ô và gửi ảnh cho gia đình', suggest: 300000, fixed: { amount: 800000, label: 'Gói chăm sóc định kỳ' }, pricing: 'fixed', prayer: 'Lau dọn, thay hoa tại ô', care: true, fits: () => false }
+    ];
+    // Khóa lễ mẫu của Mini App, thêm vào danh sách do Web Admin quản lý
+    const EXTRA_SESSIONS = [
+      { name: 'Trọn 7 tuần thất', shortDate: '28/12', left: 5, state: 'OK' },
+      { name: 'Cầu siêu chiều Rằm', shortDate: '23/12', left: 0, state: 'FULL' },
+      { name: 'Lễ Cầu siêu tối nay', shortDate: '21/12', left: 0, state: 'CUTOFF' }
+    ];
+    let currentService = null, bookingProfileId = '', bookingLunarId = '', soulTouched = false;
+
+    function listMiniSessions() {
+      const stored = ALSStore.get('sessions');
+      const today = ALSStore.parseViDate(ALSStore.DEMO_DATE);
+      const list = stored.map(x => {
+        const cap = Number(x.cap) || 20;
+        // Cùng cách đếm với màn Khóa lễ của Web Admin (khóa Rằm có sẵn 8 hồ sơ ghi tại chùa)
+        const used = orders.filter(o => o.session === x.name && o.status !== 'Đã hủy').length + (x.name === 'Cầu siêu sáng Rằm' ? 8 : 0);
+        const day = ALSStore.parseViDate(x.date || x.shortDate), left = x.full ? 0 : Math.max(0, cap - used);
+        return { name: x.name, shortDate: x.shortDate, cap, left, state: day !== null && day < today ? 'CUTOFF' : (left ? 'OK' : 'FULL') };
+      });
+      return list.concat(EXTRA_SESSIONS.filter(x => !list.some(y => y.name === x.name)));
     }
+    const sessionKey = x => `${x.name}|${x.shortDate}`;
+    const sessionNote = x => x.state === 'FULL' ? `Đã đủ ${x.cap || 20}/${x.cap || 20} hồ sơ` : (x.state === 'CUTOFF' ? 'Đã hết hạn chốt Sớ' : `còn ${x.left} chỗ`);
+
+    const isSlotCodeMini = v => /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(String(v || ''));
+    function familyProfiles() {
+      const list = ALSStore.getFamilyProfiles(ALSStore.getSession(), MAIN_SLOT);
+      const held = heldSlotCode && profiles.find(p => p.slot === heldSlotCode && !p.mergedInto);
+      if (held && !list.includes(held)) list.unshift(held);
+      return list;
+    }
+    const bookingProfile = () => familyProfiles().find(p => p.id === bookingProfileId) || findMainProfile();
+    function soulLabel(p) {
+      if (!p) return '';
+      return p.dharma && !['-', 'Đang cập nhật'].includes(p.dharma) ? `${p.name} (Pháp danh ${p.dharma})` : p.name;
+    }
+    function fillSoul() { if (!soulTouched) document.getElementById('moSoul').value = soulLabel(bookingProfile()); }
+    const localIsoDate = offset => { const d = new Date(); d.setDate(d.getDate() + offset); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+
+    function renderServiceCards() {
+      document.getElementById('moServiceList').innerHTML = SERVICES.map((v, i) => {
+        const on = v === currentService;
+        return `<button type="button" data-service="${i}" aria-pressed="${on}" class="w-full p-3 rounded-xl border text-left flex items-center gap-3 transition-colors ${on ? 'bg-gold-50 border-gold-500' : 'bg-wood-50 border-[#EAE2D6] hover:border-gold-500'}">
+          <i data-lucide="${v.icon}" class="w-5 h-5 text-gold-700 shrink-0"></i>
+          <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-wood-900">${escMini(v.name)}</span><span class="block text-[11px] text-wood-700">${escMini(v.desc)}</span></span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-wood-700 shrink-0"></i></button>`;
+      }).join('');
+    }
+
+    function showBookingStep(step) {
+      const second = step === 2 && currentService;
+      document.getElementById('moStep1').classList.toggle('hidden', Boolean(second));
+      document.getElementById('moServiceBar').classList.toggle('hidden', !second);
+      document.getElementById('miniOrderForm').classList.toggle('hidden', !second);
+      [1, 2].forEach(n => {
+        const tag = document.getElementById(`moStepTag${n}`), on = n === (second ? 2 : 1);
+        tag.className = `rounded-xl border px-2.5 py-1.5 ${on ? 'bg-wood-900 border-wood-900 text-gold-400 font-bold' : 'bg-wood-50 border-[#EAE2D6] text-wood-700'}`;
+        if (on) tag.setAttribute('aria-current', 'step'); else tag.removeAttribute('aria-current');
+      });
+      if (!second) renderServiceCards();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Nạp lại khóa lễ, ô gia đình, hương linh theo kho chung mà không mất phần đang nhập
+    function refreshBookingForm() {
+      if (!currentService) { renderServiceCards(); return; }
+      const sel = document.getElementById('moSession'), keepSession = sel.value;
+      const list = listMiniSessions().filter(currentService.fits);
+      sel.replaceChildren(...list.map(x => new Option(`${x.name} · ${x.shortDate} (${sessionNote(x)})`, sessionKey(x))));
+      const pick = list.find(x => sessionKey(x) === keepSession) || list.find(x => x.state === 'OK');
+      if (pick) sel.value = sessionKey(pick);
+
+      const slotSel = document.getElementById('moCareSlot'), keepSlot = slotSel.value;
+      const codes = [heldSlotCode, MAIN_SLOT, ...familyProfiles().map(p => p.slot)].filter((c, i, a) => isSlotCodeMini(c) && a.indexOf(c) === i);
+      slotSel.replaceChildren(...codes.map(c => { const p = familyProfiles().find(x => x.slot === c); return new Option(p ? `${c} · ${p.name}` : c, c); }));
+      slotSel.value = codes.includes(keepSlot) ? keepSlot : codes[0];
+      const day = document.getElementById('moCareDate');
+      day.min = localIsoDate(0);
+      if (!day.value) day.value = localIsoDate(1);
+      fillSoul();
+    }
+
+    function setService(service, opts = {}) {
+      currentService = service;
+      bookingLunarId = opts.lunarId || '';
+      bookingProfileId = opts.profileId || '';
+      soulTouched = false;
+      const care = Boolean(service.care), byId = id => document.getElementById(id);
+      byId('moServiceName').textContent = service.name;
+      byId('moServiceHint').textContent = opts.hint || service.desc;
+      byId('moCareWrap').classList.toggle('hidden', !care);
+      byId('moCareDate').required = care;
+      byId('moSessionWrap').classList.toggle('hidden', care);
+      byId('moAttendWrap').classList.toggle('hidden', care);
+      byId('moDirectWrap').classList.toggle('hidden', care || currentAttend !== 'Dự trực tiếp');
+      byId('moPrayerLabel').textContent = care ? 'Lời nhắn cho nhà chùa' : 'Lời cầu nguyện ghi Sớ';
+      byId('moPrayer').placeholder = service.prayer + '...';
+      byId('moPrayer').value = opts.prayer || '';
+      byId('btnSubmitOrder').textContent = care ? 'Gửi đăng ký chăm sóc' : 'Xác nhận đặt lễ';
+      byId('moPricing').replaceChildren(
+        new Option('Cúng dường tùy tâm (Miễn trả trước)', 'free'),
+        new Option(`Mức gợi ý · ${fmtVndMini(service.suggest)} (Có thể sửa)`, 'suggest'),
+        new Option(`${service.fixed.label} · ${fmtVndMini(service.fixed.amount)} (Cố định)`, 'fixed'));
+      byId('moPricing').value = service.pricing;
+      byId('moCustomAmt').value = service.suggest;
+      byId('moCustomAmtWrap').classList.toggle('hidden', service.pricing !== 'suggest');
+      byId('moSession').value = '';
+      byId('moCareSlot').replaceChildren();
+      refreshBookingForm();
+      if (opts.session) { const o = [...byId('moSession').options].find(x => x.value.split('|')[0] === opts.session); if (o) byId('moSession').value = o.value; }
+      if (care) {
+        if (opts.slot && [...byId('moCareSlot').options].some(x => x.value === opts.slot)) byId('moCareSlot').value = opts.slot;
+        syncCareSlot();
+      }
+      showBookingStep(2);
+    }
+    // Đổi ô thì hương linh đi theo ô đó
+    function syncCareSlot() {
+      const p = familyProfiles().find(x => x.slot === document.getElementById('moCareSlot').value);
+      bookingProfileId = p ? p.id : '';
+      soulTouched = false; fillSoul();
+    }
+    document.getElementById('moServiceList').addEventListener('click', e => { const b = e.target.closest('[data-service]'); if (b) setService(SERVICES[b.dataset.service]); });
+    document.getElementById('btnChangeService').addEventListener('click', () => showBookingStep(1));
+    document.getElementById('moCareSlot').addEventListener('change', syncCareSlot);
+    document.getElementById('moSoul').addEventListener('input', () => { soulTouched = true; });
+
+    // ==================== LỊCH LỄ ÂM (đọc từ mốc lễ do Web Admin quản lý) ====================
+    const lunarReplies = {};   // id mốc lễ -> "Tự cúng tại nhà", chỉ giữ trong phiên
+    function familyLunarEvents() {
+      const fam = familyProfiles(), owner = {};
+      fam.forEach(p => ALSStore.getProfileLinks(p).lunarEvents.forEach(ev => { if (!owner[ev.id]) owner[ev.id] = p; }));
+      const today = ALSStore.parseViDate(ALSStore.DEMO_DATE);
+      return ALSStore.get('lunarEvents').filter(ev => ev.type === 'Khóa lễ chung' || owner[ev.id]).map(ev => {
+        const time = ev.solar ? ALSStore.parseViDate(ev.solar) : null;
+        return { ev, profile: ev.type === 'Khóa lễ chung' ? null : owner[ev.id], time, past: time !== null && time < today };
+      }).sort((a, b) => (a.past - b.past) || ((a.time ?? 9e15) - (b.time ?? 9e15)));
+    }
+    function lunarReply(ev) {
+      const mine = familyProfiles().map(p => p.slot).concat(MAIN_SLOT);
+      return orders.some(o => o.lunarEventId === ev.id && o.status !== 'Đã hủy' && mine.includes(o.slot)) ? 'Đã đặt lễ' : (lunarReplies[ev.id] || '');
+    }
+    function serviceForLunar(ev) {
+      const t = `${ev.title} ${ev.type === 'Tháng nhuận' ? 'giỗ' : ''}`.toLowerCase();
+      const at = i => SERVICES[i];
+      let found = /chăm sóc|thay hoa/.test(t) ? at(4) : /giỗ/.test(t) ? at(2) : /thất|49 ngày|100 ngày|tụng kinh/.test(t) ? at(1) : /mâm/.test(t) ? at(3) : at(0);
+      // Mốc gắn với một khóa lễ cụ thể thì dịch vụ phải có khóa lễ đó
+      const ses = ev.session && !found.care && listMiniSessions().find(x => x.name === ev.session);
+      if (ses && !found.fits(ses)) found = SERVICES.find(v => v.fits(ses)) || found;
+      return found;
+    }
+    function renderLunar() {
+      const list = familyLunarEvents();
+      document.getElementById('miniLunarList').innerHTML = list.map(({ ev, profile, past }) => {
+        const reply = lunarReply(ev), status = reply || (past ? 'Đã qua' : 'Chờ phản hồi');
+        const tone = reply ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : (past ? 'bg-wood-100 text-wood-700' : 'bg-amber-100 text-amber-900');
+        return `<div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0"><p class="text-xs font-bold text-wood-900 break-words">${escMini(ev.title)}</p><p class="text-[11px] text-wood-700">Âm: <strong>${escMini(ev.lunar)}</strong> · Dương: ${escMini(ev.solar || 'Chưa quy đổi')}</p>${ev.desc ? `<p class="text-[11px] text-wood-700 break-words">${escMini(ev.desc)}</p>` : ''}</div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${tone}">${status}</span>
+          </div>
+          <p class="text-[10px] font-semibold text-gold-700">${profile ? `Mốc riêng · ${escMini(profile.name)}` : 'Lễ chung của nhà chùa'}</p>
+          ${!reply && !past ? `<div class="grid grid-cols-2 gap-2"><button type="button" data-lunar-book="${escMini(ev.id)}" class="py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Đặt lễ tại chùa</button><button type="button" data-lunar-self="${escMini(ev.id)}" class="py-1.5 rounded-lg bg-white border border-[#E2D9CC] text-wood-900 text-[11px] font-semibold">Tự cúng tại nhà</button></div>` : ''}
+        </div>`;
+      }).join('') || '<p class="py-6 text-center text-[11px] text-wood-700">Chưa có mốc lễ nào sắp tới.</p>';
+    }
+    document.getElementById('miniLunarList').addEventListener('click', e => {
+      const book = e.target.closest('[data-lunar-book]'), self = e.target.closest('[data-lunar-self]');
+      if (!book && !self) return;
+      const id = book ? book.dataset.lunarBook : self.dataset.lunarSelf;
+      const hit = familyLunarEvents().find(x => x.ev.id === id);
+      if (!hit) { renderLunar(); showToast('Mốc lễ này vừa được nhà chùa thay đổi.', 'warning'); return; }
+      if (self) { lunarReplies[id] = 'Tự cúng tại nhà'; renderLunar(); showToast('Đã ghi nhận "Tự cúng tại nhà".', 'success'); return; }
+      const p = hit.profile || findMainProfile();
+      setService(serviceForLunar(hit.ev), {
+        lunarId: id, profileId: p ? p.id : '', slot: p ? p.slot : '', session: hit.ev.session, hint: `Theo mốc: ${hit.ev.title}`,
+        prayer: `${hit.ev.title} (${hit.ev.lunar})${p && !hit.profile ? `, hồi hướng hương linh ${p.name}` : ''}`
+      });
+      switchScreen('dat-le'); showToast('Đã điền sẵn thông tin vào form Đặt lễ.', 'info');
+    });
+
+    // ==================== CAMERA (đọc từ cấu hình Web Admin) ====================
+    let activeCamId = '', camMode = 'idle';
+    const familyCameras = () => ALSStore.get('cameras').filter(c => c.access === 'Có đơn');
+    const activeCamera = () => { const list = familyCameras(); return list.find(c => c.id === activeCamId) || list.find(c => c.enabled !== false) || list[0] || null; };
+    const camPill = on => on
+      ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Trực tuyến</span>'
+      : '<span class="inline-flex px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 border border-[#D9CEBE] text-[10px] font-semibold">Tạm dừng</span>';
+    function renderMiniCameras() {
+      const list = familyCameras(), cam = activeCamera(), on = Boolean(cam) && cam.enabled !== false;
+      if (cam) activeCamId = cam.id;
+      document.getElementById('miniCamTitle').textContent = cam ? cam.name : 'Camera tại chùa';
+      document.getElementById('miniCamStatus').innerHTML = cam ? camPill(on) : '';
+      document.getElementById('miniCamRetention').classList.toggle('hidden', !cam);
+      if (cam) document.getElementById('miniCamDays').textContent = `${Number(cam.retentionDays) || 15} ngày`;
+      const grid = document.getElementById('miniCamList');
+      grid.classList.toggle('hidden', list.length < 2);
+      grid.innerHTML = list.map(c => `<button type="button" data-cam="${escMini(c.id)}" aria-pressed="${c === cam || c.id === activeCamId}" class="p-2 rounded-xl border text-left space-y-1 min-w-0 ${c.id === activeCamId ? 'bg-gold-50 border-gold-500' : 'bg-wood-50 border-[#EAE2D6]'}"><span class="block text-[11px] font-bold text-wood-900 truncate">${escMini(c.name)}</span>${camPill(c.enabled !== false)}</button>`).join('');
+
+      const view = (icon, tone, title, sub, live) => `${live ? '<div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-bold">● LIVE</div>' : ''}<i data-lucide="${icon}" class="w-8 h-8 ${tone} mb-1.5"></i><p class="text-xs font-bold">${escMini(title)}</p>${sub ? `<p class="text-[10px] text-wood-100/75 mt-0.5">${escMini(sub)}</p>` : ''}`;
+      let html;
+      if (!cam) html = view('video-off', 'text-gold-400', 'Nhà chùa chưa mở camera cho gia đình', 'Khi có camera được chia sẻ, gia đình sẽ thấy tại đây');
+      else if (camMode === 'denied') html = view('shield-x', 'text-rose-400', 'Từ chối phát hình', 'Gia đình chưa có đơn lễ cho khóa lễ này');
+      else if (camMode === 'offline') html = view('wifi-off', 'text-gold-400', 'Tín hiệu tạm gián đoạn', 'Vui lòng thử lại sau ít phút');
+      else if (!on) html = view('video-off', 'text-gold-400', 'Camera đang tạm dừng', 'Nhà chùa sẽ mở lại khi có khóa lễ');
+      else if (camMode === 'live') html = view('radio', 'text-emerald-400', `Đang phát trực tiếp ${cam.zone}`, '', true);
+      else html = view('video', 'text-gold-400', `${cam.name} · ${cam.zone}`, 'Kiểm tra quyền hợp lệ trước khi phát hình');
+      document.getElementById('miniCamBox').innerHTML = html;
+      if (window.lucide) lucide.createIcons();
+    }
+    document.getElementById('miniCamList').addEventListener('click', e => { const b = e.target.closest('[data-cam]'); if (b) { activeCamId = b.dataset.cam; camMode = 'idle'; renderMiniCameras(); } });
 
     function renderMiniOrders() {
       document.getElementById('miniOrdersList').innerHTML = miniOrders.map((o, i) => `
         <div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1.5">
           <div class="flex items-start justify-between gap-2">
-            <div><p class="text-xs font-bold text-wood-900">${o.title}</p><p class="text-[10px] text-wood-700 tabular-nums">${o.code} · ${o.attend} · ${o.note}</p></div>
+            <div class="min-w-0"><p class="text-xs font-bold text-wood-900 break-words">${escMini(o.title)}</p>${o.serviceType && o.serviceType !== o.title ? `<p class="text-[10px] font-semibold text-gold-700">Dịch vụ: ${escMini(o.serviceType)}</p>` : ''}<p class="text-[10px] text-wood-700 tabular-nums">${escMini(o.code)} · ${escMini(o.attend)} · ${escMini(o.note)}</p></div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${orderBadge[o.status] || 'bg-wood-100'}">${o.status}</span>
           </div>
-          ${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát' || o.status === 'Đã xác nhận') ? `<div class="flex gap-2 pt-0.5">${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') ? `<button type="button" data-mo-qr="${i}" class="px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[10px] font-bold">Mở VietQR</button>` : ''}<button type="button" data-mo-change="${i}" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[10px] font-semibold text-wood-900">Đổi khóa lễ</button><button type="button" data-mo-cancel="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-700">Hủy trước hạn</button></div>` : ''}
+          ${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát' || o.status === 'Đã xác nhận') ? `<div class="flex gap-2 pt-0.5">${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') ? `<button type="button" data-mo-qr="${i}" class="px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[10px] font-bold">Mở VietQR</button>` : ''}${o.serviceType === CARE_SERVICE ? '' : `<button type="button" data-mo-change="${i}" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[10px] font-semibold text-wood-900">Đổi khóa lễ</button>`}<button type="button" data-mo-cancel="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-700">Hủy trước hạn</button></div>` : ''}
         </div>`).join('');
-      document.querySelectorAll('[data-mo-qr]').forEach(b => b.addEventListener('click', () => { const o = miniOrders[b.dataset.moQr]; pendingPayment = { code: o.code, amount: Number(String(o.note || '').replace(/[^\d]/g, '')) || 1200000, kind: 'order', label: o.title }; updateVietQrDisplay(); switchScreen('thanh-toan'); }));
+      document.querySelectorAll('[data-mo-qr]').forEach(b => b.addEventListener('click', () => { const o = miniOrders[b.dataset.moQr]; pendingPayment = { code: o.code, amount: (orders.find(x => x.code === o.code) || {}).amount || Number(String(o.note || '').replace(/[^\d]/g, '')) || 1200000, kind: 'order', label: o.title }; updateVietQrDisplay(); switchScreen('thanh-toan'); }));
       document.querySelectorAll('[data-mo-change]').forEach(b => b.addEventListener('click', () => { const o = miniOrders[b.dataset.moChange]; o.title = o.title.includes('Tụng kinh chiều Chủ nhật') ? 'Cầu siêu sáng Rằm (23/12)' : 'Tụng kinh chiều Chủ nhật (27/12)'; renderMiniOrders(); storeOrderSession(o); showToast(`Đã chuyển đơn ${o.code}.`, 'info'); }));
-      document.querySelectorAll('[data-mo-cancel]').forEach(b => b.addEventListener('click', () => { const o = miniOrders[b.dataset.moCancel]; o.status = 'Đã hủy'; storeOrderPatch(o.code, { status: 'Đã hủy' }); renderMiniOrders(); showToast(`Đã hủy đơn ${o.code}.`, 'warning'); }));
+      document.querySelectorAll('[data-mo-cancel]').forEach(b => b.addEventListener('click', () => { const o = miniOrders[b.dataset.moCancel]; o.status = 'Đã hủy'; storeOrderPatch(o.code, { status: 'Đã hủy' }); renderMiniOrders(); renderLunar(); showToast(`Đã hủy đơn ${o.code}.`, 'warning'); }));
     }
 
     let activeMiniSession = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null, miniRedirecting = false;
@@ -1231,8 +1438,6 @@
       const newLunar = document.getElementById('epDeathLunar').value.trim() || 'Chưa cập nhật', newAge = Number(document.getElementById('epAge').value) || 84;
       const pf = findMainProfile(); if (pf) Object.assign(pf, { name: newSoul, dharma: newDharma, solar: newSolar, lunar: newLunar, age: newAge });
       const sl = slots.find(s => s.code === 'BA-T1-P1-A02'); if (sl) Object.assign(sl, { soul: newSoul, dharma: newDharma });
-      document.getElementById('moSoul').value = `${newSoul} (Pháp danh ${newDharma})`;
-      if (lunarEvents[0]) { lunarEvents[0].name = `Lễ 100 ngày · ${newDharma}`; lunarEvents[0].note = `Đã tính lại theo ngày giỗ ${newLunar}`; renderLunar(); }
       syncDynamicStoreViews(); document.getElementById('miniEditProfileModal').classList.add('hidden');
       showToast('Đã cập nhật hồ sơ & đồng bộ về Web Admin.', 'success');
     });
@@ -1281,15 +1486,42 @@
 
     document.getElementById('miniOrderForm').addEventListener('submit', e => {
       e.preventDefault();
-      const [sesText, capState] = document.getElementById('moSession').value.split('|');
-      if (capState === 'FULL') { showToast('Khóa lễ này đã đủ 20/20 hồ sơ.', 'error'); return; }
-      if (capState === 'CUTOFF') { showToast('Khóa lễ này đã hết thời gian nhận đơn.', 'error'); return; }
-      const pricing = document.getElementById('moPricing').value, isFree = pricing === 'free';
-      const amt = isFree ? 0 : (pricing === 'suggest' ? (Number(document.getElementById('moCustomAmt').value) || 500000) : 1200000);
-      const guests = currentAttend === 'Dự trực tiếp' ? (Number(document.getElementById('moGuests').value) || 1) : 0;
-      const newOrder = { code: `ALS-DL-2026-${Math.floor(113 + Math.random() * 80)}`, title: sesText.split('·')[0].trim(), attend: guests ? `${currentAttend} (${guests} người)` : currentAttend, status: isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản', note: isFree ? 'Tùy tâm miễn trả trước' : `${pricing === 'suggest' ? 'Gợi ý' : 'Cố định'} ${fmtVndMini(amt)}` };
-      miniOrders.unshift(newOrder); storeAddOrder(newOrder, { sesText, pricing, amt, isFree, guests }); renderMiniOrders();
-      if (isFree) showToast(`Đã xác nhận đơn ${newOrder.code} & nạp tên vào Sớ!`, 'success');
+      const service = currentService, byId = id => document.getElementById(id);
+      if (!service) { showBookingStep(1); return; }
+      const care = Boolean(service.care);
+      let session = service.name, date = '';
+      if (care) {
+        const day = byId('moCareDate').value;
+        if (!byId('moCareSlot').value || !day) { showToast('Vui lòng chọn ô và ngày thực hiện.', 'error'); return; }
+        if (day < localIsoDate(0)) { showToast('Ngày thực hiện phải từ hôm nay trở đi.', 'error'); return; }
+        date = day.split('-').reverse().join('/');
+      } else {
+        const ses = listMiniSessions().find(x => sessionKey(x) === byId('moSession').value);
+        if (!ses) { showToast('Vui lòng chọn khóa lễ còn nhận đơn.', 'error'); refreshBookingForm(); return; }
+        if (ses.state === 'FULL') { showToast(`Khóa lễ này đã đủ ${ses.cap || 20}/${ses.cap || 20} hồ sơ.`, 'error'); return; }
+        if (ses.state === 'CUTOFF') { showToast('Khóa lễ này đã hết thời gian nhận đơn.', 'error'); return; }
+        session = ses.name; date = ses.shortDate;
+      }
+      const donor = byId('moDonor').value.trim(), soul = byId('moSoul').value.replace('Pháp danh ', '').trim();
+      if (!donor || !soul) { showToast('Vui lòng nhập hương linh và tên tín chủ.', 'error'); return; }
+      const pricing = byId('moPricing').value, isFree = pricing === 'free';
+      const amt = isFree ? 0 : (pricing === 'suggest' ? (Number(byId('moCustomAmt').value) || service.suggest) : service.fixed.amount);
+      const direct = !care && currentAttend === 'Dự trực tiếp';
+      const guests = direct ? (Number(byId('moGuests').value) || 1) : 0;
+      const vegMeals = direct ? (Number(byId('moVegMeals').value) || 0) : 0;
+      const profile = bookingProfile(), slot = care ? byId('moCareSlot').value : (profile && isSlotCodeMini(profile.slot) ? profile.slot : MAIN_SLOT);
+      let code; do { code = `ALS-DL-2026-${Math.floor(113 + Math.random() * 800)}`; } while (orders.some(o => o.code === code) || miniOrders.some(o => o.code === code));
+      const newOrder = {
+        code, title: session, serviceType: service.name,
+        attend: care ? `Ô ${slot} · Ngày ${date}` : (guests ? `${currentAttend} (${guests} người)` : currentAttend),
+        status: isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản', note: isFree ? 'Tùy tâm miễn trả trước' : `${pricing === 'suggest' ? 'Gợi ý' : 'Cố định'} ${fmtVndMini(amt)}`
+      };
+      miniOrders.unshift(newOrder);
+      storeAddOrder(newOrder, { session, date, slot, profile, soul, donor, prayer: byId('moPrayer').value.trim() || service.prayer, attend: care ? 'Ủy thác từ xa' : currentAttend, guests, vegMeals, pricing, amt, isFree, lunarEventId: bookingLunarId });
+      currentService = null; bookingLunarId = ''; showBookingStep(1);
+      renderMiniOrders(); renderLunar();
+      if (isFree && care) showToast(`Đã gửi đăng ký ${newOrder.code}. Nhà chùa sẽ thực hiện ngày ${date}.`, 'success');
+      else       if (isFree) showToast(`Đã xác nhận đơn ${newOrder.code} & nạp tên vào Sớ!`, 'success');
       else { pendingPayment = { code: newOrder.code, amount: amt, kind: 'order', label: `Cúng dường ${newOrder.title}` }; updateVietQrDisplay(); showToast(`Đã tạo đơn ${newOrder.code} → Chờ chuyển khoản VietQR.`, 'info'); switchScreen('thanh-toan'); }
     });
 
@@ -1317,9 +1549,15 @@
     document.getElementById('btnPayCash').addEventListener('click', () => showToast('Đã chọn đóng tiền mặt tại Ban Tri khách.', 'info'));
     document.getElementById('btnDownloadReceipt').addEventListener('click', () => showToast('Đã tải Phiếu công đức điện tử mới nhất.', 'success'));
 
-    document.getElementById('btnCamAllowed').addEventListener('click', () => { document.getElementById('miniCamBox').innerHTML = `<div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-bold">● LIVE</div><i data-lucide="radio" class="w-8 h-8 text-emerald-400 mb-1.5"></i><p class="text-xs font-bold text-emerald-300">Đang phát trực tiếp Chánh điện</p>`; if (window.lucide) lucide.createIcons(); showToast('Đã mở luồng camera trực tiếp.', 'success'); });
-    document.getElementById('btnCamDenied').addEventListener('click', () => { document.getElementById('miniCamBox').innerHTML = `<i data-lucide="shield-x" class="w-8 h-8 text-rose-400 mb-1.5"></i><p class="text-xs font-bold text-rose-300">Từ chối phát hình</p>`; if (window.lucide) lucide.createIcons(); showToast('Từ chối phát hình để giữ riêng tư khóa lễ!', 'error'); });
-    document.getElementById('btnCamOffline').addEventListener('click', () => { document.getElementById('miniCamBox').innerHTML = `<i data-lucide="wifi-off" class="w-8 h-8 text-gold-400 mb-1.5"></i><p class="text-xs font-bold text-gold-100">Tín hiệu tạm gián đoạn</p>`; if (window.lucide) lucide.createIcons(); showToast('Tín hiệu camera tạm gián đoạn.', 'warning'); });
+    document.getElementById('btnCamAllowed').addEventListener('click', () => {
+      const cam = activeCamera(), on = cam && cam.enabled !== false;
+      camMode = on ? 'live' : 'idle'; renderMiniCameras();
+      if (!cam) showToast('Nhà chùa chưa mở camera nào cho gia đình.', 'warning');
+      else if (!on) showToast(`${cam.name} đang tạm dừng, chưa thể phát hình.`, 'warning');
+      else showToast('Đã mở luồng camera trực tiếp.', 'success');
+    });
+    document.getElementById('btnCamDenied').addEventListener('click', () => { camMode = 'denied'; renderMiniCameras(); showToast('Từ chối phát hình để giữ riêng tư khóa lễ!', 'error'); });
+    document.getElementById('btnCamOffline').addEventListener('click', () => { camMode = 'offline'; renderMiniCameras(); showToast('Tín hiệu camera tạm gián đoạn.', 'warning'); });
     document.getElementById('btnSavePref').addEventListener('click', () => showToast(`Đã lưu cài đặt (${document.getElementById('prefChannel').value}).`, 'success'));
 
     if (window.ALSStore) ALSStore.onChange(() => { if (!syncMiniSurfaceSession()) return; applyMiniRoleUi(); renderMiniOrders(); });
@@ -1334,7 +1572,7 @@
     document.getElementById('btnMiniResetDemo').addEventListener('click', doResetDemo);
     document.getElementById('btnTopResetDemo').addEventListener('click', doResetDemo);
 
-    syncMiniSurfaceSession(); applyMiniRoleUi(); renderLunar(); renderMiniOrders(); switchScreen((window.location.hash || '').replace('#', ''), false);
+    syncMiniSurfaceSession(); applyMiniRoleUi(); renderMiniOrders(); showBookingStep(1); switchScreen((window.location.hash || '').replace('#', ''), false);
   </script>
 </body>
 </html>

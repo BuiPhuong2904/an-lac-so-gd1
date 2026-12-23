@@ -32,6 +32,19 @@
     return dd + '/' + mm + '/' + yyyy;
   }
 
+  // Đọc ngày "dd/mm/yyyy" hoặc "dd/mm" (thiếu năm thì lấy năm hiện tại), kể cả khi có kèm giờ.
+  // Trả về mốc thời gian UTC đầu ngày; null nếu không có ngày hoặc ngày không hợp lệ.
+  function parseViDate(v) {
+    var m = String(v === undefined || v === null ? '' : v).match(/(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d\/])/);
+    if (!m) return null;
+    var y = Number(m[3] || getTodayVi().split('/')[2]), mo = Number(m[2]), d = Number(m[1]);
+    var t = new Date(Date.UTC(y, mo - 1, d));
+    return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? t.getTime() : null;
+  }
+
+  // Tên dịch vụ dùng chung cho Mini App và Web Admin (orders[].serviceType)
+  var CARE_SERVICE = 'Chăm sóc & thay hoa định kỳ';
+
   var DEMO_DATE = '21/12/2026';
   var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
   var MAINTENANCE = 'Bảo trì';
@@ -137,12 +150,13 @@
       { code: 'ALS-DL-2026-095', session: 'Đổi lịch lễ', date: '15/12', soul: 'Ngô Văn Phúc (Huệ Minh)', slot: 'TB-T1-P1-C03', deathDate: '01/12/2026 (23/10 ÂL)', age: 69, donor: 'Ngô Thị Hà', prayer: 'Xin đổi sang khóa sau', attend: 'Dự trực tiếp', guests: 2, vegMeals: 2, mode: 'Gợi ý', amount: 500000, status: 'Đã hủy', extra: false }
     ],
 
+    // date = ngày ghi nhận. GD-904 cố ý chưa có ngày (hẹn đóng tiền mặt) để thử trường hợp thiếu ngày
     transactions: [
-      { id: 'GD-901', order: 'ALS-DL-2026-101', method: 'VietQR', expected: 1200000, actual: 1200000, status: 'Đã thanh toán' },
-      { id: 'GD-902', order: '- (Sai nội dung)', method: 'VietQR', expected: 500000, actual: 500000, status: 'Chưa khớp đơn' },
-      { id: 'GD-903', order: 'ALS-HD-2026-019', method: 'VietQR', expected: 12000000, actual: 10000000, status: 'Thiếu tiền' },
+      { id: 'GD-901', order: 'ALS-DL-2026-101', method: 'VietQR', expected: 1200000, actual: 1200000, status: 'Đã thanh toán', date: '21/12/2026' },
+      { id: 'GD-902', order: '- (Sai nội dung)', method: 'VietQR', expected: 500000, actual: 500000, status: 'Chưa khớp đơn', date: '20/12/2026' },
+      { id: 'GD-903', order: 'ALS-HD-2026-019', method: 'VietQR', expected: 12000000, actual: 10000000, status: 'Thiếu tiền', date: '20/12/2026' },
       { id: 'GD-904', order: 'ALS-DL-2026-103', method: 'Tiền mặt', expected: 500000, actual: 0, status: 'Chờ thanh toán' },
-      { id: 'GD-905', order: 'ALS-DL-2026-105', method: 'VietQR', expected: 800000, actual: 1000000, status: 'Chuyển thừa' }
+      { id: 'GD-905', order: 'ALS-DL-2026-105', method: 'VietQR', expected: 800000, actual: 1000000, status: 'Chuyển thừa', date: '19/12/2026' }
     ],
 
     meritLedger: [
@@ -257,6 +271,14 @@
       });
       if (!Array.isArray(s.data.cameras)) s.data.cameras = clone(SEED.cameras);
       if (!isPlainObject(s.data.alertHistory)) s.data.alertHistory = backfillAlertHistory(s.data.alertSteps);
+      // Giao dịch mẫu trong dữ liệu cũ chưa có ngày thì lấy theo SEED; giao dịch khác giữ nguyên là chưa có ngày
+      if (Array.isArray(s.data.transactions)) {
+        s.data.transactions.forEach(function (t) {
+          if (t.date !== undefined) return;
+          var seedTx = SEED.transactions.find(function (x) { return x.id === t.id; });
+          if (seedTx && seedTx.date) t.date = seedTx.date;
+        });
+      }
       if (Array.isArray(s.data.contracts)) {
         s.data.contracts.forEach(function (c) {
           if (!Array.isArray(c.docsFiles)) c.docsFiles = [];
@@ -287,9 +309,17 @@
     return ref;
   }
 
+  // Giao dịch vừa phát sinh (chưa từng có trong kho) được ghi ngày hôm nay, dù tạo từ kênh nào
+  function stampNewTransactions(list, saved) {
+    var known = {};
+    (saved || []).forEach(function (t) { known[t.id] = true; });
+    (list || []).forEach(function (t) { if (!t.date && !known[t.id]) t.date = getTodayVi(); });
+  }
+
   function persist() {
     var s = ensure();
     var changed = false;
+    if (attached.transactions) stampNewTransactions(attached.transactions, s.data.transactions);
     Object.keys(attached).forEach(function (name) {
       var json = JSON.stringify(attached[name]);
       if (JSON.stringify(s.data[name]) !== json) {
@@ -805,7 +835,8 @@
       method: 'VietQR',
       expected: Number(payload.fee) || priceForTerm(payload.pkg),
       actual: 0,
-      status: 'Chờ thanh toán'
+      status: 'Chờ thanh toán',
+      date: getTodayVi()
     });
     s.updatedAt = Date.now();
     if (!write(s)) { reload(); return { ok: false, error: 'Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn.' }; }
@@ -1200,6 +1231,8 @@
     seed: SEED,
     demoAccounts: DEMO_ACCOUNTS,
     getTodayVi: getTodayVi,
+    parseViDate: parseViDate,
+    CARE_SERVICE: CARE_SERVICE,
     attach: attach,
     persist: persist,
     reload: reload,
