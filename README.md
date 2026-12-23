@@ -54,6 +54,6 @@ Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu 
 - **`Thành viên gia đình`:** Tự động disable các nút đặc quyền chủ hồ sơ (kèm ghi chú khóa ngay trên control), đóng/reset modal đăng ký đang mở nếu chuyển quyền; vẫn xem hồ sơ, lịch âm, đặt lễ, thanh toán đơn lễ, xem camera/ảnh và cài đặt nhắc cá nhân.
 
 ## 4. Ghi chú dữ liệu mẫu (Mock Data)
-- Ngày giả lập thống nhất: **21/12/2026 (`12/11 Bính Ngọ`)**.
+- Ngày giả lập thống nhất: **21/12/2026 (`13/11 Bính Ngọ`)**.
 - Quy ước mã: `ALS-HD-2026-xxx` (Hợp đồng), `ALS-DL-2026-xxx` (Đơn đặt lễ), `ALS-CS-2026-xxx` (Chăm sóc).
 - Chi tiết lịch sử rà soát & đối chiếu BRD xem tại `../wireframes_audit.txt`.

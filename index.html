@@ -176,7 +176,7 @@
               <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">Hôm nay tại <span data-site="name">Chùa An Lạc</span></p>
-                  <p class="text-lg font-extrabold text-white mt-0.5">12/11 Âm lịch · 21/12/2026</p>
+                  <p class="text-lg font-extrabold text-white mt-0.5">13/11 Âm lịch · 21/12/2026</p>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold">Mở cửa <span data-site="openHours">07:00 – 18:00</span></span>
               </div>
@@ -409,32 +409,36 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form id="publicOrderForm" class="lg:col-span-8 warm-card p-6 sm:p-7 space-y-4">
+          <form id="publicOrderForm" novalidate class="lg:col-span-8 warm-card p-6 sm:p-7 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="poSoul" class="block text-xs font-semibold text-wood-900 mb-1.5">Tên hương linh (và pháp danh nếu có) *</label>
-                <input id="poSoul" type="text" placeholder="VD: Nguyễn Văn An (Minh Tâm)" required class="field-input" />
+                <input id="poSoul" aria-describedby="poSoulErr" type="text" placeholder="VD: Nguyễn Văn An (Minh Tâm)" required class="field-input" />
+                <p id="poSoulErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
               <div>
                 <label for="poDonor" class="block text-xs font-semibold text-wood-900 mb-1.5">Tên tín chủ đứng lễ *</label>
-                <input id="poDonor" type="text" placeholder="VD: Nguyễn Thị Lan" required class="field-input" />
+                <input id="poDonor" aria-describedby="poDonorErr" type="text" placeholder="VD: Nguyễn Thị Lan" required class="field-input" />
+                <p id="poDonorErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
             </div>
 
             <div id="poGuestPhoneWrap">
               <label for="poPhone" class="block text-xs font-semibold text-wood-900 mb-1.5">Số điện thoại liên hệ (Để Ban Tri khách gửi xác nhận) *</label>
-              <input id="poPhone" type="tel" placeholder="VD: 0900 000 005" class="field-input tabular-nums" />
+              <input id="poPhone" aria-describedby="poPhoneErr" type="tel" placeholder="VD: 0900 000 005" class="field-input tabular-nums" />
+                <p id="poPhoneErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="poSession" class="block text-xs font-semibold text-wood-900 mb-1.5">Chọn khóa lễ *</label>
-                <select id="poSession" class="field-input">
+                <select id="poSession" aria-describedby="poSessionErr" class="field-input">
                   <option value="Cầu siêu sáng Rằm|23/12|OK">Cầu siêu sáng Rằm · 23/12 (Còn 8 chỗ)</option>
                   <option value="Tụng kinh chiều Chủ nhật|27/12|OK">Tụng kinh chiều Chủ nhật · 27/12 (Còn 14 chỗ)</option>
                   <option value="Đại lễ Cầu an|25/12|FULL">Đại lễ Cầu an · 25/12 [Đã đủ 20/20 hồ sơ]</option>
                   <option value="Lễ Cầu siêu tối nay|21/12|CUTOFF">Lễ Cầu siêu tối nay · 21/12 [Đã hết hạn chốt Sớ]</option>
                 </select>
+                <p id="poSessionErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
               <div>
                 <label for="poAttend" class="block text-xs font-semibold text-wood-900 mb-1.5">Hình thức tham dự</label>
@@ -448,11 +452,13 @@
             <div id="poDirectGuestsBox" class="hidden grid grid-cols-2 gap-4 p-4 rounded-xl bg-wood-50 border border-[#EAE2D6]">
               <div>
                 <label for="poGuests" class="block text-xs font-semibold text-wood-900 mb-1">Số người tham dự</label>
-                <input id="poGuests" type="number" min="1" max="30" value="2" class="field-input bg-white tabular-nums" />
+                <input id="poGuests" aria-describedby="poGuestsErr" type="number" min="1" max="30" value="2" class="field-input bg-white tabular-nums" />
+                <p id="poGuestsErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
               <div>
                 <label for="poVegMeals" class="block text-xs font-semibold text-wood-900 mb-1">Đăng ký suất cơm chay</label>
-                <input id="poVegMeals" type="number" min="0" max="30" value="2" class="field-input bg-white tabular-nums" />
+                <input id="poVegMeals" aria-describedby="poVegMealsErr" type="number" min="0" max="30" value="2" class="field-input bg-white tabular-nums" />
+                <p id="poVegMealsErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
             </div>
 
@@ -467,7 +473,8 @@
               </div>
               <div id="poCustomAmtWrap" class="hidden">
                 <label for="poCustomAmt" class="block text-xs font-semibold text-wood-900 mb-1.5">Số tiền cúng dường (₫)</label>
-                <input id="poCustomAmt" type="number" min="10000" step="50000" value="500000" class="field-input tabular-nums" />
+                <input id="poCustomAmt" aria-describedby="poCustomAmtErr" type="number" min="10000" step="any" inputmode="numeric" value="500000" class="field-input tabular-nums" />
+                <p id="poCustomAmtErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
             </div>
 
@@ -1324,21 +1331,52 @@
       document.getElementById(id).addEventListener('change', updateBookingLiveSummary);
     });
 
+    // ---- Kiểm tra form đặt lễ: lỗi hiện ngay dưới từng ô, con trỏ về ô sai đầu tiên ----
+    var PO_FIELDS = ['poSoul', 'poDonor', 'poPhone', 'poSession', 'poGuests', 'poVegMeals', 'poCustomAmt'];
+    function poError(id, msg) {
+      var box = document.getElementById(id + 'Err'), inp = document.getElementById(id);
+      box.textContent = msg || '';
+      box.classList.toggle('hidden', !msg);
+      if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    }
+    function poCheck(id) {
+      var v = document.getElementById(id).value.trim(), n = Number(v);
+      if (id === 'poSoul') return v ? '' : 'Vui lòng nhập tên hương linh.';
+      if (id === 'poDonor') return v ? '' : 'Vui lòng nhập tên tín chủ đứng lễ.';
+      if (id === 'poPhone') {
+        if (document.getElementById('poGuestPhoneWrap').classList.contains('hidden')) return '';
+        return !v ? 'Vui lòng nhập số điện thoại để nhà chùa gửi xác nhận.' : (/^0\d{9,10}$/.test(v.replace(/[\s.\-]/g, '')) ? '' : 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
+      }
+      if (id === 'poSession') {
+        var s = v.split('|');
+        return s[2] === 'FULL' ? 'Khóa lễ "' + s[0] + '" đã đủ hồ sơ. Vui lòng chọn khóa lễ khác còn chỗ.' : (s[2] === 'CUTOFF' ? 'Khóa lễ "' + s[0] + '" đã hết thời gian chốt Sớ. Vui lòng chọn khóa lễ sắp tới.' : '');
+      }
+      if (id === 'poCustomAmt') return document.getElementById('poPricing').value !== 'suggest' || (v && Number.isInteger(n) && n >= 10000) ? '' : 'Vui lòng nhập số tiền là số nguyên, từ 10.000 ₫ trở lên.';
+      if (document.getElementById('poAttend').value !== 'Dự trực tiếp') return '';
+      var min = id === 'poGuests' ? 1 : 0;
+      return v && Number.isInteger(n) && n >= min && n <= 30 ? '' : 'Vui lòng nhập số từ ' + min + ' đến 30.';
+    }
+    PO_FIELDS.concat('poPricing', 'poAttend').forEach(function (id) {
+      ['input', 'change'].forEach(function (ev) {
+        document.getElementById(id).addEventListener(ev, function () {
+          // Chỉ xóa hoặc cập nhật lỗi đang hiện, không báo lỗi khi khách mới bắt đầu nhập
+          PO_FIELDS.forEach(function (f) { if (!document.getElementById(f + 'Err').classList.contains('hidden')) poError(f, poCheck(f)); });
+        });
+      });
+    });
+
+    ALSStore.bindLunarFill('wshDeathSolar', 'wshDeathLunar');
     document.getElementById('publicOrderForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      var firstBad = '';
+      PO_FIELDS.forEach(function (id) { var msg = poCheck(id); poError(id, msg); if (msg && !firstBad) firstBad = id; });
+      if (firstBad) { document.getElementById(firstBad).focus(); notifyIndex(document.getElementById(firstBad + 'Err').textContent, 'error'); return; }
       var parts = document.getElementById('poSession').value.split('|');
-      if (parts[2] === 'FULL') {
-        notifyIndex('Khóa lễ "' + parts[0] + '" đã đủ 20/20 hồ sơ. Gia đình vui lòng chọn khóa lễ khác còn chỗ.', 'error');
-        return;
-      }
-      if (parts[2] === 'CUTOFF') {
-        notifyIndex('Khóa lễ "' + parts[0] + '" đã hết thời gian chốt Sớ. Gia đình vui lòng chọn khóa lễ sắp tới.', 'error');
-        return;
-      }
       var pricing = document.getElementById('poPricing').value;
       var isFree = pricing === 'free';
-      var amt = isFree ? 0 : (pricing === 'suggest' ? (Number(document.getElementById('poCustomAmt').value) || 500000) : 1200000);
-      var code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 75);
+      var amt = isFree ? 0 : (pricing === 'suggest' ? Number(document.getElementById('poCustomAmt').value) : 1200000);
+      var code;
+      do { code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 800); } while (portalOrders.concat(portalMiniOrders).some(function (o) { return o.code === code; }));
       var soul = document.getElementById('poSoul').value.trim();
       var donor = document.getElementById('poDonor').value.trim();
       var attend = document.getElementById('poAttend').value;
@@ -1346,12 +1384,16 @@
 
       var sessNow = window.ALSStore ? ALSStore.getSession() : null;
       var isFamNow = sessNow && ALSStore.isFamilyRole && ALSStore.isFamilyRole(sessNow.role);
+      // Chỉ gắn ô và ngày mất khi hương linh đúng là người trong hồ sơ của gia đình đang đăng nhập
+      var pf = isFamNow ? myProfiles(sessNow).find(function (p) { return ALSStore.sharesSoul(soul, p.name); }) : null;
 
       portalOrders.unshift({
         code: code, session: parts[0], date: parts[1], soul: soul,
-        slot: isFamNow ? 'BA-T1-P1-A02' : 'Phật tử vãng lai',
-        deathDate: isFamNow ? '15/06/2025 (20/05 ÂL)' : 'Theo thông tin đăng ký',
-        age: isFamNow ? 84 : 0, donor: donor,
+        slot: pf ? pf.slot : (isFamNow ? 'Chờ liên kết ô' : 'Phật tử vãng lai'),
+        deathDate: pf ? pf.solar + ' (' + pf.lunar + ')' : 'Theo thông tin đăng ký',
+        age: pf ? pf.age : 0, donor: donor,
+        phone: isFamNow ? (sessNow.phone || '') : document.getElementById('poPhone').value.replace(/[\s.\-]/g, ''),
+        owner: isFamNow ? ALSStore.ownerKey(sessNow) : 'khach',
         prayer: document.getElementById('poPrayer').value.trim(), attend: attend,
         guests: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poGuests').value) || 2) : 0,
         vegMeals: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poVegMeals').value) || 0) : 0,
@@ -1359,7 +1401,7 @@
         amount: amt, status: st, extra: false
       });
       if (isFamNow) {
-        portalMiniOrders.unshift({ code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
+        portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sessNow), code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
       }
       if (!isFree) {
         portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
@@ -1382,6 +1424,11 @@
       e.target.reset();
     });
 
+    function myProfiles(sess) {
+      var demo = ALSStore.isDemoFamily(sess) ? ALSStore.demoFamilySlot() : '';
+      return ALSStore.getFamilyProfiles(sess, demo).filter(function (p) { return p.state !== 'Đã bảo lưu'; });
+    }
+    var autoSoul = '';
     function syncLandingState() {
       if (!window.ALSStore) return;
       ALSStore.reload();
@@ -1408,9 +1455,11 @@
         logoutBtn.classList.remove('hidden');
         loginBtn.classList.add('hidden');
         if (isFam) {
-          if (!document.getElementById('poSoul').value) document.getElementById('poSoul').value = 'Nguyễn Văn An (Minh Tâm)';
-          document.getElementById('poDonor').value = sess.name || 'Chị Nguyễn Thị Lan';
-          autoBadge.classList.remove('hidden');
+          var mine = myProfiles(sess)[0], soulInp = document.getElementById('poSoul');
+          var label = mine ? mine.name + (mine.dharma && mine.dharma !== '-' ? ' (' + mine.dharma + ')' : '') : '';
+          if (!soulInp.value || soulInp.value === autoSoul) { soulInp.value = label; autoSoul = label; }
+          if (!document.getElementById('poDonor').value) document.getElementById('poDonor').value = sess.name || '';
+          autoBadge.classList.toggle('hidden', !mine);
           phoneWrap.classList.add('hidden');
           phoneInp.required = false;
         }
@@ -1436,7 +1485,7 @@
       if (window.ALSStore) ALSStore.reset();
       pickedCode = ''; mapView.mark = '';
       document.getElementById('recentOrderCard').classList.add('hidden');
-      document.getElementById('publicOrderForm').reset();
+      document.getElementById('publicOrderForm').reset(); PO_FIELDS.forEach(function (id) { poError(id, ''); });
       syncLandingState();
       notifyIndex('Đã đặt lại dữ liệu mẫu.', 'info');
     });

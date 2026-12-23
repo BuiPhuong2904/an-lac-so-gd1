@@ -197,7 +197,7 @@
             <button type="button" id="btnOpenSidebar" class="lg:hidden w-9 h-9 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-center text-wood-900 shrink-0"><i data-lucide="menu" class="w-4.5 h-4.5"></i></button>
             <div class="min-w-0">
               <h1 id="topbarTitle" class="text-base sm:text-lg font-extrabold text-wood-900 truncate">Tổng quan vận hành</h1>
-              <p class="text-[11px] text-wood-700 hidden sm:block tabular-nums">12/11 Bính Ngọ · Thứ Hai, 21/12/2026</p>
+              <p class="text-[11px] text-wood-700 hidden sm:block tabular-nums">13/11 Bính Ngọ · Thứ Hai, 21/12/2026</p>
             </div>
           </div>
 
@@ -469,7 +469,7 @@
             <div class="lg:col-span-5 warm-card p-6 bg-wood-900 text-white border-wood-800 space-y-4">
               <span class="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-400 text-[11px] font-bold">Lịch âm chuẩn hóa</span>
               <div>
-                <p class="text-2xl font-extrabold">12/11 Năm Bính Ngọ</p>
+                <p class="text-2xl font-extrabold">13/11 Năm Bính Ngọ</p>
                 <p class="text-xs text-wood-100/75 mt-0.5">Dương lịch: Thứ Hai, 21/12/2026</p>
               </div>
               <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1.5">
@@ -625,10 +625,10 @@
               </div>
             </div>
 
-            <form id="manualMeritForm" class="lg:col-span-4 warm-card p-5 space-y-3.5 text-xs">
+            <form id="manualMeritForm" novalidate class="lg:col-span-4 warm-card p-5 space-y-3.5 text-xs">
               <h3 class="text-sm font-bold text-wood-900">Ghi nhận thu tiền mặt tại quầy</h3>
-              <div><label class="block font-semibold text-wood-900 mb-1">Tên tín chủ *</label><input id="mmDonor" type="text" required placeholder="VD: Nguyễn Thị Lan" class="field-input" /></div>
-              <div><label class="block font-semibold text-wood-900 mb-1">Hương linh liên quan *</label><input id="mmSoul" type="text" required placeholder="VD: Minh Tâm" class="field-input" /></div>
+              <div><label class="block font-semibold text-wood-900 mb-1">Tên tín chủ *</label><input id="mmDonor" type="text" required placeholder="VD: Nguyễn Thị Lan" class="field-input" aria-describedby="mmDonorErr" /><p id="mmDonorErr" role="alert" class="hidden mt-1 text-[11px] font-semibold text-rose-700"></p></div>
+              <div><label class="block font-semibold text-wood-900 mb-1">Hương linh liên quan *</label><input id="mmSoul" type="text" required placeholder="VD: Minh Tâm" class="field-input" aria-describedby="mmSoulErr" /><p id="mmSoulErr" role="alert" class="hidden mt-1 text-[11px] font-semibold text-rose-700"></p></div>
               <div>
                 <label class="block font-semibold text-wood-900 mb-1">Hạng mục</label>
                 <select id="mmCat" class="field-input">
@@ -638,7 +638,7 @@
                   <option value="Phát tâm thêm">Phát tâm thêm</option>
                 </select>
               </div>
-              <div><label class="block font-semibold text-wood-900 mb-1">Số tiền (₫) *</label><input id="mmAmount" type="number" min="10000" step="50000" value="500000" required class="field-input tabular-nums" /></div>
+              <div><label class="block font-semibold text-wood-900 mb-1">Số tiền (₫) *</label><input id="mmAmount" type="number" min="10000" step="any" inputmode="numeric" value="500000" required class="field-input tabular-nums" aria-describedby="mmAmountErr" /><p id="mmAmountErr" role="alert" class="hidden mt-1 text-[11px] font-semibold text-rose-700"></p></div>
               <button type="submit" id="btnSubmitManualMerit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold transition-colors">Ghi Sổ &amp; Cấp Phiếu công đức</button>
             </form>
           </div>
@@ -904,7 +904,7 @@
           <div><label class="block font-semibold text-wood-900 mb-1">Ngày âm *</label><input id="lmLunar" type="text" required maxlength="40" placeholder="VD: 15/11" class="field-input" /></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Ngày dương</label><input id="lmSolar" type="date" class="field-input" /></div>
         </div>
-        <p class="text-[11px] text-wood-700">Bản demo không tự quy đổi âm - dương. Để trống ngày dương nếu chưa xác định.</p>
+        <p class="text-[11px] text-wood-700">Chọn ngày dương thì ngày âm được điền tự động. Để trống ngày dương nếu chưa xác định.</p>
         <div><label class="block font-semibold text-wood-900 mb-1">Mô tả</label><textarea id="lmDesc" rows="3" maxlength="240" placeholder="Giờ, địa điểm, mã ô, người đại diện..." class="field-input h-auto py-2 resize-none"></textarea></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu mốc lễ</button>
       </div>
@@ -1202,6 +1202,97 @@
     </form>
   </div>
 
+  <!-- ==================== MODAL ĐỐI SOÁT GIAO DỊCH ==================== -->
+  <div id="reconcileModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="reconcileForm" novalidate role="dialog" aria-modal="true" aria-labelledby="rcTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="rcTitle" class="text-sm font-extrabold text-wood-900">Đối soát giao dịch</h3>
+        <button type="button" data-close-modal="reconcileModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="rcId" type="hidden" />
+        <div id="rcInfo" class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-900 space-y-1"></div>
+        <div id="rcOrderWrap">
+          <label for="rcOrder" class="block font-semibold mb-1">Khoản tiền này thuộc đơn / hợp đồng nào? *</label>
+          <select id="rcOrder" class="field-input" aria-describedby="rcOrderErr"></select>
+          <p id="rcOrderErr" role="alert" class="hidden mt-1 text-[11px] font-semibold text-rose-700"></p>
+        </div>
+        <div id="rcReceivedWrap">
+          <label for="rcReceived" class="block font-semibold mb-1">Số tiền thực nhận thêm lần này (₫) *</label>
+          <input id="rcReceived" type="number" min="0" step="any" inputmode="numeric" class="field-input tabular-nums" aria-describedby="rcReceivedHint rcReceivedErr" />
+          <p id="rcReceivedHint" class="mt-1 text-[11px] text-wood-700"></p>
+          <p id="rcReceivedErr" role="alert" class="hidden mt-1 text-[11px] font-semibold text-rose-700"></p>
+        </div>
+        <p id="rcResult" aria-live="polite" class="p-3 rounded-xl bg-gold-50 border border-gold-400/50 text-wood-900 leading-relaxed"></p>
+        <div class="flex gap-2">
+          <button type="button" id="rcLater" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-[#E2D9CC] text-wood-900 font-semibold">Để sau</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Xác nhận &amp; ghi sổ</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL ĐƠN CHƯA THU ĐỦ TIỀN ==================== -->
+  <div id="unpaidOrderModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="unpaidOrderForm" novalidate role="dialog" aria-modal="true" aria-labelledby="uoTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="uoTitle" class="text-sm font-extrabold text-wood-900">Đơn chưa thu đủ tiền</h3>
+        <button type="button" data-close-modal="unpaidOrderModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="uoCode" type="hidden" />
+        <p id="uoInfo" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed"></p>
+        <button type="button" id="uoOpenTx" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Mở giao dịch của đơn này</button>
+        <div id="uoExceptionWrap" class="pt-3 border-t border-[#EAE2D6] space-y-2">
+          <label for="uoReason" class="block font-semibold">Lý do xác nhận khi chưa thu đủ *</label>
+          <input id="uoReason" type="text" maxlength="160" placeholder="VD: Gia đình khó khăn, nộp sau lễ" class="field-input" aria-describedby="uoReasonErr" />
+          <p id="uoReasonErr" role="alert" class="hidden text-[11px] font-semibold text-rose-700"></p>
+          <p class="text-[11px] text-wood-700">Khoản tiền vẫn được theo dõi là chưa thu. Lý do và người duyệt được ghi vào nhật ký.</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold">Trụ trì duyệt ngoại lệ</button>
+        </div>
+        <p id="uoNoRight" class="text-[11px] text-wood-700">Chỉ Trụ trì được duyệt xác nhận khi chưa thu đủ tiền.</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL DI DỜI ==================== -->
+  <div id="relocateModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="relocateForm" novalidate role="dialog" aria-modal="true" aria-labelledby="rlTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="rlTitle" class="text-sm font-extrabold text-wood-900">Xác nhận di dời</h3>
+        <button type="button" data-close-modal="relocateModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <input id="rlId" type="hidden" />
+        <p id="rlWho" class="font-semibold text-wood-900"></p>
+        <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <legend class="font-semibold mb-1.5">Hình thức di dời</legend>
+          <label class="flex items-start gap-2 p-3 rounded-xl border border-[#E2D9CC] cursor-pointer"><input type="radio" name="rlMode" value="out" class="mt-0.5 accent-[#B0852B]" /><span><strong class="block">Đưa ra khỏi chùa</strong>Trả ô, đóng hợp đồng</span></label>
+          <label class="flex items-start gap-2 p-3 rounded-xl border border-[#E2D9CC] cursor-pointer"><input type="radio" name="rlMode" value="move" class="mt-0.5 accent-[#B0852B]" /><span><strong class="block">Chuyển sang ô khác</strong>Giữ nguyên hợp đồng</span></label>
+        </fieldset>
+        <div id="rlSlotWrap">
+          <label for="rlSlot" class="block font-semibold mb-1">Ô mới *</label>
+          <input id="rlSlot" type="text" list="rlSlotList" autocomplete="off" placeholder="Gõ để tìm ô trống" class="field-input tabular-nums uppercase" />
+          <datalist id="rlSlotList"></datalist>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="block text-wood-700">Ô hiện tại</span><strong id="rlOld" class="text-sm tabular-nums"></strong></div>
+          <div class="p-3 rounded-xl bg-gold-50 border border-gold-400/50"><span class="block text-wood-700">Ô mới</span><strong id="rlNew" class="text-sm tabular-nums"></strong></div>
+        </div>
+        <div id="rlEffects" aria-live="polite"></div>
+        <div>
+          <label for="rlReason" class="block font-semibold mb-1">Lý do di dời *</label>
+          <input id="rlReason" type="text" maxlength="160" placeholder="VD: Gia đình đưa tro cốt về quê" class="field-input" />
+        </div>
+        <p id="rlErr" role="alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold"></p>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="relocateModal" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-[#E2D9CC] text-wood-900 font-semibold">Không di dời</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold">Xác nhận di dời</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <!-- ==================== MODAL 5: MỞ KHÓA LỄ MỚI ==================== -->
   <div id="newSessionModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <form id="newSessionForm" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden pane-fade">
@@ -1416,6 +1507,7 @@
       btn.textContent = 'Nhấn lần nữa để xác nhận';
       setTimeout(function () { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.label; } }, 4000);
     }
+    function isClosedContract(c) { return ['Đã gộp', 'Đã hủy giữ chỗ', 'Đã thanh lý'].indexOf(c.state) !== -1; }
     function takeSlot(code) { return ALSStore.materializeSlot(slotGroups, slots, code); }
 
     function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
@@ -1441,7 +1533,8 @@
         'Chuyển thừa': 'bg-purple-50 text-purple-800 border-purple-200', 'Đã kết nối': 'bg-emerald-50 text-emerald-800 border-emerald-200', 'Trực tuyến': 'bg-emerald-50 text-emerald-800 border-emerald-200',
         'Chưa kiểm tra': 'bg-amber-50 text-amber-800 border-amber-200', 'Tạm ngắt': 'bg-rose-50 text-rose-800 border-rose-200', 'Tạm dừng': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
         'Bảo trì': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã bảo lưu': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
-        'Đã gộp': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã hủy giữ chỗ': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
+        'Đã gộp': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã hủy giữ chỗ': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
+        'Đã thanh lý': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã đóng': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
       };
       return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ' + (map[state] || 'bg-wood-50 text-wood-700 border-[#EAE2D6]') + '">' + state + '</span>';
     }
@@ -1715,6 +1808,8 @@
       'Quá hạn': ['triangle-alert', 'text-rose-700', 'Cần liên hệ gia đình'],
       'Đã gộp': ['merge', 'text-wood-700', 'Đã đóng hồ sơ'],
       'Đã hủy giữ chỗ': ['circle-x', 'text-wood-700', 'Đã đóng hồ sơ'],
+      'Đã thanh lý': ['archive', 'text-wood-700', 'Đã di dời khỏi chùa'],
+      'Đã đóng': ['circle-slash', 'text-wood-700', 'Phiếu không cần thu nữa'],
       'Mới tạo': ['file-plus', 'text-wood-700', 'Đơn vừa tiếp nhận'],
       'Chờ chuyển khoản': ['wallet', 'text-amber-700', 'Gia đình chưa chuyển'],
       'Chờ đối soát': ['search-check', 'text-sky-700', 'Cần kiểm tra tiền về'],
@@ -1826,7 +1921,7 @@
       contracts.filter(function (c) { return c.state === 'Chờ an vị'; }).forEach(function (c) {
         list.push({ screen: 'contracts', tag: 'An vị', title: c.id + ' · Ô ' + c.slot, desc: c.soul + (c.nvVerified ? ' (NV đã quét QR)' : ' (Chờ NV quét QR)'), tone: 'amber' });
       });
-      transactions.filter(function (t) { return t.status !== 'Đã thanh toán'; }).forEach(function (t) {
+      transactions.filter(ALSStore.isTxOpen).forEach(function (t) {
         list.push({ screen: 'finance', tag: 'Đối soát', title: t.id + ' · ' + t.status, desc: 'Đơn ' + t.order + ' · Thực nhận ' + fmtVnd(t.actual) + ' / ' + fmtVnd(t.expected), tone: 'rose' });
       });
       tasks.filter(function (t) { return t.status === 'Quá hạn'; }).forEach(function (t) {
@@ -1852,9 +1947,9 @@
       document.getElementById('kpiOrders').textContent = dOrders.length + ' đơn';
       document.getElementById('kpiOrdersSub').textContent = dOrders.filter(function (o) { return o.status !== 'Đã hủy' && o.status !== 'Hoàn thành'; }).length + ' đơn đang chờ / thực hiện';
       var totalMerit = dMerit.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0);
-      var unmatchedTx = transactions.filter(function (t) { return t.status !== 'Đã thanh toán'; }).length;
+      var unmatchedTx = transactions.filter(ALSStore.isTxOpen).length;
       document.getElementById('kpiMerit').textContent = fmtVnd(totalMerit);
-      document.getElementById('kpiTxSub').textContent = dTx.filter(function (t) { return t.status !== 'Đã thanh toán'; }).length + ' giao dịch cần đối soát';
+      document.getElementById('kpiTxSub').textContent = dTx.filter(ALSStore.isTxOpen).length + ' giao dịch cần đối soát';
 
       var urgents = getUrgentItems();
       document.getElementById('badgeUrgent').textContent = urgents.length;
@@ -1887,7 +1982,7 @@
         var states = ['Đang lưu giữ', 'Chờ an vị', 'Sắp hết hạn', 'Đang giữ chỗ', 'Quá hạn', 'Bảo trì'];
         // Ô không có ngày riêng: khi lọc ngày thì đếm ô theo hạn của hợp đồng đang hiệu lực
         var dueSlots = {};
-        dContracts.forEach(function (c) { if (c.state !== 'Đã gộp' && c.state !== 'Đã hủy giữ chỗ') dueSlots[c.slot] = true; });
+        dContracts.forEach(function (c) { if (!isClosedContract(c)) dueSlots[c.slot] = true; });
         var counts = states.map(function (name) {
           return filtered ? slots.filter(function (x) { return x.state === name && dueSlots[x.code]; }).length : (st.byState[name] || 0);
         });
@@ -2125,14 +2220,14 @@
 
     function isContractPaid(contractId) {
       var related = transactions.filter(function (t) { return t.order === contractId; });
-      if (!related.length) return true;
-      return related.every(function (t) { return t.status === 'Đã thanh toán'; });
+      return !related.some(ALSStore.isTxOpen);
     }
 
-    // Phiếu gia hạn gia đình gửi có mã = mã hợp đồng + "-GH"
-    function renewContractOf(order) {
-      var m = String(order || '').match(/^(.+)-GH$/);
-      return m ? contracts.find(function (c) { return c.id === m[1]; }) : null;
+    // Hợp đồng vừa chuyển ô thì trở về đúng trạng thái thời hạn trước khi chuyển
+    function finishPlacement(c) {
+      c.state = c.resumeState || 'Đang lưu giữ'; delete c.resumeState;
+      var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = c.state;
+      return s;
     }
     function applyRenewal(c, term) {
       c.state = 'Đang lưu giữ'; c.due = ALSStore.renewDue(c.due, term);
@@ -2256,7 +2351,7 @@
         var proc = ALSStore.getRelicProcess(c);
         var acts = '';
         if (editable) {
-          if (c.state === 'Đã gộp' || c.state === 'Đã hủy giữ chỗ') acts = '<span class="text-wood-700/60">Đã đóng</span>';
+          if (isClosedContract(c)) acts = '<span class="text-wood-700/60">Đã đóng</span>';
           else if (c.state === 'Đang giữ chỗ') {
             var paidOk = isContractPaid(c.id);
             acts = paidOk
@@ -2313,8 +2408,7 @@
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-anvi'); });
           if (!c) return;
           if (!c.nvVerified) { notify('Chặn kích hoạt (BR-ALS-05): NV Hiện trường chưa quét mã QR xác nhận tại ô ' + c.slot + '.', 'error'); return; }
-          c.state = 'Đang lưu giữ';
-          var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = 'Đang lưu giữ';
+          var s = finishPlacement(c);
           var pf = profiles.find(function (x) { return x.slot === c.slot; }); if (pf) pf.state = 'Đang hoạt động';
           pushAudit('Kích hoạt lưu giữ & an vị', c.id, 'Đã xác nhận QR & mở hoạt động hồ sơ ô ' + c.slot);
           ALSStore.persist(); notify('Đã hoàn tất Lễ an vị và kích hoạt lưu giữ ô ' + c.slot + '.', 'success'); renderAll();
@@ -2325,8 +2419,8 @@
         b.addEventListener('click', function () {
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-override'); });
           if (!c || !isTruTri()) return;
-          c.nvVerified = true; c.state = 'Đang lưu giữ';
-          var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = 'Đang lưu giữ';
+          c.nvVerified = true;
+          var s = finishPlacement(c);
           var pf = profiles.find(function (x) { return x.slot === c.slot; }); if (pf) pf.state = 'Đang hoạt động';
           pushAudit('Duyệt ngoại lệ an vị (BR-ALS-05)', c.id, 'Trụ trì duyệt bỏ qua bước quét QR ô ' + c.slot);
           ALSStore.persist(); notify('Trụ trì đã duyệt ngoại lệ kích hoạt an vị cho ' + c.id + ' (đã ghi Audit).', 'warning'); renderAll();
@@ -2338,7 +2432,7 @@
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-renew'); });
           if (!c) return;
           // Gia đình đã gửi phiếu gia hạn thì đối soát phiếu đó, tránh gia hạn hai lần
-          if (transactions.some(function (t) { return t.order === c.id + '-GH' && t.status !== 'Đã thanh toán'; })) {
+          if (transactions.some(function (t) { return t.order === c.id + '-GH' && ALSStore.isTxOpen(t); })) {
             notify('Gia đình đã gửi phiếu gia hạn cho ' + c.id + '. Vui lòng đối soát phiếu này.', 'warning');
             showTransactions(c.id + '-GH');
             return;
@@ -2362,7 +2456,7 @@
 
     // Hồ sơ & ô chỉ được sửa theo hợp đồng còn hiệu lực mới nhất của ô đó
     function docsContext(c) {
-      var active = contracts.find(function (x) { return x.slot === c.slot && x.state !== 'Đã hủy giữ chỗ' && x.state !== 'Đã gộp'; });
+      var active = contracts.find(function (x) { return x.slot === c.slot && !isClosedContract(x); });
       var sl = slots.find(function (x) { return x.code === c.slot; });
       var linked = active === c && Boolean(sl) && !ALSStore.isSlotFree(sl);
       return { linked: linked, slot: linked ? sl : null, profile: linked ? profiles.find(function (x) { return x.slot === c.slot; }) : null };
@@ -2516,14 +2610,7 @@
       });
       tbody.querySelectorAll('[data-archive-pf]').forEach(function (b) {
         b.addEventListener('click', function () {
-          var p = profiles.find(function (x) { return x.id === b.getAttribute('data-archive-pf'); });
-          if (!p) return;
-          var oldSlot = p.slot;
-          p.state = 'Đã bảo lưu'; p.slot = 'Đã di dời';
-          var s = slots.find(function (x) { return x.code === oldSlot; });
-          if (s) { s.state = 'Trống'; s.soul = ''; s.dharma = ''; s.rep = ''; }
-          pushAudit('Di dời & Bảo lưu hồ sơ', p.id, 'Giải phóng ô ' + oldSlot + ' về Trống, bảo lưu lịch sử hương linh ' + p.name);
-          ALSStore.persist(); notify('Đã chuyển hồ sơ ' + p.id + ' sang Đã bảo lưu và trả ô ' + oldSlot + ' về Trống.', 'warning'); renderAll();
+          if (guardEdit('profiles')) openRelocateModal(b.getAttribute('data-archive-pf'));
         });
       });
     }
@@ -2617,7 +2704,7 @@
           '<ul class="grid grid-cols-1 sm:grid-cols-3 gap-2">' + checks + '</ul>' +
           (c.docsNote ? '<p class="text-wood-700">Ghi chú: ' + esc(c.docsNote) + '</p>' : '') +
           pdList('Tệp đính kèm', files.map(function (d) { return pdItem(esc(d.name), esc(DOC_LABELS[d.type] || 'Khác') + ' · ' + fmtSize(d.size) + ' · ' + esc(d.uploadedAt) + ' · ' + esc(d.uploadedBy) + (d.note ? ' · ' + esc(d.note) : '')); }), 'Chưa có tệp nào.') +
-          (canEdit('contracts') && c.state !== 'Đã gộp' ? '<button type="button" data-pd-docs="' + esc(c.id) + '" class="px-3 py-2 rounded-lg bg-gold-50 hover:bg-gold-100 border border-gold-400/60 text-gold-700 font-bold">Cập nhật giấy tờ</button>' : '') + '</article>';
+          (canEdit('contracts') && !isClosedContract(c) ? '<button type="button" data-pd-docs="' + esc(c.id) + '" class="px-3 py-2 rounded-lg bg-gold-50 hover:bg-gold-100 border border-gold-400/60 text-gold-700 font-bold">Cập nhật giấy tờ</button>' : '') + '</article>';
       }).join('');
     }
 
@@ -2871,7 +2958,7 @@
           '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + o.code + '</p><p class="text-[11px] text-wood-700">' + esc(o.session) + ' · ' + dateOrFlag('orders', o) + '</p>' + (o.serviceType && o.serviceType !== o.session ? '<p class="text-[11px] font-semibold text-gold-700">Dịch vụ: ' + esc(o.serviceType) + '</p>' : '') + '</td>' +
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + esc(o.soul) + '</p><p class="text-[11px] text-wood-700">TC: ' + esc(o.donor) + '</p></td>' +
           '<td class="px-4 py-3">' + (care ? '<p class="font-medium text-wood-900">Nhà chùa thực hiện</p><p class="text-[11px] text-wood-700 tabular-nums">Ô ' + esc(o.slot) + '</p></td>' : '<p class="font-medium text-wood-900">' + o.attend + '</p><p class="text-[11px] text-wood-700">' + (o.guests ? (o.guests + ' người · ' + o.vegMeals + ' cơm chay') : 'Ủy thác từ xa') + '</p></td>') +
-          '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm (0 ₫)') + '</p><p class="text-[11px] text-wood-700">' + o.mode + '</p></td>' +
+          '<td class="px-4 py-3"><p class="font-bold text-wood-900 tabular-nums">' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm (0 ₫)') + '</p><p class="text-[11px] text-wood-700">' + o.mode + '</p>' + (o.payException && !ALSStore.isOrderPaid(o) ? '<p class="text-[11px] font-semibold text-rose-700" title="' + esc(o.payException.reason) + '">Chưa thu đủ · Trụ trì duyệt ngoại lệ</p>' : '') + '</td>' +
           '<td class="px-4 py-3">' + statePill(o.status) + '</td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' + (btns.join('') || '<span class="text-wood-700/50">-</span>') + '</td>' +
         '</tr>';
@@ -2881,7 +2968,11 @@
         b.addEventListener('click', function () {
           var parts = b.getAttribute('data-ord-next').split('|');
           var ord = orders.find(function (x) { return x.code === parts[0]; });
-          if (!ord) return;
+          if (!ord || !guardEdit('orders')) return;
+          if (parts[1] === 'Đã xác nhận') {
+            if (!ALSStore.isOrderPaid(ord)) { openUnpaidOrderModal(ord); return; }
+            pushAudit('Xác nhận đơn đặt lễ', ord.code, (ord.amount ? 'Đã thu đủ ' + fmtVnd(ord.amount) : 'Cúng dường tùy tâm, không thu trước'));
+          }
           ord.status = parts[1];
           var mo = miniOrders.find(function (x) { return x.code === ord.code; }); if (mo) mo.status = parts[1];
           var isCare = ord.serviceType === ALSStore.CARE_SERVICE;
@@ -2906,6 +2997,15 @@
           document.getElementById('cancelOrderModal').classList.remove('hidden');
         });
       });
+    }
+
+    // Ngày ghi trên Sớ lấy theo ngày của khóa lễ, không theo ngày in
+    function soDateLabel(name) {
+      var ses = sessionsList.find(function (s) { return s.name === name; }), m = String(ses ? ses.date : '').match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/);
+      if (!m) return 'Ngày in: ' + todayVi();
+      var demo = ALSStore.DEMO_DATE.split('/'), year = m[3] || (Number(m[2]) < Number(demo[1]) ? Number(demo[2]) + 1 : demo[2]);
+      var solar = m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + year, l = ALSStore.solarToLunar(solar);
+      return l ? 'Ngày ' + ALSStore.lunarLabel(solar) + ' Năm ' + ALSStore.lunarYearName(l.year) + ' (' + solar + ')' : 'Ngày ' + solar;
     }
 
     function renderSessions() {
@@ -2934,7 +3034,7 @@
             return '<tr class="border-b border-[#EAE2D6]"><td class="py-2 pr-2 tabular-nums">' + (idx + 1) + '</td><td class="py-2 pr-2 font-bold">' + o.soul + '</td><td class="py-2 pr-2">' + o.deathDate + fmtAgeMeta(o.age) + '</td><td class="py-2 pr-2">' + o.donor + '</td><td class="py-2">' + o.prayer + '</td></tr>';
           }).join('') : '<tr><td colspan="5" class="py-4 text-center text-wood-700">Chưa có hồ sơ được xác nhận trong khóa lễ này.</td></tr>';
           document.getElementById('soPrintArea').innerHTML =
-            '<div class="text-center border-b-2 border-wood-900 pb-4 space-y-1"><p class="text-[11px] uppercase tracking-widest text-gold-700 font-bold">Giáo hội Phật giáo Việt Nam · ' + esc(ALSStore.getSiteConfig().name) + '</p><h2 class="text-xl font-extrabold text-wood-900">SỚ CẦU SIÊU HƯƠNG LINH</h2><p class="text-xs text-wood-700">Khóa lễ: <strong>' + sName + '</strong> · Ngày 12/11 Năm Bính Ngọ (' + todayVi() + ')</p></div>' +
+            '<div class="text-center border-b-2 border-wood-900 pb-4 space-y-1"><p class="text-[11px] uppercase tracking-widest text-gold-700 font-bold">Giáo hội Phật giáo Việt Nam · ' + esc(ALSStore.getSiteConfig().name) + '</p><h2 class="text-xl font-extrabold text-wood-900">SỚ CẦU SIÊU HƯƠNG LINH</h2><p class="text-xs text-wood-700">Khóa lễ: <strong>' + sName + '</strong> · ' + soDateLabel(sName) + '</p></div>' +
             '<table class="w-full text-left text-xs mt-4"><thead><tr class="border-b border-wood-900 text-[11px] uppercase"><th class="py-2 pr-2">STT</th><th class="py-2 pr-2">Hương linh &amp; Pháp danh</th><th class="py-2 pr-2">Ngày mất / Tuổi</th><th class="py-2 pr-2">Tín chủ</th><th class="py-2">Lời hồi hướng</th></tr></thead><tbody>' + rows + '</tbody></table>' +
             '<div class="pt-6 flex justify-between text-xs text-wood-700"><span>Tổng số hương linh: <strong>' + list.length + '</strong></span><span>Xác nhận Văn phòng ' + esc(ALSStore.getSiteConfig().name) + '</span></div>';
           document.getElementById('soModal').classList.remove('hidden');
@@ -3036,7 +3136,7 @@
       var tbody = document.getElementById('txTableBody');
       tbody.innerHTML = !txList.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có giao dịch phù hợp. Thử đổi trạng thái, khoảng ngày hoặc từ khóa tìm kiếm.</td></tr>' : txList.map(function (t) {
         var btn = '<span class="text-wood-700/50">-</span>';
-        if (editable && t.status !== 'Đã thanh toán') {
+        if (editable && ALSStore.isTxOpen(t)) {
           var lbl = t.status === 'Chưa khớp đơn' ? 'Gán đơn & Khớp' : (t.status === 'Thiếu tiền' ? 'Thu bổ sung' : (t.status === 'Chuyển thừa' ? 'Ghi thừa vào công đức' : 'Xác nhận đã thu'));
           btn = '<button type="button" data-tx-fix="' + t.id + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">' + lbl + '</button>';
         }
@@ -3045,44 +3145,7 @@
 
       tbody.querySelectorAll('[data-tx-fix]').forEach(function (b) {
         b.addEventListener('click', function () {
-          var t = transactions.find(function (x) { return x.id === b.getAttribute('data-tx-fix'); });
-          if (!t) return;
-          var extra = t.status === 'Chuyển thừa' ? (t.actual - t.expected) : 0;
-          if (t.status === 'Chưa khớp đơn') {
-            var pendingOrder = orders.find(function (o) { return o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát'; });
-            if (pendingOrder) {
-              t.order = pendingOrder.code;
-            } else {
-              var pendingContract = contracts.find(function (c) { return c.state === 'Đang giữ chỗ' && !isContractPaid(c.id); });
-              t.order = pendingContract ? pendingContract.id : 'Đã đối soát thủ công';
-            }
-          }
-          t.actual = Math.max(t.actual, t.expected); t.status = 'Đã thanh toán';
-
-          var ord = orders.find(function (o) { return o.code === t.order; });
-          var renewCt = renewContractOf(t.order);
-          var ct = renewCt || contracts.find(function (c) { return c.id === t.order; });
-          if (ord && (ord.status === 'Chờ chuyển khoản' || ord.status === 'Chờ đối soát')) {
-            ord.status = 'Đã xác nhận';
-            var mo = miniOrders.find(function (m) { return m.code === ord.code; });
-            if (mo) mo.status = 'Đã xác nhận';
-          }
-          if (renewCt) {
-            var renewTerm = t.renewTerm || ALSStore.getRenewPackage().term;
-            applyRenewal(renewCt, renewTerm);
-            pushAudit('Gia hạn hợp đồng ' + renewTerm, renewCt.id, 'Gia hạn tới ' + renewCt.due + ' · ' + fmtVnd(t.expected) + ' · Phiếu ' + t.id);
-          } else if (ct && ct.state === 'Đang giữ chỗ') {
-            ct.state = 'Chờ an vị';
-            var sl = slots.find(function (s) { return s.code === ct.slot; });
-            if (sl) sl.state = 'Chờ an vị';
-          }
-
-          var cat = extra > 0 ? 'Phát tâm thêm' : (ct ? 'Phí lưu giữ' : (ord && ord.serviceType === ALSStore.CARE_SERVICE ? 'Phí chăm sóc' : 'Cúng dường lễ'));
-          var donor = ord ? ord.donor : (ct ? ct.rep : 'Tín chủ đối soát');
-          var soul = ord ? ord.soul : (ct ? ct.soul : t.order);
-          meritLedger.unshift({ date: todayVi(), donor: donor, soul: soul, cat: cat, amount: extra > 0 ? extra : t.expected });
-          pushAudit('Đối soát giao dịch', t.id, 'Khớp ' + t.order + ' · ' + fmtVnd(extra > 0 ? extra : t.expected));
-          ALSStore.persist(); notify('Đã xử lý đối soát ' + t.id + ' và cập nhật Sổ công đức.', 'success'); renderAll();
+          if (guardEdit('finance')) openReconcileModal(b.getAttribute('data-tx-fix'));
         });
       });
 
@@ -3578,6 +3641,7 @@
         notify('Đã xóa mốc lễ "' + ev.title + '".', 'warning'); renderAll();
       });
     });
+    el('lmSolar').addEventListener('change', function () { var l = ALSStore.lunarLabel(el('lmSolar').value); if (l) el('lmLunar').value = l; });
     el('lunarForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!guardEdit('lunar')) return;
@@ -3884,13 +3948,20 @@
       document.getElementById('auditModal').classList.remove('hidden');
     });
 
+    ['mmDonor', 'mmSoul', 'mmAmount'].forEach(function (id) { el(id).addEventListener('input', function () { fieldError(id, id + 'Err', ''); }); });
     document.getElementById('manualMeritForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!canEdit('finance')) { notify('Bạn không có quyền ghi Sổ công đức.', 'error'); return; }
       var donor = document.getElementById('mmDonor').value.trim();
       var soul = document.getElementById('mmSoul').value.trim();
       var cat = document.getElementById('mmCat').value;
-      var amt = Number(document.getElementById('mmAmount').value) || 0;
+      var amt = Number(document.getElementById('mmAmount').value);
+      // Kiểm từ dưới lên để con trỏ dừng ở ô thiếu đầu tiên
+      var bad = false;
+      [['mmAmount', Number.isInteger(amt) && amt >= 10000 ? '' : 'Vui lòng nhập số tiền là số nguyên, từ 10.000 ₫ trở lên.'],
+        ['mmSoul', soul ? '' : 'Vui lòng nhập tên hương linh liên quan.'],
+        ['mmDonor', donor ? '' : 'Vui lòng nhập tên tín chủ.']].forEach(function (x) { fieldError(x[0], x[0] + 'Err', x[1]); if (x[1]) bad = true; });
+      if (bad) return;
       meritLedger.unshift({ date: todayVi(), donor: donor, soul: soul, cat: cat, amount: amt });
       ALSStore.persist(); e.target.reset(); document.getElementById('mmAmount').value = 500000;
       notify('Đã ghi nhận ' + fmtVnd(amt) + ' vào Sổ công đức điện tử.', 'success'); renderAll();
@@ -3910,11 +3981,185 @@
       notify('Đã giao việc ' + id + ' cho ' + staff + ' (đồng bộ sang NV Hiện trường).', 'success'); renderAll();
     });
 
+    ALSStore.bindLunarFill('ncSolar', 'ncLunar');
+    ALSStore.bindLunarFill('pfSolar', 'pfLunar');
+
+    // Lỗi ngay dưới ô nhập; msg rỗng = xóa lỗi
+    function fieldError(inputId, errId, msg) {
+      el(errId).textContent = msg || '';
+      el(errId).classList.toggle('hidden', !msg);
+      if (msg) { el(inputId).setAttribute('aria-invalid', 'true'); el(inputId).focus(); }
+      else el(inputId).removeAttribute('aria-invalid');
+    }
+
+    // ==================== ĐỐI SOÁT GIAO DỊCH ====================
+    function rcTx() { return transactions.find(function (x) { return x.id === el('rcId').value; }); }
+    function rcRow(label, value) { return '<p class="flex justify-between gap-3"><span class="text-wood-700">' + label + '</span><strong class="text-right tabular-nums">' + value + '</strong></p>'; }
+    function openReconcileModal(id) {
+      var t = transactions.find(function (x) { return x.id === id; });
+      if (!t || !ALSStore.isTxOpen(t)) return;
+      var unmatched = t.status === 'Chưa khớp đơn', surplus = t.status === 'Chuyển thừa', gap = Math.max(0, t.expected - t.actual);
+      el('rcId').value = t.id;
+      el('rcTitle').textContent = unmatched ? 'Gán khoản tiền vào đúng đơn' : (surplus ? 'Ghi nhận phần chuyển thừa' : 'Xác nhận số tiền thực nhận');
+      el('rcInfo').innerHTML = rcRow('Giao dịch', esc(t.id) + ' · ' + esc(t.method)) + rcRow(unmatched ? 'Nội dung chuyển khoản' : 'Đơn / hợp đồng', esc(t.order)) +
+        (unmatched ? '' : rcRow('Cần thu', fmtVnd(t.expected))) + rcRow('Đã nhận', fmtVnd(t.actual));
+      el('rcOrderWrap').classList.toggle('hidden', !unmatched);
+      el('rcReceivedWrap').classList.toggle('hidden', unmatched || surplus);
+      el('rcLater').textContent = unmatched ? 'Để chờ gán sau' : 'Để sau';
+      if (unmatched) {
+        var list = ALSStore.listReceivables();
+        el('rcOrder').innerHTML = '<option value="">' + (list.length ? '-- Chọn đơn hoặc hợp đồng --' : 'Không có khoản nào đang chờ thu') + '</option>' + list.map(function (r) {
+          return '<option value="' + esc(r.code) + '">' + esc(r.code + ' · ' + r.kind + ' · ' + r.who + ' · còn ' + fmtVnd(r.remaining)) + '</option>';
+        }).join('');
+      }
+      // Khoản thiếu để trống để Thủ quỹ nhập đúng số vừa thu, không tự điền phần còn thiếu
+      el('rcReceived').value = t.status === 'Thiếu tiền' ? '' : gap;
+      el('rcReceivedHint').textContent = t.status === 'Thiếu tiền'
+        ? 'Còn thiếu ' + fmtVnd(gap) + '.' + (t.actual > Number(t.posted || 0) ? ' Nhập 0 nếu chỉ ghi sổ phần đã nhận.' : '')
+        : 'Kiểm tra lại số tiền thật sự nhận được trước khi ghi sổ.';
+      fieldError('rcOrder', 'rcOrderErr', ''); fieldError('rcReceived', 'rcReceivedErr', '');
+      renderReconcileResult();
+      el('reconcileModal').classList.remove('hidden');
+      el(unmatched ? 'rcOrder' : (surplus ? 'rcLater' : 'rcReceived')).focus();
+    }
+    function renderReconcileResult() {
+      var t = rcTx(), box = el('rcResult');
+      if (!t) return;
+      var got = t.actual, need = t.expected, code = t.order;
+      if (t.status === 'Chưa khớp đơn') {
+        code = el('rcOrder').value;
+        var r = ALSStore.listReceivables().find(function (x) { return x.code === code; });
+        if (!r) { box.textContent = 'Chưa chọn đơn thì khoản này vẫn ở trạng thái "Chưa khớp đơn" và chưa ghi vào Sổ công đức.'; return; }
+        need = r.remaining;
+      } else if (t.status !== 'Chuyển thừa') got += Number(el('rcReceived').value) || 0;
+      var fresh = got - Number(t.posted || 0);
+      box.innerHTML = 'Sẽ ghi vào Sổ công đức: <strong class="tabular-nums">' + fmtVnd(fresh) + '</strong>. ' +
+        (got < need ? 'Còn thiếu <strong class="tabular-nums">' + fmtVnd(need - got) + '</strong>, ' + esc(code) + ' chưa được xác nhận.'
+          : (got > need ? 'Phần thừa <strong class="tabular-nums">' + fmtVnd(got - need) + '</strong> ghi vào mục Phát tâm thêm.' : 'Đủ tiền cho ' + esc(code) + '.'));
+    }
+    ['rcOrder', 'rcReceived'].forEach(function (id) {
+      el(id).addEventListener('input', function () { fieldError(id, id + 'Err', ''); renderReconcileResult(); });
+    });
+    el('rcLater').addEventListener('click', function () {
+      var t = rcTx();
+      el('reconcileModal').classList.add('hidden');
+      if (t && t.status === 'Chưa khớp đơn') notify('Giao dịch ' + t.id + ' vẫn chờ gán đơn, chưa ghi sổ.', 'info');
+    });
+    el('reconcileForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('finance')) return;
+      var t = rcTx();
+      if (!t) return;
+      var unmatched = t.status === 'Chưa khớp đơn', raw = el('rcReceived').value.trim(), oldRef = t.order;
+      if (unmatched && !el('rcOrder').value) { fieldError('rcOrder', 'rcOrderErr', 'Vui lòng chọn đơn hoặc hợp đồng, hoặc bấm "Để chờ gán sau".'); return; }
+      if (!unmatched && t.status !== 'Chuyển thừa' && !/^\d+$/.test(raw)) { fieldError('rcReceived', 'rcReceivedErr', 'Vui lòng nhập số tiền là số nguyên từ 0 trở lên.'); return; }
+      var res = ALSStore.reconcileTransaction(t.id, { order: el('rcOrder').value, received: Number(raw) });
+      if (!res.ok) {
+        if (unmatched) fieldError('rcOrder', 'rcOrderErr', res.error);
+        else if (!el('rcReceivedWrap').classList.contains('hidden')) fieldError('rcReceived', 'rcReceivedErr', res.error);
+        else { el('reconcileModal').classList.add('hidden'); notify(res.error, 'error'); }
+        renderAll(); return;
+      }
+      el('reconcileModal').classList.add('hidden');
+      pushAudit('Đối soát giao dịch', res.tx.id, (unmatched ? 'Gán từ "' + oldRef + '" vào ' : 'Đơn ') + res.tx.order + ' · Ghi sổ ' + fmtVnd(res.posted) + (res.remaining ? ' · Còn thiếu ' + fmtVnd(res.remaining) : ''));
+      if (res.renewed) pushAudit('Gia hạn hợp đồng ' + res.renewed, res.contract.id, 'Gia hạn tới ' + res.contract.due + ' · Phiếu ' + res.tx.id);
+      notify('Đã ghi sổ ' + fmtVnd(res.posted) + ' cho ' + res.tx.order + (res.remaining ? '. Còn thiếu ' + fmtVnd(res.remaining) + '.' : '.'), res.remaining ? 'warning' : 'success');
+      renderAll();
+    });
+
+    // ==================== XÁC NHẬN ĐƠN KHI CHƯA THU ĐỦ ====================
+    function openUnpaidOrderModal(ord) {
+      var rel = transactions.filter(function (t) { return t.order === ord.code && ALSStore.isTxOpen(t); });
+      el('uoCode').value = ord.code; el('uoReason').value = '';
+      fieldError('uoReason', 'uoReasonErr', '');
+      el('uoInfo').textContent = 'Đơn ' + ord.code + ' của ' + ord.donor + ' cần ' + fmtVnd(ord.amount) + '. ' +
+        (rel.length ? 'Giao dịch ' + rel.map(function (t) { return t.id + ' đang ở trạng thái "' + t.status + '"'; }).join(', ') + '. ' : 'Chưa có giao dịch nào được ghi nhận. ') +
+        'Thủ quỹ cần đối soát đủ tiền thì đơn sẽ tự chuyển sang Đã xác nhận.';
+      el('uoOpenTx').classList.toggle('hidden', !rel.length);
+      el('uoExceptionWrap').classList.toggle('hidden', !isTruTri());
+      el('uoNoRight').classList.toggle('hidden', isTruTri());
+      el('unpaidOrderModal').classList.remove('hidden');
+    }
+    el('uoOpenTx').addEventListener('click', function () { el('unpaidOrderModal').classList.add('hidden'); showTransactions(el('uoCode').value); });
+    el('unpaidOrderForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('orders')) return;
+      if (!isTruTri()) { notify('Chỉ Trụ trì được duyệt xác nhận khi chưa thu đủ tiền.', 'error'); return; }
+      var reason = el('uoReason').value.trim(), ord = orders.find(function (o) { return o.code === el('uoCode').value; });
+      if (!reason) { fieldError('uoReason', 'uoReasonErr', 'Vui lòng nhập lý do duyệt ngoại lệ.'); return; }
+      if (!ord || ['Mới tạo', 'Chờ chuyển khoản', 'Chờ đối soát'].indexOf(ord.status) === -1) { el('unpaidOrderModal').classList.add('hidden'); notify('Đơn này đã được xử lý ở phiên khác.', 'warning'); renderAll(); return; }
+      ord.status = 'Đã xác nhận';
+      ord.payException = { by: currentUserName, at: nowStamp(), reason: reason };
+      var mo = miniOrders.find(function (x) { return x.code === ord.code; }); if (mo) mo.status = ord.status;
+      el('unpaidOrderModal').classList.add('hidden');
+      pushAudit('Duyệt ngoại lệ đơn chưa thu đủ', ord.code, fmtVnd(ord.amount) + ' · Lý do: ' + reason);
+      notify('Đã xác nhận đơn ' + ord.code + ' theo ngoại lệ. Khoản tiền vẫn chờ thu.', 'warning'); renderAll();
+    });
+
+    // ==================== DI DỜI ====================
+    function rlMode() { var r = document.querySelector('input[name="rlMode"]:checked'); return r ? r.value : 'out'; }
+    function rlError(msg) { el('rlErr').textContent = msg || ''; el('rlErr').classList.toggle('hidden', !msg); }
+    function openRelocateModal(id) {
+      var pre = ALSStore.previewRelocation(id, '');
+      var p = profiles.find(function (x) { return x.id === id; });
+      if (!p) return;
+      el('relocateForm').reset();
+      document.querySelector('input[name="rlMode"][value="out"]').checked = true;
+      el('rlId').value = id;
+      el('rlWho').textContent = 'Hương linh ' + p.name + ' · ' + p.id + ' · Đại diện: ' + p.rep;
+      el('rlOld').textContent = p.slot;
+      rlError(pre.ok ? '' : pre.error);
+      renderRelocate();
+      el('relocateModal').classList.remove('hidden');
+    }
+    function renderRelocate() {
+      var move = rlMode() === 'move', code = el('rlSlot').value.trim().toUpperCase();
+      el('rlSlotWrap').classList.toggle('hidden', !move);
+      if (move) el('rlSlotList').innerHTML = ALSStore.listSlots(slotGroups, slots).filter(function (x) { return x.state === 'Trống' && x.code.indexOf(code) !== -1; }).slice(0, 50).map(function (x) { return '<option value="' + esc(x.code) + '">' + x.type + '</option>'; }).join('');
+      el('rlNew').textContent = move ? (code || 'Chưa chọn') : 'Không có (rời chùa)';
+      var r = move && !code ? null : ALSStore.previewRelocation(el('rlId').value, move ? code : '');
+      if (!r) { rlError(''); el('rlEffects').innerHTML = '<p class="text-wood-700">Chọn ô mới để xem những thay đổi sẽ xảy ra.</p>'; return null; }
+      if (!r.ok) { rlError(r.error); el('rlEffects').innerHTML = ''; return r; }
+      rlError('');
+      var c = r.contract, keep = ['Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'].indexOf(r.slotState) !== -1, lines = ['Ô ' + r.oldSlot + ' trở về Trống và có thể nhận hồ sơ khác.'];
+      if (move) {
+        lines.push(c ? 'Hợp đồng ' + c.id + ' chuyển sang ô ' + r.newSlot + ', giữ nguyên thời hạn' + (c.due && c.due !== '-' ? ' ' + c.due : '') + '.' : 'Hồ sơ này chưa có hợp đồng để chuyển.');
+        if (c && (keep || c.scheduled)) lines.push('Nhân viên phải quét QR tại ô mới, sau đó nhà chùa mới kích hoạt lại.');
+        if (r.orders.length) lines.push(r.orders.length + ' đơn lễ đang mở được cập nhật theo ô mới.');
+      } else {
+        lines.push(c ? 'Hợp đồng ' + c.id + ' (' + c.state + ') chuyển sang Đã thanh lý, không gia hạn được nữa.' : 'Hồ sơ này chưa có hợp đồng để thanh lý.');
+        lines.push('Hồ sơ hương linh được bảo lưu, gia đình vẫn xem lại được.');
+        if (r.openTx.length) lines.push(r.openTx.length + ' phiếu chờ thanh toán chưa nhận tiền sẽ được đóng.');
+        if (r.tasks.length) lines.push(r.tasks.length + ' việc chưa làm tại ô này sẽ bị gỡ.');
+        if (r.orders.length) lines.push(r.orders.length + ' đơn lễ đang mở vẫn được giữ, chùa cần liên hệ lại gia đình.');
+      }
+      el('rlEffects').innerHTML = '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950"><p class="font-bold mb-1">Sau khi xác nhận</p><ul class="list-disc pl-4 space-y-1">' + lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      return r;
+    }
+    document.querySelectorAll('input[name="rlMode"]').forEach(function (r) { r.addEventListener('change', renderRelocate); });
+    el('rlSlot').addEventListener('input', renderRelocate);
+    el('relocateForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('profiles')) return;
+      var move = rlMode() === 'move', code = el('rlSlot').value.trim().toUpperCase(), reason = el('rlReason').value.trim(), id = el('rlId').value;
+      var plan = renderRelocate();
+      if (move && !code) { rlError('Vui lòng chọn ô mới.'); el('rlSlot').focus(); return; }
+      if (!plan || !plan.ok) return;
+      if (!reason) { rlError('Vui lòng nhập lý do di dời.'); el('rlReason').focus(); return; }
+      var res = ALSStore.relocateProfile(id, { newSlot: move ? code : '', reason: reason });
+      if (!res.ok) { rlError(res.error); return; }
+      el('relocateModal').classList.add('hidden');
+      var ct = res.contractId ? ' · Hợp đồng ' + res.contractId + ': ' + res.contractState : '';
+      pushAudit(move ? 'Di dời sang ô khác' : 'Di dời khỏi chùa', id, 'Ô ' + res.oldSlot + ' → ' + (res.newSlot || 'rời chùa') + ct + ' · Lý do: ' + reason);
+      notify(move ? 'Đã chuyển hồ sơ ' + id + ' từ ô ' + res.oldSlot + ' sang ô ' + res.newSlot + '.' : 'Đã di dời hồ sơ ' + id + ', trả ô ' + res.oldSlot + ' về Trống' + (res.contractId ? ' và thanh lý ' + res.contractId : '') + '.', 'warning');
+      renderAll();
+    });
+
     document.getElementById('btnOpenTasksDrawer').addEventListener('click', function () { document.getElementById('tasksDrawer').classList.remove('hidden'); });
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
+    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'reconcileModal', 'unpaidOrderModal', 'relocateModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
     MODAL_IDS.forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });

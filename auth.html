@@ -697,8 +697,8 @@
       setTimeout(() => { window.location.href = finalUrl; }, 280);
     }
 
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
+    // channel = 'miniapp' khi vào Zalo Mini App; mọi kênh đều phải qua OTP hoặc mật khẩu
+    function submitLogin(channel) {
       const idVal = document.getElementById('loginId').value.trim().replace(/\s+/g, '');
       const useOtp = currentAudience === 'family' && familyAuthMode === 'otp';
 
@@ -714,29 +714,31 @@
         }
         const acc = ALSStore.getAccounts().find(a => String(a.phone || '').replace(/\s+/g, '') === idVal || String(a.id || '') === idVal.toLowerCase());
         if (!acc) { showToast('Không tìm thấy tài khoản tương ứng.', 'error'); return; }
-        performLogin(acc.phone, acc.pass);
+        generatedOtp = null;
+        performLogin(acc.phone, acc.pass, channel);
         return;
       }
 
       const passVal = document.getElementById('loginPass').value;
       if (!passVal) { showToast('Vui lòng nhập mật khẩu.', 'warning'); return; }
-      performLogin(idVal, passVal);
-    });
+      performLogin(idVal, passVal, channel);
+    }
+    document.getElementById('loginForm').addEventListener('submit', (e) => { e.preventDefault(); submitLogin(); });
 
     document.getElementById('btnLoginToMiniApp').addEventListener('click', () => {
       const idVal = document.getElementById('loginId').value.trim();
-      const passVal = document.getElementById('loginPass').value;
       const existing = window.ALSStore ? ALSStore.getSession() : null;
       if (!idVal && existing && ALSStore.isFamilyRole && ALSStore.isFamilyRole(existing.role)) {
         window.location.href = '02_zalo_mini_app.html';
         return;
       }
       if (!idVal) {
-        const famAcc = presets.find(x => x.id === 'nguoidaidien');
-        if (famAcc) { performLogin(famAcc.phone, famAcc.pass, 'miniapp'); return; }
+        if (existing) { showToast('Phiên hiện tại không phải tài khoản gia đình. Vui lòng nhập SĐT gia đình để vào Mini App.', 'warning'); document.getElementById('loginId').focus(); return; }
+        // Chưa nhập gì thì mở màn đăng nhập của Mini App, tại đó vẫn phải xác thực OTP
+        window.location.href = '02_zalo_mini_app.html';
+        return;
       }
-      const acc = ALSStore.getAccounts().find(a => String(a.phone || '').replace(/\s+/g, '') === idVal.replace(/\s+/g, ''));
-      performLogin(idVal, passVal || (acc ? acc.pass : '123456'), 'miniapp');
+      submitLogin('miniapp');
     });
 
     document.getElementById('registerForm').addEventListener('submit', (e) => {
@@ -755,11 +757,10 @@
       const res = ALSStore.registerAccount({ name, phone, slotRef, pass });
       if (!res.ok) { showToast(res.error, 'error'); return; }
 
-      res.session.pendingVerify = hasNiche;
       ALSStore.setSession(res.session);
       renderSessionBanner();
-      showToast(hasNiche
-        ? `Đã tạo tài khoản ${res.session.name} & gửi yêu cầu xác minh ô ${slotRef}.`
+      showToast(res.session.pendingVerify
+        ? `Đã tạo tài khoản ${res.session.name} & gửi yêu cầu xác minh hồ sơ ${res.session.slotRef}.`
         : `Đã tạo tài khoản ${res.session.name}. Đang mở ${pickedSlot ? 'phiếu giữ chỗ' : 'Cổng Gia đình'}...`, 'success');
       setTimeout(() => { window.location.href = familyNextUrl(res.session.role, ALSStore.resolveTarget(res.session.role)); }, 320);
     });

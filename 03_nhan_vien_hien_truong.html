@@ -602,7 +602,7 @@
     let detailTaskId = null;
     function relatedCode(t) {
       if (/^ALS-/.test(t.orderCode || '')) return t.orderCode;
-      const c = contracts.find(x => x.slot === t.slot && x.state !== 'Đã hủy giữ chỗ' && x.state !== 'Đã gộp');
+      const c = contracts.find(x => x.slot === t.slot && x.state !== 'Đã hủy giữ chỗ' && x.state !== 'Đã gộp' && x.state !== 'Đã thanh lý');
       return c ? c.id : 'Không gắn đơn / hợp đồng';
     }
     function checklistHtml(t, editable) {
