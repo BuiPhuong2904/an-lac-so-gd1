@@ -477,14 +477,26 @@
         </section>
 
         <!-- 8. VIETQR & SỔ CÔNG ĐỨC -->
-        <section id="scr-finance" class="admin-screen hidden pane-fade space-y-6">
-          <div class="warm-card overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2">
+        <section id="scr-finance" class="admin-screen hidden pane-fade space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div role="tablist" aria-label="Phân mục tài chính" class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" role="tab" id="finTab-tx" aria-controls="finPane-tx" data-fin-tab="tx">Đối soát giao dịch</button>
+              <button type="button" role="tab" id="finTab-merit" aria-controls="finPane-merit" data-fin-tab="merit">Sổ công đức &amp; Thu tiền mặt</button>
+              <button type="button" role="tab" id="finTab-bank" aria-controls="finPane-bank" data-fin-tab="bank">Kết nối ngân hàng &amp; VietQR</button>
+            </div>
+            <span id="finRoleNotice" class="text-xs text-wood-700"></span>
+          </div>
+
+          <div id="finPane-tx" role="tabpanel" aria-labelledby="finTab-tx" class="fin-pane warm-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-[#EAE2D6] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-bold text-wood-900">Đối soát giao dịch VietQR &amp; Tiền mặt</h2>
-                <p class="text-xs text-wood-700">Tài khoản thụ hưởng <span data-site-name>Chùa An Lạc</span> · <span id="finBankName">Vietcombank</span> <strong id="finBankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong></p>
+                <p class="text-xs text-wood-700">Tài khoản thụ hưởng <span data-site-name>Chùa An Lạc</span> · <span id="finBankName">Vietcombank</span> <strong id="finBankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong> · <span id="finBankMode"></span></p>
               </div>
-              <span id="finRoleNotice" class="text-xs text-wood-700"></span>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input id="txSearchInput" type="search" aria-label="Tìm mã giao dịch hoặc mã đơn" placeholder="Tìm mã GD, mã đơn / HĐ" class="field-input" style="width:13rem" />
+                <select id="txStatusFilter" aria-label="Lọc theo trạng thái giao dịch" class="field-input" style="width:12rem"></select>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
@@ -504,7 +516,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div id="finPane-merit" role="tabpanel" aria-labelledby="finTab-merit" class="fin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-8 warm-card overflow-hidden">
               <div class="px-5 py-4 border-b border-[#EAE2D6] flex items-center justify-between">
                 <h2 class="text-sm font-bold text-wood-900">Sổ công đức điện tử</h2>
@@ -543,32 +555,74 @@
               <button type="submit" id="btnSubmitManualMerit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold transition-colors">Ghi Sổ &amp; Cấp Phiếu công đức</button>
             </form>
           </div>
+
+          <div id="finPane-bank" role="tabpanel" aria-labelledby="finTab-bank" class="fin-pane grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <form id="bankConfigForm" class="lg:col-span-7 warm-card p-5 text-xs">
+              <fieldset id="bkFieldset" class="space-y-4">
+                <div>
+                  <h2 class="text-sm font-bold text-wood-900">Tài khoản nhận chuyển khoản</h2>
+                  <p class="text-wood-700 mt-0.5">Thay đổi áp dụng ngay cho trang chủ, Cổng gia đình và Zalo Mini App.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div><label for="bkName" class="block font-semibold text-wood-900 mb-1">Ngân hàng *</label><select id="bkName" class="field-input"></select></div>
+                  <div><label for="bkAccount" class="block font-semibold text-wood-900 mb-1">Số tài khoản *</label><input id="bkAccount" type="text" required maxlength="40" class="field-input tabular-nums" /></div>
+                </div>
+                <div><label for="bkHolder" class="block font-semibold text-wood-900 mb-1">Chủ tài khoản *</label><input id="bkHolder" type="text" required maxlength="80" class="field-input" /></div>
+                <div class="border-t border-[#EAE2D6] pt-4 space-y-3">
+                  <h3 class="text-sm font-bold text-wood-900">Cách đối soát</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="bkMode" class="block font-semibold text-wood-900 mb-1">Chế độ đối soát</label>
+                      <select id="bkMode" class="field-input">
+                        <option value="Bán tự động qua biên lai">Bán tự động qua biên lai</option>
+                        <option value="Webhook tự động">Webhook tự động</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="bkPrefix" class="block font-semibold text-wood-900 mb-1">Tiền tố nội dung chuyển khoản</label>
+                      <input id="bkPrefix" type="text" maxlength="12" pattern="[A-Za-z0-9]*" title="Chỉ gồm chữ không dấu và số" placeholder="VD: ALS" class="field-input uppercase" />
+                    </div>
+                  </div>
+                  <p id="bkModeHint" class="text-wood-700"></p>
+                  <div id="bkWebhookWrap"><label for="bkWebhook" class="block font-semibold text-wood-900 mb-1">Địa chỉ nhận thông báo từ ngân hàng (mẫu)</label><input id="bkWebhook" type="url" maxlength="200" class="field-input" /></div>
+                  <div>
+                    <label for="bkNote" class="block font-semibold text-wood-900 mb-1">Ghi chú kết nối</label>
+                    <textarea id="bkNote" rows="3" maxlength="400" class="field-input h-auto py-2 resize-none"></textarea>
+                    <p class="text-[11px] text-wood-700 mt-1">Không nhập mật khẩu hoặc khóa bí mật của ngân hàng vào đây.</p>
+                  </div>
+                </div>
+                <div class="flex justify-end"><button type="submit" id="btnSaveBank" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu tài khoản &amp; kết nối</button></div>
+              </fieldset>
+            </form>
+
+            <div class="lg:col-span-5 space-y-5 text-xs">
+              <div class="warm-card p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-wood-900">Trạng thái kết nối</h3><span id="bkStatus"></span></div>
+                <p id="bkStatusNote" class="text-wood-700"></p>
+                <div id="bkActions" class="flex flex-wrap gap-2">
+                  <button type="button" id="btnTestBank" class="px-3.5 py-2 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kiểm tra kết nối mẫu</button>
+                  <button type="button" id="btnPauseBank" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-[#EAE2D6] text-rose-700 font-semibold">Tạm ngắt</button>
+                </div>
+              </div>
+              <div class="warm-card p-5 space-y-2.5">
+                <h3 class="text-sm font-bold text-wood-900">Gia đình sẽ thấy khi chuyển khoản</h3>
+                <dl id="bkPreview" class="space-y-1.5"></dl>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- 9. CAMERA & NHẬT KÝ ẢNH -->
         <section id="scr-camera" class="admin-screen hidden pane-fade space-y-6">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div class="warm-card p-4 space-y-2">
-              <div class="h-32 rounded-xl bg-wood-900 text-gold-400 flex flex-col items-center justify-center gap-1.5 relative">
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">TRỰC TUYẾN</span>
-                <i data-lucide="video" class="w-7 h-7 opacity-80"></i><span class="text-white font-semibold">Camera Chánh điện</span>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-wood-900">Camera tại chùa</h2>
+                <p id="camSummary" class="text-xs text-wood-700"></p>
               </div>
-              <p class="text-wood-700">Phát khóa lễ theo quyền riêng tư - chỉ gia đình có đơn mới xem được.</p>
+              <button type="button" id="btnAddCamera" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold">Thêm camera</button>
             </div>
-            <div class="warm-card p-4 space-y-2">
-              <div class="h-32 rounded-xl bg-wood-900 text-gold-400 flex flex-col items-center justify-center gap-1.5 relative">
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">HOẠT ĐỘNG</span>
-                <i data-lucide="shield" class="w-7 h-7 opacity-80"></i><span class="text-white font-semibold">Tháp Bảo Ân · Tầng 1</span>
-              </div>
-              <p class="text-wood-700">Giám sát nội bộ khu vực an vị · Tự lưu trữ 30 ngày.</p>
-            </div>
-            <div class="warm-card p-4 space-y-2">
-              <div class="h-32 rounded-xl bg-wood-900 text-gold-400 flex flex-col items-center justify-center gap-1.5 relative">
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">HOẠT ĐỘNG</span>
-                <i data-lucide="shield" class="w-7 h-7 opacity-80"></i><span class="text-white font-semibold">Tháp Từ Bi · Tầng 1</span>
-              </div>
-              <p class="text-wood-700">Giám sát nội bộ khu vực ô đôi song thân.</p>
-            </div>
+            <div id="cameraGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-xs"></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -646,7 +700,7 @@
               </div>
               <div class="warm-card p-5 space-y-3">
                 <h2 class="text-sm font-bold text-wood-900">Bảng giá 3 gói lưu giữ</h2>
-                <p class="text-wood-700">Giá mới áp dụng cho trang chủ và hợp đồng tạo mới tại quầy. Hợp đồng đã lập giữ nguyên.</p>
+                <p class="text-wood-700">Giá mới áp dụng cho trang chủ, đăng ký giữ chỗ, hợp đồng mới tại quầy và gia hạn. Hợp đồng đã lập giữ nguyên.</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2.5">
                 <p class="font-bold text-gold-700">Gói 1</p>
@@ -679,6 +733,7 @@
               </div>
               <div class="warm-card p-5 space-y-3">
                 <h2 class="text-sm font-bold text-wood-900">Tài khoản thụ hưởng</h2>
+                <p id="scBankNotice" class="text-wood-700"></p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <div><label class="block font-semibold text-wood-900 mb-1">Ngân hàng</label><input id="scBankName" type="text" maxlength="60" class="field-input" /></div>
                   <div><label class="block font-semibold text-wood-900 mb-1">Số tài khoản</label><input id="scBankAccount" type="text" maxlength="40" class="field-input" /></div>
@@ -1033,6 +1088,38 @@
     </form>
   </div>
 
+  <!-- ==================== MODAL: CẤU HÌNH CAMERA ==================== -->
+  <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-wood-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="cameraForm" role="dialog" aria-modal="true" aria-labelledby="camModalTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="camModalTitle" class="text-sm font-extrabold text-wood-900">Cấu hình Camera</h3>
+        <button type="button" data-close-modal="cameraModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto">
+        <input id="camId" type="hidden" />
+        <div><label for="camName" class="block font-semibold mb-1">Tên camera *</label><input id="camName" type="text" required maxlength="60" placeholder="VD: Camera Chánh điện" class="field-input" /></div>
+        <div><label for="camZone" class="block font-semibold mb-1">Khu vực *</label><input id="camZone" type="text" required maxlength="60" list="camZoneList" placeholder="VD: Tháp Bảo Ân · Tầng 2" class="field-input" /><datalist id="camZoneList"></datalist></div>
+        <div>
+          <label for="camUrl" class="block font-semibold mb-1">Đường dẫn luồng hình *</label>
+          <input id="camUrl" type="text" required maxlength="240" placeholder="rtsp://… hoặc https://….m3u8" class="field-input" />
+          <p class="text-[11px] text-wood-700 mt-1">Không ghi tài khoản, mật khẩu camera trong đường dẫn.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="camAccess" class="block font-semibold mb-1">Ai được xem</label>
+            <select id="camAccess" class="field-input"><option value="Có đơn">Gia đình có đơn lễ</option><option value="Nội bộ">Chỉ nội bộ nhà chùa</option></select>
+          </div>
+          <div>
+            <label for="camRetention" class="block font-semibold mb-1">Lưu bản ghi</label>
+            <select id="camRetention" class="field-input"><option value="7">7 ngày</option><option value="15">15 ngày</option><option value="30">30 ngày</option></select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 font-semibold cursor-pointer"><input id="camEnabled" type="checkbox" class="accent-[#B0852B]" />Bật camera</label>
+        <button type="submit" id="btnSaveCamera" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu camera</button>
+      </div>
+    </form>
+  </div>
+
   <!-- ==================== MODAL 6: NHẬT KÝ AUDIT LOG ==================== -->
   <div id="auditModal" class="hidden fixed inset-0 z-50 bg-wood-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden pane-fade">
@@ -1081,7 +1168,7 @@
   <script>
     // ==================== STATE & STORE ====================
     var slots = [], contracts = [], profiles = [], orders = [], transactions = [], meritLedger = [], photoLogs = [], tasks = [], miniOrders = [], holdRequests = [];
-    var sessionsList = [], auditLogs = [], alertSteps = {}, slotGroups = [], lunarEvents = [], siteConfig = {};
+    var sessionsList = [], auditLogs = [], alertSteps = {}, slotGroups = [], lunarEvents = [], siteConfig = {}, bankConfig = {}, cameras = [], alertHistory = {};
     if (window.ALSStore) {
       ALSStore.attach('slots', slots);
       ALSStore.attach('contracts', contracts);
@@ -1099,6 +1186,9 @@
       ALSStore.attach('slotGroups', slotGroups);
       ALSStore.attach('lunarEvents', lunarEvents);
       ALSStore.attach('siteConfig', siteConfig);
+      ALSStore.attach('bankConfig', bankConfig);
+      ALSStore.attach('cameras', cameras);
+      ALSStore.attach('alertHistory', alertHistory);
     }
 
     var currentRole = 'Thầy tri khách';
@@ -1129,11 +1219,13 @@
     function canEdit(screenKey) { var lvl = (RBAC[currentRole] || {})[screenKey] || 'R'; return lvl === 'W' || lvl === 'A'; }
     function isTruTri() { return currentRole === 'Trụ trì'; }
 
-    function pushAudit(action, target, detail) {
+    function nowStamp() {
       var now = new Date();
-      var hh = String(now.getHours()).padStart(2, '0');
-      var mm = String(now.getMinutes()).padStart(2, '0');
-      auditLogs.unshift({ time: hh + ':' + mm + ' ' + todayVi(), actor: currentUserName + ' (' + currentRole + ')', action: action, target: target, detail: detail });
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' ' + todayVi();
+    }
+
+    function pushAudit(action, target, detail) {
+      auditLogs.unshift({ time: nowStamp(), actor: currentUserName + ' (' + currentRole + ')', action: action, target: target, detail: detail });
       if (window.ALSStore) ALSStore.persist();
       document.getElementById('topbarAuditCount').textContent = auditLogs.length;
     }
@@ -1191,7 +1283,9 @@
         'Đang chuẩn bị': 'bg-sky-50 text-sky-800 border-sky-200', 'Đang làm lễ': 'bg-indigo-50 text-indigo-800 border-indigo-200',
         'Quá hạn': 'bg-rose-50 text-rose-800 border-rose-200', 'Thiếu tiền': 'bg-rose-50 text-rose-800 border-rose-200',
         'Chưa khớp đơn': 'bg-rose-50 text-rose-800 border-rose-200', 'Đã hủy': 'bg-rose-50 text-rose-700 border-rose-200',
-        'Chuyển thừa': 'bg-purple-50 text-purple-800 border-purple-200', 'Bảo trì': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã bảo lưu': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
+        'Chuyển thừa': 'bg-purple-50 text-purple-800 border-purple-200', 'Đã kết nối': 'bg-emerald-50 text-emerald-800 border-emerald-200', 'Trực tuyến': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        'Chưa kiểm tra': 'bg-amber-50 text-amber-800 border-amber-200', 'Tạm ngắt': 'bg-rose-50 text-rose-800 border-rose-200', 'Tạm dừng': 'bg-wood-100 text-wood-700 border-[#D9CEBE]',
+        'Bảo trì': 'bg-wood-100 text-wood-700 border-[#D9CEBE]', 'Đã bảo lưu': 'bg-wood-100 text-wood-700 border-[#D9CEBE]'
       };
       return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ' + (map[state] || 'bg-wood-50 text-wood-700 border-[#EAE2D6]') + '">' + state + '</span>';
     }
@@ -1207,6 +1301,7 @@
       if (!SCREEN_TITLES[scr]) scr = 'dashboard';
       activeScreen = scr;
       siteFormDirty = false;
+      bankFormDirty = false;
       document.querySelectorAll('.admin-screen').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'scr-' + scr); });
       document.querySelectorAll('.nav-item').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-screen') === scr); });
       document.getElementById('topbarTitle').textContent = SCREEN_TITLES[scr];
@@ -1263,6 +1358,8 @@
       if (window.ALSStore) ALSStore.reset();
       revealedCccd = {};
       siteFormDirty = false;
+      bankFormDirty = false;
+      alertDrafts = {};
       slotScope = ''; slotPage = 1;
       notify('Đã khôi phục toàn bộ dữ liệu mẫu, lịch khóa lễ, cảnh báo & Audit Log.', 'info');
       renderAll();
@@ -1317,7 +1414,7 @@
           '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + (u.tone === 'rose' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200') + '">' + u.tag + '</span>' +
         '</button>';
       }).join('');
-      dashUrg.querySelectorAll('[data-jump]').forEach(function (b) { b.addEventListener('click', function () { switchScreen(b.getAttribute('data-jump')); }); });
+      dashUrg.querySelectorAll('[data-jump]').forEach(function (b) { b.addEventListener('click', function () { jumpToUrgent(b.getAttribute('data-jump')); }); });
 
       var drw = document.getElementById('drawerUrgentBody');
       drw.innerHTML = urgents.map(function (u) {
@@ -1327,7 +1424,7 @@
         '</button>';
       }).join('');
       drw.querySelectorAll('[data-jump-drawer]').forEach(function (b) {
-        b.addEventListener('click', function () { document.getElementById('tasksDrawer').classList.add('hidden'); switchScreen(b.getAttribute('data-jump-drawer')); });
+        b.addEventListener('click', function () { document.getElementById('tasksDrawer').classList.add('hidden'); jumpToUrgent(b.getAttribute('data-jump-drawer')); });
       });
 
       if (activeScreen === 'dashboard' && window.Chart) {
@@ -1554,6 +1651,16 @@
       return related.every(function (t) { return t.status === 'Đã thanh toán'; });
     }
 
+    // Phiếu gia hạn gia đình gửi có mã = mã hợp đồng + "-GH"
+    function renewContractOf(order) {
+      var m = String(order || '').match(/^(.+)-GH$/);
+      return m ? contracts.find(function (c) { return c.id === m[1]; }) : null;
+    }
+    function applyRenewal(c, term) {
+      c.state = 'Đang lưu giữ'; c.due = ALSStore.renewDue(c.due, term);
+      var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = 'Đang lưu giữ';
+    }
+
     function renderHoldRequestsAdmin() {
       var card = document.getElementById('holdRequestsAdminCard');
       var listEl = document.getElementById('holdRequestsAdminList');
@@ -1600,14 +1707,15 @@
             return;
           }
           var feeMatch = String(r.term || '').match(/([\d.]+)\s*₫/);
-          var fee = feeMatch ? Number(feeMatch[1].replace(/\./g, '')) : 12000000;
-          var pkg = String(r.term || '').split('·')[0].trim() || '5 năm';
+          var fee = feeMatch ? Number(feeMatch[1].replace(/\./g, '')) : 0;
+          var pkg = String(r.term || '').split('·')[0].trim() || ALSStore.getRenewPackage().term;
+          if (!fee) fee = ALSStore.priceForTerm(pkg);
           var hdId = 'ALS-HD-2026-' + Math.floor(20 + Math.random() * 79);
           var repName = String(r.by || 'Thân nhân').split('(')[0].trim();
           if (sl) { sl.state = 'Đang giữ chỗ'; sl.soul = 'Chờ cập nhật hương linh'; sl.dharma = '-'; sl.rep = repName; }
           contracts.unshift({
             id: hdId, slot: r.slot, soul: 'Chờ cập nhật hương linh', rep: repName, pkg: pkg, fee: fee,
-            due: '21/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false,
+            due: ALSStore.dueForTerm(pkg), state: 'Đang giữ chỗ', scheduled: false, nvVerified: false,
             docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
             docsNote: 'Cần đối chiếu bản gốc giấy tờ khi làm lễ an vị'
           });
@@ -1636,6 +1744,7 @@
     function renderContracts() {
       renderHoldRequestsAdmin();
       var editable = canEdit('contracts');
+      var renewPkg = ALSStore.getRenewPackage();
       document.getElementById('btnOpenNewContract').classList.toggle('hidden', !editable);
       var tbody = document.getElementById('contractsTableBody');
       tbody.innerHTML = contracts.map(function (c) {
@@ -1662,7 +1771,7 @@
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
             if (!c.nvVerified && isTruTri()) acts += ' <button type="button" data-c-override="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Duyệt ngoại lệ</button>';
-          } else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Gia hạn 5 năm</button>';
+          } else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Gia hạn ' + esc(renewPkg.term) + ' · ' + fmtVnd(renewPkg.price) + '</button>';
           else acts = '<span class="text-wood-700/60">Ổn định</span>';
         } else acts = '<span class="text-wood-700/50">Chỉ xem</span>';
         return '<tr class="hover:bg-wood-50/70">' +
@@ -1685,7 +1794,7 @@
       tbody.querySelectorAll('[data-c-unpaid]').forEach(function (b) {
         b.addEventListener('click', function () {
           notify('Hợp đồng ' + b.getAttribute('data-c-unpaid') + ' chưa thanh toán đủ. Vui lòng đối soát tại mục VietQR & Sổ công đức trước khi lên lịch an vị.', 'warning');
-          switchScreen('finance');
+          showTransactions(b.getAttribute('data-c-unpaid'));
         });
       });
 
@@ -1733,11 +1842,17 @@
         b.addEventListener('click', function () {
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-renew'); });
           if (!c) return;
-          c.state = 'Đang lưu giữ'; c.due = '15/01/2032';
-          var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = 'Đang lưu giữ';
-          meritLedger.unshift({ date: todayVi(), donor: c.rep, soul: c.soul, cat: 'Phí lưu giữ', amount: 12000000 });
-          pushAudit('Gia hạn hợp đồng 5 năm', c.id, 'Gia hạn tới 15/01/2032 · 12.000.000 ₫');
-          ALSStore.persist(); notify('Đã gia hạn 5 năm cho ' + c.id + ' và ghi nhận 12.000.000 ₫ vào Sổ công đức.', 'success'); renderAll();
+          // Gia đình đã gửi phiếu gia hạn thì đối soát phiếu đó, tránh gia hạn hai lần
+          if (transactions.some(function (t) { return t.order === c.id + '-GH' && t.status !== 'Đã thanh toán'; })) {
+            notify('Gia đình đã gửi phiếu gia hạn cho ' + c.id + '. Vui lòng đối soát phiếu này.', 'warning');
+            showTransactions(c.id + '-GH');
+            return;
+          }
+          var pkg = ALSStore.getRenewPackage();
+          applyRenewal(c, pkg.term);
+          meritLedger.unshift({ date: todayVi(), donor: c.rep, soul: c.soul, cat: 'Phí lưu giữ', amount: pkg.price });
+          pushAudit('Gia hạn hợp đồng ' + pkg.term, c.id, 'Gia hạn tới ' + c.due + ' · ' + fmtVnd(pkg.price));
+          ALSStore.persist(); notify('Đã gia hạn ' + pkg.term + ' cho ' + c.id + ' và ghi nhận ' + fmtVnd(pkg.price) + ' vào Sổ công đức.', 'success'); renderAll();
         });
       });
     }
@@ -1968,12 +2083,16 @@
       openHours: ['scOpenHours', 'Giờ mở cửa'], heroTitle: ['scHeroTitle', 'Tiêu đề Hero'], heroDesc: ['scHeroDesc', 'Mô tả Hero'],
       bankName: ['scBankName', 'Ngân hàng'], bankAccount: ['scBankAccount', 'Số tài khoản'], bankHolder: ['scBankHolder', 'Chủ tài khoản']
     };
+    var BANK_KEYS = ['bankName', 'bankAccount', 'bankHolder'];
     var PKG_FIELDS = { name: ['scPkgName', 'tên'], term: ['scPkgTerm', 'thời hạn'], price: ['scPkgPrice', 'giá'], desc: ['scPkgDesc', 'mô tả'] };
 
     function renderSiteConfig() {
       var editable = canEdit('sitecfg');
       el('scFieldset').disabled = !editable;
       el('scRoleNotice').textContent = editable ? '' : 'Bạn đang ở chế độ chỉ xem.';
+      var bankEditable = canEdit('finance');
+      BANK_KEYS.forEach(function (k) { el(SITE_FIELDS[k][0]).disabled = !bankEditable; });
+      el('scBankNotice').textContent = bankEditable ? 'Dùng chung với mục Kết nối ngân hàng & VietQR.' : 'Chỉ Thủ quỹ, Ban hộ tự hoặc Trụ trì được đổi tài khoản, tại mục VietQR & Sổ công đức.';
       if (siteFormDirty) return;
       var def = ALSStore.seed.siteConfig;
       Object.keys(SITE_FIELDS).forEach(function (k) {
@@ -2096,14 +2215,92 @@
       });
     }
 
+    var finTab = 'tx';
+    var bankFormDirty = false;
+    var TX_STATUSES = ['Chờ thanh toán', 'Chờ đối soát', 'Chưa khớp đơn', 'Thiếu tiền', 'Chuyển thừa', 'Đã thanh toán'];
+    var BANKS = ['Vietcombank', 'BIDV', 'MB', 'Techcombank', 'ACB'];
+
+    // Mở thẳng tab Đối soát, lọc sẵn theo mã nếu có
+    function showTransactions(q) {
+      finTab = 'tx';
+      el('txSearchInput').value = q || '';
+      el('txStatusFilter').value = 'all';
+      switchScreen('finance');
+    }
+    function jumpToUrgent(screen) { if (screen === 'finance') showTransactions(''); else switchScreen(screen); }
+
+    function renderFinTabs() {
+      document.querySelectorAll('[data-fin-tab]').forEach(function (b) {
+        var on = b.getAttribute('data-fin-tab') === finTab;
+        b.setAttribute('aria-selected', on);
+        b.tabIndex = on ? 0 : -1;
+        b.className = 'px-3.5 py-2 rounded-xl border font-semibold ' + (on ? 'bg-wood-900 text-gold-400 border-wood-900' : 'bg-white hover:bg-gold-50 border-[#EAE2D6] text-wood-900');
+      });
+      document.querySelectorAll('.fin-pane').forEach(function (p) { p.classList.toggle('hidden', p.id !== 'finPane-' + finTab); });
+    }
+
+    function resetBankCheck() { bankConfig.status = 'Chưa kiểm tra'; bankConfig.lastCheckedAt = ''; }
+
+    // Phần xem trước và gợi ý cập nhật theo nội dung đang nhập
+    function renderBankPreview() {
+      var auto = el('bkMode').value === 'Webhook tự động';
+      el('bkWebhookWrap').classList.toggle('hidden', !auto);
+      el('bkModeHint').textContent = auto
+        ? 'Ngân hàng báo có tiền về, hệ thống tự khớp theo mã đơn. Giao dịch sai nội dung vẫn cần Thủ quỹ xử lý.'
+        : 'Gia đình bấm báo đã chuyển hoặc gửi biên lai, Thủ quỹ kiểm tra rồi xác nhận.';
+      var prefix = el('bkPrefix').value.trim().toUpperCase(), code = 'ALS-DL-2026-103';
+      var rows = [['Ngân hàng', el('bkName').value], ['Số tài khoản', el('bkAccount').value], ['Chủ tài khoản', el('bkHolder').value],
+        ['Nội dung (ví dụ)', !prefix || code.indexOf(prefix) === 0 ? code : prefix + ' ' + code]];
+      el('bkPreview').innerHTML = rows.map(function (r) {
+        return '<div class="flex justify-between gap-3"><dt class="text-wood-700 shrink-0">' + r[0] + '</dt><dd class="font-bold text-wood-900 text-right tabular-nums break-words min-w-0">' + esc(r[1]) + '</dd></div>';
+      }).join('');
+    }
+
+    function renderBankConfig(editable) {
+      el('bkFieldset').disabled = !editable;
+      el('btnSaveBank').classList.toggle('hidden', !editable);
+      el('bkActions').classList.toggle('hidden', !editable);
+      el('btnPauseBank').classList.toggle('hidden', bankConfig.status === 'Tạm ngắt');
+      el('bkStatus').innerHTML = statePill(esc(bankConfig.status));
+      el('bkStatusNote').textContent = bankConfig.status === 'Đã kết nối'
+        ? 'Kiểm tra mẫu đạt lúc ' + bankConfig.lastCheckedAt + '. Bản demo không gọi tới ngân hàng thật.'
+        : (bankConfig.status === 'Tạm ngắt' ? 'Đang tạm ngắt. Thủ quỹ đối soát thủ công cho tới khi kiểm tra lại.' : 'Chưa kiểm tra với tài khoản hiện tại.');
+      if (!editable) bankFormDirty = false;
+      if (bankFormDirty) return;
+      var cfg = ALSStore.getSiteConfig();
+      var names = BANKS.indexOf(cfg.bankName) === -1 ? [cfg.bankName].concat(BANKS) : BANKS;
+      el('bkName').innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+      el('bkName').value = cfg.bankName;
+      el('bkAccount').value = cfg.bankAccount;
+      el('bkHolder').value = cfg.bankHolder;
+      el('bkMode').value = bankConfig.mode;
+      el('bkPrefix').value = bankConfig.transferPrefix;
+      el('bkWebhook').value = bankConfig.webhookUrl;
+      el('bkNote').value = bankConfig.note;
+      renderBankPreview();
+    }
+
     function renderFinance() {
       var editable = canEdit('finance');
+      renderFinTabs();
+      renderBankConfig(editable);
+      el('finBankMode').textContent = bankConfig.mode;
       document.getElementById('finRoleNotice').textContent = editable ? 'Bạn có quyền đối soát & ghi Sổ công đức' : 'Chế độ chỉ xem (Thủ quỹ / Ban hộ tự / Trụ trì mới được đối soát)';
       document.getElementById('btnSubmitManualMerit').disabled = !editable;
       document.getElementById('btnSubmitManualMerit').classList.toggle('opacity-50', !editable);
 
+      var stSel = el('txStatusFilter'), stVal = stSel.value || 'all';
+      stSel.innerHTML = '<option value="all">Tất cả trạng thái (' + transactions.length + ')</option>' + TX_STATUSES.map(function (s) {
+        return '<option value="' + s + '">' + s + ' (' + transactions.filter(function (t) { return t.status === s; }).length + ')</option>';
+      }).join('');
+      stSel.value = stVal;
+      var txQ = el('txSearchInput').value.trim().toLowerCase();
+      var txList = transactions.filter(function (t) {
+        return (stVal === 'all' || t.status === stVal) && (!txQ || (t.id + ' ' + t.order).toLowerCase().indexOf(txQ) !== -1);
+      });
+
       var tbody = document.getElementById('txTableBody');
-      tbody.innerHTML = transactions.map(function (t) {
+      tbody.innerHTML = !txList.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có giao dịch phù hợp. Thử đổi trạng thái hoặc từ khóa tìm kiếm.</td></tr>' : txList.map(function (t) {
         var btn = '<span class="text-wood-700/50">-</span>';
         if (editable && t.status !== 'Đã thanh toán') {
           var lbl = t.status === 'Chưa khớp đơn' ? 'Gán đơn & Khớp' : (t.status === 'Thiếu tiền' ? 'Thu bổ sung' : (t.status === 'Chuyển thừa' ? 'Ghi thừa vào công đức' : 'Xác nhận đã thu'));
@@ -2129,13 +2326,18 @@
           t.actual = Math.max(t.actual, t.expected); t.status = 'Đã thanh toán';
 
           var ord = orders.find(function (o) { return o.code === t.order; });
-          var ct = contracts.find(function (c) { return c.id === t.order; });
+          var renewCt = renewContractOf(t.order);
+          var ct = renewCt || contracts.find(function (c) { return c.id === t.order; });
           if (ord && (ord.status === 'Chờ chuyển khoản' || ord.status === 'Chờ đối soát')) {
             ord.status = 'Đã xác nhận';
             var mo = miniOrders.find(function (m) { return m.code === ord.code; });
             if (mo) mo.status = 'Đã xác nhận';
           }
-          if (ct && ct.state === 'Đang giữ chỗ') {
+          if (renewCt) {
+            var renewTerm = t.renewTerm || ALSStore.getRenewPackage().term;
+            applyRenewal(renewCt, renewTerm);
+            pushAudit('Gia hạn hợp đồng ' + renewTerm, renewCt.id, 'Gia hạn tới ' + renewCt.due + ' · ' + fmtVnd(t.expected) + ' · Phiếu ' + t.id);
+          } else if (ct && ct.state === 'Đang giữ chỗ') {
             ct.state = 'Chờ an vị';
             var sl = slots.find(function (s) { return s.code === ct.slot; });
             if (sl) sl.state = 'Chờ an vị';
@@ -2152,12 +2354,51 @@
 
       document.getElementById('meritTableTotal').textContent = fmtVnd(meritLedger.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0));
       document.getElementById('meritTableBody').innerHTML = meritLedger.map(function (m) {
-        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-2.5 tabular-nums text-wood-700">' + m.date + '</td><td class="px-4 py-2.5 font-semibold text-wood-900">' + m.donor + '</td><td class="px-4 py-2.5 text-wood-700">' + m.soul + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-wood-50 border border-[#EAE2D6] text-[10px] font-semibold">' + m.cat + '</span></td><td class="px-4 py-2.5 text-right font-extrabold text-emerald-800 tabular-nums">' + fmtVnd(m.amount) + '</td></tr>';
+        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-2.5 tabular-nums text-wood-700">' + m.date + '</td><td class="px-4 py-2.5 font-semibold text-wood-900">' + esc(m.donor) + '</td><td class="px-4 py-2.5 text-wood-700">' + esc(m.soul) + '</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-wood-50 border border-[#EAE2D6] text-[10px] font-semibold">' + m.cat + '</span></td><td class="px-4 py-2.5 text-right font-extrabold text-emerald-800 tabular-nums">' + fmtVnd(m.amount) + '</td></tr>';
       }).join('');
+    }
+
+    function renderCameras(editable) {
+      var on = cameras.filter(function (c) { return c.enabled; }).length;
+      el('btnAddCamera').classList.toggle('hidden', !editable);
+      el('camSummary').textContent = cameras.length + ' camera · ' + on + ' đang bật' + (editable ? '' : ' · Bạn đang ở chế độ chỉ xem');
+      el('cameraGrid').innerHTML = cameras.length ? cameras.map(function (c) {
+        var isPublic = c.access === 'Có đơn';
+        return '<div class="warm-card p-4 space-y-3 flex flex-col">' +
+          '<div class="h-32 rounded-xl flex flex-col items-center justify-center gap-1.5 relative px-3 text-center ' + (c.enabled ? 'bg-wood-900 text-gold-400' : 'bg-wood-100 text-wood-700') + '">' +
+            '<span class="absolute top-2.5 left-2.5">' + statePill(c.enabled ? 'Trực tuyến' : 'Tạm dừng') + '</span>' +
+            '<i data-lucide="' + (c.enabled ? 'video' : 'video-off') + '" class="w-7 h-7 opacity-80"></i>' +
+            '<span class="font-semibold line-clamp-2 ' + (c.enabled ? 'text-white' : 'text-wood-900') + '">' + esc(c.name) + '</span></div>' +
+          '<div class="space-y-1 text-wood-700 flex-1 min-w-0"><p class="font-semibold text-wood-900">' + esc(c.zone) + '</p>' +
+            '<p>' + (isPublic ? 'Gia đình có đơn lễ được xem' : 'Chỉ nội bộ nhà chùa xem') + ' · Lưu ' + esc(c.retentionDays) + ' ngày</p>' +
+            (editable ? '<p class="text-[11px] truncate" title="' + esc(c.streamUrl) + '">' + esc(c.streamUrl) + '</p>' : '') + '</div>' +
+          (editable ? '<div class="flex flex-wrap gap-1.5">' +
+            '<button type="button" data-cam-edit="' + esc(c.id) + '" class="px-2.5 py-1.5 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Sửa</button>' +
+            '<button type="button" data-cam-toggle="' + esc(c.id) + '" class="px-2.5 py-1.5 rounded-lg bg-wood-50 hover:bg-wood-100 text-wood-900 border border-[#EAE2D6] font-semibold">' + (c.enabled ? 'Tạm dừng' : 'Bật lại') + '</button>' +
+            '<button type="button" data-cam-del="' + esc(c.id) + '" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Xóa</button></div>' : '') +
+        '</div>';
+      }).join('') : '<div class="warm-card p-8 text-center text-wood-700 col-span-full">Chưa có camera nào.' + (editable ? ' Bấm "Thêm camera" để bắt đầu.' : '') + '</div>';
+    }
+
+    function openCameraModal(c) {
+      el('camModalTitle').textContent = 'Cấu hình Camera · ' + (c ? c.name : 'Thêm mới');
+      el('camId').value = c ? c.id : '';
+      el('camName').value = c ? c.name : '';
+      el('camZone').value = c ? c.zone : '';
+      el('camUrl').value = c ? c.streamUrl : '';
+      el('camAccess').value = c ? c.access : 'Nội bộ';
+      el('camRetention').value = String(c ? c.retentionDays : 15);
+      el('camEnabled').checked = c ? Boolean(c.enabled) : true;
+      var zones = ['Chánh điện'];
+      slotGroups.forEach(function (g) { var z = towerName(g.tower) + ' · Tầng ' + g.floor; if (zones.indexOf(z) === -1) zones.push(z); });
+      el('camZoneList').innerHTML = zones.map(function (z) { return '<option value="' + esc(z) + '"></option>'; }).join('');
+      el('cameraModal').classList.remove('hidden');
+      el('camName').focus();
     }
 
     function renderCameraAndTasks() {
       var editable = canEdit('camera');
+      renderCameras(editable);
       document.getElementById('btnSubmitDispatch').disabled = !editable;
       document.getElementById('btnSubmitDispatch').classList.toggle('opacity-50', !editable);
       var dtSlot = document.getElementById('dtSlot');
@@ -2170,30 +2411,84 @@
       }).join('');
     }
 
-    function renderAlerts() {
-      var list = contracts.filter(function (c) { return c.state === 'Sắp hết hạn' || c.state === 'Quá hạn'; });
-      var stepsLabels = ['1. Nhắc Zalo L1', '2. Nhắc Zalo L2', '3. Gọi điện', '4. Thư bảo đảm', '5. Trụ trì duyệt'];
-      var box = document.getElementById('alertsList');
-      if (!list.length) { box.innerHTML = '<div class="warm-card p-8 text-center text-xs text-wood-700">Hiện không có hợp đồng nào sắp hết hạn hoặc quá hạn.</div>'; return; }
-      box.innerHTML = list.map(function (c) {
-        var curStep = alertSteps[c.id] || 1;
-        var stepsHtml = stepsLabels.map(function (lbl, idx) {
-          var cls = (idx + 1) <= curStep ? 'bg-wood-900 text-gold-400 border-wood-900 font-bold' : 'bg-wood-50 text-wood-700 border-[#EAE2D6]';
-          return '<div class="px-2.5 py-2 rounded-lg border text-[11px] text-center ' + cls + '">' + lbl + '</div>';
-        }).join('');
-        var nextAction = curStep < 4 && canEdit('alerts')
-          ? '<button type="button" data-step-up="' + c.id + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold">Chuyển Bước ' + (curStep + 1) + '</button>'
-          : (curStep === 4 ? (isTruTri() ? '<button type="button" data-step-up="' + c.id + '" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold">Trụ trì duyệt Bước 5</button>' : '<span class="text-xs text-amber-800 font-semibold">🔒 Bước 5 cần Trụ trì duyệt</span>') : '<span class="text-xs text-emerald-700 font-bold">Đã hoàn tất 5 bước</span>');
-        return '<div class="warm-card p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><div><p class="text-sm font-extrabold text-wood-900">' + c.id + ' · Ô ' + c.slot + ' · ' + c.soul + '</p><p class="text-xs text-wood-700 mt-0.5">Đại diện: ' + c.rep + ' · Hạn: <strong class="tabular-nums">' + c.due + '</strong></p></div><div class="flex items-center gap-2">' + statePill(c.state) + nextAction + '</div></div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + stepsHtml + '</div></div>';
+    var ALERT_STEPS = [
+      { label: 'Nhắc Zalo L1', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 30 ngày' },
+      { label: 'Nhắc Zalo L2', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 7 ngày' },
+      { label: 'Gọi điện', icon: 'phone', channel: 'Điện thoại', hint: 'Gọi người đại diện' },
+      { label: 'Thư bảo đảm', icon: 'mail', channel: 'Thư bảo đảm', hint: 'Gửi về địa chỉ hồ sơ' },
+      { label: 'Trụ trì duyệt', icon: 'shield-check', channel: 'Hội đồng Trụ trì', hint: 'Chỉ Trụ trì được duyệt' }
+    ];
+    var ALERT_RESULTS = ['Chưa có phản hồi', 'Đã liên hệ được', 'Không liên hệ được', 'Gia đình hẹn phản hồi', 'Gia đình đồng ý gia hạn'];
+    var ALERT_DECISIONS = ['Tiếp tục giữ ô và liên hệ gia đình', 'Gia hạn thời gian chờ', 'Mời gia đình đến trao đổi trực tiếp'];
+    var alertDrafts = {};   // ghi chú đang nhập, giữ lại khi màn hình vẽ lại
+
+    function alertStepOf(id) { return Math.min(5, Math.max(0, Number(alertSteps[id]) || 0)); }
+
+    function alertCardHtml(c) {
+      var cur = alertStepOf(c.id), next = cur + 1, logs = alertHistory[c.id] || [];
+      var allowed = canEdit('alerts'), locked = next === 5 && !isTruTri();
+      var draft = alertDrafts[c.id] || {};
+
+      var steps = ALERT_STEPS.map(function (st, i) {
+        var n = i + 1, done = n <= cur, isNext = n === next, isLock = n === 5 && !done && !isTruTri();
+        var last = logs.filter(function (h) { return h.step === n; }).pop();
+        var dot = done ? 'bg-emerald-700 text-white' : (isNext ? 'bg-gold-500 text-wood-950' : 'bg-wood-100 text-wood-700');
+        var box = done ? 'bg-emerald-50/60 border-emerald-200' : (isNext ? 'bg-gold-50 border-gold-400' : 'bg-white border-[#EAE2D6]');
+        var status = done ? (last ? esc(last.time) : 'Đã thực hiện') : (isLock ? 'Khóa, chờ Trụ trì' : (isNext ? 'Bước tiếp theo' : 'Chưa tới'));
+        return '<li ' + (isNext ? 'aria-current="step" ' : '') + 'class="p-3 rounded-xl border flex sm:flex-col gap-2.5 min-w-0 ' + box + '">' +
+          '<span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ' + dot + '"><i data-lucide="' + (done ? 'check' : (isLock ? 'lock' : st.icon)) + '" class="w-4 h-4"></i></span>' +
+          '<div class="min-w-0"><p class="font-bold text-wood-900">' + n + '. ' + st.label + '</p><p class="text-[11px] text-wood-700">' + st.hint + '</p>' +
+          '<p class="text-[11px] font-semibold mt-1 ' + (done ? 'text-emerald-800' : (isNext ? 'text-gold-700' : 'text-wood-700')) + '">' + status + '</p></div></li>';
       }).join('');
-      box.querySelectorAll('[data-step-up]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var id = b.getAttribute('data-step-up');
-          alertSteps[id] = Math.min(5, (alertSteps[id] || 1) + 1);
-          pushAudit('Cảnh báo 5 bước', id, 'Chuyển lên Bước ' + alertSteps[id] + '/5');
-          notify('Đã cập nhật ' + id + ' lên Bước ' + alertSteps[id] + '/5.', 'success'); renderAlerts();
+
+      var rows = [];
+      ALERT_STEPS.forEach(function (st, i) {
+        var n = i + 1, mine = logs.filter(function (h) { return h.step === n; });
+        if (!mine.length && n <= cur) mine = [{ step: n, actor: 'Chưa ghi người thực hiện', time: '', channel: st.channel, note: 'Bước này được thực hiện trước khi có nhật ký.' }];
+        mine.forEach(function (h) {
+          rows.push('<li class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6]"><div class="flex flex-wrap items-baseline justify-between gap-x-3"><p class="font-bold text-wood-900">Bước ' + n + ' · ' + st.label + ' <span class="font-medium text-wood-700">(' + esc(h.channel) + ')</span></p><span class="text-[11px] text-wood-700 tabular-nums">' + esc(h.time) + '</span></div>' +
+            '<p class="text-wood-900 mt-1 break-words">' + esc(h.note) + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + esc(h.actor) + '</p></li>');
         });
       });
+
+      var form = '';
+      if (cur >= 5) {
+        form = '<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"><p class="font-bold">Trụ trì đã duyệt phương án.</p><p class="mt-0.5">Ô ' + esc(c.slot) + ' vẫn giữ nguyên. Mọi thay đổi vị trí chỉ thực hiện khi gia đình đồng ý.</p></div>';
+      } else if (!allowed) {
+        form = '<p class="text-wood-700">Vai trò của bạn chỉ xem được tiến trình nhắc hạn.</p>';
+      } else {
+        var opts = (next === 5 && !locked ? ALERT_DECISIONS : ALERT_RESULTS).map(function (o) { return '<option' + (draft.result === o ? ' selected' : '') + '>' + o + '</option>'; }).join('');
+        form = '<div data-alert-form="' + esc(c.id) + '" class="p-3.5 rounded-xl border border-[#EAE2D6] space-y-3">' +
+          '<p class="font-bold text-wood-900">' + (locked ? 'Bổ sung kết quả liên hệ' : (next === 5 ? 'Trụ trì duyệt phương án' : 'Ghi kết quả trước khi chuyển bước')) + '</p>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+            '<div><label class="block font-semibold mb-1" for="ar-' + esc(c.id) + '">' + (next === 5 && !locked ? 'Phương án' : 'Kết quả liên hệ') + '</label><select id="ar-' + esc(c.id) + '" data-alert-result class="field-input">' + opts + '</select></div>' +
+            '<div class="sm:col-span-2"><label class="block font-semibold mb-1" for="an-' + esc(c.id) + '">Ghi chú</label><input id="an-' + esc(c.id) + '" data-alert-note type="text" maxlength="300" value="' + esc(draft.note || '') + '" placeholder="VD: Chị Nga hẹn trả lời trước ngày 28/12" class="field-input" /></div>' +
+          '</div><div class="flex flex-wrap items-center gap-2">' +
+            (locked ? '<span class="inline-flex items-center gap-1.5 font-semibold text-amber-800"><i data-lucide="lock" class="w-3.5 h-3.5"></i>Bước 5 chỉ Trụ trì được duyệt</span>'
+              : '<button type="button" data-step-up="' + next + '" class="px-3.5 py-2 rounded-lg font-bold ' + (next === 5 ? 'bg-rose-700 hover:bg-rose-800 text-white' : 'bg-gold-500 hover:bg-gold-600 text-wood-950') + '">' + (next === 5 ? 'Duyệt Bước 5' : 'Ghi kết quả & chuyển Bước ' + next + ': ' + ALERT_STEPS[next - 1].label) + '</button>') +
+            (cur > 0 ? '<button type="button" data-step-note class="px-3.5 py-2 rounded-lg bg-white hover:bg-wood-50 border border-[#EAE2D6] text-wood-900 font-semibold">Chỉ lưu ghi chú cho Bước ' + cur + '</button>' : '') +
+          '</div></div>';
+      }
+
+      return '<article class="warm-card p-5 space-y-4 text-xs"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><h2 class="text-sm font-extrabold text-wood-900">' + esc(c.id) + ' · Ô ' + esc(c.slot) + ' · ' + esc(c.soul) + '</h2><p class="text-wood-700 mt-0.5">Đại diện: ' + esc(c.rep) + ' · Hạn: <strong class="tabular-nums">' + esc(c.due) + '</strong></p></div>' +
+        '<div class="flex items-center gap-2"><span class="font-semibold text-wood-700">Đã qua ' + cur + '/5 bước</span>' + statePill(c.state) + '</div></div>' +
+        '<ol class="grid grid-cols-1 sm:grid-cols-5 gap-2">' + steps + '</ol>' + form +
+        '<div class="space-y-2"><h3 class="font-bold text-wood-900">Lịch sử liên hệ</h3>' + (rows.length ? '<ol class="space-y-2">' + rows.join('') + '</ol>' : '<p class="text-wood-700">Chưa thực hiện bước nào.</p>') + '</div></article>';
+    }
+
+    function renderAlerts() {
+      var list = contracts.filter(function (c) { return c.state === 'Sắp hết hạn' || c.state === 'Quá hạn'; });
+      el('alertsList').innerHTML = list.length ? list.map(alertCardHtml).join('')
+        : '<div class="warm-card p-8 text-center text-xs text-wood-700">Hiện không có hợp đồng nào sắp hết hạn hoặc quá hạn.</div>';
+    }
+
+    // Ghi nhật ký liên hệ. Không đụng tới ô hay hợp đồng: quy trình này không bao giờ tự di dời.
+    function logAlert(id, step, result, note) {
+      if (!Array.isArray(alertHistory[id])) alertHistory[id] = [];
+      var full = [result, note].filter(Boolean).join(' · ');
+      alertHistory[id].push({ step: step, actor: currentUserName + ' (' + currentRole + ')', time: nowStamp(), channel: ALERT_STEPS[step - 1].channel, note: full });
+      delete alertDrafts[id];
+      return full;
     }
 
     function renderAll() {
@@ -2274,9 +2569,150 @@
       renderAll();
     });
 
+    // Camera
+    el('btnAddCamera').addEventListener('click', function () { if (guardEdit('camera')) openCameraModal(null); });
+    el('cameraGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cam-edit],[data-cam-toggle],[data-cam-del]');
+      if (!b || !guardEdit('camera')) return;
+      var id = b.getAttribute('data-cam-edit') || b.getAttribute('data-cam-toggle') || b.getAttribute('data-cam-del');
+      var cam = cameras.find(function (x) { return x.id === id; });
+      if (!cam) return;
+      if (b.hasAttribute('data-cam-edit')) { openCameraModal(cam); return; }
+      if (b.hasAttribute('data-cam-toggle')) {
+        cam.enabled = !cam.enabled;
+        cam.status = cam.enabled ? 'Trực tuyến' : 'Tạm dừng';
+        pushAudit(cam.enabled ? 'Bật camera' : 'Tạm dừng camera', cam.id, cam.name + ' · ' + cam.zone);
+        renderAll(); notify((cam.enabled ? 'Đã bật ' : 'Đã tạm dừng ') + cam.name + '.', cam.enabled ? 'success' : 'warning');
+        return;
+      }
+      confirmClick(b, function () {
+        if (!guardEdit('camera')) return;
+        var i = cameras.findIndex(function (x) { return x.id === id; });
+        if (i === -1) return;
+        var gone = cameras.splice(i, 1)[0];
+        pushAudit('Xóa camera', gone.id, gone.name + ' · ' + gone.zone);
+        renderAll(); notify('Đã xóa ' + gone.name + '.', 'warning');
+      });
+    });
+    el('cameraForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('camera')) return;
+      var id = el('camId').value;
+      var cam = id ? cameras.find(function (x) { return x.id === id; }) : null;
+      if (id && !cam) { notify('Camera này đã bị xóa ở phiên khác.', 'error'); el('cameraModal').classList.add('hidden'); renderAll(); return; }
+      var on = el('camEnabled').checked;
+      var next = { name: el('camName').value.trim(), zone: el('camZone').value.trim(), streamUrl: el('camUrl').value.trim(), access: el('camAccess').value, retentionDays: Number(el('camRetention').value), enabled: on, status: on ? 'Trực tuyến' : 'Tạm dừng' };
+      if (!next.name || !next.zone) { notify('Vui lòng nhập tên camera và khu vực.', 'error'); return; }
+      if (!/^(rtsps?|https?):\/\/[^\s\/]+/i.test(next.streamUrl)) { notify('Đường dẫn cần bắt đầu bằng rtsp:// hoặc https://', 'error'); el('camUrl').focus(); return; }
+      if (/^[a-z]+:\/\/[^\/]*@/i.test(next.streamUrl)) { notify('Hãy bỏ tài khoản, mật khẩu khỏi đường dẫn camera.', 'error'); el('camUrl').focus(); return; }
+      if (cameras.some(function (x) { return x !== cam && x.name.toLowerCase() === next.name.toLowerCase(); })) { notify('Đã có camera tên "' + next.name + '".', 'error'); el('camName').focus(); return; }
+      if (cam) {
+        var labels = { name: 'Tên', zone: 'Khu vực', access: 'Quyền xem', retentionDays: 'Số ngày lưu', status: 'Trạng thái' };
+        var changes = Object.keys(labels).filter(function (k) { return cam[k] !== next[k]; }).map(function (k) { return labels[k] + ': ' + cam[k] + ' → ' + next[k]; });
+        if (cam.streamUrl !== next.streamUrl) changes.push('Đổi đường dẫn luồng hình');
+        if (!changes.length) { notify('Không có thay đổi nào để lưu.', 'info'); return; }
+        Object.assign(cam, next);
+        pushAudit('Sửa camera', cam.id, changes.join(' · '));
+      } else {
+        var max = cameras.reduce(function (m, x) { return Math.max(m, Number(String(x.id).replace(/\D/g, '')) || 0); }, 0);
+        next.id = 'CAM-' + String(max + 1).padStart(2, '0');
+        cameras.push(next);
+        pushAudit('Thêm camera', next.id, next.name + ' · ' + next.zone + ' · ' + next.access + ' · Lưu ' + next.retentionDays + ' ngày');
+      }
+      el('cameraModal').classList.add('hidden');
+      renderAll();
+      notify('Đã lưu ' + next.name + '.', 'success');
+    });
+
+    // Cảnh báo 5 bước
+    el('alertsList').addEventListener('input', function (e) {
+      var box = e.target.closest('[data-alert-form]'); if (!box) return;
+      alertDrafts[box.getAttribute('data-alert-form')] = { result: box.querySelector('[data-alert-result]').value, note: box.querySelector('[data-alert-note]').value };
+    });
+    el('alertsList').addEventListener('click', function (e) {
+      var up = e.target.closest('[data-step-up]'), only = e.target.closest('[data-step-note]');
+      if ((!up && !only) || !guardEdit('alerts')) return;
+      var box = e.target.closest('[data-alert-form]'), id = box.getAttribute('data-alert-form');
+      var noteEl = box.querySelector('[data-alert-note]');
+      var result = box.querySelector('[data-alert-result]').value, note = noteEl.value.trim();
+      var cur = alertStepOf(id), next = cur + 1;
+      if (only) {
+        if (!note) { notify('Vui lòng nhập ghi chú trước khi lưu.', 'error'); noteEl.focus(); return; }
+        pushAudit('Ghi chú nhắc hạn', id, 'Bước ' + cur + '/5 · ' + logAlert(id, cur, ALERT_RESULTS.indexOf(result) === -1 ? '' : result, note));
+        renderAll(); notify('Đã lưu ghi chú cho Bước ' + cur + '.', 'success');
+        return;
+      }
+      // Bỏ qua lần bấm trên màn hình đã cũ (bước đã được người khác chuyển)
+      if (Number(up.getAttribute('data-step-up')) !== next || next > 5) { renderAll(); return; }
+      if (next === 5 && !isTruTri()) { notify('Bước 5 chỉ Trụ trì được duyệt.', 'error'); return; }
+      if (next >= 3 && !note) { notify('Từ Bước 3 cần ghi rõ kết quả trước khi chuyển.', 'error'); noteEl.focus(); return; }
+      alertSteps[id] = next;
+      pushAudit(next === 5 ? 'Trụ trì duyệt phương án nhắc hạn' : 'Cảnh báo 5 bước', id, 'Chuyển lên Bước ' + next + '/5 · ' + logAlert(id, next, result, note));
+      renderAll(); notify('Đã cập nhật ' + id + ' lên Bước ' + next + '/5.', 'success');
+    });
+
+    // Tài chính: tab, bộ lọc, kết nối ngân hàng
+    var finTabButtons = Array.prototype.slice.call(document.querySelectorAll('[data-fin-tab]'));
+    finTabButtons.forEach(function (b, i) {
+      b.addEventListener('click', function () { finTab = b.getAttribute('data-fin-tab'); renderFinTabs(); });
+      b.addEventListener('keydown', function (e) {
+        var step = e.key === 'ArrowRight' ? 1 : (e.key === 'ArrowLeft' ? -1 : 0);
+        if (!step) return;
+        var nextBtn = finTabButtons[(i + step + finTabButtons.length) % finTabButtons.length];
+        nextBtn.click(); nextBtn.focus();
+      });
+    });
+    ['txSearchInput', 'txStatusFilter'].forEach(function (id) { el(id).addEventListener('input', renderFinance); });
+    el('bankConfigForm').addEventListener('input', function () { bankFormDirty = true; renderBankPreview(); });
+    el('bankConfigForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('finance')) return;
+      var cur = ALSStore.getSiteConfig(), changes = [], bankChanged = false, linkChanged = false;
+      var bank = { bankName: el('bkName').value, bankAccount: el('bkAccount').value.trim(), bankHolder: el('bkHolder').value.trim() };
+      var link = { mode: el('bkMode').value, transferPrefix: el('bkPrefix').value.trim().toUpperCase(), webhookUrl: el('bkWebhook').value.trim(), note: el('bkNote').value.trim() };
+      if (bank.bankAccount.replace(/\D/g, '').length < 6) { notify('Số tài khoản cần có ít nhất 6 chữ số.', 'error'); el('bkAccount').focus(); return; }
+      if (!bank.bankHolder) { notify('Vui lòng nhập chủ tài khoản.', 'error'); el('bkHolder').focus(); return; }
+      if (link.mode === 'Webhook tự động' && !/^https:\/\//i.test(link.webhookUrl)) { notify('Chế độ webhook cần địa chỉ bắt đầu bằng https://', 'error'); el('bkWebhook').focus(); return; }
+      BANK_KEYS.forEach(function (k) {
+        if (bank[k] !== cur[k]) { bankChanged = true; changes.push(SITE_FIELDS[k][1] + ': ' + cur[k] + ' → ' + bank[k]); }
+      });
+      [['mode', 'Chế độ đối soát'], ['transferPrefix', 'Tiền tố nội dung'], ['webhookUrl', 'Địa chỉ webhook'], ['note', 'Ghi chú kết nối']].forEach(function (f) {
+        if (link[f[0]] === bankConfig[f[0]]) return;
+        if (f[0] === 'mode' || f[0] === 'webhookUrl') linkChanged = true;
+        changes.push(f[1] + (f[0] === 'note' ? '' : ': ' + (bankConfig[f[0]] || '(trống)') + ' → ' + (link[f[0]] || '(trống)')));
+      });
+      if (!changes.length) { bankFormDirty = false; renderAll(); notify('Không có thay đổi nào để lưu.', 'info'); return; }
+      if (bankChanged) Object.assign(siteConfig, bank);
+      Object.assign(bankConfig, link);
+      if (bankChanged || linkChanged) resetBankCheck();
+      bankFormDirty = false;
+      pushAudit('Cập nhật kết nối ngân hàng', 'VietQR', changes.join(' · '));
+      renderAll();
+      notify('Đã lưu tài khoản & kết nối ngân hàng.', 'success');
+    });
+    el('btnTestBank').addEventListener('click', function () {
+      if (!guardEdit('finance')) return;
+      if (bankFormDirty) { notify('Hãy lưu thay đổi trước khi kiểm tra kết nối.', 'warning'); return; }
+      bankConfig.status = 'Đã kết nối';
+      bankConfig.lastCheckedAt = nowStamp();
+      pushAudit('Kiểm tra kết nối ngân hàng (mẫu)', 'VietQR', ALSStore.getSiteConfig().bankName + ' · ' + bankConfig.mode + ' · Đạt');
+      renderAll();
+      notify('Kiểm tra kết nối mẫu đạt.', 'success');
+    });
+    el('btnPauseBank').addEventListener('click', function () {
+      if (!guardEdit('finance')) return;
+      bankConfig.status = 'Tạm ngắt';
+      pushAudit('Tạm ngắt kết nối ngân hàng', 'VietQR', ALSStore.getSiteConfig().bankName + ' · ' + bankConfig.mode);
+      renderAll();
+      notify('Đã tạm ngắt kết nối ngân hàng.', 'warning');
+    });
+
     // Nội dung trang chủ
     el('siteConfigForm').addEventListener('input', function () { siteFormDirty = true; });
     function saveSiteConfig(next, action, changes) {
+      // Vai trò không có quyền tài chính thì giữ nguyên tài khoản thụ hưởng
+      if (!canEdit('finance')) BANK_KEYS.forEach(function (k) { delete next[k]; });
+      if (BANK_KEYS.some(function (k) { return next[k] !== undefined && next[k] !== siteConfig[k]; })) resetBankCheck();
       Object.keys(next).forEach(function (k) { siteConfig[k] = next[k]; });
       siteFormDirty = false;
       pushAudit(action, 'Trang chủ', changes);
@@ -2287,6 +2723,7 @@
       if (!guardEdit('sitecfg')) return;
       var next = {}, changes = [];
       Object.keys(SITE_FIELDS).forEach(function (k) {
+        if (BANK_KEYS.indexOf(k) !== -1 && !canEdit('finance')) return;
         next[k] = el(SITE_FIELDS[k][0]).value.trim();
         if (next[k] !== (siteConfig[k] || '')) {
           var isLong = k === 'heroTitle' || k === 'heroDesc';
@@ -2309,7 +2746,7 @@
     el('btnRestoreSite').addEventListener('click', function () {
       confirmClick(this, function () {
         if (!guardEdit('sitecfg')) return;
-        saveSiteConfig(JSON.parse(JSON.stringify(ALSStore.seed.siteConfig)), 'Khôi phục trang chủ mặc định', 'Đưa toàn bộ nội dung, bảng giá và tài khoản thụ hưởng về mặc định');
+        saveSiteConfig(JSON.parse(JSON.stringify(ALSStore.seed.siteConfig)), 'Khôi phục trang chủ mặc định', 'Đưa toàn bộ nội dung' + (canEdit('finance') ? ', bảng giá và tài khoản thụ hưởng' : ' và bảng giá') + ' về mặc định');
         notify('Đã khôi phục nội dung trang chủ mặc định.', 'warning');
       });
     });
@@ -2672,13 +3109,13 @@
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'soModal'].forEach(function (id) {
+    ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!el('filePreviewModal').classList.contains('hidden')) { el('filePreviewModal').classList.add('hidden'); return; }
-        ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'soModal'].forEach(function (id) {
+        ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
       }

@@ -330,14 +330,14 @@
                   <strong id="portalContractDue" class="text-wood-900 tabular-nums mt-0.5 block">15/01/2027</strong>
                 </div>
                 <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
-                  <span class="text-wood-700 block">Tịnh tài gia hạn 5 năm</span>
-                  <strong class="text-gold-700 tabular-nums mt-0.5 block">12.000.000 ₫</strong>
+                  <span class="text-wood-700 block">Tịnh tài gia hạn <span data-renew-term>5 năm</span></span>
+                  <strong data-renew-price class="text-gold-700 tabular-nums mt-0.5 block">12.000.000 ₫</strong>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5 pt-1">
                 <button type="button" id="btnPortalRenew" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm transition-colors">
-                  Gia hạn 5 năm giữ nguyên ô (12.000.000 ₫)
+                  Gia hạn <span data-renew-term>5 năm</span> giữ nguyên ô (<span data-renew-price>12.000.000 ₫</span>)
                 </button>
                 <button type="button" data-open-hold-modal class="py-2.5 px-4 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#EAE2D6] text-xs font-semibold transition-colors">
                   Đăng ký giữ chỗ ô
@@ -362,7 +362,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EAE2D6]">
               <div>
                 <h2 class="text-base font-extrabold text-wood-900">Phiếu đăng ký khóa lễ của gia đình</h2>
-                <p class="text-xs text-wood-700 mt-0.5">STK Chùa An Lạc (Mẫu): <strong class="tabular-nums text-wood-900">0071 0000 00000</strong></p>
+                <p class="text-xs text-wood-700 mt-0.5"><span data-bank="bankName">Vietcombank</span> · STK: <strong data-bank="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong> · Chủ TK: <strong data-bank="bankHolder" class="text-wood-900">CHÙA AN LẠC (DEMO)</strong></p>
               </div>
               <button type="button" data-open-order-modal class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Đăng ký lễ mới</span>
@@ -623,6 +623,29 @@
       return (window.ALSStore && ALSStore.getTodayVi) ? ALSStore.getTodayVi() : new Date().toLocaleDateString('vi-VN');
     }
     function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
+    function escP(v) {
+      return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // Ngân hàng, STK, chủ TK và bảng giá đọc từ cấu hình chung của Web Admin (trống thì dùng mặc định)
+    var portalCfg = null;
+    function applyPortalConfig() {
+      portalCfg = ALSStore.getSiteConfig();
+      document.querySelectorAll('[data-bank]').forEach(function (n) { n.textContent = portalCfg[n.getAttribute('data-bank')]; });
+      var renew = ALSStore.getRenewPackage();
+      document.querySelectorAll('[data-renew-term]').forEach(function (n) { n.textContent = renew.term; });
+      document.querySelectorAll('[data-renew-price]').forEach(function (n) { n.textContent = fmtVnd(renew.price); });
+      var html = portalCfg.packages.map(function (p) {
+        return '<option value="' + escP(p.term + '|' + p.price + '|' + ALSStore.dueForTerm(p.term)) + '">' + escP(p.term) + ' (' + fmtVnd(p.price) + ')</option>';
+      }).join('');
+      var sel = document.getElementById('hrPkg');
+      if (sel.dataset.src !== html) {
+        var idx = Math.max(0, sel.selectedIndex);
+        sel.innerHTML = html; sel.dataset.src = html; sel.selectedIndex = idx;
+      }
+    }
     function fmtAgeLabel(age) { var a = Number(age || 0); return a ? (a >= 60 ? ('Hưởng thọ ' + a + ' tuổi') : ('Hưởng dương ' + a + ' tuổi')) : ''; }
 
     function isLinkedDemoFamily(sess) {
@@ -781,8 +804,8 @@
       if (!slotCode) { notifyPortal('Hiện không còn ô trống để giữ chỗ.', 'warning'); return; }
       var pkgParts = document.getElementById('hrPkg').value.split('|');
       var pkg = pkgParts[0];
-      var fee = Number(pkgParts[1]) || 12000000;
-      var due = pkgParts[2] || '21/12/2031';
+      var fee = Number(pkgParts[1]) || ALSStore.priceForTerm(pkg);
+      var due = pkgParts[2] || ALSStore.dueForTerm(pkg);
       var soul1 = document.getElementById('hrSoul').value.trim();
       var dharma1 = document.getElementById('hrDharma').value.trim() || 'Đang cập nhật';
       var soul2 = document.getElementById('hrSoul2').value.trim();
@@ -879,6 +902,7 @@
     function syncPortalState() {
       if (!window.ALSStore) return;
       ALSStore.reload();
+      applyPortalConfig();
       var sess = ALSStore.getSession();
       if (!sess) { if (!redirecting) { redirecting = true; window.location.href = 'auth.html#login'; } return; }
       if (!ALSStore.isFamilyRole(sess.role)) { if (!redirecting) { redirecting = true; window.location.href = ALSStore.resolveTarget(sess.role); } return; }
@@ -969,7 +993,7 @@
               : (o.status === 'Chờ đối soát' ? 'bg-sky-50 text-sky-900 border-sky-200'
               : (o.status === 'Đã hủy' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-gold-50 text-gold-700 border-gold-400/50')));
             var payBtn = o.status === 'Chờ chuyển khoản'
-              ? '<div class="pt-2.5 mt-2.5 border-t border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-wood-700">Nội dung CK: <strong class="tabular-nums text-wood-900">' + o.code + '</strong></span><button type="button" data-po-pay="' + o.code + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Báo đã chuyển khoản VietQR</button></div>'
+              ? '<div class="pt-2.5 mt-2.5 border-t border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-wood-700 min-w-0">' + escP(portalCfg.bankName) + ' · <strong class="tabular-nums text-wood-900">' + escP(portalCfg.bankAccount) + '</strong> · ' + escP(portalCfg.bankHolder) + '<br>Nội dung CK: <strong class="tabular-nums text-wood-900">' + escP(ALSStore.transferContent(o.code)) + '</strong></span><button type="button" data-po-pay="' + o.code + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Báo đã chuyển khoản VietQR</button></div>'
               : '';
             return '<div class="p-4 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-bold text-wood-900 tabular-nums">' + o.code + '</span><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ' + badgeCls + '">' + o.status + '</span></div><p class="text-xs text-wood-900 font-semibold">' + o.session + ' (' + o.date + ') · ' + o.soul + '</p><p class="text-[11px] text-wood-700">' + o.attend + ' · ' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm miễn trả trước') + '</p>' + payBtn + '</div>';
           }).join('')
@@ -1022,9 +1046,13 @@
       }
       var c = portalContracts.find(function (x) { return x.slot === 'BA-T1-P1-A02'; });
       var code = c ? (c.id + '-GH') : 'ALS-HD-2026-011-GH';
-      portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR (Báo chuyển)', expected: 12000000, actual: 0, status: 'Chờ đối soát' });
+      if (portalTransactions.some(function (t) { return t.order === code && t.status !== 'Đã thanh toán'; })) {
+        notifyPortal('Yêu cầu gia hạn ' + code + ' đã được gửi, đang chờ Thủ quỹ xác nhận.', 'info'); return;
+      }
+      var renew = ALSStore.getRenewPackage();
+      portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR (Báo chuyển)', expected: renew.price, actual: 0, status: 'Chờ đối soát', renewTerm: renew.term });
       ALSStore.persist(); syncPortalState();
-      notifyPortal('Đã gửi yêu cầu gia hạn 5 năm & giao dịch ' + code + ' sang Chờ đối soát (chờ Thủ quỹ xác nhận).', 'info');
+      notifyPortal('Đã gửi yêu cầu gia hạn ' + renew.term + ' (' + fmtVnd(renew.price) + ') & giao dịch ' + code + ' sang Chờ đối soát (chờ Thủ quỹ xác nhận).', 'info');
     });
 
     if (window.ALSStore) ALSStore.onChange(syncPortalState);

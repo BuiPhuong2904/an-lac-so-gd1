@@ -71,6 +71,22 @@
       ]
     },
 
+    // Chỉ lưu phần kết nối / đối soát. Ngân hàng, STK, chủ TK luôn nằm ở siteConfig (một nguồn duy nhất).
+    bankConfig: {
+      mode: 'Bán tự động qua biên lai',
+      status: 'Chưa kiểm tra',
+      lastCheckedAt: '',
+      transferPrefix: 'ALS',
+      webhookUrl: 'https://api.anlacso.example/webhook/bien-dong-so-du',
+      note: 'Mẫu: ngân hàng gửi mã giao dịch, số tiền và nội dung chuyển khoản về địa chỉ webhook. Hệ thống khớp theo mã đơn trong nội dung chuyển khoản.'
+    },
+
+    cameras: [
+      { id: 'CAM-01', name: 'Camera Chánh điện', zone: 'Chánh điện', streamUrl: 'https://camera.anlacso.example/chanh-dien/index.m3u8', access: 'Có đơn', retentionDays: 15, enabled: true, status: 'Trực tuyến' },
+      { id: 'CAM-02', name: 'Camera Tháp Bảo Ân', zone: 'Tháp Bảo Ân · Tầng 1', streamUrl: 'rtsp://camera.anlacso.example:554/bao-an/tang-1', access: 'Nội bộ', retentionDays: 30, enabled: true, status: 'Trực tuyến' },
+      { id: 'CAM-03', name: 'Camera Tháp Từ Bi', zone: 'Tháp Từ Bi · Tầng 1', streamUrl: 'rtsp://camera.anlacso.example:554/tu-bi/tang-1', access: 'Nội bộ', retentionDays: 30, enabled: true, status: 'Trực tuyến' }
+    ],
+
     slotGroups: buildSeedGroups(),
 
     lunarEvents: [
@@ -173,7 +189,20 @@
       { time: '16:40 20/12/2026', actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', action: 'Lên lịch an vị', target: 'ALS-HD-2026-018', detail: 'Giao việc quét QR ô đôi BA-T1-P1-A04' }
     ],
 
-    alertSteps: { 'ALS-HD-2026-011': 2, 'ALS-HD-2026-004': 4 }
+    alertSteps: { 'ALS-HD-2026-011': 2, 'ALS-HD-2026-004': 4 },
+
+    alertHistory: {
+      'ALS-HD-2026-011': [
+        { step: 1, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:30 16/12/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc hạn, gia đình đã xem nhưng chưa phản hồi' },
+        { step: 2, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '09:05 20/12/2026', channel: 'Zalo', note: 'Nhắc sớm lần 2, gia đình hẹn báo lại sau khi họp mặt' }
+      ],
+      'ALS-HD-2026-004': [
+        { step: 1, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:15 02/10/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc hạn, chưa có phản hồi' },
+        { step: 2, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:20 25/10/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc lần 2, chưa có phản hồi' },
+        { step: 3, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '15:40 05/11/2026', channel: 'Điện thoại', note: 'Không liên hệ được · Gọi 3 lần trong ngày, không ai nghe máy' },
+        { step: 4, actor: 'Cư sĩ Phúc Thành (Ban hộ tự)', time: '10:10 20/11/2026', channel: 'Thư bảo đảm', note: 'Đã gửi thư bảo đảm về địa chỉ người đại diện, chờ hồi báo' }
+      ]
+    }
   };
 
   var attached = {};
@@ -195,6 +224,17 @@
     try { global.localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; }
   }
 
+  function isPlainObject(v) { return Boolean(v) && typeof v === 'object' && !Array.isArray(v); }
+
+  // Dữ liệu cũ chưa có nhật ký: chỉ lấy nhật ký mẫu của các bước mà hợp đồng đã thực sự đi qua
+  function backfillAlertHistory(steps) {
+    var out = {};
+    Object.keys(SEED.alertHistory).forEach(function (id) {
+      out[id] = clone(SEED.alertHistory[id]).filter(function (h) { return h.step <= (Number(steps[id]) || 0); });
+    });
+    return out;
+  }
+
   function ensure() {
     var s = read();
     if (!s) {
@@ -211,6 +251,12 @@
       Object.keys(SEED.siteConfig).forEach(function (k) {
         if (s.data.siteConfig[k] === undefined) s.data.siteConfig[k] = clone(SEED.siteConfig[k]);
       });
+      if (!isPlainObject(s.data.bankConfig)) s.data.bankConfig = {};
+      Object.keys(SEED.bankConfig).forEach(function (k) {
+        if (s.data.bankConfig[k] === undefined) s.data.bankConfig[k] = SEED.bankConfig[k];
+      });
+      if (!Array.isArray(s.data.cameras)) s.data.cameras = clone(SEED.cameras);
+      if (!isPlainObject(s.data.alertHistory)) s.data.alertHistory = backfillAlertHistory(s.data.alertSteps);
       if (Array.isArray(s.data.contracts)) {
         s.data.contracts.forEach(function (c) {
           if (!Array.isArray(c.docsFiles)) c.docsFiles = [];
@@ -445,6 +491,37 @@
       };
     });
     return out;
+  }
+
+  function termYears(term) {
+    var m = String(term || '').match(/(\d+)\s*năm/i);
+    return m ? Number(m[1]) : 0;
+  }
+
+  // Gói dùng cho gia hạn: ưu tiên gói 5 năm, nếu chùa đã đổi thời hạn thì lấy gói có thời hạn đầu tiên
+  function getRenewPackage() {
+    var pk = getSiteConfig().packages;
+    return pk.find(function (p) { return termYears(p.term) === 5; })
+      || pk.find(function (p) { return termYears(p.term) > 0; })
+      || clone(SEED.siteConfig.packages[0]);
+  }
+
+  function priceForTerm(term) {
+    var key = String(term || '').trim().toLowerCase();
+    var p = getSiteConfig().packages.find(function (x) { return x.term.toLowerCase() === key; });
+    return p ? p.price : getRenewPackage().price;
+  }
+
+  // Gia hạn nối tiếp từ ngày hết hạn cũ: 15/01/2027 + 5 năm -> 15/01/2032
+  function renewDue(due, term) {
+    var m = String(due || '').match(/^(\d{2}\/\d{2})\/(\d{4})$/);
+    return m && termYears(term) ? m[1] + '/' + (Number(m[2]) + termYears(term)) : dueForTerm(term);
+  }
+
+  // Nội dung chuyển khoản: thêm tiền tố nếu mã đơn chưa bắt đầu bằng tiền tố đó
+  function transferContent(code) {
+    var prefix = String(ensure().data.bankConfig.transferPrefix || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    return !prefix || String(code).toUpperCase().indexOf(prefix) === 0 ? String(code) : prefix + ' ' + code;
   }
 
   // Hạn lưu giữ tính từ ngày giả lập của demo: "10 năm" -> 21/12/2036, "Dài hạn" -> "-"
@@ -696,7 +773,7 @@
       soul: payload.soulFull + ' (' + payload.dharmaFull + ')',
       rep: payload.rep,
       pkg: payload.pkg,
-      fee: Number(payload.fee) || 12000000,
+      fee: Number(payload.fee) || priceForTerm(payload.pkg),
       due: payload.due || '21/12/2031',
       state: 'Đang giữ chỗ',
       scheduled: false,
@@ -726,7 +803,7 @@
       id: txId,
       order: contractCode,
       method: 'VietQR',
-      expected: Number(payload.fee) || 12000000,
+      expected: Number(payload.fee) || priceForTerm(payload.pkg),
       actual: 0,
       status: 'Chờ thanh toán'
     });
@@ -764,6 +841,10 @@
     MAINTENANCE: MAINTENANCE,
     getSiteConfig: getSiteConfig,
     dueForTerm: dueForTerm,
+    getRenewPackage: getRenewPackage,
+    priceForTerm: priceForTerm,
+    renewDue: renewDue,
+    transferContent: transferContent,
     findSlot: findSlot,
     listSlots: listSlots,
     slotStats: slotStats,
