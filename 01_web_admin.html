@@ -357,7 +357,7 @@
         <!-- 3. LƯU GIỮ & AN VỊ -->
         <section id="scr-contracts" class="admin-screen hidden pane-fade space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="text-xs text-wood-700">Chỉ lên lịch an vị khi hợp đồng đã thanh toán đủ; kích hoạt an vị yêu cầu NV Hiện trường quét QR tại ô (riêng Trụ trì được duyệt ngoại lệ có lưu vết Audit).</p>
+            <p class="text-xs text-wood-700">Chỉ lên lịch an vị khi hợp đồng đã thanh toán đủ; kích hoạt an vị yêu cầu NV Hiện trường quét QR tại ô (riêng Trụ trì được duyệt ngoại lệ có lưu vết Audit). Hạn giữ chỗ mặc định: <strong id="holdPolicyLabel" class="text-wood-900"></strong>.</p>
             <button type="button" id="btnOpenNewContract" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Tạo hợp đồng giữ chỗ</span>
             </button>
@@ -367,7 +367,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-xs font-extrabold uppercase tracking-wider text-gold-700">Yêu cầu giữ chỗ / liên kết ô từ Gia đình</h2>
-                <p class="text-[11px] text-wood-700">Duyệt để chuyển ô sang Đang giữ chỗ &amp; sinh giao dịch VietQR chờ Thủ quỹ đối soát</p>
+                <p class="text-[11px] text-wood-700">Duyệt giữ chỗ: chuyển ô sang Đang giữ chỗ &amp; sinh giao dịch chờ đối soát. Duyệt liên kết: gia đình mở được hồ sơ trên web và Mini App</p>
               </div>
               <span id="holdRequestsCountBadge" class="px-2 py-0.5 rounded-full bg-wood-900 text-gold-400 text-[10px] font-bold tabular-nums">0</span>
             </div>
@@ -1165,12 +1165,20 @@
           <label class="block font-semibold mb-1">Cúng dường / Thanh toán</label>
           <select id="woPricing" class="field-input">
             <option value="Tùy tâm|0">Cúng dường tùy tâm (0 ₫ - Xác nhận ngay)</option>
-            <option value="Gợi ý|500000">Mức gợi ý - 500.000 ₫ (Thu tại quầy)</option>
-            <option value="Cố định|1200000">Mâm lễ chay - 1.200.000 ₫ (Thu tại quầy)</option>
+            <option value="Gợi ý|500000">Mức gợi ý - 500.000 ₫ (Chờ đối soát)</option>
+            <option value="Cố định|1200000">Mâm lễ chay - 1.200.000 ₫ (Chờ đối soát)</option>
           </select>
         </div>
+        <div id="woMethodWrap" class="hidden">
+          <label for="woMethod" class="block font-semibold mb-1">Hình thức thu</label>
+          <select id="woMethod" class="field-input">
+            <option value="Tiền mặt">Tiền mặt, quầy đã nhận</option>
+            <option value="VietQR">Chuyển khoản VietQR, chờ khách chuyển</option>
+          </select>
+          <p class="mt-1 text-[11px] text-wood-700">Đơn chỉ được xác nhận và ghi Sổ công đức sau khi Thủ quỹ đối soát.</p>
+        </div>
         <div><label class="block font-semibold mb-1">Lời cầu nguyện ghi Sớ</label><input id="woPrayer" type="text" value="Cầu siêu độ hương linh sớm vãng sinh Tịnh độ" class="field-input" /></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Tạo đơn &amp; Ghi danh vào Sớ</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Tạo đơn tại quầy</button>
       </div>
     </form>
   </div>
@@ -1251,6 +1259,58 @@
           <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold">Trụ trì duyệt ngoại lệ</button>
         </div>
         <p id="uoNoRight" class="text-[11px] text-wood-700">Chỉ Trụ trì được duyệt xác nhận khi chưa thu đủ tiền.</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL PHIẾU GIA HẠN TẠI QUẦY ==================== -->
+  <div id="renewModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="renewForm" novalidate role="dialog" aria-modal="true" aria-labelledby="rnTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="rnTitle" class="text-sm font-extrabold text-wood-900">Lập phiếu gia hạn tại quầy</h3>
+        <button type="button" data-close-modal="renewModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="rnId" type="hidden" />
+        <div id="rnInfo" class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-900 space-y-1"></div>
+        <div><label for="rnPkg" class="block font-semibold mb-1">Gói gia hạn *</label><select id="rnPkg" class="field-input"></select></div>
+        <div>
+          <label for="rnMethod" class="block font-semibold mb-1">Hình thức thu *</label>
+          <select id="rnMethod" class="field-input">
+            <option value="Tiền mặt">Tiền mặt, quầy đã nhận</option>
+            <option value="VietQR">Chuyển khoản VietQR, chờ khách chuyển</option>
+          </select>
+        </div>
+        <p id="rnEffect" aria-live="polite" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950"></p>
+        <p id="rnErr" role="alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold"></p>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="renewModal" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-[#E2D9CC] text-wood-900 font-semibold">Để sau</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lập phiếu chờ đối soát</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL HỦY GIỮ CHỖ ==================== -->
+  <div id="cancelHoldModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="cancelHoldForm" novalidate role="dialog" aria-modal="true" aria-labelledby="chTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="chTitle" class="text-sm font-extrabold text-wood-900">Hủy giữ chỗ</h3>
+        <button type="button" data-close-modal="cancelHoldModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="chId" type="hidden" />
+        <div id="chInfo" class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-900 space-y-1"></div>
+        <div id="chBody" class="space-y-3">
+          <p id="chEffect" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950"></p>
+          <label id="chCheckWrap" class="flex items-start gap-2 p-3 rounded-xl border border-amber-300 cursor-pointer"><input id="chNoMoney" type="checkbox" class="mt-0.5 accent-[#B0852B]" /><span>Khoản tiền của ô này đã được báo chuyển. Tôi xác nhận Thủ quỹ đã kiểm tra và <strong>chưa nhận được tiền</strong>.</span></label>
+          <div><label for="chReason" class="block font-semibold mb-1">Lý do hủy *</label><input id="chReason" type="text" maxlength="160" placeholder="VD: Quá hạn giữ chỗ, gia đình không còn nhu cầu" class="field-input" /></div>
+        </div>
+        <p id="chErr" role="alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold"></p>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="cancelHoldModal" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-[#E2D9CC] text-wood-900 font-semibold">Không hủy</button>
+          <button type="submit" id="chSubmit" class="flex-1 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold">Xác nhận hủy giữ chỗ</button>
+        </div>
       </div>
     </form>
   </div>
@@ -1475,6 +1535,9 @@
       if (window.ALSStore) ALSStore.persist();
       document.getElementById('topbarAuditCount').textContent = auditLogs.length;
     }
+
+    // Người thao tác ghi vào nhật ký khi kho dữ liệu tự ghi Audit cùng lúc với thay đổi
+    function auditActor() { return currentUserName + ' (' + currentRole + ')'; }
 
     var toastTimer = null;
     function notify(msg, tone) {
@@ -2123,6 +2186,7 @@
       var s = ALSStore.findSlot(slotGroups, slots, code);
       if (!s) return;
       var free = ALSStore.isSlotFree(s);
+      var hold = ALSStore.getHoldInfo(contracts.find(function (c) { return c.slot === code && c.state === 'Đang giữ chỗ'; }));
       var editable = canEdit('slots');
       var row = function (k, v) { return '<div class="flex justify-between gap-3"><span class="text-wood-700">' + k + ':</span>' + v + '</div>'; };
       el('smTitle').textContent = 'Ô ' + s.code + ' · ' + s.type;
@@ -2130,6 +2194,7 @@
         row('Khu vực', '<strong class="text-right">' + esc(pathLabel(slotPath(s)[3])) + '</strong>') +
         row('Trạng thái', statePill(s.state)) +
         (free ? '' : row('Bước hiện tại', processBadge(ALSStore.getRelicProcess(s)))) +
+        (hold ? row('Hạn giữ chỗ', '<strong class="text-right tabular-nums ' + (hold.expired ? 'text-rose-700' : '') + '">' + hold.until + ' · ' + hold.left + '</strong>') : '') +
         row('Hương linh', '<strong class="text-right">' + esc(s.soul || '-') + '</strong>') +
         row('Pháp danh', '<strong class="text-right">' + esc(s.dharma || '-') + '</strong>') +
         row('Đại diện', '<strong class="text-right">' + esc(s.rep || '-') + '</strong>') +
@@ -2229,9 +2294,9 @@
       var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = c.state;
       return s;
     }
-    function applyRenewal(c, term) {
-      c.state = 'Đang lưu giữ'; c.due = ALSStore.renewDue(c.due, term);
-      var s = slots.find(function (x) { return x.code === c.slot; }); if (s) s.state = 'Đang lưu giữ';
+    function holdLine(c) {
+      var h = ALSStore.getHoldInfo(c);
+      return h ? '<p class="mt-1.5 text-[11px] font-semibold tabular-nums ' + (h.expired ? 'text-rose-700' : 'text-wood-700') + '">Giữ đến ' + h.until + '<br>' + h.left + '</p>' : '';
     }
 
     function renderHoldRequestsAdmin() {
@@ -2244,32 +2309,31 @@
       card.classList.remove('hidden');
       var editable = canEdit('contracts');
       listEl.innerHTML = holdRequests.map(function (r, idx) {
-        var isPending = r.status === 'Chờ Ban Tri khách xác nhận';
+        var isPending = r.status === 'Chờ Ban Tri khách xác nhận', isLink = r.term === ALSStore.LINK_TERM;
         var stBadge = isPending
           ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">Chờ xác nhận</span>'
           : (r.status === 'Đã lập hợp đồng'
-            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-semibold">Đã lập HĐ</span>'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-semibold">' + (isLink ? 'Đã liên kết' : 'Đã lập HĐ') + '</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-semibold">Đã từ chối</span>');
         var btns = '';
         if (editable && isPending) {
-          btns = '<button type="button" data-hr-approve="' + idx + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Duyệt giữ chỗ</button>' +
+          btns = '<button type="button" data-hr-approve="' + idx + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">' + (isLink ? 'Duyệt liên kết' : 'Duyệt giữ chỗ') + '</button>' +
                  ' <button type="button" data-hr-reject="' + idx + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Từ chối</button>';
         }
         return '<div class="p-3 rounded-xl bg-white border border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="min-w-0"><p class="font-bold text-wood-900 tabular-nums">' + r.code + ' · Ô ' + r.slot + ' · ' + r.term + '</p><p class="text-[11px] text-wood-700 truncate">' + r.by + ' · ' + r.note + '</p></div>' +
+          '<div class="min-w-0"><p class="font-bold text-wood-900 tabular-nums">' + esc(r.code) + ' · ' + (isLink ? 'Mã ' : 'Ô ') + esc(r.slot) + ' · ' + esc(r.term) + '</p><p class="text-[11px] text-wood-700 truncate">' + esc(r.by) + ' · ' + esc(r.note) + '</p></div>' +
           '<div class="flex items-center gap-1.5 shrink-0">' + stBadge + btns + '</div></div>';
       }).join('');
 
       listEl.querySelectorAll('[data-hr-approve]').forEach(function (b) {
         b.addEventListener('click', function () {
           var r = holdRequests[Number(b.getAttribute('data-hr-approve'))];
-          if (!r) return;
+          if (!r || !guardEdit('contracts')) return;
           var sl = slots.find(function (s) { return s.code === r.slot; });
-          if (r.term === 'Liên kết hồ sơ hiện có') {
-            r.status = 'Đã lập hợp đồng';
-            pushAudit('Duyệt liên kết hồ sơ', r.code, 'Xác nhận quyền Người đại diện cho ' + r.by + ' tại ô ' + r.slot);
-            ALSStore.persist();
-            notify('Đã xác nhận liên kết hồ sơ ' + r.code + ' cho ' + r.by + '.', 'success');
+          if (r.term === ALSStore.LINK_TERM) {
+            var linkRes = ALSStore.approveLinkRequest(r.code, auditActor());
+            if (!linkRes.ok) notify(linkRes.error, 'error');
+            else notify('Đã liên kết ' + linkRes.request.by + ' với hồ sơ ' + linkRes.profile.id + '. Gia đình mở được trên web và Mini App.', 'success');
             renderAll();
             return;
           }
@@ -2306,7 +2370,7 @@
           var r = holdRequests[Number(b.getAttribute('data-hr-reject'))];
           if (!r) return;
           r.status = 'Đã từ chối';
-          pushAudit('Từ chối yêu cầu giữ ô', r.code, 'Ô ' + r.slot + ' · ' + r.by);
+          pushAudit(r.term === ALSStore.LINK_TERM ? 'Từ chối liên kết hồ sơ' : 'Từ chối yêu cầu giữ ô', r.code, 'Mã ' + r.slot + ' · ' + r.by);
           ALSStore.persist();
           notify('Đã từ chối yêu cầu ' + r.code + '.', 'warning');
           renderAll();
@@ -2317,7 +2381,7 @@
     function renderContracts() {
       renderHoldRequestsAdmin();
       var editable = canEdit('contracts');
-      var renewPkg = ALSStore.getRenewPackage();
+      el('holdPolicyLabel').textContent = ALSStore.getHoldPolicy().label;
       document.getElementById('btnOpenNewContract').classList.toggle('hidden', !editable);
       var tbody = document.getElementById('contractsTableBody');
       renderDateBar('contracts', [{ src: 'contracts', rows: contracts }]);
@@ -2351,17 +2415,19 @@
         var proc = ALSStore.getRelicProcess(c);
         var acts = '';
         if (editable) {
-          if (isClosedContract(c)) acts = '<span class="text-wood-700/60">Đã đóng</span>';
+          if (isClosedContract(c)) acts = '<span class="text-wood-700/60"' + (c.closeReason ? ' title="Lý do: ' + esc(c.closeReason) + '"' : '') + '>Đã đóng</span>';
           else if (c.state === 'Đang giữ chỗ') {
             var paidOk = isContractPaid(c.id);
             acts = paidOk
               ? '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>'
               : '<button type="button" data-c-unpaid="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">Chờ thu phí</button>';
+            acts = '<div class="flex flex-col items-end gap-1.5">' + acts + '<button type="button" data-c-cancel-hold="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Hủy giữ chỗ</button></div>';
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
             if (proc.current === 4) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>';
             if (!c.nvVerified && isTruTri()) acts += ' <button type="button" data-c-override="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Duyệt ngoại lệ</button>';
-          } else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Gia hạn ' + esc(renewPkg.term) + ' · ' + fmtVnd(renewPkg.price) + '</button>';
+          } else if (openRenewTx(c)) acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 font-semibold">Gia hạn chờ đối soát</button>';
+          else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Lập phiếu gia hạn</button>';
           else acts = '<span class="text-wood-700/60">Ổn định</span>';
         } else acts = '<span class="text-wood-700/50">Chỉ xem</span>';
         return '<tr class="hover:bg-wood-50/70">' +
@@ -2370,7 +2436,7 @@
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + dateOrFlag('contracts', c) + '</p></td>' +
           '<td class="px-4 py-3">' + qrBadge + '</td>' +
           '<td class="px-4 py-3">' + docsCell + '</td>' +
-          '<td class="px-4 py-3">' + statePill(c.state) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
+          '<td class="px-4 py-3">' + statePill(c.state) + holdLine(c) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap">' + acts + '</td>' +
         '</tr>';
       }).join('');
@@ -2431,20 +2497,21 @@
         b.addEventListener('click', function () {
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-renew'); });
           if (!c) return;
-          // Gia đình đã gửi phiếu gia hạn thì đối soát phiếu đó, tránh gia hạn hai lần
-          if (transactions.some(function (t) { return t.order === c.id + '-GH' && ALSStore.isTxOpen(t); })) {
-            notify('Gia đình đã gửi phiếu gia hạn cho ' + c.id + '. Vui lòng đối soát phiếu này.', 'warning');
+          // Đã có phiếu gia hạn chờ thu thì đối soát phiếu đó, tránh gia hạn hai lần
+          if (openRenewTx(c)) {
+            notify('Hợp đồng ' + c.id + ' đã có phiếu gia hạn. Hạn mới chỉ được cộng sau khi Thủ quỹ đối soát.', 'info');
             showTransactions(c.id + '-GH');
             return;
           }
-          var pkg = ALSStore.getRenewPackage();
-          applyRenewal(c, pkg.term);
-          meritLedger.unshift({ date: todayVi(), donor: c.rep, soul: c.soul, cat: 'Phí lưu giữ', amount: pkg.price });
-          pushAudit('Gia hạn hợp đồng ' + pkg.term, c.id, 'Gia hạn tới ' + c.due + ' · ' + fmtVnd(pkg.price));
-          ALSStore.persist(); notify('Đã gia hạn ' + pkg.term + ' cho ' + c.id + ' và ghi nhận ' + fmtVnd(pkg.price) + ' vào Sổ công đức.', 'success'); renderAll();
+          openRenewModal(c);
         });
       });
+
+      tbody.querySelectorAll('[data-c-cancel-hold]').forEach(function (b) {
+        b.addEventListener('click', function () { openCancelHoldModal(b.getAttribute('data-c-cancel-hold')); });
+      });
     }
+    function openRenewTx(c) { return transactions.find(function (t) { return t.order === c.id + '-GH' && ALSStore.isTxOpen(t); }); }
 
     // ==================== CHI TIẾT HỒ SƠ LƯU GIỮ & GIẤY TỜ ====================
     var DOC_LABELS = { deathCert: 'Giấy chứng tử', cremationCert: 'Giấy xác nhận hỏa táng', repCccd: 'CCCD người đại diện', signedContract: 'Hợp đồng / Biên nhận đã ký' };
@@ -2568,7 +2635,7 @@
         if (isTruTri()) btns.push('<button type="button" data-rev-cccd="' + p.id + '" class="px-2 py-1 rounded-lg bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-semibold">' + (isRev ? 'Ẩn CCCD' : 'Xem CCCD') + '</button>');
         if (editable && !p.mergedInto) {
           btns.push('<button type="button" data-edit-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/50 font-semibold">Sửa</button>');
-          if (p.state !== 'Đã bảo lưu') btns.push('<button type="button" data-archive-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Di dời</button>');
+          if (p.state !== 'Đã bảo lưu' && p.state !== 'Đã hủy giữ chỗ') btns.push('<button type="button" data-archive-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Di dời</button>');
         }
         var pdText = (p.dharma && p.dharma !== '-') ? (' · PD: ' + p.dharma) : '';
         return '<tr class="hover:bg-wood-50/70">' +
@@ -3140,7 +3207,7 @@
           var lbl = t.status === 'Chưa khớp đơn' ? 'Gán đơn & Khớp' : (t.status === 'Thiếu tiền' ? 'Thu bổ sung' : (t.status === 'Chuyển thừa' ? 'Ghi thừa vào công đức' : 'Xác nhận đã thu'));
           btn = '<button type="button" data-tx-fix="' + t.id + '" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">' + lbl + '</button>';
         }
-        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-3 tabular-nums"><p class="font-bold text-wood-900">' + t.id + '</p><p class="text-[11px] text-wood-700">' + dateOrFlag('tx', t) + '</p></td><td class="px-4 py-3 font-semibold tabular-nums text-wood-900">' + t.order + '</td><td class="px-4 py-3">' + t.method + '</td><td class="px-4 py-3 text-right tabular-nums">' + fmtVnd(t.expected) + '</td><td class="px-4 py-3 text-right font-bold tabular-nums text-wood-900">' + fmtVnd(t.actual) + '</td><td class="px-4 py-3">' + statePill(t.status) + '</td><td class="px-4 py-3 text-right whitespace-nowrap">' + btn + '</td></tr>';
+        return '<tr class="hover:bg-wood-50/70"><td class="px-4 py-3 tabular-nums"><p class="font-bold text-wood-900">' + t.id + '</p><p class="text-[11px] text-wood-700">' + dateOrFlag('tx', t) + '</p></td><td class="px-4 py-3 font-semibold tabular-nums text-wood-900">' + t.order + '</td><td class="px-4 py-3">' + esc(t.method) + (t.source ? '<p class="text-[11px] text-wood-700">' + esc(t.source) + (t.createdBy ? ' · ' + esc(t.createdBy) : '') + '</p>' : '') + '</td><td class="px-4 py-3 text-right tabular-nums">' + fmtVnd(t.expected) + '</td><td class="px-4 py-3 text-right font-bold tabular-nums text-wood-900">' + fmtVnd(t.actual) + '</td><td class="px-4 py-3">' + statePill(t.status) + '</td><td class="px-4 py-3 text-right whitespace-nowrap">' + btn + '</td></tr>';
       }).join('');
 
       tbody.querySelectorAll('[data-tx-fix]').forEach(function (b) {
@@ -3871,30 +3938,34 @@
       document.getElementById('woSession').innerHTML = sessionsList.map(function (s) {
         return '<option value="' + s.name + '|' + s.shortDate + '|' + (s.full ? 'FULL' : 'OK') + '">' + s.name + ' (' + s.shortDate + ')' + (s.full ? ' - ĐÃ ĐỦ CHỖ' : '') + '</option>';
       }).join('');
+      syncWalkinMethod();
       document.getElementById('walkinOrderModal').classList.remove('hidden');
     });
+    function syncWalkinMethod() { el('woMethodWrap').classList.toggle('hidden', !(Number(el('woPricing').value.split('|')[1]) > 0)); }
+    el('woPricing').addEventListener('change', syncWalkinMethod);
     document.getElementById('walkinOrderForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!guardEdit('orders')) return;
       var sp = document.getElementById('woSession').value.split('|');
       if (sp[2] === 'FULL') { notify('Khóa lễ "' + sp[0] + '" đã đủ sức chứa (BR-ALS-09). Vui lòng chọn khóa khác.', 'error'); return; }
       var pp = document.getElementById('woPricing').value.split('|');
-      var code = 'ALS-DL-2026-' + Math.floor(130 + Math.random() * 69);
       var amt = Number(pp[1]);
       var attend = document.getElementById('woAttend').value;
       var soul = document.getElementById('woSoul').value.trim();
       var donor = document.getElementById('woDonor').value.trim();
-      orders.unshift({
-        code: code, session: sp[0], date: sp[1], soul: soul, slot: 'Tại quầy', deathDate: 'Theo hồ sơ', age: 75,
+      // Có tiền thì chỉ lập phiếu chờ thu; Thủ quỹ đối soát xong mới xác nhận đơn và ghi sổ
+      var res = ALSStore.createCounterOrder({
+        session: sp[0], date: sp[1], soul: soul, slot: 'Tại quầy', deathDate: 'Theo hồ sơ', age: 75,
         donor: donor, prayer: document.getElementById('woPrayer').value.trim(), attend: attend,
         guests: attend === 'Dự trực tiếp' ? Number(document.getElementById('woGuests').value) : 0,
         vegMeals: attend === 'Dự trực tiếp' ? Number(document.getElementById('woVeg').value) : 0,
-        mode: pp[0], amount: amt, status: 'Đã xác nhận', extra: false
-      });
-      if (amt > 0) meritLedger.unshift({ date: todayVi(), donor: donor, soul: soul, cat: 'Cúng dường lễ', amount: amt });
-      ALSStore.persist();
+        mode: pp[0], amount: amt, extra: false
+      }, { method: el('woMethod').value, actor: auditActor() });
+      if (!res.ok) { notify(res.error, 'error'); return; }
       document.getElementById('walkinOrderModal').classList.add('hidden');
       e.target.reset();
-      notify('Đã tạo đơn tại quầy ' + code + ' và ghi danh ngay vào Sớ ' + sp[0] + '.', 'success');
+      notify(res.tx ? 'Đã tạo đơn ' + res.order.code + ' và phiếu ' + res.tx.id + ' (' + fmtVnd(amt) + ') chờ Thủ quỹ đối soát. Chưa ghi Sổ công đức.'
+        : 'Đã tạo đơn tại quầy ' + res.order.code + ' và ghi danh ngay vào Sớ ' + sp[0] + '.', 'success');
       renderAll();
     });
 
@@ -3911,8 +3982,12 @@
       if (act === 'cancel') {
         ord.status = 'Đã hủy';
         var mo = miniOrders.find(function (x) { return x.code === code; }); if (mo) mo.status = 'Đã hủy';
+        // Phiếu chưa có tiền thì đóng theo đơn; phiếu đã báo có tiền phải để Thủ quỹ xử lý
+        var openTx = transactions.filter(function (t) { return t.order === code && ALSStore.isTxOpen(t); });
+        var keepTx = openTx.filter(function (t) { return t.status !== 'Chờ thanh toán' || Number(t.actual) > 0; });
+        openTx.forEach(function (t) { if (keepTx.indexOf(t) === -1) { t.status = 'Đã đóng'; t.closedBy = code; } });
         pushAudit('Hủy đơn đặt lễ', code, reason);
-        notify('Đã hủy đơn ' + code + ' và lưu vết Audit.', 'warning');
+        notify('Đã hủy đơn ' + code + ' và lưu vết Audit.' + (keepTx.length ? ' Giao dịch ' + keepTx.map(function (t) { return t.id; }).join(', ') + ' đã báo có tiền, Thủ quỹ cần kiểm tra.' : ''), 'warning');
       } else {
         var ns = document.getElementById('coNewSession').value.split('|');
         ord.session = ns[0]; ord.date = ns[1];
@@ -4096,6 +4171,66 @@
       notify('Đã xác nhận đơn ' + ord.code + ' theo ngoại lệ. Khoản tiền vẫn chờ thu.', 'warning'); renderAll();
     });
 
+    // ==================== PHIẾU GIA HẠN TẠI QUẦY ====================
+    function boxError(id, msg) { el(id).textContent = msg || ''; el(id).classList.toggle('hidden', !msg); }
+    function openRenewModal(c) {
+      if (!guardEdit('contracts')) return;
+      var def = ALSStore.getRenewPackage();
+      el('rnId').value = c.id;
+      el('rnInfo').innerHTML = rcRow('Hợp đồng', esc(c.id) + ' · Ô ' + esc(c.slot)) + rcRow('Hương linh', esc(c.soul)) + rcRow('Người đại diện', esc(c.rep)) + rcRow('Hạn hiện tại', esc(c.due));
+      el('rnPkg').innerHTML = ALSStore.getSiteConfig().packages.map(function (p) { return '<option value="' + esc(p.term) + '"' + (p.term === def.term ? ' selected' : '') + '>' + esc(p.term) + ' · ' + fmtVnd(p.price) + '</option>'; }).join('');
+      el('rnMethod').selectedIndex = 0;
+      boxError('rnErr', '');
+      renderRenewEffect();
+      el('renewModal').classList.remove('hidden');
+      el('rnPkg').focus();
+    }
+    function renderRenewEffect() {
+      var c = contracts.find(function (x) { return x.id === el('rnId').value; }), term = el('rnPkg').value;
+      if (!c) return;
+      var due = ALSStore.renewDue(c.due, term);
+      el('rnEffect').textContent = 'Phiếu sẽ chờ Thủ quỹ đối soát. Khi xác nhận đủ tiền, hạn lưu giữ mới ' + (due === '-' ? 'là dài hạn' : 'là ' + due) + ' và khoản thu mới vào Sổ công đức. Trước đó hợp đồng giữ nguyên.';
+    }
+    el('rnPkg').addEventListener('change', renderRenewEffect);
+    el('renewForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('contracts')) return;
+      var id = el('rnId').value, res = ALSStore.createCounterRenewal(id, { term: el('rnPkg').value, method: el('rnMethod').value, actor: auditActor() });
+      if (!res.ok) { boxError('rnErr', res.error); return; }
+      el('renewModal').classList.add('hidden');
+      notify('Đã lập phiếu gia hạn ' + res.tx.id + ' (' + fmtVnd(res.tx.expected) + ') cho ' + id + ', chờ Thủ quỹ đối soát.', 'success');
+      renderAll();
+    });
+
+    // ==================== HỦY GIỮ CHỖ ====================
+    function openCancelHoldModal(id) {
+      if (!guardEdit('contracts')) return;
+      var c = contracts.find(function (x) { return x.id === id; });
+      if (!c) return;
+      var r = ALSStore.previewCancelHold(id), h = ALSStore.getHoldInfo(c);
+      el('cancelHoldForm').reset();
+      el('chId').value = id;
+      el('chInfo').innerHTML = rcRow('Hợp đồng', esc(c.id) + ' · Ô ' + esc(c.slot)) + rcRow('Hương linh', esc(c.soul)) + rcRow('Người đại diện', esc(c.rep)) + (h ? rcRow('Hạn giữ chỗ', h.until + ' · ' + h.left) : '');
+      el('chBody').classList.toggle('hidden', !r.ok);
+      el('chSubmit').classList.toggle('hidden', !r.ok);
+      boxError('chErr', r.ok ? '' : r.error);
+      if (r.ok) {
+        el('chCheckWrap').classList.toggle('hidden', !r.reported);
+        el('chEffect').textContent = 'Ô ' + c.slot + ' trở về Trống và gia đình khác có thể đăng ký.' + (r.openTx.length ? ' Phiếu ' + r.openTx.map(function (t) { return t.id; }).join(', ') + ' chưa thu tiền sẽ được đóng.' : '') + ' Không hoàn tác được.';
+      }
+      el('cancelHoldModal').classList.remove('hidden');
+      if (r.ok) el('chReason').focus();
+    }
+    el('cancelHoldForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit('contracts')) return;
+      var res = ALSStore.cancelHold(el('chId').value, { reason: el('chReason').value, noMoneyChecked: el('chNoMoney').checked, actor: auditActor() });
+      if (!res.ok) { boxError('chErr', res.error); if (res.needCheck) el('chCheckWrap').classList.remove('hidden'); return; }
+      el('cancelHoldModal').classList.add('hidden');
+      notify('Đã hủy giữ chỗ ' + res.contractId + ', ô ' + res.slotCode + ' trở về Trống.', 'warning');
+      renderAll();
+    });
+
     // ==================== DI DỜI ====================
     function rlMode() { var r = document.querySelector('input[name="rlMode"]:checked'); return r ? r.value : 'out'; }
     function rlError(msg) { el('rlErr').textContent = msg || ''; el('rlErr').classList.toggle('hidden', !msg); }
@@ -4159,7 +4294,7 @@
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'reconcileModal', 'unpaidOrderModal', 'relocateModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
+    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'renewModal', 'cancelHoldModal', 'reconcileModal', 'unpaidOrderModal', 'relocateModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
     MODAL_IDS.forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
