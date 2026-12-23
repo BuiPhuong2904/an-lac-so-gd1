@@ -2,7 +2,8 @@
 
 **Mục đích:** ghi lại những gì đang chạy thật trong code, làm căn cứ viết BRD và nghiệm thu demo.
 **Phạm vi:** 8 trang HTML và `als_store.js`, bản commit `3b5f987`. README chỉ dùng để đối chiếu.
-**Cập nhật Đợt 1:** đã sửa N-01, N-02, N-03, N-05, N-06, N-08, N-17, xem [Kết quả sửa Đợt 1](#kết-quả-sửa-đợt-1). Các số dòng trong báo cáo vẫn theo bản `3b5f987`.
+**Cập nhật Đợt 1:** đã sửa N-01, N-02, N-03, N-05, N-06, N-08, N-17, xem [Kết quả sửa Đợt 1](#kết-quả-sửa-đợt-1).
+**Cập nhật Đợt 2:** đã sửa N-07, N-10, N-11; N-12 và N-13 được sửa kèm vì nằm trên cùng luồng, xem [Kết quả sửa Đợt 2](#kết-quả-sửa-đợt-2). Các số dòng trong báo cáo vẫn theo bản `3b5f987`.
 **Nguyên tắc khi rà soát:** chỉ đọc và phân tích, không sửa code. Việc chạy thử thực hiện trên một bản sao tạm nằm ngoài dự án.
 
 **Cách ghi nguồn**
@@ -23,7 +24,7 @@ Bảy điểm nên xử lý trước khi demo hoặc chốt BRD:
 4. **[Đã sửa]** **Tiền có thể ghi sai hoặc ghi hai lần**: khoản "Chưa khớp đơn" tự gán vào đơn chờ đầu tiên (N-05).
 5. **[Đã sửa]** **Đơn chưa trả tiền vẫn được xác nhận** mà không qua Thủ quỹ (N-06).
 6. **[Đã sửa]** **"Di dời" chỉ cần một lần bấm**, trả ô về Trống trong khi hợp đồng vẫn hiệu lực (N-08).
-7. **Giữ chỗ không có thời hạn**, và admin không có nút hủy (N-10).
+7. **[Đã sửa]** **Giữ chỗ không có thời hạn**, và admin không có nút hủy (N-10). Mức 48 giờ là tạm tính, chờ nhà chùa chốt.
 
 ---
 
@@ -43,11 +44,27 @@ Chạy thử trên trình duyệt với bản sao cục bộ, dữ liệu mẫu 
 
 Quy ước tính: ngày mất là ngày thứ nhất, nên lễ 100 ngày rơi vào ngày mất cộng 99. Quy ước này đã được chốt ngày 23/12/2026.
 
-**Chưa làm trong Đợt 1**
+Ba mục còn lại sau Đợt 1 (N-07, N-10, N-11) đã làm ở Đợt 2.
 
-- N-10: giữ chỗ chưa có thời hạn, admin chưa có nút hủy.
-- N-11: Cổng gia đình trên web vẫn báo "Chưa liên kết" sau khi phiếu liên kết được duyệt; Mini App đã mở đúng.
-- N-07: gia hạn và đơn tại quầy vẫn ghi sổ thẳng, không qua giao dịch.
+## Kết quả sửa Đợt 2
+
+Chạy thử trên trình duyệt với bản cục bộ và dữ liệu mẫu. Phần lớn thao tác được thực hiện bằng script gọi đúng form và nút trên trang.
+
+| Mã | Trường hợp đúng | Trường hợp âm tính |
+|---|---|---|
+| N-07 | Lập phiếu gia hạn 12.000.000 ₫: sổ và hạn hợp đồng chưa đổi. Thủ quỹ thu 5 triệu: hạn vẫn chưa đổi; thu thêm 7 triệu: hạn từ 15/01/2027 thành 15/01/2032. Đơn tại quầy trả tiền mặt vào Chờ đối soát, VietQR vào Chờ thanh toán; Thủ quỹ thu xong thì đơn Đã xác nhận | Lập trùng phiếu gia hạn, gia hạn hợp đồng đang giữ chỗ, gói không có trong bảng giá, xác nhận đơn chưa thu đủ: đều bị chặn. Thầy tri khách không có nút đối soát |
+| N-10 | Phiếu mới có hạn 48 giờ, tải lại trang không đổi hạn. Admin hủy kèm lý do: ô về Trống và đăng ký lại được, phiếu thu Đã đóng, có Audit; portal và Mini App báo đã hủy | Thiếu lý do, đã nhận tiền, hợp đồng Đang lưu giữ, hủy lần hai, gia đình đã báo chuyển mà chưa xác nhận kiểm tra: đều bị chặn. Thủ quỹ không có quyền hủy |
+| N-11 | Đăng ký với mã ô hoặc mã hợp đồng, Thầy tri khách duyệt: portal và Mini App mở cùng một hồ sơ (đã thử HL-02, HL-03) | Mã không tồn tại thì không duyệt được. Phiếu bị từ chối vẫn khóa ở cả hai kênh. Tài khoản khác không thấy dữ liệu. Hồ sơ đổi ô rồi người khác vào ô cũ: không lộ |
+
+Dữ liệu cũ trong trình duyệt thiếu các trường mới được tự bù, không cần bấm Đặt lại.
+
+**Chưa làm hoặc chưa thử trong Đợt 2**
+
+- Mức 48 giờ lưu ở `holdPolicy` trong `als_store.js`, chưa có màn hình chỉnh. Quá hạn chỉ cảnh báo, không tự trả ô; Ban Tri khách phải bấm hủy.
+- Chưa giới hạn số ô mỗi gia đình được giữ. Portal hiện hạn giữ nhưng chưa có nút tự hủy (Mini App có).
+- Chưa có luồng hoàn tiền, nên phiếu giữ chỗ đã nhận tiền không hủy được.
+- Phiếu gia hạn lập nhầm chưa có nút hủy.
+- Chưa thử đồng bộ giữa hai tab mở cùng lúc.
 
 ---
 
@@ -63,7 +80,7 @@ Quy ước tính: ngày mất là ngày thứ nhất, nên lễ 100 ngày rơi v
 | Tài khoản chờ xác minh | portal, 02 | Portal hiện màn chưa liên kết | **[Đã sửa]** Mini App hiện màn chờ xác minh, chỉ cho đặt lễ (N-02) |
 | Nhân viên hiện trường | 03 | Nhận việc, quét QR, chụp ảnh, hoàn thành | Thấy và làm được việc của người khác (T-05) |
 | Trụ trì | 01 | Toàn quyền 11 màn; riêng Trụ trì được mở xem CCCD, duyệt ngoại lệ an vị, quyết định bước 5 cảnh báo | Không có màn quản lý tài khoản |
-| Thầy tri khách | 01 | Sửa ô, hợp đồng, hồ sơ, lịch âm, đơn lễ, khóa lễ, camera, cảnh báo, nội dung trang chủ | Tài chính chỉ xem, nhưng vẫn ghi được Sổ công đức qua gia hạn và đơn tại quầy (N-07) |
+| Thầy tri khách | 01 | Sửa ô, hợp đồng, hồ sơ, lịch âm, đơn lễ, khóa lễ, camera, cảnh báo, nội dung trang chủ | Tài chính chỉ xem, **[Đã sửa]** gia hạn và đơn tại quầy chỉ lập phiếu, không ghi sổ (N-07) |
 | Ban hộ tự | 01 | Toàn quyền tài chính, sửa cảnh báo | Các màn còn lại chỉ xem |
 | Thủ quỹ | 01 | Đối soát, ghi sổ, cấu hình ngân hàng | Các màn còn lại chỉ xem |
 
@@ -122,7 +139,7 @@ flowchart TD
   K --> L[HĐ: đã xác minh QR]
   L --> M[Kích hoạt: Đang lưu giữ]
   I -- Trụ trì duyệt ngoại lệ --> M
-  E -- Hủy ở Mini App --> X[Đã hủy giữ chỗ, ô Trống]
+  E -- Hủy ở Mini App hoặc Admin,<br/>khi chưa nhận tiền --> X[Đã hủy giữ chỗ, ô Trống]
 ```
 
 | Bước | Ai làm | Xử lý trong code | Rẽ nhánh | Nơi ghi dữ liệu |
@@ -143,8 +160,8 @@ flowchart TD
 | Đặt lễ | index, portal, 02 hoặc quầy | Tùy tâm: Đã xác nhận ngay. Có số tiền: Chờ chuyển khoản. Tiếp theo: Đang chuẩn bị (sinh việc), Đang làm lễ | Mini App chặn khóa lễ hết chỗ; đổi khóa hoặc hủy đơn | Hoàn thành / Đã hủy |
 | Chăm sóc ô | 02 | Tạo đơn chăm sóc; admin chuyển Đang chuẩn bị thì sinh việc cho nhân viên | Chỉ được hủy, không đổi khóa | Việc Hoàn thành; đơn phải bấm tay ở admin |
 | Gia hạn qua gia đình | portal | Tạo giao dịch `<mã HĐ>-GH` ở trạng thái Chờ đối soát | Chặn gửi trùng khi phiếu cũ chưa xong | Đối soát xong thì HĐ được cộng hạn |
-| Gia hạn tại quầy | 01 | Một lần bấm: cộng hạn và ghi sổ | Không tạo giao dịch (N-07) | HĐ Đang lưu giữ |
-| Liên kết hồ sơ cũ | auth, Đăng ký | Tạo phiếu `LK-…` chờ Ban Tri khách | Duyệt hoặc từ chối | Tài khoản vẫn chưa liên kết (N-11) |
+| Gia hạn tại quầy | 01 | **[Đã sửa]** Chọn gói và hình thức thu, tạo phiếu `<mã HĐ>-GH` | Chặn lập trùng và HĐ chưa an vị (N-07) | Thủ quỹ thu đủ thì HĐ được cộng hạn |
+| Liên kết hồ sơ cũ | auth, Đăng ký | Tạo phiếu `LK-…` chờ Ban Tri khách | Duyệt hoặc từ chối; mã không khớp thì không duyệt được | **[Đã sửa]** Tài khoản gắn với hồ sơ, web và Mini App mở cùng hồ sơ (N-11) |
 | Cảnh báo hết hạn | 01 | 5 bước liên hệ, ghi kết quả từng bước | Bước 5 chỉ Trụ trì | Ghi nhận phương án, không tác động HĐ |
 | Gộp hồ sơ | 01 | `applyMerge` (`store:1345`) kiểm tra ô, hợp đồng, trạng thái | Không hợp lệ thì chặn và nêu lý do | Hồ sơ phụ Đã gộp |
 | Di dời | 01 | **[Đã sửa]** Xác nhận kèm lý do | Hủy trước khi xác nhận | Rời chùa: hồ sơ Đã bảo lưu, ô Trống, HĐ Đã thanh lý. Đổi ô: HĐ sang ô mới, Chờ an vị (N-08) |
@@ -160,7 +177,7 @@ Tất cả trang trừ `04` dùng chung `ALS_DEMO_STATE_V1` trong localStorage. 
 | `profiles` | index, portal, 02, 01 | Tất cả trừ 04 | Mini App ghi thẳng, không duyệt, không Audit |
 | `orders` | index, portal, 02, 01, 03 | portal, 02, 01 | Việc hoàn thành ở 03 không đưa đơn sang Hoàn thành |
 | `miniOrders` | index, portal, 02, 01, 03 | 02 | Bản sao thứ hai của đơn lễ, dễ lệch `orders` |
-| `transactions` | index, portal, 02, 01 | portal, 01, 02 | Hủy đơn không xử lý giao dịch |
+| `transactions` | index, portal, 02, 01 | portal, 01, 02 | Hủy đơn ở Admin đã đóng phiếu chưa có tiền; phiếu đã báo có tiền để Thủ quỹ xử lý |
 | `meritLedger` | 01 | portal, 02, 01 | Khớp theo tên người, không theo mã hồ sơ |
 | `sessions` | 01 | 01, 02 | index và portal viết cứng danh sách khóa lễ |
 | `lunarEvents` | 01 | 01 | Tab lịch âm của portal viết cứng nội dung |
@@ -342,7 +359,7 @@ stateDiagram-v2
   G --> C: đối soát xong
   C --> L: quét QR rồi kích hoạt, hoặc Trụ trì duyệt ngoại lệ
   H --> L: gia hạn
-  G --> T: hủy giữ chỗ (chỉ Mini App)
+  G --> T: hủy giữ chỗ (Mini App hoặc Admin, chưa nhận tiền)
   L --> T: di dời
 ```
 
@@ -351,10 +368,10 @@ stateDiagram-v2
 | Đối tượng | Chuỗi chuyển thực tế | Điều kiện |
 |---|---|---|
 | Hợp đồng | Đang giữ chỗ → Chờ an vị → Đang lưu giữ | Đối soát xong; đã quét QR |
-| Hợp đồng, nhánh phụ | Sắp hết hạn, Quá hạn → Đang lưu giữ; Đã gộp; Đã hủy giữ chỗ | Gia hạn; gộp hồ sơ; hủy từ Mini App |
+| Hợp đồng, nhánh phụ | Sắp hết hạn, Quá hạn → Đang lưu giữ; Đã gộp; Đã hủy giữ chỗ | Gia hạn đã đối soát đủ; gộp hồ sơ; hủy từ Mini App hoặc Admin |
 | Hồ sơ hương linh | Chờ thanh toán → Chờ kích hoạt → Đang hoạt động → Đã bảo lưu; Đã gộp | Lên lịch; kích hoạt; di dời; gộp |
 | Đơn lễ | Chờ chuyển khoản / Chờ đối soát → Đã xác nhận → Đang chuẩn bị → Đang làm lễ → Hoàn thành; Đã hủy | Bấm tay ở admin; đối soát cũng đưa về Đã xác nhận |
-| Giao dịch | Chờ thanh toán → Chờ đối soát → Đã thanh toán | Gia đình báo chuyển; Thủ quỹ xác nhận |
+| Giao dịch | Chờ thanh toán → Chờ đối soát → Đã thanh toán; Đã đóng | Gia đình báo chuyển hoặc quầy nhận tiền mặt; Thủ quỹ xác nhận; hủy giữ chỗ hoặc hủy đơn khi chưa có tiền |
 | Việc hiện trường | Mới giao → Đã nhận việc → Hoàn thành (mâm lễ: Đã chuẩn bị) | QR, ảnh, đủ các bước; bỏ qua được bước nhận việc |
 | Phiếu liên kết | Chờ Ban Tri khách xác nhận → Đã lập hợp đồng / Đã từ chối | Admin bấm |
 | Cảnh báo hết hạn | Bước 0 → 5 | Bấm lần lượt, không theo số ngày còn lại |
@@ -392,13 +409,13 @@ stateDiagram-v2
 | N-04 | Portal và index không kiểm tra vai trò khi giữ chỗ | `portal:825` | Thành viên giữ được ô, trái README. Theo code, tài khoản chờ xác minh cũng vậy | Chạy thử với Thành viên ở portal |
 | N-05 **[Đã sửa]** | Năm trạng thái đối soát dùng chung một nút. "Chưa khớp đơn" tự gán vào đơn chờ đầu tiên. "Thiếu tiền" bị sửa thành đã thu đủ | `01:3046-3086` | GD-902 và GD-904 cùng ghi 500.000 ₫ cho đơn 103, sổ thừa 500.000 ₫. GD-903 mới nhận 10 triệu nhưng ghi sổ 12 triệu. Không từ chối, hoàn tiền hay hoàn tác được | Chạy thử. **Đợt 1:** Khoản chưa khớp phải tự chọn đơn hoặc để chờ. Sổ chỉ ghi số thực nhận chưa ghi, thiếu tiền thì hợp đồng không chuyển bước. Chưa có hoàn tiền và hoàn tác |
 | N-06 **[Đã sửa]** | Thầy tri khách bấm Xác nhận được đơn đang chờ tiền | `01:2864`, `01:2880` | Đơn thành Đã xác nhận trong khi giao dịch vẫn Chờ thanh toán; không ghi Audit | Chạy thử bằng Trụ trì; Thầy tri khách có cùng quyền theo code. **Đợt 1:** Chặn khi chưa thu đủ. Chỉ Trụ trì duyệt ngoại lệ, bắt buộc lý do, có Audit, khoản tiền vẫn được theo dõi là chưa thu |
-| N-07 | Gia hạn tại quầy và đơn tại quầy ghi thẳng Sổ công đức, không tạo giao dịch | `01:2336-2350`, `01:3829` | Vai trò chỉ được xem tài chính vẫn ghi sổ; Thủ quỹ không có gì để đối soát. Gia hạn luôn dùng một gói, không hỏi | Chạy thử gia hạn |
+| N-07 **[Đã sửa]** | Gia hạn tại quầy và đơn tại quầy ghi thẳng Sổ công đức, không tạo giao dịch | `01:2336-2350`, `01:3829` | Vai trò chỉ được xem tài chính vẫn ghi sổ; Thủ quỹ không có gì để đối soát. Gia hạn luôn dùng một gói, không hỏi | Chạy thử gia hạn. **Đợt 2:** Gia hạn và đơn tại quầy chỉ tạo phiếu chờ, ghi rõ nguồn và người lập. Thủ quỹ xác nhận thu đủ thì mới ghi sổ, cộng hạn hoặc xác nhận đơn. Gia hạn được chọn gói |
 | N-08 **[Đã sửa]** | Di dời thực hiện ngay khi bấm, không hỏi lại, không lý do, không cần duyệt | `01:2517` | Ô về Trống và có thể bán lại, HĐ cũ vẫn Đang lưu giữ | Chạy thử. **Đợt 1:** Có bước xác nhận nêu ô cũ, ô mới, hậu quả và lý do. Rời chùa: hợp đồng thành Đã thanh lý. Đổi ô: hợp đồng theo sang ô mới, phải quét QR lại. Chưa có bước duyệt hai người |
 | N-09 | Trụ trì duyệt ngoại lệ thì hệ thống đánh dấu đã quét QR, không cần lý do | `01:2327` | Mất dấu vết việc chưa quét thật. README viết không ai được bỏ qua bước này, `01:360` lại cho phép | Đọc code |
-| N-10 | Giữ chỗ không có thời hạn, không giới hạn số ô, admin và portal không có nút hủy | `store:1037`, `01:2255` | Ô bị khóa vô thời hạn nếu gia đình bỏ cuộc | Đọc code; đã xác nhận portal không có nút hủy |
-| N-11 | Duyệt phiếu liên kết không gắn tài khoản với hồ sơ. Portal chỉ nhận vài tài khoản và SĐT viết cứng | `01:2173`, `portal:658` | Gia đình được duyệt vẫn thấy "Chưa liên kết ô lưu giữ" | Chạy thử |
-| N-12 | Mini App hủy giữ chỗ không xem trạng thái hiện tại và xóa hẳn giao dịch của HĐ | `02:912-920` | Hủy được cả khi tiền đã đối soát: giao dịch biến mất, dòng trong sổ vẫn còn, ô về Trống | Chạy thử |
-| N-13 | Portal hiện phiếu yêu cầu của mọi gia đình | `portal:881` | Lộ họ tên, SĐT và mã ô của người khác | Chạy thử |
+| N-10 **[Đã sửa]** | Giữ chỗ không có thời hạn, không giới hạn số ô, admin và portal không có nút hủy | `store:1037`, `01:2255` | Ô bị khóa vô thời hạn nếu gia đình bỏ cuộc | Đọc code; đã xác nhận portal không có nút hủy. **Đợt 2:** Hạn mặc định 48 giờ (tạm tính, chờ nhà chùa chốt), hiện ở Admin, portal và Mini App. Admin hủy được, bắt buộc lý do, có Audit. Quá hạn chỉ cảnh báo; chưa giới hạn số ô |
+| N-11 **[Đã sửa]** | Duyệt phiếu liên kết không gắn tài khoản với hồ sơ. Portal chỉ nhận vài tài khoản và SĐT viết cứng | `01:2173`, `portal:658` | Gia đình được duyệt vẫn thấy "Chưa liên kết ô lưu giữ" | Chạy thử. **Đợt 2:** Duyệt phiếu gắn tài khoản với mã hồ sơ. Portal và Mini App đọc chung một hàm trong `als_store.js`, đã bỏ danh sách SĐT viết cứng |
+| N-12 **[Đã sửa]** | Mini App hủy giữ chỗ không xem trạng thái hiện tại và xóa hẳn giao dịch của HĐ | `02:912-920` | Hủy được cả khi tiền đã đối soát: giao dịch biến mất, dòng trong sổ vẫn còn, ô về Trống | Chạy thử. **Đợt 2:** Dùng chung hàm hủy với Admin. Chặn khi đã nhận hoặc đã báo chuyển tiền; giao dịch được đóng, không bị xóa |
+| N-13 **[Đã sửa]** | Portal hiện phiếu yêu cầu của mọi gia đình | `portal:881` | Lộ họ tên, SĐT và mã ô của người khác | Chạy thử. **Đợt 2:** Mỗi tài khoản chỉ thấy phiếu của mình |
 | N-14 | Số chỗ khóa lễ không được kiểm soát ngoài Mini App | `portal:477`, `01:2916`, `01:3812` | Đặt được 29 đơn cho khóa 20 chỗ từ portal. Khóa mới do admin mở không hiện ở index và portal | Chạy thử |
 | N-15 | Mã HĐ, đơn, giao dịch, việc sinh ngẫu nhiên trong khoảng hẹp, không kiểm tra trùng (trừ giữ chỗ và Mini App) | `01:3641`, `portal:799` | 25 lần đặt đã sinh 5 mã trùng. Hệ thống tìm theo mã nên sẽ cập nhật nhầm đơn | Chạy thử ở portal |
 | N-16 | Mọi đơn đặt từ trang chủ khi đã đăng nhập gia đình đều gắn ô BA-T1-P1-A02, ngày mất 15/06/2025, tuổi 84 | `index:1350-1354` | Sớ in sai thông tin hương linh | Đọc code |
@@ -416,7 +433,7 @@ stateDiagram-v2
 | T-06 | Nhân viên làm xong mâm lễ hoặc chăm sóc, đơn không chuyển sang bước tiếp theo; đơn chuyển Hoàn thành được dù việc chưa làm | `03:420-432`, `01:2864` | Chạy thử với mâm lễ; còn lại đọc code |
 | T-07 | Lên lịch an vị không nhập ngày giờ, luôn giao một người. Việc đã giao không sửa, hủy hay giao lại được | `01:2297` | Đọc code |
 | T-08 | Nhân viên không có cách báo sự cố hoặc từ chối việc | 03 | Đọc code |
-| T-09 | Hủy đơn không xử lý giao dịch và việc đã sinh. Đổi khóa ở admin không cập nhật bản đơn của Mini App | `01:3840` | Đọc code |
+| T-09 | Hủy đơn không xử lý giao dịch và việc đã sinh. Đổi khóa ở admin không cập nhật bản đơn của Mini App. **Đã sửa một phần ở Đợt 2:** hủy đơn ở Admin đóng phiếu chưa có tiền; việc đã sinh và phần đổi khóa còn nguyên | `01:3840` | Đọc code |
 | T-10 | Ở Mini App, các nút tải biên lai, đóng tiền mặt, tải phiếu, lưu cài đặt, báo mất QR, yêu cầu di dời, đổi chủ hồ sơ, thu hồi thành viên chỉ hiện thông báo, admin không nhận được gì | 02 | Chạy thử |
 | T-11 | Đổi khóa lễ ở Mini App tự nhảy giữa hai khóa cố định, không cho chọn | `02:1403` | Đọc code |
 | T-12 | Sớ gồm cả đơn chưa xác nhận; tiêu đề viết cứng 12/11 (**tiêu đề đã sửa**, nay theo ngày khóa lễ; phần đơn chưa xác nhận còn nguyên) | `01:2932` | Đọc code |
@@ -464,8 +481,8 @@ stateDiagram-v2
 
 ### 5.5. Thứ tự xử lý đề xuất
 
-1. **Trước demo:** ~~N-01, N-02, N-03, N-17~~ (đã sửa ở Đợt 1), còn N-13. Lỗi dễ lộ nhất khi trình bày.
-2. **Trước khi chốt BRD** (cần quyết định nghiệp vụ): N-07, N-09, N-10, N-11, N-12 (N-05, N-06, N-08 đã sửa ở Đợt 1).
+1. **Trước demo:** ~~N-01, N-02, N-03, N-17~~ (đã sửa ở Đợt 1), ~~N-13~~ (đã sửa ở Đợt 2). Lỗi dễ lộ nhất khi trình bày.
+2. **Trước khi chốt BRD** (cần quyết định nghiệp vụ): còn N-09 (N-05, N-06, N-08 đã sửa ở Đợt 1; N-07, N-10, N-11, N-12 đã sửa ở Đợt 2). Mức 48 giờ của N-10 vẫn cần nhà chùa chốt.
 3. **Trước nghiệm thu:** N-04, N-14, N-15, N-16 và nhóm Trung bình.
 4. **Khi rảnh:** nhóm lệch dữ liệu mẫu và câu chữ.
 
@@ -475,7 +492,7 @@ stateDiagram-v2
 
 ### Giữ chỗ và lưu giữ
 
-1. Giữ chỗ được bao lâu nếu chưa chuyển tiền? Có cần đặt cọc không, và ai được gia hạn thời gian giữ?
+1. Giữ chỗ được bao lâu nếu chưa chuyển tiền (demo đang tạm để 48 giờ)? Có cần đặt cọc không, và ai được gia hạn thời gian giữ?
 2. Mỗi gia đình được giữ tối đa mấy ô cùng lúc? Thành viên có được giữ chỗ không, hay chỉ Người đại diện?
 3. Gia đình hủy trước an vị thì hoàn tiền bao nhiêu? Sau an vị thì sao?
 4. Đổi sang ô khác giá hoặc khác tháp thì xử lý phần chênh lệch thế nào?

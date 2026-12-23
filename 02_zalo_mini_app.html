@@ -954,13 +954,13 @@
     }
 
     function storeCancelHold() {
-      const sl = slots.find(x => x.code === heldSlotCode);
-      if (sl) Object.assign(sl, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
-      const c = contracts.find(x => x.id === heldContractCode);
-      if (c) c.state = 'Đã hủy giữ chỗ';
-      for (let i = transactions.length - 1; i >= 0; i--) { if (transactions[i].order === heldContractCode) transactions.splice(i, 1); }
-      for (let i = profiles.length - 1; i >= 0; i--) { if (profiles[i].slot === heldSlotCode && profiles[i].state === 'Chờ thanh toán') profiles.splice(i, 1); }
+      // Dùng chung một luật với Web Admin: đã nhận tiền hoặc đã báo chuyển thì không tự hủy được
+      const s = miniSess() || {};
+      const res = ALSStore.cancelHold(heldContractCode, { reason: 'Gia đình tự hủy trên Mini App', actor: `${s.name || 'Gia đình'} (${s.role || 'Thân nhân'})` });
+      if (!res.ok) return res;
+      if (pendingPayment && pendingPayment.code === heldContractCode) pendingPayment = null;
       heldSlotCode = null; heldContractCode = null;
+      return res;
     }
 
     function storePaymentReportSent(p) {
@@ -1066,7 +1066,7 @@
     // Hồ sơ của phiên đang đăng nhập; chưa xác minh hoặc chưa liên kết thì không có hồ sơ nào
     const mySlotHint = () => isDemoFam() ? ALSStore.demoFamilySlot() : '';
     const myProfiles = () => isVerified() ? ALSStore.getFamilyProfiles(miniSess(), mySlotHint()) : [];
-    const findMainProfile = () => isDemoFam() ? ALSStore.resolveProfile('HL-01', profiles) : (myProfiles()[0] || null);
+    const findMainProfile = () => isVerified() ? ALSStore.getMainProfile(miniSess()) : null;
     const mainSlot = () => { const p = findMainProfile(); return p && isSlotCodeMini(p.slot) ? p.slot : ''; };
     const mainContract = () => mainSlot() ? ALSStore.getProfileContract(findMainProfile()) : null;
     const escMini = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1140,7 +1140,7 @@
         const tx = m.tx && transactions.find(t => t.id === m.tx);
         if (tx && isMyOrderCode(tx.order)) return true;
         const text = `${m.soul} ${m.donor}`.toLowerCase();
-        return mine.some(p => ALSStore.sharesSoul(m.soul, p.name)) || (isDemoFam() && ['minh tâm', 'nguyễn văn an', 'nguyễn thị lan'].some(k => text.includes(k)));
+        return mine.some(p => ALSStore.sharesSoul(m.soul, p.name) || ALSStore.sharesSoul(m.soul, p.dharma)) || (isDemoFam() && ['minh tâm', 'nguyễn văn an', 'nguyễn thị lan'].some(k => text.includes(k)));
       });
       const sum = myMerit.reduce((a, b) => a + Number(b.amount || 0), 0);
       byId('miniMeritSumBadge').textContent = fmtVndMini(sum);
@@ -1264,15 +1264,16 @@
       document.getElementById('miniRegModal').classList.add('hidden'); document.getElementById('miniRegForm').reset(); document.getElementById('mrDeathSolar').disabled = false;
       renderMiniSlots();
       const ban = document.getElementById('miniHoldBanner'); ban.classList.remove('hidden');
-      document.getElementById('miniHoldText').textContent = `Đã giữ chỗ ô ${s.code} (${contractCode} · ${soulFull}).`;
+      document.getElementById('miniHoldText').textContent = `Đã giữ chỗ ô ${s.code} (${contractCode} · ${soulFull}). Giữ đến ${res.holdUntil}, thời hạn ${ALSStore.getHoldPolicy().label}.`;
       showToast(`Đã khóa giữ chỗ ô ${s.code} → Sinh VietQR!`, 'success'); switchScreen('thanh-toan');
     });
 
     document.getElementById('btnCancelHoldMini').addEventListener('click', () => {
       if (!requireRep('Hủy giữ chỗ')) return;
-      const held = contracts.find(x => x.id === heldContractCode);
-      if (held && (held.state !== 'Đang giữ chỗ' || transactions.some(t => t.order === held.id && Number(t.actual) > 0))) { showToast('Nhà chùa đã nhận tiền cho ô này. Vui lòng liên hệ Ban Tri khách để hủy.', 'warning'); return; }
-      if (heldSlotCode) { const oldCode = heldSlotCode; storeCancelHold(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
+      if (heldSlotCode) {
+        const oldCode = heldSlotCode, res = storeCancelHold();
+        if (!res.ok) { showToast(res.needCheck ? 'Gia đình đã báo chuyển khoản cho ô này. Vui lòng liên hệ Ban Tri khách để hủy.' : `${res.error} Vui lòng liên hệ Ban Tri khách.`, 'warning'); return; }
+        updateVietQrDisplay(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
     });
 
     // ==================== ĐẶT LỄ 2 BƯỚC: CHỌN DỊCH VỤ -> THÔNG TIN ====================
@@ -1543,6 +1544,14 @@
         ['miniRegModal', 'miniEditProfileModal', 'miniChangeRepModal', 'miniHoldBanner'].forEach(id => document.getElementById(id).classList.add('hidden'));
         showBookingStep(1);
       }
+      // Nhà chùa đã hủy giữ chỗ ở Web Admin thì gỡ thẻ đang giữ và khoản chờ chuyển tương ứng
+      const heldNow = heldContractCode && contracts.find(c => c.id === heldContractCode);
+      if (heldNow && heldNow.state === 'Đã hủy giữ chỗ') {
+        if (pendingPayment && pendingPayment.code === heldContractCode) pendingPayment = null;
+        heldSlotCode = heldContractCode = null;
+        document.getElementById('miniHoldBanner').classList.add('hidden');
+        showToast(`Nhà chùa đã hủy giữ chỗ ô ${heldNow.slot}. Lý do: ${heldNow.closeReason || 'không ghi'}.`, 'warning');
+      }
       const gate = document.getElementById('miniAuthGate');
       if (!activeMiniSession) { currentRole = 'member'; if (gate) gate.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); return false; }
       if (activeMiniSession.role && window.ALSStore && ALSStore.isFamilyRole && !ALSStore.isFamilyRole(activeMiniSession.role)) {
@@ -1696,6 +1705,7 @@
       const act = btn.dataset.repAction; if (!requireFamilyRep(btn.textContent.trim().replace(/\s+/g, ' '))) return;
       const ct = mainContract();
       if (['renew', 'relocate'].includes(act) && !ct) { showToast('Hồ sơ không có hợp đồng đang hiệu lực. Vui lòng liên hệ Ban Tri khách.', 'warning'); return; }
+      if (act === 'renew' && !ALSStore.canRenewContract(ct)) { showToast('Hợp đồng chưa an vị nên chưa thể gia hạn.', 'warning'); return; }
       if (act === 'editProfile') {
         document.getElementById('epSoul').value = document.getElementById('cardSoulName').textContent.trim();
         document.getElementById('epDharma').value = document.getElementById('cardDharmaLabel').textContent.replace('Hương linh · Pháp danh ', '').trim();

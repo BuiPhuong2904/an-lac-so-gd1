@@ -1435,7 +1435,7 @@
       applySiteConfig();
       document.getElementById('heroEmptySlots').textContent = ALSStore.slotStats(portalSlotGroups, portalSlots).empty.toLocaleString('vi-VN');
 
-      var sess = ALSStore.getSession();
+      var sess = ALSStore.syncPendingVerify();
       var pill = document.getElementById('navSessionPill');
       var logoutBtn = document.getElementById('navLogoutBtn');
       var loginBtn = document.getElementById('navLoginBtn');
@@ -1566,7 +1566,7 @@
       e.target.reset();
       document.getElementById('wshDeathSolar').disabled = false;
       syncLandingState();
-      notifyIndex('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') & sinh giao dịch VietQR.', 'success');
+      notifyIndex('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') tới ' + res.holdUntil + ' & sinh giao dịch VietQR.', 'success');
     });
 
     if (window.ALSStore) ALSStore.onChange(syncLandingState);

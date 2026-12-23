@@ -200,6 +200,7 @@
   }
 
   // Tên dịch vụ dùng chung cho Mini App và Web Admin (orders[].serviceType)
+  var LINK_TERM = 'Liên kết hồ sơ hiện có';
   var CARE_SERVICE = 'Chăm sóc & thay hoa định kỳ';
 
   var DEMO_DATE = '21/12/2026';
@@ -281,6 +282,9 @@
       { id: 'CAM-02', name: 'Camera Tháp Bảo Ân', zone: 'Tháp Bảo Ân · Tầng 1', streamUrl: 'rtsp://camera.anlacso.example:554/bao-an/tang-1', access: 'Nội bộ', retentionDays: 30, enabled: true, status: 'Trực tuyến' },
       { id: 'CAM-03', name: 'Camera Tháp Từ Bi', zone: 'Tháp Từ Bi · Tầng 1', streamUrl: 'rtsp://camera.anlacso.example:554/tu-bi/tang-1', access: 'Nội bộ', retentionDays: 30, enabled: true, status: 'Trực tuyến' }
     ],
+
+    // Hạn giữ chỗ mặc định. 48 giờ là số tạm, chờ nhà chùa chốt (confirmed = true khi đã chốt)
+    holdPolicy: { hours: 48, confirmed: false },
 
     slotLayout: SLOT_LAYOUT,
     dataFix: DATA_FIX,
@@ -510,6 +514,7 @@
     if (!s) {
       s = { version: VERSION, updatedAt: Date.now(), data: clone(SEED) };
       s.data.tasks.forEach(ensureTaskChecklist);
+      stampHolds(s.data.contracts, s.data.holdPolicy);
       write(s);
     } else {
       if (!Array.isArray(s.data.tasks)) s.data.tasks = clone(SEED.tasks);
@@ -540,6 +545,12 @@
           if (seedTx && seedTx.date) t.date = seedTx.date;
         });
       }
+      if (!isPlainObject(s.data.holdPolicy)) s.data.holdPolicy = {};
+      Object.keys(SEED.holdPolicy).forEach(function (k) {
+        if (s.data.holdPolicy[k] === undefined) s.data.holdPolicy[k] = SEED.holdPolicy[k];
+      });
+      // Ô giữ chỗ từ bản cũ chưa có hạn: tính từ lúc nâng cấp, ghi ngay để hạn không trôi theo mỗi lần mở trang
+      if (stampHolds(s.data.contracts, s.data.holdPolicy)) write(s);
       if (Array.isArray(s.data.contracts)) {
         s.data.contracts.forEach(function (c) {
           if (!Array.isArray(c.docsFiles)) c.docsFiles = [];
@@ -577,9 +588,38 @@
     (list || []).forEach(function (t) { if (!t.date && !known[t.id]) t.date = getTodayVi(); });
   }
 
+  // ==================== HẠN GIỮ CHỖ ====================
+  function holdHours(policy) { return Number(policy && policy.hours) > 0 ? Number(policy.hours) : SEED.holdPolicy.hours; }
+  // Mọi hợp đồng "Đang giữ chỗ" đều phải có hạn, dù được lập từ kênh nào
+  function stampHolds(list, policy) {
+    var changed = false;
+    (list || []).forEach(function (c) {
+      if (c.state !== 'Đang giữ chỗ' || c.holdUntil) return;
+      c.holdUntil = Date.now() + holdHours(policy) * 3600000;
+      changed = true;
+    });
+    return changed;
+  }
+  function fmtStamp(ms) {
+    var d = new Date(ms);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function getHoldPolicy() {
+    var p = ensure().data.holdPolicy, h = holdHours(p);
+    return { hours: h, confirmed: Boolean(p.confirmed), label: h + ' giờ' + (p.confirmed ? '' : ' (tạm tính, chờ nhà chùa chốt)') };
+  }
+  // null khi hợp đồng không còn ở bước giữ chỗ. Quá hạn chỉ là cảnh báo, hệ thống không tự trả ô.
+  function getHoldInfo(c) {
+    if (!c || c.state !== 'Đang giữ chỗ' || !c.holdUntil) return null;
+    var left = c.holdUntil - Date.now(), expired = left <= 0, abs = Math.abs(left);
+    var span = abs >= 3600000 ? Math.floor(abs / 3600000) + ' giờ' : Math.max(1, Math.floor(abs / 60000)) + ' phút';
+    return { until: fmtStamp(c.holdUntil), expired: expired, left: expired ? 'Quá hạn ' + span : 'Còn ' + span };
+  }
+
   function persist() {
     var s = ensure();
     var changed = false;
+    if (attached.contracts) stampHolds(attached.contracts, s.data.holdPolicy);
     if (attached.transactions) stampNewTransactions(attached.transactions, s.data.transactions);
     Object.keys(attached).forEach(function (name) {
       var json = JSON.stringify(attached[name]);
@@ -694,6 +734,7 @@
       target: resolveTarget(a.role),
       pendingVerify: Boolean(a.pendingVerify),
       slotRef: a.slotRef || '',
+      profileId: a.profileId || '',
       loginAt: Date.now()
     };
   }
@@ -854,7 +895,7 @@
       s.data.holdRequests.unshift({
         code: 'LK-' + Math.floor(200 + Math.random() * 700),
         slot: slotRef,
-        term: 'Liên kết hồ sơ hiện có',
+        term: LINK_TERM,
         by: newAcc.name + ' (' + newAcc.phone + ')',
         note: 'Yêu cầu xác minh quyền Người đại diện khi đăng ký tài khoản',
         status: 'Chờ Ban Tri khách xác nhận'
@@ -1213,6 +1254,7 @@
     if (sl.state !== 'Trống') {
       return { ok: false, error: 'Ô ' + payload.slotCode + ' không còn trống.' };
     }
+    var holder = getSession();
     var contractCode = payload.contractCode || uniqueCode(d.contracts, 'id', 'ALS-HD-2026-', 20, 75);
     var txId = payload.txId || uniqueCode(d.transactions, 'id', 'GD-', 910, 85);
     sl.state = 'Đang giữ chỗ';
@@ -1230,6 +1272,8 @@
       fee: Number(payload.fee) || priceForTerm(payload.pkg),
       due: payload.due || '21/12/2031',
       state: 'Đang giữ chỗ',
+      holdUntil: Date.now() + holdHours(d.holdPolicy) * 3600000,
+      owner: holder && isFamilyRole(holder.role) ? ownerKey(holder) : '',
       scheduled: false,
       nvVerified: false,
       docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
@@ -1265,7 +1309,7 @@
     s.updatedAt = Date.now();
     if (!write(s)) { reload(); return { ok: false, error: 'Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn.' }; }
     reload();
-    return { ok: true, contractCode: contractCode, txId: txId };
+    return { ok: true, contractCode: contractCode, txId: txId, holdUntil: fmtStamp(d.contracts[0].holdUntil) };
   }
 
   // ==================== ĐỐI SOÁT GIAO DỊCH ====================
@@ -1390,6 +1434,98 @@
     });
   }
 
+  // ==================== PHIẾU THU TẠI QUẦY ====================
+  // Quầy chỉ lập phiếu chờ thu. Ghi sổ, cộng hạn, xác nhận đơn đều do reconcileTransaction làm khi Thủ quỹ đối soát.
+  var COUNTER_METHODS = ['Tiền mặt', 'VietQR'];
+  function addAudit(d, actor, action, target, detail) {
+    if (!Array.isArray(d.auditLogs)) d.auditLogs = [];
+    d.auditLogs.unshift({ time: fmtStamp(Date.now()), actor: actor || 'Hệ thống', action: action, target: target, detail: detail });
+  }
+  function counterTx(d, p, order, amount) {
+    var t = {
+      id: uniqueCode(d.transactions, 'id', 'GD-', 910, 85), order: order, method: p.method, expected: amount, actual: 0,
+      status: p.method === 'Tiền mặt' ? 'Chờ đối soát' : 'Chờ thanh toán', date: getTodayVi(), source: 'Tại quầy', createdBy: p.actor || ''
+    };
+    d.transactions.unshift(t);
+    return t;
+  }
+  // Chỉ gia hạn hợp đồng đã an vị; đang giữ chỗ mà gia hạn sẽ bỏ qua bước quét QR
+  function canRenewContract(c) {
+    return Boolean(c) && (KEEPING_STATES.indexOf(c.state) !== -1 || (c.state === 'Chờ an vị' && Boolean(c.resumeState)));
+  }
+
+  function createCounterRenewal(contractId, p) {
+    return mutate(function (d) {
+      var c = d.contracts.find(function (x) { return x.id === contractId; });
+      if (!c) return { ok: false, error: 'Không tìm thấy hợp đồng ' + contractId + '.' };
+      if (!canRenewContract(c)) return { ok: false, error: 'Hợp đồng ' + c.id + ' đang "' + c.state + '" nên không gia hạn được.' };
+      if (COUNTER_METHODS.indexOf(p.method) === -1) return { ok: false, error: 'Vui lòng chọn hình thức thu.' };
+      var pkg = getSiteConfig().packages.find(function (x) { return x.term === p.term; });
+      if (!pkg) return { ok: false, error: 'Vui lòng chọn gói gia hạn có trong bảng giá.' };
+      var code = c.id + '-GH', open = d.transactions.find(function (t) { return t.order === code && isTxOpen(t); });
+      if (open) return { ok: false, error: 'Hợp đồng ' + c.id + ' đã có phiếu gia hạn ' + open.id + ' đang chờ đối soát.' };
+      var t = counterTx(d, p, code, pkg.price);
+      t.renewTerm = pkg.term;
+      addAudit(d, p.actor, 'Lập phiếu gia hạn tại quầy', c.id, 'Gói ' + pkg.term + ' · ' + fmtMoney(pkg.price) + ' · ' + p.method + ' · Phiếu ' + t.id + ' chờ Thủ quỹ đối soát');
+      return { ok: true, tx: clone(t) };
+    });
+  }
+
+  function createCounterOrder(order, p) {
+    return mutate(function (d) {
+      var amount = Number(order.amount || 0), t = null;
+      if (!Number.isInteger(amount) || amount < 0) return { ok: false, error: 'Số tiền của đơn không hợp lệ.' };
+      if (amount > 0 && COUNTER_METHODS.indexOf(p.method) === -1) return { ok: false, error: 'Vui lòng chọn hình thức thu.' };
+      var o = Object.assign({}, order, { code: uniqueCode(d.orders.concat(d.miniOrders || []), 'code', 'ALS-DL-2026-', 130, 69), amount: amount });
+      if (amount > 0) t = counterTx(d, p, o.code, amount);
+      o.status = !t ? 'Đã xác nhận' : (t.status === 'Chờ đối soát' ? 'Chờ đối soát' : 'Chờ chuyển khoản');
+      d.orders.unshift(o);
+      addAudit(d, p.actor, 'Tạo đơn tại quầy', o.code, t ? fmtMoney(amount) + ' · ' + p.method + ' · Phiếu ' + t.id + ' chờ Thủ quỹ đối soát' : 'Cúng dường tùy tâm, không thu trước');
+      return { ok: true, order: clone(o), tx: t ? clone(t) : null };
+    });
+  }
+
+  // ==================== HỦY GIỮ CHỖ ====================
+  // Kiểm tra trước, chưa đổi dữ liệu. reported: gia đình hoặc quầy đã báo có tiền nhưng Thủ quỹ chưa nhận.
+  function planCancelHold(d, contractId) {
+    var fail = function (msg) { return { ok: false, error: msg }; };
+    var c = d.contracts.find(function (x) { return x.id === contractId; });
+    if (!c) return fail('Không tìm thấy hợp đồng ' + contractId + '.');
+    if (c.state !== 'Đang giữ chỗ') return fail('Hợp đồng ' + c.id + ' đang "' + c.state + '", không còn ở bước giữ chỗ nên không hủy được.');
+    var rel = d.transactions.filter(function (t) { return t.order === c.id && t.status !== TX_CLOSED; });
+    var got = rel.reduce(function (a, t) { return a + Number(t.actual || 0); }, 0);
+    if (got > 0) return fail('Nhà chùa đã nhận ' + fmtMoney(got) + ' cho hợp đồng ' + c.id + '. Cần thống nhất việc hoàn tiền với Thủ quỹ và gia đình trước, nên chưa thể hủy giữ chỗ.');
+    var s = d.slots.find(function (x) { return x.code === c.slot; });
+    if (!s || s.state !== 'Đang giữ chỗ' || activeContract(d.contracts, c.slot) !== c) return fail('Ô ' + c.slot + ' không khớp với hợp đồng ' + c.id + '. Vui lòng kiểm tra lại sơ đồ ô.');
+    return { ok: true, contract: c, slot: s, openTx: rel.filter(isTxOpen), reported: rel.some(function (t) { return isTxOpen(t) && t.status !== 'Chờ thanh toán'; }) };
+  }
+  function previewCancelHold(contractId) {
+    persist();
+    var r = planCancelHold(ensure().data, contractId);
+    return r.ok ? clone(r) : r;
+  }
+  // p: { reason, actor, noMoneyChecked }
+  function cancelHold(contractId, p) {
+    return mutate(function (d) {
+      var r = planCancelHold(d, contractId), reason = String((p && p.reason) || '').trim();
+      if (!r.ok) return r;
+      if (!reason) return { ok: false, error: 'Vui lòng nhập lý do hủy giữ chỗ.' };
+      if (r.reported && !p.noMoneyChecked) return { ok: false, needCheck: true, error: 'Khoản tiền của ô này đã được báo chuyển. Cần Thủ quỹ kiểm tra chưa nhận được tiền trước khi hủy.' };
+      var c = r.contract, code = c.slot;
+      c.state = 'Đã hủy giữ chỗ'; c.closedAt = fmtStamp(Date.now()); c.closeReason = reason;
+      r.openTx.forEach(function (t) { t.status = TX_CLOSED; t.closedBy = c.id; });
+      Object.assign(r.slot, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
+      delete r.slot.paper;
+      // Giữ lại hồ sơ để còn thông tin liên hệ, nhưng không trỏ vào ô đã trả
+      d.profiles.forEach(function (x) {
+        if (x.slot !== code || x.mergedInto || x.state !== 'Chờ thanh toán') return;
+        x.state = HOLD_CANCELLED; x.slot = 'Đã trả ô'; x.lastSlot = code; c.profileId = x.id;
+      });
+      addAudit(d, p.actor, 'Hủy giữ chỗ', c.id, 'Ô ' + code + ' → Trống' + (r.openTx.length ? ' · Đóng phiếu ' + r.openTx.map(function (t) { return t.id; }).join(', ') : '') + (r.reported ? ' · Đã kiểm tra chưa nhận tiền' : '') + ' · Lý do: ' + reason);
+      return { ok: true, contractId: c.id, slotCode: code };
+    });
+  }
+
   // ==================== DI DỜI ====================
   // Kiểm tra trước, chưa đổi dữ liệu. newSlot rỗng = đưa tro cốt ra khỏi chùa.
   function planRelocation(d, profileId, newSlot) {
@@ -1465,6 +1601,7 @@
 
   // ==================== SO KHỚP TÊN / LIÊN KẾT HỒ SƠ ====================
   var MERGED = 'Đã gộp';
+  var HOLD_CANCELLED = 'Đã hủy giữ chỗ';
   var LIQUIDATED = 'Đã thanh lý';
   var CLOSED_CONTRACTS = ['Đã hủy giữ chỗ', LIQUIDATED, MERGED];
   var KEEPING_STATES = ['Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'];
@@ -1550,10 +1687,12 @@
   function getFamilyProfiles(sess, mainSlot) {
     // Chưa đăng nhập hoặc còn chờ xác minh thì không được xem hồ sơ nào, kể cả khi trang truyền vào ô chính
     if (!sess || sess.pendingVerify) return [];
+    var linkedId = sess.profileId ? (resolveProfile(sess.profileId) || {}).id : '';
     return view('profiles').filter(function (p) {
-      if (p.mergedInto) return false;
+      if (p.mergedInto || p.state === HOLD_CANCELLED) return false;
       if (mainSlot && p.slot === mainSlot) return true;
-      if (sess.slotRef && p.slot === sess.slotRef) return true;
+      // Đã duyệt liên kết thì đi theo hồ sơ, vì ô có thể đổi và được giao cho gia đình khác
+      if (linkedId ? p.id === linkedId : (sess.slotRef && p.slot === sess.slotRef)) return true;
       // Đổi SĐT / họ tên tài khoản không làm mất hồ sơ đã gắn theo thông tin cũ
       var phones = [sess.phone].concat(sess.prevPhones || []).map(phoneKey);
       var names = [sess.name].concat(sess.prevNames || []).map(personKey);
@@ -1567,6 +1706,44 @@
     var p = resolveProfile('HL-01');
     return p && isSlotCode(p.slot) ? p.slot : '';
   }
+  // Hồ sơ chính của phiên đăng nhập. Cổng gia đình trên web và Mini App cùng đọc từ đây.
+  function getMainProfile(sess) {
+    if (!sess || sess.pendingVerify || !isFamilyRole(sess.role)) return null;
+    if (isDemoFamily(sess)) return resolveProfile('HL-01');
+    var list = getFamilyProfiles(sess), linked = sess.profileId ? resolveProfile(sess.profileId) : null;
+    return list.find(function (p) { return linked && p.id === linked.id; }) || list[0] || null;
+  }
+  // Mã gia đình khai có thể là mã ô, mã hồ sơ hoặc mã biên nhận (hợp đồng)
+  function profileByRef(d, ref) {
+    var want = String(ref || '').trim().toUpperCase();
+    var bySlot = function (code) { return d.profiles.find(function (p) { return !p.mergedInto && p.slot === code; }) || null; };
+    if (!want) return null;
+    var hit = bySlot(want) || resolveProfile(want, d.profiles);
+    if (hit) return hit.state === HOLD_CANCELLED ? null : hit;
+    var c = d.contracts.find(function (x) { return x.id === want && x.state !== HOLD_CANCELLED; });
+    return c ? (c.profileId && resolveProfile(c.profileId, d.profiles)) || bySlot(c.slot) : null;
+  }
+  function requestPhone(r) {
+    var m = String(r.by || '').match(/\(([^()]*)\)\s*$/);
+    return m ? phoneKey(m[1]) : '';
+  }
+  function isMyRequest(r, sess) {
+    return Boolean(sess) && Boolean(requestPhone(r)) && [sess.phone].concat(sess.prevPhones || []).map(phoneKey).indexOf(requestPhone(r)) !== -1;
+  }
+  // Duyệt phiếu liên kết: gắn thẳng vào một hồ sơ có thật, không tìm được hồ sơ thì không duyệt
+  function approveLinkRequest(code, actor) {
+    return mutate(function (d) {
+      var r = d.holdRequests.find(function (x) { return x.code === code && x.term === LINK_TERM && x.status === 'Chờ Ban Tri khách xác nhận'; });
+      if (!r) return { ok: false, error: 'Phiếu ' + code + ' không còn chờ duyệt.' };
+      var p = profileByRef(d, r.slot);
+      if (!p) return { ok: false, error: 'Mã "' + r.slot + '" chưa khớp hồ sơ hương linh nào. Hãy kiểm tra lại mã hoặc tạo hồ sơ trước khi duyệt.' };
+      r.status = 'Đã lập hợp đồng';
+      r.profileId = p.id;
+      addAudit(d, actor, 'Duyệt liên kết hồ sơ', r.code, 'Gắn ' + r.by + ' với hồ sơ ' + p.id + ' (' + p.name + ') theo mã ' + r.slot);
+      return { ok: true, request: clone(r), profile: clone(p) };
+    });
+  }
+
   // Hợp đồng của một hồ sơ: đang hiệu lực tại ô, hoặc bản đã thanh lý gắn với hồ sơ
   function getProfileContract(p) {
     if (!p) return null;
@@ -1582,16 +1759,19 @@
   // Phiếu liên kết đã được Ban Tri khách duyệt thì mở quyền cho cả phiên và tài khoản
   function syncPendingVerify() {
     var sess = getSession();
-    if (!sess || !sess.pendingVerify || !sess.slotRef) return sess;
-    var phones = [sess.phone].concat(sess.prevPhones || []).map(phoneKey).filter(Boolean), want = String(sess.slotRef).trim().toUpperCase();
-    var ok = view('holdRequests').some(function (r) {
-      var m = String(r.by || '').match(/\(([^()]*)\)\s*$/);
-      return r.status === 'Đã lập hợp đồng' && String(r.slot || '').trim().toUpperCase() === want && Boolean(m) && phones.indexOf(phoneKey(m[1])) !== -1;
+    if (!sess || !sess.slotRef || (!sess.pendingVerify && sess.profileId)) return sess;
+    var want = String(sess.slotRef).trim().toUpperCase();
+    var ok = view('holdRequests').find(function (r) {
+      return r.term === LINK_TERM && r.status === 'Đã lập hợp đồng' && String(r.slot || '').trim().toUpperCase() === want && isMyRequest(r, sess);
     });
     if (!ok) return sess;
+    // Phiếu duyệt từ bản cũ chưa ghi mã hồ sơ thì tìm theo mã gia đình đã khai
+    var p = ok.profileId ? resolveProfile(ok.profileId) : profileByRef({ profiles: view('profiles'), contracts: view('contracts') }, want);
+    var patch = { pendingVerify: false, slotRef: want, profileId: p ? p.id : '' };
+    if (!sess.pendingVerify && !p) return sess;
     var accs = getAccounts(), a = accs[accountIndexOf(accs, sess)];
-    if (a) { a.pendingVerify = false; a.slotRef = want; writeAccountsBox(accs); }
-    return setSession(Object.assign({}, sess, { pendingVerify: false, slotRef: want }));
+    if (a) { Object.assign(a, patch); writeAccountsBox(accs); }
+    return setSession(Object.assign({}, sess, patch));
   }
 
   // ==================== QUY TRÌNH XÁ LỢI (6 BƯỚC) ====================
@@ -2059,6 +2239,17 @@
     isOrderPaid: isOrderPaid,
     listReceivables: listReceivables,
     reconcileTransaction: reconcileTransaction,
+    createCounterRenewal: createCounterRenewal,
+    createCounterOrder: createCounterOrder,
+    canRenewContract: canRenewContract,
+    getHoldPolicy: getHoldPolicy,
+    getHoldInfo: getHoldInfo,
+    previewCancelHold: previewCancelHold,
+    cancelHold: cancelHold,
+    getMainProfile: getMainProfile,
+    approveLinkRequest: approveLinkRequest,
+    isMyRequest: isMyRequest,
+    LINK_TERM: LINK_TERM,
     previewRelocation: previewRelocation,
     relocateProfile: relocateProfile,
     isDemoFamily: isDemoFamily,
