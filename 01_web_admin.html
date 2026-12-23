@@ -28,6 +28,10 @@
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #FAF7F2; color: #231C19; -webkit-font-smoothing: antialiased; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .warm-card { background: #FFFFFF; border: 1px solid #EAE2D6; border-radius: 16px; box-shadow: 0 2px 10px -4px rgba(43, 33, 29, 0.05); }
+    .kpi-card { transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+    .kpi-card:hover, .kpi-card[aria-pressed="true"] { border-color: #C89B3C; }
+    .kpi-card[aria-pressed="true"] { background: #FDF9F0; box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16); }
+    .kpi-card:focus-visible { outline: 2px solid #9A7220; outline-offset: 2px; }
     .nav-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.58rem 0.75rem; border-radius: 0.7rem; font-size: 0.8125rem; font-weight: 500; color: rgba(242, 236, 228, 0.78); transition: all 0.15s ease; text-align: left; }
     .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
     .nav-item.active { background: rgba(200, 155, 60, 0.18); color: #D9B462; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.35); }
@@ -1576,10 +1580,41 @@
     var CONTRACT_STATUSES = ['Đang giữ chỗ', 'Chờ an vị', 'Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn'];
     var ORDER_STATUSES = ['Mới tạo', 'Chờ chuyển khoản', 'Chờ đối soát', 'Đã xác nhận', 'Đang chuẩn bị', 'Đang làm lễ', 'Hoàn thành', 'Đã hủy'];
     var TX_STATUSES = ['Chờ thanh toán', 'Chờ đối soát', 'Chưa khớp đơn', 'Thiếu tiền', 'Chuyển thừa', 'Đã thanh toán'];
-    var KPI_DOTS = {
-      'Đang giữ chỗ': 'bg-gold-500', 'Chờ an vị': 'bg-amber-600', 'Đang lưu giữ': 'bg-emerald-700', 'Sắp hết hạn': 'bg-amber-600', 'Quá hạn': 'bg-rose-700',
-      'Mới tạo': 'bg-wood-700', 'Chờ chuyển khoản': 'bg-amber-600', 'Chờ đối soát': 'bg-sky-700', 'Đã xác nhận': 'bg-emerald-700', 'Đang chuẩn bị': 'bg-sky-700', 'Đang làm lễ': 'bg-indigo-700', 'Hoàn thành': 'bg-emerald-700', 'Đã hủy': 'bg-rose-700',
-      'Chờ thanh toán': 'bg-amber-600', 'Chưa khớp đơn': 'bg-rose-700', 'Thiếu tiền': 'bg-rose-700', 'Chuyển thừa': 'bg-purple-700', 'Đã thanh toán': 'bg-emerald-700'
+    // Mỗi trạng thái: [icon, màu icon, mô tả ngắn]
+    var KPI_META = {
+      'Đang giữ chỗ': ['bookmark', 'text-gold-700', 'Đã giữ ô, chờ lên lịch'],
+      'Chờ an vị': ['hourglass', 'text-amber-700', 'Đã lên lịch an vị'],
+      'Đang lưu giữ': ['shield-check', 'text-emerald-700', 'Còn trong thời hạn'],
+      'Sắp hết hạn': ['clock-alert', 'text-amber-700', 'Cần nhắc gia hạn'],
+      'Quá hạn': ['triangle-alert', 'text-rose-700', 'Cần liên hệ gia đình'],
+      'Đã gộp': ['merge', 'text-wood-700', 'Đã đóng hồ sơ'],
+      'Đã hủy giữ chỗ': ['circle-x', 'text-wood-700', 'Đã đóng hồ sơ'],
+      'Mới tạo': ['file-plus', 'text-wood-700', 'Đơn vừa tiếp nhận'],
+      'Chờ chuyển khoản': ['wallet', 'text-amber-700', 'Gia đình chưa chuyển'],
+      'Chờ đối soát': ['search-check', 'text-sky-700', 'Cần kiểm tra tiền về'],
+      'Đã xác nhận': ['circle-check', 'text-emerald-700', 'Sẵn sàng chuẩn bị'],
+      'Đang chuẩn bị': ['package-open', 'text-sky-700', 'Đang sửa soạn lễ'],
+      'Đang làm lễ': ['flame', 'text-indigo-700', 'Lễ đang diễn ra'],
+      'Hoàn thành': ['check-check', 'text-emerald-700', 'Đã làm lễ xong'],
+      'Đã hủy': ['circle-x', 'text-rose-700', 'Không thực hiện'],
+      'Chờ thanh toán': ['hourglass', 'text-amber-700', 'Chưa nhận được tiền'],
+      'Chưa khớp đơn': ['unlink', 'text-rose-700', 'Cần gán đúng đơn'],
+      'Thiếu tiền': ['circle-minus', 'text-rose-700', 'Cần thu bổ sung'],
+      'Chuyển thừa': ['circle-plus', 'text-purple-700', 'Cần xử lý phần thừa'],
+      'Đã thanh toán': ['circle-check', 'text-emerald-700', 'Đã khớp đủ tiền']
+    };
+    var KPI_ALL = {
+      contracts: ['file-signature', 'text-gold-700', 'Tổng số hợp đồng'],
+      orders: ['scroll-text', 'text-gold-700', 'Tổng số đơn đặt lễ'],
+      tx: ['landmark', 'text-gold-700', 'Tổng số giao dịch']
+    };
+    // Theo tổng số thẻ (gồm thẻ "Tất cả"): [lưới, độ rộng thẻ "Tất cả"] để hàng nào cũng đủ thẻ
+    var KPI_LAYOUT = {
+      6: ['grid-cols-2 sm:grid-cols-3 xl:grid-cols-6', ''],
+      7: ['grid-cols-2 sm:grid-cols-4', 'col-span-2'],
+      8: ['grid-cols-2 sm:grid-cols-4', ''],
+      9: ['grid-cols-2 sm:grid-cols-4 xl:grid-cols-5', 'col-span-2 sm:col-span-4 xl:col-span-1 xl:row-span-2'],
+      10: ['grid-cols-2 lg:grid-cols-5', '']
     };
     // rows: đã qua lọc ngày & tìm kiếm nhưng chưa lọc trạng thái, để số trên thẻ khớp với bảng khi bấm vào
     function kpiCards(kind, base, rows, field, active) {
@@ -1587,13 +1622,16 @@
       rows.forEach(function (x) { count[x[field]] = (count[x[field]] || 0) + 1; });
       var names = base.concat(Object.keys(count).filter(function (n) { return base.indexOf(n) === -1; }));
       if (active && active !== 'all' && names.indexOf(active) === -1) names.push(active);
-      var card = function (value, label, n) {
-        var on = active === value;
-        return '<button type="button" data-kpi="' + kind + '" data-kpi-status="' + esc(value) + '"' + (active ? ' aria-pressed="' + on + '"' : '') + ' class="px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 min-w-0 transition-colors ' + (on ? 'bg-gold-50 border-gold-500 ring-1 ring-gold-500' : 'bg-white border-[#EAE2D6] hover:border-gold-500') + '">' +
-          '<span class="flex items-center gap-1.5 min-w-0 text-wood-700"><span class="w-2 h-2 rounded-full shrink-0 ' + (KPI_DOTS[value] || 'bg-wood-700') + '"></span><span class="leading-tight">' + esc(label) + '</span></span>' +
-          '<strong class="text-base tabular-nums ' + (n ? 'text-wood-900' : 'text-wood-700/60') + '">' + n + '</strong></button>';
+      var total = names.length + 1;
+      var layout = KPI_LAYOUT[total] || ['grid-cols-2 sm:grid-cols-4', total % 2 ? 'col-span-2' : ''];
+      var card = function (value, label, n, meta, span) {
+        return '<button type="button" data-kpi="' + kind + '" data-kpi-status="' + esc(value) + '"' + (active ? ' aria-pressed="' + (active === value) + '"' : '') + ' class="kpi-card warm-card p-3.5 sm:p-4 text-left min-w-0 flex flex-col gap-1.5 ' + span + '">' +
+          '<span class="w-full flex items-start justify-between gap-2 text-xs text-wood-700"><span class="font-semibold leading-tight min-w-0">' + esc(label) + '</span><i data-lucide="' + meta[0] + '" class="w-4 h-4 shrink-0 ' + meta[1] + '"></i></span>' +
+          '<strong class="mt-auto text-2xl font-extrabold tabular-nums ' + (n ? 'text-wood-900' : 'text-wood-700/60') + '">' + fmtNum(n) + '</strong>' +
+          '<span class="text-[11px] leading-tight text-wood-700">' + esc(meta[2]) + '</span></button>';
       };
-      return '<div class="grid gap-2 text-xs" style="grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))">' + card('all', 'Tất cả', rows.length) + names.map(function (n) { return card(n, n, count[n] || 0); }).join('') + '</div>';
+      return '<div class="grid ' + layout[0] + ' gap-3">' + card('all', 'Tất cả', rows.length, KPI_ALL[kind], layout[1]) +
+        names.map(function (n) { return card(n, n, count[n] || 0, KPI_META[n] || ['circle', 'text-wood-700', 'Trạng thái khác'], ''); }).join('') + '</div>';
     }
     function clearListFilters(screen) {
       if (dateFilters[screen]) dateFilters[screen] = { mode: 'all' };
@@ -3169,8 +3207,8 @@
         nextBtn.click(); nextBtn.focus();
       });
     });
-    el('txSearchInput').addEventListener('input', renderFinance);
-    el('txStatusFilter').addEventListener('input', function () { txStatus = this.value; renderFinance(); });
+    el('txSearchInput').addEventListener('input', function () { rerenderFiltered('finance'); });
+    el('txStatusFilter').addEventListener('input', function () { txStatus = this.value; rerenderFiltered('finance'); });
     el('bankConfigForm').addEventListener('input', function () { bankFormDirty = true; renderBankPreview(); });
     el('bankConfigForm').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -3374,7 +3412,7 @@
       el('lunarModal').classList.add('hidden'); renderAll();
     });
     document.getElementById('profileSearchInput').addEventListener('input', renderProfiles);
-    ['orderStatusFilter', 'orderSearchInput'].forEach(function (id) { document.getElementById(id).addEventListener('input', renderOrders); });
+    ['orderStatusFilter', 'orderSearchInput'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { rerenderFiltered('orders'); }); });
     document.getElementById('btnSendAllLunarReminders').addEventListener('click', function () {
       if (!guardEdit('lunar')) return;
       var due = lunarEvents.filter(function (ev) { return ev.remind === 'Chờ nhắc'; });
