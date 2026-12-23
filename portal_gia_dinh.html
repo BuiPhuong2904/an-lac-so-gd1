@@ -280,7 +280,7 @@
                 <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
                     <span class="text-wood-700">Vị trí an vị</span>
-                    <p id="profSlot" class="font-bold text-wood-900">Tháp Bảo Ân · Tầng 1 · Ô BA-T1-P1-A02</p>
+                    <p id="profSlot" class="font-bold text-wood-900">Tháp Bảo Ân · Tầng 1 · Phòng 1 · Dãy A · Ô BA-T1-P1-A02</p>
                   </div>
                   <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
                     <span class="text-wood-700">Ngày mất / Giỗ âm</span>
@@ -329,7 +329,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
                   <span class="text-wood-700 block">Loại ô &amp; Thời hạn</span>
-                  <strong class="text-wood-900 mt-0.5 block">Ô đơn · Thời hạn 5 năm</strong>
+                  <strong id="portalContractType" class="text-wood-900 mt-0.5 block">Ô đôi · Thời hạn 5 năm</strong>
                 </div>
                 <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
                   <span class="text-wood-700 block">Ngày hết hạn</span>
@@ -606,7 +606,7 @@
       toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 3400);
     }
 
-    var portalSlots = [], portalContracts = [], portalProfiles = [], portalOrders = [], portalMiniOrders = [], portalTransactions = [], portalMeritLedger = [], portalPhotoLogs = [], holdRequests = [];
+    var portalSlots = [], portalSlotGroups = [], portalContracts = [], portalProfiles = [], portalOrders = [], portalMiniOrders = [], portalTransactions = [], portalMeritLedger = [], portalPhotoLogs = [], holdRequests = [];
     var familyMembers = [
       { name: 'Chị Nguyễn Thị Lan', rel: 'Con gái (Người đại diện)', status: 'Chủ hồ sơ', isRep: true },
       { name: 'Anh Nguyễn Minh Quân', rel: 'Con trai', status: 'Đã duyệt', isRep: false },
@@ -615,6 +615,7 @@
 
     if (window.ALSStore) {
       ALSStore.attach('slots', portalSlots);
+      ALSStore.attach('slotGroups', portalSlotGroups);
       ALSStore.attach('contracts', portalContracts);
       ALSStore.attach('profiles', portalProfiles);
       ALSStore.attach('orders', portalOrders);
@@ -735,17 +736,26 @@
 
     function toggleHrSecondSoul() {
       var code = document.getElementById('hrSlot').value;
-      var sl = portalSlots.find(function (s) { return s.code === code; });
+      var sl = ALSStore.findSlot(portalSlotGroups, portalSlots, code);
       document.getElementById('hrSecondSoulWrap').classList.toggle('hidden', !(sl && sl.type === 'Ô đôi'));
     }
 
     function openHoldRequestModal() {
       var sess = ALSStore ? ALSStore.getSession() : null;
       var linked = isLinkedDemoFamily(sess);
-      var empties = portalSlots.filter(function (s) { return s.state === 'Trống'; });
+      // Mỗi khu (tháp + loại ô) đưa ra vài ô trống đầu tiên; xem đủ 10.000 ô thì dùng sơ đồ ở trang chủ
+      var areas = [], byArea = {};
+      ALSStore.listSlots(portalSlotGroups, portalSlots).forEach(function (s) {
+        if (s.state !== 'Trống') return;
+        var key = (ALSStore.TOWERS[s.tower] || s.tower) + ' · ' + s.type;
+        if (!byArea[key]) { byArea[key] = []; areas.push(key); }
+        if (byArea[key].length < 12) byArea[key].push(s);
+      });
       var sel = document.getElementById('hrSlot');
-      sel.innerHTML = empties.length
-        ? empties.map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + (s.tower === 'BA' ? 'Tháp Bảo Ân' : 'Tháp Từ Bi') + ' (' + s.type + ')</option>'; }).join('')
+      sel.innerHTML = areas.length
+        ? areas.map(function (key) {
+          return '<optgroup label="' + key + '">' + byArea[key].map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + s.floor + ' · Phòng ' + s.room + ' (' + s.type + ')</option>'; }).join('') + '</optgroup>';
+        }).join('')
         : '<option value="">Liên hệ Ban Tri khách</option>';
 
       document.getElementById('hrModalTitle').textContent = 'Đăng ký lưu giữ tro cốt';
@@ -979,7 +989,7 @@
           document.getElementById('profSoulName').textContent = pf.name;
           document.getElementById('profDharma').textContent = (pf.dharma && pf.dharma !== '-') ? ('(Pháp danh ' + pf.dharma + ')') : '';
           document.getElementById('profStateBadge').textContent = pf.state || 'Đang hoạt động';
-          document.getElementById('profSlot').textContent = 'Tháp Bảo Ân · Tầng 1 · Ô ' + pf.slot;
+          document.getElementById('profSlot').textContent = 'Tháp Bảo Ân · Tầng 1 · Phòng 1 · Dãy A · Ô ' + pf.slot;
           document.getElementById('profDates').textContent = pf.solar + ' · ' + pf.lunar + (ageTxt ? ' (' + ageTxt + ')' : '');
           document.getElementById('profRep').innerHTML = pf.rep + ' · <span class="tabular-nums text-wood-700">' + pf.phone + '</span>';
           document.getElementById('profCccd').textContent = '••••••••' + String(pf.cccd || '8812').slice(-4);
@@ -992,6 +1002,8 @@
         if (c) {
           document.getElementById('portalContractCode').textContent = c.id;
           document.getElementById('portalContractDue').textContent = c.due;
+          var cSlot = ALSStore.findSlot(portalSlotGroups, portalSlots, c.slot);
+          document.getElementById('portalContractType').textContent = (cSlot ? cSlot.type + ' · ' : '') + 'Thời hạn ' + String(c.pkg || '').toLowerCase();
           var isGood = c.state === 'Đang lưu giữ';
           var stEl = document.getElementById('portalContractState');
           stEl.textContent = c.state;

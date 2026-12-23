@@ -142,6 +142,9 @@
         </div>
       </div>
 
+      <!-- Ô đã chọn từ sơ đồ trang chủ -->
+      <p id="pickedSlotBar" class="hidden rounded-2xl bg-gold-50 border border-gold-400/60 px-4 py-3 text-xs text-wood-900">Gia đình đang chọn ô <strong id="pickedSlotCode" class="tabular-nums"></strong>. Đăng nhập hoặc tạo tài khoản xong sẽ mở ngay phiếu giữ chỗ với mã ô này.</p>
+
       <!-- Khung 2 cột -->
       <section class="warm-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
@@ -533,6 +536,15 @@
       });
     });
 
+    // Mã ô chọn từ sơ đồ trang chủ (?slot=...): tài khoản gia đình quay lại phiếu giữ chỗ
+    const pickedSlot = (() => {
+      const code = new URLSearchParams(window.location.search).get('slot') || '';
+      return /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(code) ? code : '';
+    })();
+    function familyNextUrl(role, fallback) {
+      return pickedSlot && ALSStore.isFamilyRole(role) ? `index.html?slot=${encodeURIComponent(pickedSlot)}#so-do` : fallback;
+    }
+
     // Session Banner
     function renderSessionBanner() {
       const sess = window.ALSStore ? ALSStore.getSession() : null;
@@ -543,7 +555,7 @@
       document.getElementById('sessUserName').textContent = sess.name;
       document.getElementById('sessUserRole').textContent = sess.role;
       const dest = ALSStore.resolveTarget ? ALSStore.resolveTarget(sess.role) : (sess.target || 'portal_gia_dinh.html');
-      document.getElementById('sessContinueLink').href = dest;
+      document.getElementById('sessContinueLink').href = familyNextUrl(sess.role, dest);
       const isFam = ALSStore.isFamilyRole ? ALSStore.isFamilyRole(sess.role) : false;
       if (miniBtn) miniBtn.classList.toggle('hidden', !isFam);
     }
@@ -679,8 +691,8 @@
       const isFam = ALSStore.isFamilyRole && ALSStore.isFamilyRole(sess.role);
       const finalUrl = (overrideChannel === 'miniapp' && isFam)
         ? '02_zalo_mini_app.html'
-        : (ALSStore.resolveTarget ? ALSStore.resolveTarget(sess.role) : sess.target);
-      const destLabel = targetBadgeLabel[finalUrl] || finalUrl;
+        : familyNextUrl(sess.role, ALSStore.resolveTarget ? ALSStore.resolveTarget(sess.role) : sess.target);
+      const destLabel = finalUrl.indexOf('?slot=') !== -1 ? `Phiếu giữ chỗ ô ${pickedSlot}` : (targetBadgeLabel[finalUrl] || finalUrl);
       showToast(`Đăng nhập thành công (${sess.name}) → ${destLabel}`, 'success');
       setTimeout(() => { window.location.href = finalUrl; }, 280);
     }
@@ -748,14 +760,22 @@
       renderSessionBanner();
       showToast(hasNiche
         ? `Đã tạo tài khoản ${res.session.name} & gửi yêu cầu xác minh ô ${slotRef}.`
-        : `Đã tạo tài khoản ${res.session.name}. Đang mở Cổng Gia đình...`, 'success');
-      setTimeout(() => { window.location.href = ALSStore.resolveTarget(res.session.role); }, 320);
+        : `Đã tạo tài khoản ${res.session.name}. Đang mở ${pickedSlot ? 'phiếu giữ chỗ' : 'Cổng Gia đình'}...`, 'success');
+      setTimeout(() => { window.location.href = familyNextUrl(res.session.role, ALSStore.resolveTarget(res.session.role)); }, 320);
     });
 
     const initHash = (window.location.hash || '').replace('#', '');
     const initParam = new URLSearchParams(window.location.search).get('tab');
     if (initHash === 'register' || initParam === 'register') switchTab('register');
     else switchTab('login');
+    if (pickedSlot) {
+      document.getElementById('pickedSlotCode').textContent = pickedSlot;
+      document.getElementById('pickedSlotBar').classList.remove('hidden');
+      // Người chọn ô mới thường chưa có ô tại chùa
+      const guestRadio = document.querySelector('input[name="regStatus"][value="new_guest"]');
+      guestRadio.checked = true;
+      guestRadio.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     updateLoginModeUi();
     renderSessionBanner();
     if (window.lucide) lucide.createIcons();

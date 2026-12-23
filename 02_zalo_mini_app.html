@@ -218,7 +218,7 @@
               <div class="min-w-0">
                 <p id="cardDharmaLabel" class="text-[10px] uppercase tracking-wider font-bold text-gold-700">Hương linh · Pháp danh Minh Tâm</p>
                 <p id="cardSoulName" class="text-sm font-extrabold text-wood-900 truncate">Nguyễn Văn An</p>
-                <p class="text-[11px] text-wood-700">Tháp Bảo Ân · Tầng 1 · Tủ A · Ô A02</p>
+                <p class="text-[11px] text-wood-700">Tháp Bảo Ân · Tầng 1 · Phòng 1 · Dãy A · Ô A02</p>
                 <p id="cardLatestCareLabel" class="text-[10px] text-emerald-800 font-semibold mt-0.5 truncate">Hương khói: Đã vệ sinh 10/11 ÂL (19/12/2026)</p>
               </div>
             </div>
@@ -295,12 +295,14 @@
                 <h3 class="text-sm font-extrabold text-wood-900">Sơ đồ ô tro cốt</h3>
                 <span id="scr2SlotHint" class="text-[11px] text-wood-700">Chọn ô Trống để đăng ký</span>
               </div>
-              <select id="miniTowerFilter" class="m-input w-auto h-8 text-[11px] bg-white font-semibold">
-                <option value="all">Tất cả tháp</option>
-                <option value="BA">Tháp Bảo Ân</option>
-                <option value="TB">Tháp Từ Bi</option>
-              </select>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="miniTowerFilter" aria-label="Tháp" class="m-input h-9 text-[11px] bg-white font-semibold"></select>
+              <select id="miniFloorFilter" aria-label="Tầng" class="m-input h-9 text-[11px] bg-white font-semibold"></select>
+              <select id="miniRoomFilter" aria-label="Phòng" class="m-input h-9 text-[11px] bg-white font-semibold"></select>
+              <select id="miniRowFilter" aria-label="Dãy" class="m-input h-9 text-[11px] bg-white font-semibold"></select>
+            </div>
+            <p id="miniSlotSummary" class="text-[11px] text-wood-700 tabular-nums"></p>
             <p id="scr2SlotLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chế độ chỉ xem sơ đồ: chỉ Người đại diện mới chọn ô trống đăng ký mới.</p>
             <div class="flex flex-wrap gap-1.5 text-[10px]">
               <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Trống</span>
@@ -311,6 +313,11 @@
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Quá hạn</span>
             </div>
             <div id="miniSlotGrid" class="grid grid-cols-3 gap-2"></div>
+            <div id="miniSlotPager" class="flex items-center justify-between gap-2 text-[11px]">
+              <button type="button" data-mini-step="-1" class="px-3 h-9 rounded-xl bg-white border border-[#E2D9CC] font-semibold disabled:opacity-40">← Trước</button>
+              <span id="miniSlotPage" class="text-wood-700 tabular-nums"></span>
+              <button type="button" data-mini-step="1" class="px-3 h-9 rounded-xl bg-white border border-[#E2D9CC] font-semibold disabled:opacity-40">Sau →</button>
+            </div>
             <div id="miniHoldBanner" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-2">
               <span id="miniHoldText" class="block font-medium"></span>
               <div class="flex gap-2">
@@ -820,10 +827,10 @@
     };
 
     const miniOrders = [];
-    const slots = [], contracts = [], profiles = [], orders = [], transactions = [], meritLedger = [], photoLogs = [];
+    const slots = [], contracts = [], profiles = [], orders = [], transactions = [], meritLedger = [], photoLogs = [], slotGroups = [];
     if (window.ALSStore) {
       [
-        ['slots', slots], ['contracts', contracts], ['profiles', profiles], ['orders', orders],
+        ['slots', slots], ['slotGroups', slotGroups], ['contracts', contracts], ['profiles', profiles], ['orders', orders],
         ['transactions', transactions], ['meritLedger', meritLedger], ['photoLogs', photoLogs], ['miniOrders', miniOrders]
       ].forEach(([k, a]) => ALSStore.attach(k, a));
     }
@@ -1071,17 +1078,49 @@
       document.querySelectorAll('[data-revoke-mem]').forEach(btn => btn.addEventListener('click', () => { if (!requireRep('Thu hồi quyền')) return; const m = members[btn.dataset.revokeMem]; m.status = 'Đã thu hồi'; renderMembers(); showToast(`Đã thu hồi quyền của ${m.name}.`, 'warning'); }));
     }
 
+    // Mỗi lần chỉ mở một dãy (50 ô), chia trang 15 ô cho vừa màn hình điện thoại
+    const MINI_PAGE = 15;
+    const miniView = { tower: 'BA', floor: '1', room: '1', row: 'A', page: 0 };
+    function syncMiniFilters() {
+      const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
+      const fill = (id, key, values, label) => {
+        if (!values.includes(miniView[key])) miniView[key] = values[0] || '';
+        const sel = document.getElementById(id);
+        sel.replaceChildren(...values.map(v => new Option(label(v), v)));
+        sel.value = miniView[key];
+      };
+      const byNum = (a, b) => a - b;
+      fill('miniTowerFilter', 'tower', uniq(slotGroups.map(g => g.tower)), v => ALSStore.TOWERS[v] || v);
+      const inTower = slotGroups.filter(g => g.tower === miniView.tower);
+      fill('miniFloorFilter', 'floor', uniq(inTower.map(g => String(g.floor))).sort(byNum), v => `Tầng ${v}`);
+      const inFloor = inTower.filter(g => String(g.floor) === miniView.floor);
+      fill('miniRoomFilter', 'room', uniq(inFloor.map(g => String(g.room))).sort(byNum), v => ALSStore.roomLabel(slotGroups, miniView.tower, miniView.floor, v).replace('Khu ô', 'Ô'));
+      const inRoom = inFloor.filter(g => String(g.room) === miniView.room);
+      fill('miniRowFilter', 'row', uniq(inRoom.map(g => g.cabinet)), v => {
+        const left = ALSStore.slotStats(inRoom.filter(g => g.cabinet === v), slots).empty;
+        return `Dãy ${v} (${left} trống)`;
+      });
+      return inRoom.filter(g => g.cabinet === miniView.row);
+    }
+
     function renderMiniSlots() {
       const isRep = currentRole === 'rep';
-      const tw = document.getElementById('miniTowerFilter').value;
-      const list = tw === 'all' ? slots : slots.filter(s => s.tower === tw);
+      const groups = syncMiniFilters();
+      const all = ALSStore.listSlots(groups, slots), st = ALSStore.slotStats(groups, slots);
+      const pages = Math.max(1, Math.ceil(all.length / MINI_PAGE));
+      miniView.page = Math.min(Math.max(0, miniView.page), pages - 1);
+      const list = all.slice(miniView.page * MINI_PAGE, (miniView.page + 1) * MINI_PAGE);
+      document.getElementById('miniSlotSummary').textContent = `Dãy này: ${st.total} ô · Còn trống ${st.empty} · Đang giữ chỗ ${st.hold} · Đã an vị ${st.done}`;
+      document.getElementById('miniSlotPage').textContent = `Trang ${miniView.page + 1} / ${pages}`;
+      document.querySelector('[data-mini-step="-1"]').disabled = miniView.page === 0;
+      document.querySelector('[data-mini-step="1"]').disabled = miniView.page === pages - 1;
       document.getElementById('miniSlotGrid').innerHTML = list.map(s => {
         const shortCode = s.code.split('-').pop(), isMine = s.code === 'BA-T1-P1-A02', lockedEmpty = !isRep && s.state === 'Trống';
         const subText = isMine ? '★ Ô gia đình' : (lockedEmpty ? 'Chỉ xem' : s.state);
         return `<button type="button" data-slot-code="${s.code}" ${lockedEmpty ? 'disabled' : ''} class="p-2.5 rounded-xl border text-center transition-all ${slotBadge[s.state] || 'bg-white border-[#EAE2D6]'} ${isMine ? 'ring-2 ring-gold-500/60' : ''} ${lockedEmpty ? 'opacity-55 cursor-not-allowed' : ''}"><p class="text-xs font-extrabold tabular-nums">${shortCode} <span class="text-[9px] font-medium opacity-75">${s.type === 'Ô đôi' ? 'Đôi' : ''}</span></p><p class="text-[9px] font-semibold mt-0.5 leading-tight truncate">${subText}</p></button>`;
       }).join('');
       document.querySelectorAll('[data-slot-code]').forEach(btn => btn.addEventListener('click', () => {
-        const s = slots.find(x => x.code === btn.dataset.slotCode); if (!s) return;
+        const s = ALSStore.findSlot(slotGroups, slots, btn.dataset.slotCode); if (!s) return;
         if (s.state !== 'Trống') { showToast(`Ô ${s.code} đang "${s.state}".`, 'warning'); return; }
         if (!requireRep('Đăng ký lưu giữ ô trống')) return;
         pendingSlotCode = s.code;
@@ -1090,13 +1129,18 @@
         document.getElementById('miniRegModal').classList.remove('hidden');
       }));
     }
-    document.getElementById('miniTowerFilter').addEventListener('change', renderMiniSlots);
+    [['miniTowerFilter', 'tower'], ['miniFloorFilter', 'floor'], ['miniRoomFilter', 'room'], ['miniRowFilter', 'row']].forEach(([id, key]) =>
+      document.getElementById(id).addEventListener('change', e => { miniView[key] = e.target.value; miniView.page = 0; renderMiniSlots(); }));
+    document.getElementById('miniSlotPager').addEventListener('click', e => {
+      const b = e.target.closest('[data-mini-step]'); if (!b) return;
+      miniView.page += Number(b.dataset.miniStep); renderMiniSlots();
+    });
     document.getElementById('btnCloseMiniReg').addEventListener('click', () => document.getElementById('miniRegModal').classList.add('hidden'));
     document.getElementById('mrLunarOnly').addEventListener('change', e => { document.getElementById('mrDeathSolar').disabled = e.target.checked; if (e.target.checked) { document.getElementById('mrDeathSolar').value = ''; document.getElementById('mrDeathLunar').focus(); } });
 
     document.getElementById('miniRegForm').addEventListener('submit', e => {
       e.preventDefault();
-      const s = slots.find(x => x.code === pendingSlotCode); if (!s) return;
+      const s = ALSStore.findSlot(slotGroups, slots, pendingSlotCode); if (!s) return;
       const [pkg, feeStr] = document.getElementById('mrPkg').value.split('|');
       const soul1 = document.getElementById('mrSoul').value.trim(), dharma1 = document.getElementById('mrDharma').value.trim() || 'Đang cập nhật';
       const soul2 = document.getElementById('mrSoul2').value.trim(), dharma2 = document.getElementById('mrDharma2').value.trim();

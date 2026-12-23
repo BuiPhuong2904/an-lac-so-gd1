@@ -32,11 +32,14 @@
     .kpi-card:hover, .kpi-card[aria-pressed="true"] { border-color: #C89B3C; }
     .kpi-card[aria-pressed="true"] { background: #FDF9F0; box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16); }
     .kpi-card:focus-visible { outline: 2px solid #9A7220; outline-offset: 2px; }
+    .kpi-card[aria-current="true"] { border-color: #C89B3C; background: #FDF9F0; box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16); }
+    .qs-item[aria-selected="true"] { background: #FDF9F0; box-shadow: inset 0 0 0 1px #C89B3C; }
     .nav-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.58rem 0.75rem; border-radius: 0.7rem; font-size: 0.8125rem; font-weight: 500; color: rgba(242, 236, 228, 0.78); transition: all 0.15s ease; text-align: left; }
     .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
     .nav-item.active { background: rgba(200, 155, 60, 0.18); color: #D9B462; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.35); }
     .field-input { width: 100%; height: 2.4rem; padding: 0 0.75rem; border-radius: 0.65rem; border: 1px solid #E2D9CC; background: #FAF7F2; color: #231C19; font-size: 0.8125rem; transition: all 0.15s ease; }
     .field-input:focus { outline: none; background: #FFFFFF; border-color: #C89B3C; box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16); }
+    .field-input.is-filtering { border-color: #C89B3C; background: #FDF9F0; font-weight: 600; }
     .rwa-badge { display: none; }
     body.show-rwa .rwa-badge { display: inline-flex; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -198,26 +201,32 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="btnOpenAuditModal" class="px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-wood-100 border border-[#EAE2D6] text-wood-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" id="btnQuickSearch" aria-label="Tìm nhanh toàn hệ thống" aria-haspopup="dialog" title="Tìm nhanh (Ctrl/Cmd + K)" class="px-2 sm:px-3 py-1.5 min-h-[30px] rounded-xl bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] hover:border-gold-400 text-wood-700 text-xs inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-gold-700"></i>
+              <span class="hidden xl:inline">Tìm nhanh</span>
+              <kbd class="qs-kbd hidden xl:inline px-1.5 rounded border border-[#E2D9CC] bg-white text-[10px] font-semibold">Ctrl K</kbd>
+            </button>
+
+            <button type="button" id="btnOpenAuditModal" class="px-2 sm:px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-wood-100 border border-[#EAE2D6] text-wood-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="history" class="w-3.5 h-3.5 text-gold-700"></i>
               <span class="hidden sm:inline">Nhật ký Audit</span>
               <span id="topbarAuditCount" class="px-1.5 py-0.5 rounded-full bg-wood-900 text-gold-400 text-[10px] font-bold tabular-nums">2</span>
             </button>
 
-            <button type="button" id="btnOpenTasksDrawer" class="px-3 py-1.5 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-400/60 text-gold-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+            <button type="button" id="btnOpenTasksDrawer" class="px-2 sm:px-3 py-1.5 rounded-xl bg-gold-50 hover:bg-gold-100 border border-gold-400/60 text-gold-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="bell" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Việc cần xử lý</span>
               <span id="topbarUrgentCount" class="px-1.5 py-0.5 rounded-full bg-wood-900 text-gold-400 text-[10px] font-bold tabular-nums">0</span>
             </button>
 
-            <button type="button" id="btnAdminProfile" aria-label="Thông tin cá nhân" title="Thông tin cá nhân" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] hover:border-gold-400 text-xs transition-colors">
+            <button type="button" id="btnAdminProfile" aria-label="Thông tin cá nhân" title="Thông tin cá nhân" class="inline-flex items-center gap-2 px-2 sm:px-3 py-1.5 min-h-[30px] rounded-xl bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] hover:border-gold-400 text-xs transition-colors">
               <i data-lucide="user-round" class="w-3.5 h-3.5 text-gold-700"></i>
               <span id="topbarUserName" class="hidden xl:inline font-bold text-wood-900 max-w-[180px] truncate">ĐĐ. Thích Minh Tuệ</span>
               <span id="topbarUserRole" class="hidden xl:inline px-2 py-0.5 rounded-md bg-wood-900 text-gold-400 text-[10px] font-semibold">Thầy tri khách</span>
             </button>
 
-            <button type="button" id="btnAdminLogout" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-[#EAE2D6] hover:border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <button type="button" id="btnAdminLogout" class="px-2 sm:px-3 py-1.5 min-h-[30px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-[#EAE2D6] hover:border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span class="hidden sm:inline">Đăng xuất</span>
             </button>
@@ -234,8 +243,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="warm-card p-5 space-y-1.5">
               <div class="flex items-center justify-between text-xs text-wood-700"><span class="font-semibold">Tình trạng ô tro cốt</span><i data-lucide="grid-3x3" class="w-4 h-4 text-gold-700"></i></div>
-              <p id="kpiSlots" class="text-2xl font-extrabold text-wood-900 tabular-nums">9/12 ô</p>
-              <p id="kpiSlotsSub" class="text-xs text-wood-700">3 ô trống sẵn sàng tiếp nhận</p>
+              <p id="kpiSlots" class="text-2xl font-extrabold text-wood-900 tabular-nums">0 ô</p>
+              <p id="kpiSlotsSub" class="text-xs text-wood-700">0 ô trống sẵn sàng tiếp nhận</p>
             </div>
             <div class="warm-card p-5 space-y-1.5">
               <div class="flex items-center justify-between text-xs text-wood-700"><span class="font-semibold">Cần theo dõi thời hạn</span><i data-lucide="clock-alert" class="w-4 h-4 text-amber-700"></i></div>
@@ -254,12 +263,15 @@
             </div>
           </div>
 
-          <div class="warm-card p-5 space-y-4">
-            <div>
-              <h2 class="text-sm font-bold text-wood-900">Số lượng theo trạng thái</h2>
-              <p class="text-xs text-wood-700">Nhấn vào một trạng thái để mở danh sách tương ứng, giữ nguyên khoảng ngày đang lọc.</p>
+          <div class="warm-card p-5 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-sm font-bold text-wood-900">Số lượng theo trạng thái</h2>
+                <p class="text-xs text-wood-700">Nhấn vào một trạng thái để mở danh sách tương ứng, giữ nguyên khoảng ngày đang lọc.</p>
+              </div>
+              <button type="button" id="btnDashStatusMore" aria-controls="dashStatusSummary" aria-expanded="false" class="shrink-0 h-9 px-3 rounded-lg border border-[#E2D9CC] bg-white hover:border-gold-400 text-xs font-semibold text-gold-700 whitespace-nowrap"></button>
             </div>
-            <div id="dashStatusSummary" class="space-y-4"></div>
+            <div id="dashStatusSummary" class="divide-y divide-[#EAE2D6]"></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -291,13 +303,14 @@
               <p class="text-xs text-wood-700">Tổng quy mô: <strong id="slotTotalLabel" class="text-lg font-extrabold text-wood-900 tabular-nums">0 ô</strong></p>
               <button type="button" id="btnOpenAddGroup" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold text-xs inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>Thêm dãy ô</span></button>
             </div>
-            <div id="slotStatsBar" class="flex flex-wrap gap-2 text-xs"></div>
+            <div id="slotStatsBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <p id="slotPublicNote" class="text-[11px] text-wood-700 tabular-nums"></p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div class="lg:col-span-4 xl:col-span-3 warm-card p-4 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <h2 class="text-sm font-bold text-wood-900">Tháp → Tầng → Phòng → Tủ</h2>
+                <h2 class="text-sm font-bold text-wood-900">Tháp → Tầng → Phòng → Dãy</h2>
                 <button type="button" id="btnCollapseTree" class="text-[11px] font-semibold text-gold-700 hover:underline">Thu gọn</button>
               </div>
               <div id="slotTree" class="max-h-[60vh] overflow-y-auto text-xs space-y-0.5"></div>
@@ -315,6 +328,11 @@
                     <option value="Sắp hết hạn">Sắp hết hạn</option>
                     <option value="Quá hạn">Quá hạn</option>
                     <option value="Bảo trì">Bảo trì</option>
+                  </select>
+                  <select id="slotTypeFilter" aria-label="Lọc theo loại ô" class="field-input w-auto bg-white">
+                    <option value="all">Tất cả loại ô</option>
+                    <option value="Ô đơn">Ô đơn</option>
+                    <option value="Ô đôi">Ô đôi</option>
                   </select>
                   <input id="slotSearchInput" type="text" placeholder="Tìm mã ô, hương linh, đại diện..." class="field-input w-64 max-w-full bg-white" />
                   <span id="slotScopeLabel" class="text-xs font-semibold text-wood-900 ml-auto"></span>
@@ -359,6 +377,28 @@
           <div data-date-bar="contracts"></div>
           <div id="contractsKpi" data-kpi-box="contracts"></div>
 
+          <div class="warm-card p-4 space-y-3">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-2">
+              <input id="contractSearchInput" type="search" aria-label="Tìm hợp đồng" placeholder="Tìm mã HĐ, mã ô, hương linh, đại diện..." class="field-input col-span-2" />
+              <select id="contractPkgFilter" aria-label="Lọc theo gói lưu giữ" class="field-input min-w-0"></select>
+              <select id="contractQrFilter" aria-label="Lọc theo quét QR" class="field-input min-w-0">
+                <option value="all">Quét QR: Tất cả</option>
+                <option value="yes">Đã quét QR</option>
+                <option value="no">Chờ quét QR</option>
+              </select>
+              <select id="contractDocsFilter" aria-label="Lọc theo giấy tờ" class="field-input min-w-0 col-span-2 lg:col-span-1">
+                <option value="all">Giấy tờ: Tất cả</option>
+                <option value="full">Đủ 3/3</option>
+                <option value="missing">Thiếu giấy tờ</option>
+                <option value="nofile">Chưa có tệp</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p data-filter-count="contracts" class="text-wood-700 tabular-nums" aria-live="polite"></p>
+              <button type="button" data-filter-clear="contracts" class="px-3 py-1.5 rounded-lg bg-white border border-[#EAE2D6] hover:border-gold-500 text-wood-900 font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none"><i data-lucide="filter-x" class="w-3.5 h-3.5 text-gold-700"></i><span>Xóa bộ lọc</span></button>
+            </div>
+          </div>
+
           <div class="warm-card overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
@@ -382,7 +422,11 @@
         <!-- 4. HỒ SƠ HƯƠNG LINH -->
         <section id="scr-profiles" class="admin-screen hidden pane-fade space-y-5">
           <div class="warm-card p-4 flex flex-wrap items-center justify-between gap-3">
-            <input id="profileSearchInput" type="text" placeholder="Tìm tên hương linh, pháp danh, SĐT đại diện..." class="field-input w-full sm:w-80 bg-white" />
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+              <input id="profileSearchInput" type="search" aria-label="Tìm hồ sơ hương linh" placeholder="Tìm mã, tên, pháp danh, SĐT, mã ô..." class="field-input col-span-2 sm:!w-72 bg-white" />
+              <select id="profileStateFilter" aria-label="Lọc theo trạng thái hồ sơ" class="field-input min-w-0 sm:!w-44 bg-white"></select>
+              <select id="profilePlaceFilter" aria-label="Lọc theo vị trí ô" class="field-input min-w-0 sm:!w-44 bg-white"></select>
+            </div>
             <div class="flex flex-wrap items-center gap-3">
               <span class="text-xs text-wood-700 inline-flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i><span>Mã hóa CCCD (NĐ 13)</span>
@@ -393,6 +437,10 @@
               <button type="button" id="btnOpenAddProfile" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i><span>Thêm hồ sơ</span>
               </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs w-full">
+              <p data-filter-count="profiles" class="text-wood-700 tabular-nums" aria-live="polite"></p>
+              <button type="button" data-filter-clear="profiles" class="px-3 py-1.5 rounded-lg bg-white border border-[#EAE2D6] hover:border-gold-500 text-wood-900 font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none"><i data-lucide="filter-x" class="w-3.5 h-3.5 text-gold-700"></i><span>Xóa bộ lọc</span></button>
             </div>
           </div>
 
@@ -462,11 +510,17 @@
                 <option value="Hoàn thành">Hoàn thành</option>
                 <option value="Đã hủy">Đã hủy</option>
               </select>
-              <input id="orderSearchInput" type="text" placeholder="Tìm mã đơn, hương linh, tín chủ..." class="field-input w-60 bg-white" />
+              <input id="orderSearchInput" type="search" aria-label="Tìm đơn đặt lễ" placeholder="Tìm mã đơn, hương linh, tín chủ..." class="field-input w-60 max-w-full bg-white" />
+              <select id="orderAttendFilter" aria-label="Lọc theo hình thức tham dự" class="field-input bg-white" style="width:12.5rem"></select>
+              <select id="orderModeFilter" aria-label="Lọc theo hình thức cúng dường" class="field-input bg-white" style="width:12.5rem"></select>
             </div>
             <button type="button" id="btnOpenWalkinOrder" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="plus" class="w-4 h-4"></i><span>Tạo đơn tại quầy (Walk-in)</span>
             </button>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs w-full">
+              <p data-filter-count="orders" class="text-wood-700 tabular-nums" aria-live="polite"></p>
+              <button type="button" data-filter-clear="orders" class="px-3 py-1.5 rounded-lg bg-white border border-[#EAE2D6] hover:border-gold-500 text-wood-900 font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none"><i data-lucide="filter-x" class="w-3.5 h-3.5 text-gold-700"></i><span>Xóa bộ lọc</span></button>
+            </div>
           </div>
 
           <div class="warm-card overflow-hidden">
@@ -523,7 +577,12 @@
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <input id="txSearchInput" type="search" aria-label="Tìm mã giao dịch hoặc mã đơn" placeholder="Tìm mã GD, mã đơn / HĐ" class="field-input" style="width:13rem" />
                 <select id="txStatusFilter" aria-label="Lọc theo trạng thái giao dịch" class="field-input" style="width:12rem"></select>
+                <select id="txMethodFilter" aria-label="Lọc theo kênh thanh toán" class="field-input" style="width:12rem"></select>
               </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs w-full">
+              <p data-filter-count="finance" class="text-wood-700 tabular-nums" aria-live="polite"></p>
+              <button type="button" data-filter-clear="finance" class="px-3 py-1.5 rounded-lg bg-white border border-[#EAE2D6] hover:border-gold-500 text-wood-900 font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none"><i data-lucide="filter-x" class="w-3.5 h-3.5 text-gold-700"></i><span>Xóa bộ lọc</span></button>
+            </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
@@ -815,7 +874,7 @@
           <div><label class="block font-semibold text-wood-900 mb-1">Tháp *</label><select id="sgTower" class="field-input"><option value="BA">Tháp Bảo Ân</option><option value="TB">Tháp Từ Bi</option></select></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Tầng *</label><input id="sgFloor" type="number" min="1" max="99" value="1" class="field-input tabular-nums" /></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Phòng *</label><input id="sgRoom" type="number" min="1" max="99" value="1" class="field-input tabular-nums" /></div>
-          <div><label class="block font-semibold text-wood-900 mb-1">Tủ *</label><input id="sgCabinet" type="text" maxlength="4" value="F" class="field-input" /></div>
+          <div><label class="block font-semibold text-wood-900 mb-1">Dãy *</label><input id="sgCabinet" type="text" maxlength="4" value="F" class="field-input" /></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Tiền tố mã ô *</label><input id="sgPrefix" type="text" maxlength="24" class="field-input" /></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Số bắt đầu *</label><input id="sgFrom" type="number" min="1" value="1" class="field-input tabular-nums" /></div>
         </div>
@@ -874,7 +933,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-wood-900 mb-1">Chọn ô còn trống *</label>
-            <input id="ncSlot" type="text" list="ncSlotList" autocomplete="off" placeholder="Gõ mã ô, VD: BA-T1-P1-A07" class="field-input tabular-nums" required />
+            <input id="ncSlot" type="text" list="ncSlotList" autocomplete="off" placeholder="Gõ mã ô, VD: BA-T1-P1-A03" class="field-input tabular-nums" required />
             <datalist id="ncSlotList"></datalist>
             <p id="ncSlotHint" class="text-[11px] text-wood-700 mt-1"></p>
           </div>
@@ -1195,6 +1254,18 @@
   </div>
 
   <!-- ==================== MODAL 6: NHẬT KÝ AUDIT LOG ==================== -->
+  <div id="quickSearchModal" role="dialog" aria-modal="true" aria-label="Tìm nhanh toàn hệ thống" class="hidden fixed inset-0 z-50 bg-wood-950/60 backdrop-blur-[2px] flex items-start justify-center p-4 sm:pt-[10vh]">
+    <div class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-xl max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#EAE2D6] flex items-center gap-2">
+        <i data-lucide="search" class="w-4 h-4 text-gold-700 shrink-0"></i>
+        <input id="quickSearchInput" type="text" role="combobox" aria-expanded="true" aria-controls="quickSearchList" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="Tìm mã hợp đồng, mã ô, hồ sơ, đơn lễ, giao dịch" placeholder="Mã HĐ, mã ô, hương linh, đơn lễ, giao dịch..." class="flex-1 min-w-0 h-9 text-sm text-wood-900 bg-transparent focus:outline-none" />
+        <button type="button" id="btnCloseQuickSearch" aria-label="Đóng tìm nhanh" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold shrink-0">&times;</button>
+      </div>
+      <div id="quickSearchList" role="listbox" aria-label="Kết quả tìm nhanh" class="overflow-y-auto p-2 text-xs"></div>
+      <p class="hidden sm:block px-4 py-2 border-t border-[#EAE2D6] text-[11px] text-wood-700">↑ ↓ để chọn · Enter để mở · Esc để đóng</p>
+    </div>
+  </div>
+
   <div id="auditModal" class="hidden fixed inset-0 z-50 bg-wood-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden pane-fade">
       <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
@@ -1449,7 +1520,8 @@
       alertDrafts = {};
       slotScope = ''; slotPage = 1;
       dateFilters = newDateFilters();
-      ['contracts', 'orders', 'finance'].forEach(clearListFilters);
+      ['contracts', 'profiles', 'orders', 'finance'].forEach(clearListFilters);
+      el('slotStateFilter').value = 'all'; el('slotTypeFilter').value = 'all'; el('slotSearchInput').value = ''; activeSlot = '';
       closeCccdForm();
       notify('Đã khôi phục toàn bộ dữ liệu mẫu, lịch khóa lễ, cảnh báo & Audit Log.', 'info');
       renderAll();
@@ -1560,8 +1632,60 @@
       }
       box.querySelector('[data-df-hint]').textContent = hint;
     }
+    // Tìm không phân biệt hoa thường và dấu tiếng Việt; gõ nhiều từ thì phải khớp đủ các từ
+    function plain(v) { return String(v === undefined || v === null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim(); }
+    function matchPlain(q, hay) {
+      if (/^[\d\s.]+$/.test(q) && hay.replace(/\s+/g, '').indexOf(q.replace(/\s+/g, '')) !== -1) return true;   // SĐT gõ liền hoặc cách
+      return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+    }
+    function matchText(q, fields) { q = plain(q); return !q || matchPlain(q, plain(fields.join(' '))); }
+
+    // Trường được tìm: dùng chung cho ô tìm trên từng màn và Tìm nhanh toàn cục, để hai nơi ra cùng kết quả
+    var SEARCH_FIELDS = {
+      contracts: function (c) { return [c.id, c.slot, c.soul, c.rep]; },
+      profiles: function (p) { return [p.id, p.name, p.dharma, p.rep, p.phone, p.slot]; },
+      orders: function (o) { return [o.code, o.soul, o.donor, o.session, o.serviceType, o.slot]; },
+      finance: function (t) { return [t.id, t.order]; },
+      slots: function (s) { return [s.code, s.soul, s.dharma, s.rep]; }
+    };
+    // Ô đầu tiên của mỗi màn là ô tìm kiếm
+    var LIST_FILTERS = {
+      contracts: ['contractSearchInput', 'contractPkgFilter', 'contractQrFilter', 'contractDocsFilter'],
+      profiles: ['profileSearchInput', 'profileStateFilter', 'profilePlaceFilter'],
+      orders: ['orderSearchInput', 'orderStatusFilter', 'orderAttendFilter', 'orderModeFilter'],
+      finance: ['txSearchInput', 'txMethodFilter']
+    };
+    function picked(id, value) { var v = el(id).value; return !v || v === 'all' || v === value; }
+    // Danh sách chọn = giá trị chuẩn + giá trị đang có trong dữ liệu, giữ nguyên lựa chọn hiện tại
+    function fillFilter(id, allLabel, base, values) {
+      var sel = el(id), cur = sel.value || 'all';
+      var names = base.concat(values, cur === 'all' ? [] : [cur]).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      var html = '<option value="all">' + esc(allLabel) + '</option>' + names.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
+      if (sel.dataset.src !== html) { sel.innerHTML = html; sel.dataset.src = html; }
+      sel.value = cur;
+    }
+    function renderFilterFoot(key, shown, total, unit) {
+      var active = Boolean(dateFilters[key] && dateFilters[key].mode !== 'all') || (key === 'contracts' && contractStatus !== 'all') || (key === 'finance' && txStatus !== 'all');
+      LIST_FILTERS[key].forEach(function (id) {
+        var on = Boolean(el(id).value.trim()) && el(id).value !== 'all';
+        el(id).classList.toggle('is-filtering', on);
+        if (on) active = true;
+      });
+      document.querySelector('[data-filter-count="' + key + '"]').innerHTML = 'Hiển thị <strong class="text-wood-900">' + fmtNum(shown) + '/' + fmtNum(total) + '</strong> ' + unit;
+      document.querySelector('[data-filter-clear="' + key + '"]').disabled = !active;
+    }
+    Object.keys(LIST_FILTERS).forEach(function (key) {
+      LIST_FILTERS[key].forEach(function (id) { el(id).addEventListener('input', function () { rerenderFiltered(key); }); });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-filter-clear]'); if (!b) return;
+      var key = b.getAttribute('data-filter-clear');
+      clearListFilters(key);
+      rerenderFiltered(key);
+      el(LIST_FILTERS[key][0]).focus();
+    });
     function rerenderFiltered(key) {
-      ({ dashboard: renderDashboard, contracts: renderContracts, orders: renderOrders, finance: renderFinance })[key]();
+      ({ dashboard: renderDashboard, contracts: renderContracts, profiles: renderProfiles, orders: renderOrders, finance: renderFinance })[key]();
       if (window.lucide) lucide.createIcons();
     }
     document.addEventListener('click', function (e) {
@@ -1582,6 +1706,8 @@
     var TX_STATUSES = ['Chờ thanh toán', 'Chờ đối soát', 'Chưa khớp đơn', 'Thiếu tiền', 'Chuyển thừa', 'Đã thanh toán'];
     // Mỗi trạng thái: [icon, màu icon, mô tả ngắn]
     var KPI_META = {
+      'Trống': ['circle-dashed', 'text-emerald-700', 'Sẵn sàng tiếp nhận'],
+      'Bảo trì': ['wrench', 'text-wood-700', 'Tạm ngưng tiếp nhận'],
       'Đang giữ chỗ': ['bookmark', 'text-gold-700', 'Đã giữ ô, chờ lên lịch'],
       'Chờ an vị': ['hourglass', 'text-amber-700', 'Đã lên lịch an vị'],
       'Đang lưu giữ': ['shield-check', 'text-emerald-700', 'Còn trong thời hạn'],
@@ -1633,11 +1759,44 @@
       return '<div class="grid ' + layout[0] + ' gap-3">' + card('all', 'Tất cả', rows.length, KPI_ALL[kind], layout[1]) +
         names.map(function (n) { return card(n, n, count[n] || 0, KPI_META[n] || ['circle', 'text-wood-700', 'Trạng thái khác'], ''); }).join('') + '</div>';
     }
+    // Tổng quan: mỗi nhóm một hàng pill. Mặc định chỉ hiện trạng thái đang có hồ sơ, bấm nút để xem đủ
+    var dashStatusOpen = false;
+    // Đơn lễ và giao dịch đều có bước đối soát nhưng đếm hai thứ khác nhau, nên ghi rõ ở hàng đơn lễ
+    var DASH_STATUS_LABEL = { orders: { 'Chờ đối soát': 'Đơn chờ đối soát' } };
+    function statusPills(kind, base, rows, field) {
+      var count = {};
+      rows.forEach(function (x) { count[x[field]] = (count[x[field]] || 0) + 1; });
+      var names = base.concat(Object.keys(count).filter(function (n) { return base.indexOf(n) === -1; }));
+      var labels = DASH_STATUS_LABEL[kind] || {};
+      var pill = function (value, label, n, meta) {
+        return '<button type="button" data-kpi="' + kind + '" data-kpi-status="' + esc(value) + '" title="' + esc(meta[2]) + '" class="kpi-card shrink-0 h-9 px-2.5 rounded-full border border-[#E2D9CC] bg-white inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold ' + (n ? 'text-wood-900' : 'text-wood-700') + '">' +
+          '<span>' + esc(label) + '</span><span class="tabular-nums ' + (n ? 'text-sm font-extrabold ' + meta[1] : 'font-medium') + '">' + fmtNum(n) + '</span></button>';
+      };
+      return pill('all', 'Tất cả', rows.length, KPI_ALL[kind]) + names.filter(function (n) { return dashStatusOpen || count[n]; }).map(function (n) {
+        return pill(n, labels[n] || n, count[n] || 0, KPI_META[n] || ['circle', 'text-wood-700', 'Trạng thái khác']);
+      }).join('');
+    }
+    function renderDashStatus() {
+      var df = dateFilters.dashboard;
+      el('dashStatusSummary').innerHTML = [
+        ['contracts', 'Hợp đồng lưu giữ', CONTRACT_STATUSES, filterByDate('contracts', contracts, df), 'state'],
+        ['orders', 'Đơn đặt lễ', ORDER_STATUSES, filterByDate('orders', orders, df), 'status'],
+        ['tx', 'Giao dịch', TX_STATUSES, filterByDate('tx', transactions, df), 'status']
+      ].map(function (g) {
+        return '<div role="group" aria-label="' + g[1] + '" class="py-2.5 first:pt-0 last:pb-0 space-y-1.5">' +
+          '<h3 class="text-xs font-bold text-wood-900">' + g[1] + '</h3>' +
+          '<div class="flex md:flex-wrap gap-1.5 overflow-x-auto md:overflow-visible p-1 -m-1">' + statusPills(g[0], g[2], g[3], g[4]) + '</div></div>';
+      }).join('');
+      var btn = el('btnDashStatusMore');
+      btn.textContent = dashStatusOpen ? 'Thu gọn' : 'Xem đủ trạng thái';
+      btn.setAttribute('aria-expanded', dashStatusOpen);
+    }
+    el('btnDashStatusMore').addEventListener('click', function () { dashStatusOpen = !dashStatusOpen; renderDashStatus(); });
     function clearListFilters(screen) {
       if (dateFilters[screen]) dateFilters[screen] = { mode: 'all' };
       if (screen === 'contracts') contractStatus = 'all';
-      if (screen === 'orders') { el('orderStatusFilter').value = 'all'; el('orderSearchInput').value = ''; }
-      if (screen === 'finance') { txStatus = 'all'; el('txSearchInput').value = ''; }
+      if (screen === 'finance') txStatus = 'all';
+      (LIST_FILTERS[screen] || []).forEach(function (id) { el(id).value = el(id).tagName === 'SELECT' ? 'all' : ''; });
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-kpi]'); if (!b) return;
@@ -1685,12 +1844,10 @@
       var dContracts = filterByDate('contracts', contracts, df), dOrders = filterByDate('orders', orders, df);
       var dTx = filterByDate('tx', transactions, df), dMerit = filterByDate('merit', meritLedger, df);
       renderDateBar('dashboard', [{ src: 'contracts', rows: contracts }, { src: 'orders', rows: orders }, { src: 'tx', rows: transactions }, { src: 'merit', rows: meritLedger }]);
-      el('dashStatusSummary').innerHTML = [['contracts', 'Hợp đồng lưu giữ', CONTRACT_STATUSES, dContracts, 'state'], ['orders', 'Đơn đặt lễ', ORDER_STATUSES, dOrders, 'status'], ['tx', 'Giao dịch', TX_STATUSES, dTx, 'status']].map(function (g) {
-        return '<div class="space-y-2"><h3 class="text-xs font-bold text-wood-900">' + g[1] + '</h3>' + kpiCards(g[0], g[2], g[3], g[4], '') + '</div>';
-      }).join('');
+      renderDashStatus();
       var st = ALSStore.slotStats(slotGroups, slots);
       document.getElementById('kpiSlots').textContent = fmtNum(st.occupied) + '/' + fmtNum(st.total) + ' ô';
-      document.getElementById('kpiSlotsSub').textContent = fmtNum(st.empty) + ' ô trống sẵn sàng tiếp nhận' + (st.maintenance ? ' · ' + fmtNum(st.maintenance) + ' ô bảo trì' : '') + (filtered ? ' (hiện tại)' : '');
+      document.getElementById('kpiSlotsSub').textContent = fmtNum(st.empty) + ' ô trống · ' + fmtNum(st.hold) + ' đang giữ chỗ · ' + fmtNum(st.done) + ' đã an vị' + (st.maintenance ? ' · ' + fmtNum(st.maintenance) + ' ô bảo trì' : '') + (filtered ? ' (hiện tại)' : '');
       document.getElementById('kpiExpire').textContent = dContracts.filter(function (c) { return c.state === 'Sắp hết hạn' || c.state === 'Quá hạn'; }).length + ' hồ sơ';
       document.getElementById('kpiOrders').textContent = dOrders.length + ' đơn';
       document.getElementById('kpiOrdersSub').textContent = dOrders.filter(function (o) { return o.status !== 'Đã hủy' && o.status !== 'Hoàn thành'; }).length + ' đơn đang chờ / thực hiện';
@@ -1763,6 +1920,7 @@
     var SLOT_STATES = ['Trống', 'Đang giữ chỗ', 'Chờ an vị', 'Đang lưu giữ', 'Sắp hết hạn', 'Quá hạn', 'Bảo trì'];
     var slotScope = '';      // '' | 'BA' | 'BA/1' | 'BA/1/2' | 'BA/1/2/A'
     var slotPage = 1;
+    var activeSlot = '';   // ô vừa mở, được viền vàng trên sơ đồ
     var openNodes = {};
 
     function towerName(t) { return ALSStore.TOWERS[t] || t; }
@@ -1772,7 +1930,7 @@
     }
     function pathLabel(path) {
       var p = path.split('/');
-      return [towerName(p[0]), p[1] && 'Tầng ' + p[1], p[2] && 'Phòng ' + p[2], p[3] && 'Tủ ' + p[3]].filter(Boolean).join(' › ');
+      return [towerName(p[0]), p[1] && 'Tầng ' + p[1], p[2] && ALSStore.roomLabel(slotGroups, p[0], p[1], p[2]), p[3] && 'Dãy ' + p[3]].filter(Boolean).join(' › ');
     }
 
     function renderSlotTree(all) {
@@ -1788,7 +1946,7 @@
       });
       function node(p, depth) {
         var a = agg[p], isLeaf = depth === 3, isOpen = Boolean(openNodes[p]);
-        var name = pathLabel(p).split(' › ').pop();
+        var name = pathLabel(p).split(' › ').pop().replace(' · Khu ô đ', ' · Đ');   // cây hẹp nên rút gọn: "Phòng 1 · Đôi"
         return '<div><button type="button" data-node="' + esc(p) + '" ' + (isLeaf ? '' : 'aria-expanded="' + isOpen + '" ') + 'style="padding-left:' + (0.5 + depth * 0.9) + 'rem" class="w-full flex items-center justify-between gap-2 pr-2 py-1.5 rounded-lg text-left ' + (slotScope === p ? 'bg-gold-100 text-gold-700 font-bold' : 'hover:bg-wood-50 text-wood-900') + '">' +
           '<span class="truncate">' + (isLeaf ? '' : (isOpen ? '▾ ' : '▸ ')) + esc(name) + '</span>' +
           '<span class="text-[10px] text-wood-700 tabular-nums shrink-0" title="Ô trống / tổng">' + fmtNum(a.empty) + '/' + fmtNum(a.total) + '</span></button>' +
@@ -1803,15 +1961,20 @@
       var editable = canEdit('slots');
       var all = ALSStore.listSlots(slotGroups, slots);
       var stats = ALSStore.slotStats(slotGroups, slots);
-      var stFilter = el('slotStateFilter').value;
-      var q = el('slotSearchInput').value.trim().toLowerCase();
+      var stFilter = el('slotStateFilter').value, tyFilter = el('slotTypeFilter').value;
+      var q = plain(el('slotSearchInput').value);
 
       el('btnOpenAddGroup').classList.toggle('hidden', !editable);
       el('slotTotalLabel').textContent = fmtNum(stats.total) + ' ô';
-      el('slotStatsBar').innerHTML = SLOT_STATES.map(function (name) {
-        var on = stFilter === name;
-        return '<button type="button" data-stat="' + name + '" aria-pressed="' + on + '" class="px-3 py-1.5 rounded-xl border ' + (on ? 'bg-wood-900 text-gold-400 border-wood-900' : 'bg-wood-50 hover:bg-gold-50 border-[#EAE2D6] text-wood-900') + '">' + name + ' <strong class="tabular-nums">' + fmtNum(stats.byState[name]) + '</strong></button>';
+      el('slotStatsBar').innerHTML = ['all'].concat(SLOT_STATES).map(function (name) {
+        var meta = name === 'all' ? ['grid-3x3', 'text-gold-700'] : KPI_META[name];
+        return '<button type="button" data-stat="' + name + '" aria-pressed="' + (stFilter === name) + '" class="kpi-card warm-card px-3 py-2 text-left min-w-0">' +
+          '<span class="flex items-start justify-between gap-1.5 text-[11px] font-semibold leading-tight text-wood-700"><span class="min-w-0">' + (name === 'all' ? 'Tất cả' : name) + '</span><i data-lucide="' + meta[0] + '" class="w-3.5 h-3.5 shrink-0 ' + meta[1] + '"></i></span>' +
+          '<strong class="block text-lg leading-tight font-extrabold text-wood-900 tabular-nums">' + fmtNum(name === 'all' ? stats.total : stats.byState[name]) + '</strong></button>';
       }).join('');
+
+      // Cùng cách gom nhóm với trang chủ để hai bên đối chiếu được
+      el('slotPublicNote').textContent = 'Số liệu hiển thị trên trang chủ: Còn trống ' + fmtNum(stats.empty) + ' · Đang giữ chỗ ' + fmtNum(stats.hold) + ' (gồm Chờ an vị) · Đã an vị ' + fmtNum(stats.done) + ' (gồm Sắp hết hạn, Quá hạn)' + (stats.maintenance ? ' · Tạm bảo trì ' + fmtNum(stats.maintenance) : '');
 
       var agg = renderSlotTree(all);
       if (slotScope && !agg[slotScope]) { slotScope = ''; agg = renderSlotTree(all); }
@@ -1819,7 +1982,8 @@
       var list = all.filter(function (s) {
         if (slotScope && slotPath(s).indexOf(slotScope) === -1) return false;
         if (stFilter !== 'all' && s.state !== stFilter) return false;
-        if (q && (s.code + ' ' + s.soul + ' ' + s.dharma + ' ' + s.rep).toLowerCase().indexOf(q) === -1) return false;
+        if (tyFilter !== 'all' && s.type !== tyFilter) return false;
+        if (q && !matchPlain(q, plain(SEARCH_FIELDS.slots(s).join(' ')))) return false;
         return true;
       });
       var pages = Math.max(1, Math.ceil(list.length / SLOT_PAGE_SIZE));
@@ -1837,17 +2001,17 @@
 
       var lastPath = '';
       el('slotsGrid').innerHTML = pageItems.map(function (s) {
-        var path = slotPath(s)[3];
+        var path = slotPath(s)[3], meta = KPI_META[s.state] || ['circle', 'text-wood-700'];
         var head = path !== lastPath ? '<h3 class="col-span-full text-xs font-bold text-gold-700 pt-1">' + esc(pathLabel(path)) + '</h3>' : '';
         lastPath = path;
-        return head + '<button type="button" data-open-slot="' + esc(s.code) + '" class="warm-card p-3 text-left hover:border-gold-500 transition-all space-y-1.5 min-w-0">' +
-          '<p class="font-extrabold text-wood-900 tabular-nums text-xs">' + esc(s.code) + '</p>' +
-          '<div class="flex items-center justify-between gap-1">' + statePill(s.state) + '<span class="text-[10px] font-semibold text-wood-700">' + s.type + '</span></div>' +
-          (s.soul ? '<p class="text-[11px] font-semibold text-wood-900 truncate">' + esc(s.soul) + '</p>' : '') +
+        return head + '<button type="button" data-open-slot="' + esc(s.code) + '"' + (s.code === activeSlot ? ' aria-current="true"' : '') + ' class="kpi-card warm-card p-3 text-left flex flex-col gap-1.5 min-w-0">' +
+          '<p class="flex items-start justify-between gap-1.5 font-extrabold text-wood-900 tabular-nums text-xs"><span class="min-w-0 break-words">' + esc(s.code) + '</span><i data-lucide="' + meta[0] + '" class="w-3.5 h-3.5 shrink-0 ' + meta[1] + '"></i></p>' +
+          '<div class="flex flex-wrap items-center justify-between gap-1">' + statePill(s.state) + '<span class="text-[10px] font-semibold text-wood-700 whitespace-nowrap">' + s.type + '</span></div>' +
+          (s.soul ? '<p class="text-[11px] font-semibold text-wood-900 truncate">' + esc(s.soul) + '</p>' : (s.paper ? '<p class="text-[11px] text-wood-700">Hồ sơ giấy</p>' : '')) +
         '</button>';
       }).join('') || '<p class="col-span-full warm-card p-8 text-center text-xs text-wood-700">Không có ô nào khớp bộ lọc.</p>';
 
-      // Thao tác theo dãy: chỉ hiện khi đã chọn tới cấp Tủ
+      // Thao tác theo dãy: chỉ hiện khi đã chọn tới cấp Dãy
       var box = el('slotGroupActions');
       var groups = slotScope.split('/').length === 4 ? slotGroups.filter(function (g) { return [g.tower, g.floor, g.room, g.cabinet].join('/') === slotScope; }) : [];
       box.classList.toggle('hidden', !groups.length);
@@ -1857,6 +2021,7 @@
           (editable ? '<div class="flex gap-1.5"><button type="button" data-edit-group="' + esc(g.id) + '" class="px-2.5 py-1 rounded-lg bg-white border border-gold-400/60 text-gold-700 font-semibold">Sửa dãy</button><button type="button" data-del-group="' + esc(g.id) + '" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold">Xóa dãy</button></div>' : '') +
         '</div>';
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function openSlotModal(code) {
@@ -1873,6 +2038,7 @@
         row('Hương linh', '<strong class="text-right">' + esc(s.soul || '-') + '</strong>') +
         row('Pháp danh', '<strong class="text-right">' + esc(s.dharma || '-') + '</strong>') +
         row('Đại diện', '<strong class="text-right">' + esc(s.rep || '-') + '</strong>') +
+        (s.paper ? row('Nguồn hồ sơ', '<span class="text-right">Hồ sơ giấy, chưa nhập hệ thống</span>') : '') +
         (s.note ? row('Ghi chú', '<span class="text-right">' + esc(s.note) + '</span>') : '') +
       '</div>';
       if (s.state === 'Trống' && canEdit('contracts')) html += '<button type="button" id="btnSlotToContract" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Tạo hợp đồng giữ chỗ ô này</button>';
@@ -2060,10 +2226,20 @@
       document.getElementById('btnOpenNewContract').classList.toggle('hidden', !editable);
       var tbody = document.getElementById('contractsTableBody');
       renderDateBar('contracts', [{ src: 'contracts', rows: contracts }]);
-      var inDate = filterByDate('contracts', contracts, dateFilters.contracts);
+      fillFilter('contractPkgFilter', 'Mọi gói lưu giữ', ALSStore.getSiteConfig().packages.map(function (p) { return p.term; }), contracts.map(function (c) { return c.pkg; }));
+      var docsWant = el('contractDocsFilter').value;
+      var inDate = filterByDate('contracts', contracts, dateFilters.contracts).filter(function (c) {
+        var d = c.docsVerified || {}, full = Boolean(d.deathCert && d.cremationCert && d.repCccd);
+        if (docsWant === 'full' && !full) return false;
+        if (docsWant === 'missing' && full) return false;
+        if (docsWant === 'nofile' && (c.docsFiles || []).length) return false;
+        return picked('contractPkgFilter', c.pkg) && picked('contractQrFilter', c.nvVerified ? 'yes' : 'no') &&
+          matchText(el('contractSearchInput').value, SEARCH_FIELDS.contracts(c));
+      });
       el('contractsKpi').innerHTML = kpiCards('contracts', CONTRACT_STATUSES, inDate, 'state', contractStatus);
       var list = inDate.filter(function (c) { return contractStatus === 'all' || c.state === contractStatus; });
-      tbody.innerHTML = !list.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có hợp đồng phù hợp. Thử đổi trạng thái hoặc khoảng ngày.</td></tr>' : list.map(function (c) {
+      renderFilterFoot('contracts', list.length, contracts.length, 'hợp đồng');
+      tbody.innerHTML = !list.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có hợp đồng phù hợp. Thử đổi từ khóa hoặc bấm Xóa bộ lọc.</td></tr>' : list.map(function (c) {
         var qrBadge = c.nvVerified
           ? '<span class="text-emerald-700 font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Đã quét QR</span>'
           : '<span class="text-amber-700 font-semibold inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Chờ NV quét QR</span>';
@@ -2274,14 +2450,24 @@
       if (d.type === 'repCccd') pushAudit(verb + ' tệp CCCD (NĐ 13)', el('dvContractId').value, d.name);
     }
 
+    function profilePlace(p) {
+      var tower = String(p.slot || '').split('-')[0];
+      return ALSStore.TOWERS[tower] || (p.slot === 'Đã di dời' ? 'Đã di dời' : 'Chưa gán ô');
+    }
+
     function renderProfiles() {
       var editable = canEdit('profiles');
       document.getElementById('btnOpenAddProfile').classList.toggle('hidden', !editable);
       el('btnOpenMerge').classList.toggle('hidden', !editable);
-      var q = document.getElementById('profileSearchInput').value.trim().toLowerCase();
-      var list = profiles.filter(function (p) { return !q || (p.name + ' ' + p.dharma + ' ' + p.rep + ' ' + p.phone + ' ' + p.slot).toLowerCase().indexOf(q) !== -1; });
+      fillFilter('profileStateFilter', 'Mọi trạng thái', ['Đang hoạt động', 'Chờ kích hoạt', 'Đã bảo lưu'], profiles.map(function (p) { return p.state; }));
+      fillFilter('profilePlaceFilter', 'Mọi vị trí ô', Object.keys(ALSStore.TOWERS).map(towerName), profiles.map(profilePlace));
+      var list = profiles.filter(function (p) {
+        return picked('profileStateFilter', p.state) && picked('profilePlaceFilter', profilePlace(p)) &&
+          matchText(el('profileSearchInput').value, SEARCH_FIELDS.profiles(p));
+      });
+      renderFilterFoot('profiles', list.length, profiles.length, 'hồ sơ');
       var tbody = document.getElementById('profilesTableBody');
-      tbody.innerHTML = list.map(function (p) {
+      tbody.innerHTML = !list.length ? '<tr><td colspan="6" class="px-4 py-8 text-center text-wood-700">Không có hồ sơ phù hợp. Thử đổi từ khóa hoặc bấm Xóa bộ lọc.</td></tr>' : list.map(function (p) {
         var isRev = isTruTri() && Boolean(revealedCccd[p.id]);
         var masked = '••••••••' + String(p.cccd || '').slice(-4);
         var btns = ['<button type="button" data-view-pf="' + p.id + '" class="px-2 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-semibold">Xem chi tiết</button>'];
@@ -2660,13 +2846,17 @@
       var editable = canEdit('orders');
       document.getElementById('btnOpenWalkinOrder').classList.toggle('hidden', !editable);
       var st = document.getElementById('orderStatusFilter').value;
-      var q = document.getElementById('orderSearchInput').value.trim().toLowerCase();
+      var attendOf = function (o) { return o.serviceType === ALSStore.CARE_SERVICE ? 'Nhà chùa thực hiện' : o.attend; };
+      fillFilter('orderAttendFilter', 'Tham dự: Tất cả', ['Dự trực tiếp', 'Ủy thác từ xa'], orders.map(attendOf));
+      fillFilter('orderModeFilter', 'Cúng dường: Tất cả', ['Cố định', 'Gợi ý', 'Tùy tâm'], orders.map(function (o) { return o.mode; }));
       renderDateBar('orders', [{ src: 'orders', rows: orders }]);
       var found = filterByDate('orders', orders, dateFilters.orders).filter(function (o) {
-        return !q || (o.code + ' ' + o.soul + ' ' + o.donor + ' ' + o.session + ' ' + (o.serviceType || '')).toLowerCase().indexOf(q) !== -1;
+        return picked('orderAttendFilter', attendOf(o)) && picked('orderModeFilter', o.mode) &&
+          matchText(el('orderSearchInput').value, SEARCH_FIELDS.orders(o));
       });
       el('ordersKpi').innerHTML = kpiCards('orders', ORDER_STATUSES, found, 'status', st);
       var list = found.filter(function (o) { return st === 'all' || o.status === st; });
+      renderFilterFoot('orders', list.length, orders.length, 'đơn đặt lễ');
       var tbody = document.getElementById('ordersTableBody');
       tbody.innerHTML = !list.length ? '<tr><td colspan="6" class="px-4 py-8 text-center text-wood-700">Không có đơn phù hợp. Thử đổi trạng thái, khoảng ngày hoặc từ khóa.</td></tr>' : list.map(function (o) {
         var btns = [], care = o.serviceType === ALSStore.CARE_SERVICE;
@@ -2829,8 +3019,10 @@
       document.getElementById('btnSubmitManualMerit').disabled = !editable;
       document.getElementById('btnSubmitManualMerit').classList.toggle('opacity-50', !editable);
 
-      var txQ = el('txSearchInput').value.trim().toLowerCase();
-      var txFound = filterByDate('tx', transactions, dateFilters.finance).filter(function (t) { return !txQ || (t.id + ' ' + t.order).toLowerCase().indexOf(txQ) !== -1; });
+      // "VietQR (Báo chuyển)" vẫn là kênh VietQR
+      var channelOf = function (t) { return String(t.method || '').indexOf('VietQR') === 0 ? 'VietQR' : t.method; };
+      fillFilter('txMethodFilter', 'Kênh: Tất cả', ['VietQR', 'Tiền mặt'], transactions.map(channelOf));
+      var txFound = filterByDate('tx', transactions, dateFilters.finance).filter(function (t) { return picked('txMethodFilter', channelOf(t)) && matchText(el('txSearchInput').value, SEARCH_FIELDS.finance(t)); });
       el('txKpi').innerHTML = kpiCards('tx', TX_STATUSES, txFound, 'status', txStatus);
       var stSel = el('txStatusFilter');
       stSel.innerHTML = '<option value="all">Tất cả trạng thái (' + txFound.length + ')</option>' + TX_STATUSES.map(function (s) {
@@ -2838,6 +3030,8 @@
       }).join('');
       stSel.value = txStatus;
       var txList = txFound.filter(function (t) { return txStatus === 'all' || t.status === txStatus; });
+      renderFilterFoot('finance', txList.length, transactions.length, 'giao dịch');
+      stSel.classList.toggle('is-filtering', txStatus !== 'all');
 
       var tbody = document.getElementById('txTableBody');
       tbody.innerHTML = !txList.length ? '<tr><td colspan="7" class="px-4 py-8 text-center text-wood-700">Không có giao dịch phù hợp. Thử đổi trạng thái, khoảng ngày hoặc từ khóa tìm kiếm.</td></tr>' : txList.map(function (t) {
@@ -2946,7 +3140,7 @@
       var staffHtml = ALSStore.getAccounts().filter(function (a) { return a.group === 'staff'; }).map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + '</option>'; }).join('');
       if (staffHtml && dtStaff.dataset.src !== staffHtml) { dtStaff.innerHTML = staffHtml; dtStaff.dataset.src = staffHtml; }
       var dtSlot = document.getElementById('dtSlot');
-      if (!dtSlot.options.length) dtSlot.innerHTML = slots.filter(function (s) { return s.state !== 'Trống'; }).map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + s.soul + '</option>'; }).join('');
+      if (!dtSlot.options.length) dtSlot.innerHTML = slots.filter(function (s) { return s.state !== 'Trống' && s.soul; }).map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + s.soul + '</option>'; }).join('');
       document.getElementById('adminTasksList').innerHTML = tasks.map(function (t) {
         return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + t.id + ' · ' + t.title + '</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ' + t.slot + ' · ' + t.staff + ' · Hạn: ' + t.due + '</p></div>' + statePill(t.status) + '</div>';
       }).join('');
@@ -3053,7 +3247,7 @@
     }
 
     // ==================== MODAL & FORM HANDLERS ====================
-    ['slotStateFilter', 'slotSearchInput'].forEach(function (id) { el(id).addEventListener('input', function () { slotPage = 1; renderSlots(); }); });
+    ['slotStateFilter', 'slotTypeFilter', 'slotSearchInput'].forEach(function (id) { el(id).addEventListener('input', function () { slotPage = 1; renderSlots(); }); });
     el('slotStatsBar').addEventListener('click', function (e) {
       var b = e.target.closest('[data-stat]'); if (!b) return;
       var v = b.getAttribute('data-stat');
@@ -3072,7 +3266,11 @@
     el('btnSlotNext').addEventListener('click', function () { slotPage++; renderSlots(); });
     el('slotPageInput').addEventListener('change', function () { slotPage = Math.floor(Number(this.value)) || 1; renderSlots(); });
     el('slotsGrid').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-open-slot]'); if (b) openSlotModal(b.getAttribute('data-open-slot'));
+      var b = e.target.closest('[data-open-slot]'); if (!b) return;
+      activeSlot = b.getAttribute('data-open-slot');
+      this.querySelectorAll('[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); });
+      b.setAttribute('aria-current', 'true');
+      openSlotModal(activeSlot);
     });
     el('btnOpenAddGroup').addEventListener('click', function () { if (guardEdit('slots')) openGroupModal(null); });
     ['sgTower', 'sgFloor', 'sgRoom', 'sgCabinet'].forEach(function (id) { el(id).addEventListener('input', suggestGroupPrefix); });
@@ -3106,7 +3304,7 @@
         var g = res.group;
         slotScope = [g.tower, g.floor, g.room, g.cabinet].join('/'); slotPage = 1;
         [1, 2, 3].forEach(function (n) { openNodes[slotScope.split('/').slice(0, n).join('/')] = true; });
-        el('slotStateFilter').value = 'all'; el('slotSearchInput').value = '';
+        el('slotStateFilter').value = 'all'; el('slotTypeFilter').value = 'all'; el('slotSearchInput').value = '';
         pushAudit('Thêm dãy ô', g.prefix, res.first + ' – ' + res.last + ' · ' + g.count + ' ô · ' + g.type);
         notify('Đã thêm ' + g.count + ' ô: ' + res.first + ' – ' + res.last + '.', 'success');
       }
@@ -3207,7 +3405,6 @@
         nextBtn.click(); nextBtn.focus();
       });
     });
-    el('txSearchInput').addEventListener('input', function () { rerenderFiltered('finance'); });
     el('txStatusFilter').addEventListener('input', function () { txStatus = this.value; rerenderFiltered('finance'); });
     el('bankConfigForm').addEventListener('input', function () { bankFormDirty = true; renderBankPreview(); });
     el('bankConfigForm').addEventListener('submit', function (e) {
@@ -3411,8 +3608,6 @@
       }
       el('lunarModal').classList.add('hidden'); renderAll();
     });
-    document.getElementById('profileSearchInput').addEventListener('input', renderProfiles);
-    ['orderStatusFilter', 'orderSearchInput'].forEach(function (id) { document.getElementById(id).addEventListener('input', function () { rerenderFiltered('orders'); }); });
     document.getElementById('btnSendAllLunarReminders').addEventListener('click', function () {
       if (!guardEdit('lunar')) return;
       var due = lunarEvents.filter(function (ev) { return ev.remind === 'Chờ nhắc'; });
@@ -3719,16 +3914,123 @@
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
+    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
+    MODAL_IDS.forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
+        if (quickOpen()) { closeQuickSearch(); return; }
         if (!el('filePreviewModal').classList.contains('hidden')) { el('filePreviewModal').classList.add('hidden'); return; }
-        ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'].forEach(function (id) {
+        MODAL_IDS.forEach(function (id) {
           document.getElementById(id).classList.add('hidden');
         });
       }
+    });
+
+    // ==================== TÌM NHANH TOÀN CỤC (Ctrl/Cmd + K) ====================
+    var QUICK_LIMIT = 5;
+    var quickIndex = [], quickHits = [], quickAt = 0, quickBack = null;
+    function quickOpen() { return !el('quickSearchModal').classList.contains('hidden'); }
+    // Dựng chỉ mục một lần khi mở để gõ tới đâu lọc tới đó, kể cả với 10.000 ô. Không đưa CCCD vào chỉ mục.
+    function buildQuickIndex() {
+      var item = function (screen, row, code, title, sub, state) {
+        return { code: code, title: title, sub: sub, state: state, key: plain(code), hay: plain(SEARCH_FIELDS[screen](row).join(' ')) };
+      };
+      var places = {};   // nhãn khu vực dùng lại cho cả dãy, khỏi tính 10.000 lần
+      var place = function (path) { return places[path] || (places[path] = pathLabel(path)); };
+      quickIndex = [
+        { screen: 'contracts', label: 'Hợp đồng lưu giữ', icon: 'file-signature', items: contracts.map(function (c) { return item('contracts', c, c.id, c.soul, 'Ô ' + c.slot + ' · ĐD: ' + c.rep, c.state); }) },
+        { screen: 'profiles', label: 'Hồ sơ hương linh', icon: 'book-user', items: profiles.map(function (p) { return item('profiles', p, p.id, p.name, 'Ô ' + p.slot + ' · ĐD: ' + p.rep, p.state); }) },
+        { screen: 'orders', label: 'Đơn đặt lễ', icon: 'scroll-text', items: orders.map(function (o) { return item('orders', o, o.code, o.soul, o.session + ' · TC: ' + o.donor, o.status); }) },
+        { screen: 'finance', label: 'Giao dịch', icon: 'landmark', items: transactions.map(function (t) { return item('finance', t, t.id, 'Đơn / HĐ: ' + t.order, t.method + ' · ' + fmtVnd(t.expected), t.status); }) },
+        { screen: 'slots', label: 'Ô tro cốt', icon: 'grid-3x3', items: ALSStore.listSlots(slotGroups, slots).map(function (s) { return item('slots', s, s.code, s.soul || (s.paper ? 'Hồ sơ giấy, chưa nhập hệ thống' : 'Ô chưa có hương linh'), place(slotPath(s)[3]), s.state); }) }
+      ];
+    }
+    function renderQuickSearch() {
+      var q = plain(el('quickSearchInput').value), html = '';
+      quickHits = []; quickAt = 0;
+      var row = function (hit, inner) {
+        quickHits.push(hit);
+        var i = quickHits.length - 1;
+        return '<div role="option" id="qsOpt' + i + '" data-qs="' + i + '" aria-selected="' + (i === 0) + '" class="qs-item px-3 py-2 rounded-xl cursor-pointer">' + inner + '</div>';
+      };
+      if (q) quickIndex.forEach(function (g) {
+        var found = g.items.filter(function (x) { return matchPlain(q, x.hay); });
+        if (!found.length) return;
+        // Mã trùng khớp hoặc bắt đầu bằng từ khóa thì lên trước
+        var rank = function (x) { return x.key === q ? 0 : (x.key.indexOf(q) === 0 ? 1 : (x.key.slice(-q.length) === q ? 2 : 3)); };
+        var top = found.map(function (x, i) { return { x: x, r: rank(x), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, QUICK_LIMIT);
+        html += '<div role="group" aria-label="' + g.label + '" class="pb-1"><p class="px-3 pt-2 pb-1 text-[11px] font-bold text-gold-700 flex items-center gap-1.5"><i data-lucide="' + g.icon + '" class="w-3.5 h-3.5"></i>' + g.label + ' (' + fmtNum(found.length) + ')</p>' +
+          top.map(function (t) {
+            return row({ screen: g.screen, q: t.x.code, slot: g.screen === 'slots' ? t.x.code : '' },
+              '<div class="flex items-start justify-between gap-2"><p class="min-w-0 font-bold text-wood-900 tabular-nums break-words">' + esc(t.x.code) + '</p>' + statePill(esc(t.x.state)) + '</div>' +
+              '<p class="text-wood-900 truncate">' + esc(t.x.title) + '</p><p class="text-[11px] text-wood-700 truncate">' + esc(t.x.sub) + '</p>');
+          }).join('') +
+          (found.length > QUICK_LIMIT ? row({ screen: g.screen, q: el('quickSearchInput').value.trim(), slot: '' }, '<p class="font-semibold text-gold-700">Xem tất cả tại ' + esc(SCREEN_TITLES[g.screen]) + ' →</p>') : '') + '</div>';
+      });
+      el('quickSearchList').innerHTML = html || '<p class="px-3 py-8 text-center text-wood-700">' + (q ? 'Không tìm thấy kết quả. Thử mã ngắn hơn hoặc tên không dấu.' : 'Gõ mã hoặc tên, có dấu hay không dấu đều được. Ví dụ: HD-2026-011, A02, nguyen van an.') + '</p>';
+      el('quickSearchList').scrollTop = 0;
+      markQuick(0);
+      if (window.lucide) lucide.createIcons();
+    }
+    function markQuick(i) {
+      quickAt = i;
+      el('quickSearchList').querySelectorAll('[data-qs]').forEach(function (n) { n.setAttribute('aria-selected', Number(n.getAttribute('data-qs')) === i); });
+      if (quickHits.length) el('quickSearchInput').setAttribute('aria-activedescendant', 'qsOpt' + i);
+      else el('quickSearchInput').removeAttribute('aria-activedescendant');
+    }
+    function openQuickSearch() {
+      if (quickOpen()) { el('quickSearchInput').select(); return; }
+      // Đang nhập dở ở một cửa sổ khác thì không chen ngang
+      if (MODAL_IDS.some(function (id) { return !el(id).classList.contains('hidden'); })) { notify('Hãy đóng cửa sổ đang mở trước khi tìm nhanh.', 'info'); return; }
+      quickBack = document.activeElement;
+      closeMobileSidebar();
+      buildQuickIndex();
+      el('quickSearchInput').value = '';
+      el('quickSearchModal').classList.remove('hidden');
+      renderQuickSearch();
+      el('quickSearchInput').focus();
+    }
+    function closeQuickSearch() {
+      el('quickSearchModal').classList.add('hidden');
+      quickIndex = [];
+      if (quickBack && quickBack.focus) quickBack.focus();
+    }
+    function goQuick(hit) {
+      if (!hit) return;
+      closeQuickSearch();
+      if (hit.screen === 'slots') {
+        slotScope = ''; slotPage = 1; activeSlot = hit.slot;
+        el('slotStateFilter').value = 'all'; el('slotTypeFilter').value = 'all'; el('slotSearchInput').value = hit.q;
+      } else {
+        clearListFilters(hit.screen);
+        if (hit.screen === 'finance') finTab = 'tx';
+        el(LIST_FILTERS[hit.screen][0]).value = hit.q;
+      }
+      switchScreen(hit.screen);
+      window.scrollTo(0, 0);
+    }
+    if (/Mac|iPhone|iPad/.test(navigator.platform || '')) document.querySelector('.qs-kbd').textContent = '⌘ K';
+    el('btnQuickSearch').addEventListener('click', openQuickSearch);
+    el('btnCloseQuickSearch').addEventListener('click', closeQuickSearch);
+    el('quickSearchInput').addEventListener('input', renderQuickSearch);
+    el('quickSearchModal').addEventListener('click', function (e) {
+      if (e.target === this) { closeQuickSearch(); return; }
+      var n = e.target.closest('[data-qs]'); if (n) goQuick(quickHits[Number(n.getAttribute('data-qs'))]);
+    });
+    el('quickSearchModal').addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') { e.preventDefault(); el(document.activeElement === el('quickSearchInput') ? 'btnCloseQuickSearch' : 'quickSearchInput').focus(); return; }
+      if (e.target !== el('quickSearchInput') || e.isComposing) return;   // bộ gõ tiếng Việt đang ghép chữ
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && quickHits.length) {
+        e.preventDefault();
+        markQuick((quickAt + (e.key === 'ArrowDown' ? 1 : -1) + quickHits.length) % quickHits.length);
+        el('qsOpt' + quickAt).scrollIntoView({ block: 'nearest' });
+      }
+      if (e.key === 'Enter') { e.preventDefault(); goQuick(quickHits[quickAt]); }
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickSearch(); }
     });
 
     // Kiểm soát phiên & phân luồng RBAC nội bộ

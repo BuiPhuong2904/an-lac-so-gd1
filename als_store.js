@@ -2,9 +2,10 @@
    ALSStore - kho dữ liệu demo dùng chung (localStorage) cho wireframes An Lạc Số GĐ 1
    Key: ALS_DEMO_STATE_V1
    API: attach(name, arr) · persist() · reload() · onChange(cb) · reset() · get(name)
-   Sơ đồ ô (~10.000 ô): `slotGroups` chỉ lưu định nghĩa dãy (Tháp -> Tầng -> Phòng -> Tủ);
+   Sơ đồ ô (~10.000 ô): `slotGroups` chỉ lưu định nghĩa dãy (Tháp -> Tầng -> Phòng -> Dãy);
    `slots` chỉ lưu các ô đã phát sinh / tùy chỉnh (override). Ô còn lại được sinh khi đọc
-   qua listSlots() / findSlot(), mặc định là "Trống" theo loại ô của dãy.
+   qua listSlots() / findSlot(). Dãy có `fill` thì một phần ô mặc định đã có người (paper: true,
+   hồ sơ giấy chưa nhập hệ thống), phần còn lại là "Trống". Không lưu các ô này xuống localStorage.
    ============================================================================= */
 (function (global) {
   'use strict';
@@ -75,7 +76,30 @@
   var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
   var MAINTENANCE = 'Bảo trì';
 
-  // 2 tháp x 5 tầng x 4 phòng x 5 tủ x 50 ô = 10.000 ô (tủ E là ô đôi)
+  // Quy hoạch: 2 tháp x 5 tầng x 4 phòng x 5 dãy x 50 ô = 10.000 ô.
+  // Phòng 1 mỗi tầng là khu ô đôi (2.500 ô), Phòng 2 - 4 là khu ô đơn (7.500 ô).
+  var SLOT_LAYOUT = 3;
+  var DOUBLE_ROOM = 1;
+  // Tỷ lệ ô đã có người theo tầng (%): tầng dưới gần đầy, tầng trên mới mở
+  var FLOOR_USE = { BA: [76, 71, 65, 28, 6], TB: [72, 65, 32, 10, 2] };
+
+  function hashText(t) {
+    var h = 2166136261;
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15;
+    return h >>> 0;
+  }
+
+  // Số ô đã an vị / đang giữ chỗ có sẵn trong một dãy 50 ô (cố định theo mã dãy, không ngẫu nhiên mỗi lần tải)
+  function seedFill(tower, fl, rm, prefix) {
+    var base = FLOOR_USE[tower][fl - 1], h = hashText(prefix), busy = base >= 60;
+    var rate = base + (h % 9) - 4 + (busy ? 0 : (2.5 - rm) * base * 0.25);
+    rate = busy ? Math.min(80, Math.max(60, rate)) : Math.max(0, rate);
+    var used = Math.round(rate / 2);
+    var hold = busy ? 2 + (h >>> 8) % 4 : Math.min(used, (h >>> 8) % 3);
+    return { done: used - hold, hold: hold, to: 50 };
+  }
+
   function buildSeedGroups() {
     var out = [];
     Object.keys(TOWERS).forEach(function (tower) {
@@ -83,7 +107,7 @@
         for (var rm = 1; rm <= 4; rm++) {
           ['A', 'B', 'C', 'D', 'E'].forEach(function (cab) {
             var prefix = tower + '-T' + fl + '-P' + rm + '-' + cab;
-            out.push({ id: prefix + '#1', tower: tower, floor: fl, room: rm, cabinet: cab, prefix: prefix, from: 1, count: 50, type: cab === 'E' ? 'Ô đôi' : 'Ô đơn', removed: [] });
+            out.push({ id: prefix + '#1', tower: tower, floor: fl, room: rm, cabinet: cab, prefix: prefix, from: 1, count: 50, type: rm === DOUBLE_ROOM ? 'Ô đôi' : 'Ô đơn', fill: seedFill(tower, fl, rm, prefix), removed: [] });
           });
         }
       }
@@ -126,6 +150,7 @@
       { id: 'CAM-03', name: 'Camera Tháp Từ Bi', zone: 'Tháp Từ Bi · Tầng 1', streamUrl: 'rtsp://camera.anlacso.example:554/tu-bi/tang-1', access: 'Nội bộ', retentionDays: 30, enabled: true, status: 'Trực tuyến' }
     ],
 
+    slotLayout: SLOT_LAYOUT,
     slotGroups: buildSeedGroups(),
 
     lunarEvents: [
@@ -136,18 +161,18 @@
     ],
 
     slots: [
-      { code: 'BA-T1-P1-A01', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Lê Thị Cúc', dharma: 'Diệu Liên', rep: 'Lê Văn Hùng', souls: [{ name: 'Lê Thị Cúc', dharma: 'Diệu Liên' }] },
-      { code: 'BA-T1-P1-A02', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Sắp hết hạn', soul: 'Nguyễn Văn An', dharma: 'Minh Tâm', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Văn An', dharma: 'Minh Tâm' }] },
-      { code: 'BA-T1-P1-A03', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
+      { code: 'BA-T1-P1-A01', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Đang lưu giữ', soul: 'Lê Thị Cúc', dharma: 'Diệu Liên', rep: 'Lê Văn Hùng', souls: [{ name: 'Lê Thị Cúc', dharma: 'Diệu Liên' }] },
+      { code: 'BA-T1-P1-A02', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Sắp hết hạn', soul: 'Nguyễn Văn An', dharma: 'Minh Tâm', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Văn An', dharma: 'Minh Tâm' }] },
+      { code: 'BA-T1-P1-A03', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
       { code: 'BA-T1-P1-A04', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Chờ an vị', soul: 'Phạm Văn Đức & Phạm Thị Xuân', dharma: 'Quảng Trí & Diệu Xuân', rep: 'Phạm Thị Hoa', souls: [{ name: 'Phạm Văn Đức', dharma: 'Quảng Trí' }, { name: 'Phạm Thị Xuân', dharma: 'Diệu Xuân' }] },
-      { code: 'BA-T1-P1-A05', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang giữ chỗ', soul: 'Vũ Thị Mùi', dharma: 'Tâm An', rep: 'Vũ Minh Tuấn', souls: [{ name: 'Vũ Thị Mùi', dharma: 'Tâm An' }] },
-      { code: 'BA-T1-P1-A06', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
-      { code: 'BA-T2-P1-B01', tower: 'BA', floor: 'Tầng 2', type: 'Ô đơn', state: 'Quá hạn', soul: 'Đỗ Văn Long', dharma: 'Tịnh Hải', rep: 'Đỗ Thị Nga', souls: [{ name: 'Đỗ Văn Long', dharma: 'Tịnh Hải' }] },
+      { code: 'BA-T1-P1-A05', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Đang giữ chỗ', soul: 'Vũ Thị Mùi', dharma: 'Tâm An', rep: 'Vũ Minh Tuấn', souls: [{ name: 'Vũ Thị Mùi', dharma: 'Tâm An' }] },
+      { code: 'BA-T1-P1-A06', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
+      { code: 'BA-T2-P1-B01', tower: 'BA', floor: 'Tầng 2', type: 'Ô đôi', state: 'Quá hạn', soul: 'Đỗ Văn Long', dharma: 'Tịnh Hải', rep: 'Đỗ Thị Nga', souls: [{ name: 'Đỗ Văn Long', dharma: 'Tịnh Hải' }] },
       { code: 'BA-T2-P1-B02', tower: 'BA', floor: 'Tầng 2', type: 'Ô đôi', state: 'Đang lưu giữ', soul: 'Hoàng Văn Sơn & Hoàng Thị Lan', dharma: 'Thiện Đức & Diệu Hạnh', rep: 'Hoàng Minh', souls: [{ name: 'Hoàng Văn Sơn', dharma: 'Thiện Đức' }, { name: 'Hoàng Thị Lan', dharma: 'Diệu Hạnh' }] },
       { code: 'TB-T1-P1-C01', tower: 'TB', floor: 'Tầng 1', type: 'Ô đôi', state: 'Đang lưu giữ', soul: 'Bùi Văn Hòa & Bùi Thị Sen', dharma: 'Thiện Tâm & Diệu Ngọc', rep: 'Bùi Quốc Bảo', souls: [{ name: 'Bùi Văn Hòa', dharma: 'Thiện Tâm' }, { name: 'Bùi Thị Sen', dharma: 'Diệu Ngọc' }] },
-      { code: 'TB-T1-P1-C02', tower: 'TB', floor: 'Tầng 1', type: 'Ô đơn', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
-      { code: 'TB-T1-P1-C03', tower: 'TB', floor: 'Tầng 1', type: 'Ô đơn', state: 'Chờ an vị', soul: 'Ngô Văn Phúc', dharma: 'Huệ Minh', rep: 'Ngô Thị Hà', souls: [{ name: 'Ngô Văn Phúc', dharma: 'Huệ Minh' }] },
-      { code: 'TB-T1-P1-C04', tower: 'TB', floor: 'Tầng 1', type: 'Ô đơn', state: 'Sắp hết hạn', soul: 'Đặng Thị Lý', dharma: 'Chân Như', rep: 'Đặng Quang', souls: [{ name: 'Đặng Thị Lý', dharma: 'Chân Như' }] }
+      { code: 'TB-T1-P1-C02', tower: 'TB', floor: 'Tầng 1', type: 'Ô đôi', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
+      { code: 'TB-T1-P1-C03', tower: 'TB', floor: 'Tầng 1', type: 'Ô đôi', state: 'Chờ an vị', soul: 'Ngô Văn Phúc', dharma: 'Huệ Minh', rep: 'Ngô Thị Hà', souls: [{ name: 'Ngô Văn Phúc', dharma: 'Huệ Minh' }] },
+      { code: 'TB-T1-P1-C04', tower: 'TB', floor: 'Tầng 1', type: 'Ô đôi', state: 'Sắp hết hạn', soul: 'Đặng Thị Lý', dharma: 'Chân Như', rep: 'Đặng Quang', souls: [{ name: 'Đặng Thị Lý', dharma: 'Chân Như' }] }
     ],
 
     contracts: [
@@ -286,6 +311,40 @@
     return t;
   }
 
+  // Dữ liệu lưu theo quy hoạch cũ (dãy E là ô đôi ở mọi phòng): đổi loại ô và thêm độ phủ cho các dãy mẫu.
+  // Mã ô, hợp đồng, hồ sơ giữ nguyên; dãy do Web Admin tự thêm không bị đụng tới.
+  function migrateSlotLayout(d) {
+    if (!Array.isArray(d.slots)) d.slots = clone(SEED.slots);
+    var seedById = {};
+    SEED.slotGroups.forEach(function (g) { seedById[g.id] = g; });
+    d.slotGroups.forEach(function (g) {
+      var seed = seedById[g.id];
+      if (!seed || g.fill) return;
+      var inGroup = d.slots.filter(function (o) { var loc = locateSlot(d.slotGroups, o.code); return loc && loc.group === g; });
+      var oldType = g.cabinet === 'E' ? 'Ô đôi' : 'Ô đơn';
+      // Dãy đang có ô thờ hai hương linh thì giữ là dãy ô đôi
+      var keepDouble = seed.type === 'Ô đơn' && inGroup.some(function (o) { return !isSlotFree(o) && (o.souls || []).length > 1; });
+      if (g.type === oldType && !keepDouble) {
+        g.type = seed.type;
+        inGroup.forEach(function (o) { o.type = seed.type; });
+      }
+      g.fill = clone(seed.fill);
+    });
+    // Phòng 1 là khu ô đôi: bản ghi riêng của từng ô còn mang loại cũ thì đưa về đúng loại của dãy, tránh lẫn Đơn / Đôi
+    d.slots.forEach(function (o) {
+      var loc = locateSlot(d.slotGroups, String(o.code || ''));
+      if (loc && seedById[loc.group.id] && loc.group.room === DOUBLE_ROOM && loc.group.type === 'Ô đôi') o.type = 'Ô đôi';
+    });
+    // Ô còn trống theo dữ liệu cũ nhưng đang được phiếu / hồ sơ nhắc tới thì không cho độ phủ mẫu chiếm mất
+    var refs = (d.holdRequests || []).filter(function (r) { return r.status === 'Chờ Ban Tri khách xác nhận'; }).concat(d.contracts || [], d.profiles || [], d.tasks || []);
+    refs.forEach(function (x) {
+      if (d.slots.some(function (o) { return o.code === x.slot; })) return;
+      var loc = locateSlot(d.slotGroups, String(x.slot || ''));
+      if (loc) d.slots.push(buildSlot(loc.group, loc.n, true));
+    });
+    d.slotLayout = SLOT_LAYOUT;
+  }
+
   function ensure() {
     var s = read();
     if (!s) {
@@ -300,6 +359,7 @@
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
       if (!s.data.alertSteps) s.data.alertSteps = clone(SEED.alertSteps);
       if (!Array.isArray(s.data.slotGroups)) s.data.slotGroups = clone(SEED.slotGroups);
+      if (s.data.slotLayout !== SLOT_LAYOUT) { migrateSlotLayout(s.data); write(s); }
       if (!Array.isArray(s.data.lunarEvents)) s.data.lunarEvents = clone(SEED.lunarEvents);
       if (!s.data.siteConfig) s.data.siteConfig = {};
       Object.keys(SEED.siteConfig).forEach(function (k) {
@@ -702,8 +762,29 @@
   // ==================== SƠ ĐỒ Ô: DÃY Ô + OVERRIDE ====================
   function slotCode(g, n) { return g.prefix + String(n).padStart(2, '0'); }
 
-  function buildSlot(g, n) {
-    return { code: slotCode(g, n), tower: g.tower, floor: 'Tầng ' + g.floor, room: g.room, cabinet: g.cabinet, type: g.type, state: 'Trống', soul: '', dharma: '', rep: '', souls: [] };
+  // Trạng thái có sẵn của các ô trong dãy: { số ô: trạng thái }. Ô số nhỏ kín trước, vẫn xen vài ô trống.
+  var fillCache = {};
+  function filledStates(g) {
+    var f = g.fill;
+    if (!f) return {};
+    var key = [g.prefix, g.from, f.done, f.hold, f.to].join('|');
+    if (fillCache[key]) return fillCache[key];
+    var order = [], out = {};
+    for (var i = 0; i < f.to; i++) order.push({ n: g.from + i, score: i + hashText(g.prefix + ':' + (g.from + i)) % 45 });
+    order.sort(function (a, b) { return a.score - b.score || a.n - b.n; });
+    order.slice(0, f.done + f.hold).forEach(function (x, i) {
+      out[x.n] = i < f.done ? 'Đang lưu giữ' : ((i - f.done) % 3 === 2 ? 'Chờ an vị' : 'Đang giữ chỗ');
+    });
+    fillCache[key] = out;
+    return out;
+  }
+
+  // blank = true: bỏ qua trạng thái có sẵn của dãy, dùng làm nền cho ô đã có bản ghi riêng
+  function buildSlot(g, n, blank) {
+    var s = { code: slotCode(g, n), tower: g.tower, floor: 'Tầng ' + g.floor, room: g.room, cabinet: g.cabinet, type: g.type, state: 'Trống', soul: '', dharma: '', rep: '', souls: [] };
+    var st = blank ? '' : filledStates(g)[n];
+    if (st) { s.state = st; s.paper = true; s.type = g.fill.type || g.type; }
+    return s;
   }
 
   function locateSlot(groups, code) {
@@ -722,7 +803,7 @@
     var own = overrides.find(function (x) { return x.code === code; });
     var loc = locateSlot(groups, String(code || ''));
     if (!loc) return own || null;
-    return Object.assign(buildSlot(loc.group, loc.n), own || {});
+    return own ? Object.assign(buildSlot(loc.group, loc.n, true), own) : buildSlot(loc.group, loc.n);
   }
 
   // Sinh danh sách ô đầy đủ khi đọc (không lưu lại xuống localStorage)
@@ -735,9 +816,8 @@
       (g.removed || []).forEach(function (n) { gone[n] = true; });
       for (var n = g.from; n < g.from + g.count; n++) {
         if (gone[n]) continue;
-        var s = buildSlot(g, n);
-        var own = byCode[s.code];
-        if (own) Object.assign(s, own);
+        var own = byCode[slotCode(g, n)];
+        var s = own ? Object.assign(buildSlot(g, n, true), own) : buildSlot(g, n);
         s.groupId = g.id;
         out.push(s);
       }
@@ -745,16 +825,48 @@
     return out;
   }
 
+  // Nhóm trạng thái dùng chung cho trang chủ và Web Admin; "Chờ an vị" đã có người nhận nên tính vào đang giữ chỗ
+  function slotGroupState(state) {
+    if (state === 'Trống') return 'empty';
+    if (state === MAINTENANCE) return 'fix';
+    return state === 'Đang giữ chỗ' || state === 'Chờ an vị' ? 'hold' : 'done';
+  }
+
   function slotStats(groups, overrides) {
-    var total = groups.reduce(function (a, g) { return a + g.count - (g.removed || []).length; }, 0);
-    var by = {}, used = 0;
-    overrides.forEach(function (o) {
-      if (o.state === 'Trống') return;
-      by[o.state] = (by[o.state] || 0) + 1;
-      used++;
+    var total = 0, by = {}, byCode = {};
+    var add = function (state, k) { by[state] = (by[state] || 0) + k; };
+    groups.forEach(function (g) {
+      var removed = g.removed || [], states = filledStates(g), size = g.count - removed.length, used = 0;
+      Object.keys(states).forEach(function (k) {
+        var n = Number(k);
+        if (n >= g.from + g.count || removed.indexOf(n) !== -1) return;
+        add(states[k], 1); used++;
+      });
+      total += size;
+      add('Trống', size - used);
     });
-    by['Trống'] = Math.max(0, total - used);
-    return { total: total, empty: by['Trống'], maintenance: by[MAINTENANCE] || 0, occupied: used - (by[MAINTENANCE] || 0), byState: by };
+    // Mỗi mã ô chỉ đếm một lần và phải còn trên sơ đồ, để luôn khớp với listSlots
+    overrides.forEach(function (o) { byCode[o.code] = o; });
+    Object.keys(byCode).forEach(function (code) {
+      var loc = locateSlot(groups, code);
+      if (!loc) return;
+      add(buildSlot(loc.group, loc.n).state, -1);
+      add(byCode[code].state, 1);
+    });
+    var sum = { empty: 0, hold: 0, done: 0, fix: 0 };
+    Object.keys(by).forEach(function (state) { sum[slotGroupState(state)] += by[state]; });
+    return { total: total, empty: sum.empty, hold: sum.hold, done: sum.done, maintenance: sum.fix, occupied: sum.hold + sum.done, byState: by };
+  }
+
+  // Loại ô chung của một phòng; '' nếu phòng có cả hai loại dãy
+  function roomType(groups, tower, floor, room) {
+    var types = groups.filter(function (g) { return g.tower === tower && String(g.floor) === String(floor) && String(g.room) === String(room); }).map(function (g) { return g.type; });
+    return types.length && types.every(function (t) { return t === types[0]; }) ? types[0] : '';
+  }
+  // "Phòng 1 · Khu ô đôi"
+  function roomLabel(groups, tower, floor, room) {
+    var t = roomType(groups, tower, floor, room);
+    return 'Phòng ' + room + (t ? ' · Khu ' + t.toLowerCase() : '');
   }
 
   function isSlotFree(s) { return !s || s.state === 'Trống' || s.state === MAINTENANCE; }
@@ -799,7 +911,7 @@
       var cabinet = String(p.cabinet || '').trim().toUpperCase();
       if (!TOWERS[p.tower]) return { ok: false, error: 'Tháp không hợp lệ.' };
       if (!(Number.isInteger(floor) && floor > 0 && Number.isInteger(room) && room > 0)) return { ok: false, error: 'Tầng và Phòng phải là số nguyên dương.' };
-      if (!/^[A-Z0-9]{1,4}$/.test(cabinet)) return { ok: false, error: 'Tủ chỉ gồm 1-4 chữ cái không dấu hoặc số.' };
+      if (!/^[A-Z0-9]{1,4}$/.test(cabinet)) return { ok: false, error: 'Tên dãy chỉ gồm 1-4 chữ cái không dấu hoặc số.' };
       if (!/^[A-Z0-9-]{2,24}$/.test(prefix)) return { ok: false, error: 'Tiền tố mã ô chỉ gồm chữ không dấu, số và dấu gạch ngang.' };
       if (!(Number.isInteger(from) && from >= 1)) return { ok: false, error: 'Số bắt đầu phải từ 1 trở lên.' };
       if (!validCount(count)) return { ok: false, error: 'Số lượng ô mỗi dãy phải từ 1 đến 500.' };
@@ -826,7 +938,7 @@
       var loc = locateSlot(d.slotGroups, code);
       return loc && loc.group === g && loc.n >= minN;
     };
-    var o = d.slots.find(function (s) { return !isSlotFree(s) && inGroup(s.code); });
+    var o = listSlots([g], d.slots).find(function (s) { return !isSlotFree(s) && inGroup(s.code); });
     if (o) return o.code + ' (' + o.state + ')';
     var r = (d.holdRequests || []).find(function (x) { return x.status === 'Chờ Ban Tri khách xác nhận' && inGroup(String(x.slot || '')); });
     return r ? r.slot + ' (có yêu cầu chờ duyệt)' : null;
@@ -855,7 +967,10 @@
         if (dup) return { ok: false, error: 'Không thể mở rộng: mã ô ' + dup + ' đã thuộc dãy khác.' };
       }
       g.count = count;
-      g.type = patch.type === 'Ô đôi' ? 'Ô đôi' : 'Ô đơn';
+      var type = patch.type === 'Ô đôi' ? 'Ô đôi' : 'Ô đơn';
+      // Đổi loại mặc định chỉ áp dụng cho ô trống; ô đã có người giữ nguyên loại
+      if (g.fill && !g.fill.type && type !== g.type) g.fill.type = g.type;
+      g.type = type;
       return { ok: true, group: clone(g) };
     });
   }
@@ -890,7 +1005,8 @@
       sl.note = String(patch.note || '').trim();
       // Ô quay về đúng mặc định của dãy thì bỏ override cho gọn (giữ nguyên các ô seed)
       var isSeed = SEED.slots.some(function (x) { return x.code === code; });
-      if (!isSeed && loc && sl.state === 'Trống' && !sl.note && sl.type === loc.group.type) d.slots.splice(d.slots.indexOf(sl), 1);
+      var def = loc && buildSlot(loc.group, loc.n);
+      if (!isSeed && def && def.state === 'Trống' && sl.state === 'Trống' && !sl.note && sl.type === def.type) d.slots.splice(d.slots.indexOf(sl), 1);
       return { ok: true };
     });
   }
@@ -900,7 +1016,8 @@
       var loc = locateSlot(d.slotGroups, code);
       if (!loc) return { ok: false, error: 'Không tìm thấy ô ' + code + '.' };
       var idx = d.slots.findIndex(function (x) { return x.code === code; });
-      if (idx !== -1 && !isSlotFree(d.slots[idx])) return { ok: false, error: 'Không thể xóa ô ' + code + ' đang "' + d.slots[idx].state + '".' };
+      var cur = findSlot(d.slotGroups, d.slots, code);
+      if (!isSlotFree(cur)) return { ok: false, error: 'Không thể xóa ô ' + code + ' đang "' + cur.state + '".' };
       if (hasPendingHold(d, code)) return { ok: false, error: 'Không thể xóa ô ' + code + ': đang có yêu cầu giữ chỗ chờ duyệt.' };
       if (idx !== -1) d.slots.splice(idx, 1);
       loc.group.removed = (loc.group.removed || []).concat(loc.n);
@@ -1100,7 +1217,7 @@
     else if (ref && (ref.pkg || ref.docsVerified)) { given = ref; code = ref.slot; }
     else if (ref) { profile = resolveProfile(ref); code = profile.slot; }
 
-    var slot = slots.find(function (s) { return s.code === code; }) || null;
+    var slot = findSlot(view('slotGroups'), slots, code);
     if (isSlotFree(slot)) slot = null;
     var act = slot ? activeContract(contracts, code) : null;
     var c = given || act;
@@ -1365,7 +1482,9 @@
   }
 
   // ==================== HỘP THÔNG TIN CÁ NHÂN (dùng chung 4 kênh) ====================
-  // opts: { rows: [{ label, value }], hint, onSaved(res), onPassword() }
+  // opts: { rows: [{ label, value }], hint, onSaved(res), onPassword(), host }
+  // host: khung điện thoại chứa hộp. Trang truyền host phải có sẵn CSS .frame-modal và .frame-sheet;
+  // không truyền thì hộp mở giữa trang như bình thường.
   function openProfileModal(opts) {
     var doc = global.document;
     var sess = getSession();
@@ -1381,34 +1500,45 @@
     var inputCls = 'w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] text-sm text-wood-900 focus:outline-none focus:border-gold-500 focus:bg-white';
     var field = function (id, label, type, value, ac) {
       return '<div><label for="' + id + '" class="block font-semibold text-wood-900 mb-1">' + label + '</label>' +
-        '<input id="' + id + '" type="' + type + '" value="' + escH(value) + '" autocomplete="' + ac + '" required class="' + inputCls + '" /></div>';
+        '<input id="' + id + '" type="' + type + '" value="' + escH(value) + '" autocomplete="' + ac + '" required aria-describedby="' + id + 'Err" class="' + inputCls + '" />' +
+        '<p id="' + id + 'Err" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p></div>';
     };
     var row = function (r) {
       return '<div class="flex items-start justify-between gap-3 py-2"><dt class="text-wood-700 shrink-0">' + escH(r.label) + '</dt><dd class="font-semibold text-wood-900 text-right min-w-0 break-words">' + escH(r.value) + '</dd></div>';
     };
     var msg = function (id) { return '<p id="' + id + '" role="status" class="hidden rounded-xl border px-3 py-2 font-medium"></p>'; };
 
+    var host = opts.host || null;
+    // Trong khung điện thoại, hai nút lưu nằm ở thanh cố định dưới đáy thay vì cuối từng form
+    var submitBtn = function (formId, label, cls) {
+      return '<button type="submit" form="' + formId + '" class="w-full py-2.5 rounded-xl font-bold ' + cls + '">' + label + '</button>';
+    };
+    var saveBtn = submitBtn('alsProfileForm', 'Lưu thông tin', 'bg-gold-500 hover:bg-gold-600 text-wood-950');
+    var passBtn = submitBtn('alsPassForm', 'Đổi mật khẩu', 'bg-wood-900 hover:bg-wood-800 text-gold-400');
+
     var box = doc.createElement('div');
     box.id = 'alsProfileModal';
-    box.className = 'fixed inset-0 z-[70] bg-wood-950/60 flex items-center justify-center p-3';
+    box.className = host ? 'frame-modal bg-wood-950/60 flex items-end justify-center' : 'fixed inset-0 z-[70] bg-wood-950/60 flex items-center justify-center p-3';
     box.innerHTML =
-      '<div role="dialog" aria-modal="true" aria-labelledby="alsProfileTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden text-xs text-wood-900">' +
+      '<div role="dialog" aria-modal="true" aria-labelledby="alsProfileTitle" class="' + (host ? 'frame-sheet border-t' : 'border rounded-2xl w-full max-w-md max-h-[90vh]') + ' bg-white border-[#EAE2D6] shadow-2xl flex flex-col overflow-hidden text-xs text-wood-900">' +
         '<div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between gap-2 shrink-0"><h3 id="alsProfileTitle" class="text-sm font-extrabold">Thông tin cá nhân</h3>' +
           '<button type="button" data-als-close aria-label="Đóng" class="w-9 h-9 -mr-2 rounded-lg hover:bg-wood-50 text-wood-700 text-lg font-bold">&times;</button></div>' +
-        '<div class="p-5 space-y-5 overflow-y-auto">' +
+        '<div class="p-5 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain">' +
           '<dl class="divide-y divide-[#EAE2D6]" id="alsProfileRows"></dl>' +
           (acc
-            ? '<form id="alsProfileForm" class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Sửa họ tên, số điện thoại</h4>' +
+            ? '<form id="alsProfileForm" novalidate class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Sửa họ tên, số điện thoại</h4>' +
                 field('alsPfName', 'Họ tên', 'text', acc.name, 'name') + field('alsPfPhone', 'Số điện thoại (dùng để đăng nhập)', 'tel', acc.phone, 'tel') +
                 (opts.hint ? '<p class="text-[11px] text-wood-700 leading-relaxed">' + escH(opts.hint) + '</p>' : '') + msg('alsPfMsg') +
-                '<button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu thông tin</button></form>' +
-              '<form id="alsPassForm" class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Đổi mật khẩu</h4>' +
+                (host ? '' : saveBtn) + '</form>' +
+              '<form id="alsPassForm" novalidate class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Đổi mật khẩu</h4>' +
                 field('alsPwOld', 'Mật khẩu hiện tại', 'password', '', 'current-password') + field('alsPwNew', 'Mật khẩu mới (ít nhất 4 ký tự)', 'password', '', 'new-password') +
                 field('alsPwAgain', 'Nhập lại mật khẩu mới', 'password', '', 'new-password') + msg('alsPwMsg') +
-                '<button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Đổi mật khẩu</button></form>'
+                (host ? '' : passBtn) + '</form>'
             : '<p class="rounded-xl bg-amber-50 border border-amber-300 text-amber-950 px-3 py-2.5 leading-relaxed">Phiên này chỉ dùng số điện thoại, chưa có tài khoản An Lạc Số nên chưa sửa được thông tin và mật khẩu. <a href="auth.html#register" class="font-bold underline">Đăng ký tài khoản</a></p>') +
-        '</div></div>';
-    doc.body.appendChild(box);
+        '</div>' +
+        (host && acc ? '<div class="p-3 border-t border-[#EAE2D6] grid grid-cols-2 gap-2 shrink-0">' + saveBtn + passBtn + '</div>' : '') +
+      '</div>';
+    (host || doc.body).appendChild(box);
 
     var $ = function (id) { return doc.getElementById(id); };
     function drawRows() {
@@ -1419,6 +1549,27 @@
     function say(id, text, ok) {
       $(id).className = 'rounded-xl border px-3 py-2 font-medium ' + (ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
       $(id).textContent = text;
+      $(id).scrollIntoView({ block: 'nearest' });
+    }
+    // Lỗi hiện ngay dưới ô nhập, thay cho bong bóng mặc định của trình duyệt
+    function fieldError(id, text) {
+      $(id + 'Err').textContent = text;
+      $(id + 'Err').classList.toggle('hidden', !text);
+      $(id).style.borderColor = text ? '#BE123C' : '';
+      if (text) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    }
+    // errors: { idÔNhập: 'nội dung lỗi' }; trả về true nếu có lỗi và đưa con trỏ tới ô lỗi đầu tiên
+    function showFieldErrors(form, msgId, errors) {
+      $(msgId).className = 'hidden';
+      var bad = null;
+      form.querySelectorAll('input').forEach(function (n) {
+        fieldError(n.id, errors[n.id] || '');
+        if (errors[n.id] && !bad) bad = n;
+      });
+      if (!bad) return false;
+      bad.focus({ preventScroll: true });
+      bad.parentNode.scrollIntoView({ block: 'nearest' });   // cuộn cả nhãn, ô và dòng lỗi vào tầm nhìn
+      return true;
     }
     function close() {
       doc.removeEventListener('keydown', onKey, true);
@@ -1446,11 +1597,21 @@
     box.querySelector('[data-als-close]').focus();
     if (!acc) return;
 
+    box.addEventListener('input', function (e) { if (e.target.id && $(e.target.id + 'Err')) fieldError(e.target.id, ''); });
     $('alsProfileForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      var errs = {};
+      if (!$('alsPfName').value.trim()) errs.alsPfName = 'Vui lòng nhập họ tên.';
+      if (!$('alsPfPhone').value.trim()) errs.alsPfPhone = 'Vui lòng nhập số điện thoại.';
+      if (showFieldErrors(e.target, 'alsPfMsg', errs)) return;
       if (!sameAccount('alsPfMsg')) return;
       var res = updateCurrentAccountProfile({ name: $('alsPfName').value, phone: $('alsPfPhone').value });
-      if (!res.ok) { say('alsPfMsg', res.error, false); return; }
+      if (!res.ok) {
+        if (res.error.indexOf('Họ tên') === 0) errs.alsPfName = res.error;
+        else if (res.error.indexOf('Số điện thoại') === 0) errs.alsPfPhone = res.error;
+        if (!showFieldErrors(e.target, 'alsPfMsg', errs)) say('alsPfMsg', res.error, false);
+        return;
+      }
       $('alsPfName').value = res.account.name;
       $('alsPfPhone').value = res.account.phone;
       var any = res.changed.name || res.changed.phone;
@@ -1460,10 +1621,21 @@
     });
     $('alsPassForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      var oldPw = $('alsPwOld').value, newPw = $('alsPwNew').value, again = $('alsPwAgain').value, errs = {};
+      if (!oldPw) errs.alsPwOld = 'Vui lòng nhập mật khẩu hiện tại.';
+      if (!newPw) errs.alsPwNew = 'Vui lòng nhập mật khẩu mới.';
+      else if (newPw.trim().length < 4) errs.alsPwNew = 'Mật khẩu mới cần ít nhất 4 ký tự.';
+      if (!again) errs.alsPwAgain = 'Vui lòng nhập lại mật khẩu mới.';
+      else if (newPw !== again) errs.alsPwAgain = 'Mật khẩu nhập lại không khớp.';
+      if (showFieldErrors(e.target, 'alsPwMsg', errs)) return;
       if (!sameAccount('alsPwMsg')) return;
-      if ($('alsPwNew').value !== $('alsPwAgain').value) { say('alsPwMsg', 'Mật khẩu nhập lại không khớp.', false); return; }
-      var res = changeCurrentAccountPassword($('alsPwOld').value, $('alsPwNew').value);
-      if (!res.ok) { say('alsPwMsg', res.error, false); return; }
+      var res = changeCurrentAccountPassword(oldPw, newPw);
+      if (!res.ok) {
+        if (res.error.indexOf('Mật khẩu hiện tại') === 0) errs.alsPwOld = res.error;
+        else if (res.error.indexOf('Mật khẩu mới') === 0) errs.alsPwNew = res.error;
+        if (!showFieldErrors(e.target, 'alsPwMsg', errs)) say('alsPwMsg', res.error, false);
+        return;
+      }
       e.target.reset();
       if (opts.onPassword) opts.onPassword();
       say('alsPwMsg', 'Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.', true);
@@ -1515,6 +1687,9 @@
     findSlot: findSlot,
     listSlots: listSlots,
     slotStats: slotStats,
+    slotGroupState: slotGroupState,
+    roomType: roomType,
+    roomLabel: roomLabel,
     isSlotFree: isSlotFree,
     materializeSlot: materializeSlot,
     addSlotGroup: addSlotGroup,
