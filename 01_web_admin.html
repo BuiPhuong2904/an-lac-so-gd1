@@ -207,11 +207,11 @@
               <span id="topbarUrgentCount" class="px-1.5 py-0.5 rounded-full bg-wood-900 text-gold-400 text-[10px] font-bold tabular-nums">0</span>
             </button>
 
-            <div class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-wood-50 border border-[#EAE2D6] text-xs">
-              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-              <span id="topbarUserName" class="font-bold text-wood-900">ĐĐ. Thích Minh Tuệ</span>
-              <span id="topbarUserRole" class="px-2 py-0.5 rounded-md bg-wood-900 text-gold-400 text-[10px] font-semibold">Thầy tri khách</span>
-            </div>
+            <button type="button" id="btnAdminProfile" aria-label="Thông tin cá nhân" title="Thông tin cá nhân" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] hover:border-gold-400 text-xs transition-colors">
+              <i data-lucide="user-round" class="w-3.5 h-3.5 text-gold-700"></i>
+              <span id="topbarUserName" class="hidden xl:inline font-bold text-wood-900 max-w-[180px] truncate">ĐĐ. Thích Minh Tuệ</span>
+              <span id="topbarUserRole" class="hidden xl:inline px-2 py-0.5 rounded-md bg-wood-900 text-gold-400 text-[10px] font-semibold">Thầy tri khách</span>
+            </button>
 
             <button type="button" id="btnAdminLogout" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-[#EAE2D6] hover:border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -1274,6 +1274,16 @@
       'Ban hộ tự': 'Cư sĩ Phúc Thành',
       'Thủ quỹ': 'Cô Diệu Hoa'
     };
+    var ROLE_ACCOUNTS = { 'Trụ trì': 'trutri', 'Thầy tri khách': 'trikhach', 'Ban hộ tự': 'banhotu', 'Thủ quỹ': 'thuquy' };
+    // Họ tên lấy theo tài khoản, vì người dùng có thể đã sửa ở Thông tin cá nhân
+    function roleName(role) {
+      var a = window.ALSStore ? ALSStore.getAccount(ROLE_ACCOUNTS[role]) : null;
+      return (a && a.name) || ROLE_NAMES[role];
+    }
+    function staffName(id) {
+      var a = window.ALSStore ? ALSStore.getAccount(id) : null;
+      return a ? a.name : 'Nhân viên hiện trường';
+    }
 
     var RBAC = {
       'Trụ trì':        { dashboard:'A', sitecfg:'A', slots:'A', contracts:'A', profiles:'A', lunar:'A', orders:'A', sessions:'A', finance:'A', camera:'A', alerts:'A' },
@@ -1410,7 +1420,7 @@
       var nextRole = ROLE_NAMES[role] ? role : 'Thầy tri khách';
       if (nextRole !== currentRole) { revealedCccd = {}; closeCccdForm(); }   // đổi vai trò thì che lại toàn bộ CCCD
       currentRole = nextRole;
-      currentUserName = ROLE_NAMES[currentRole];
+      currentUserName = roleName(currentRole);
       document.getElementById('topbarUserName').textContent = currentUserName;
       document.getElementById('topbarUserRole').textContent = currentRole;
       document.querySelectorAll('.role-sw-btn').forEach(function (b) {
@@ -1418,7 +1428,7 @@
         b.className = isAct ? 'role-sw-btn px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-bold' : 'role-sw-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100';
       });
       document.querySelectorAll('[data-rwa-key]').forEach(function (el) { el.textContent = (RBAC[currentRole] || {})[el.getAttribute('data-rwa-key')] || 'R'; });
-      if (persistSess && window.ALSStore) ALSStore.setSession({ name: currentUserName, role: currentRole, target: '01_web_admin.html', loginAt: Date.now() });
+      if (persistSess && window.ALSStore) ALSStore.startDemoSession(ROLE_ACCOUNTS[currentRole]);
       renderAll();
     }
 
@@ -1439,6 +1449,20 @@
       closeCccdForm();
       notify('Đã khôi phục toàn bộ dữ liệu mẫu, lịch khóa lễ, cảnh báo & Audit Log.', 'info');
       renderAll();
+    });
+    document.getElementById('btnAdminProfile').addEventListener('click', function () {
+      ALSStore.openProfileModal({
+        hint: 'Họ tên mới sẽ được ghi trong Audit Log từ lần thao tác tiếp theo.',
+        onSaved: function (res) {
+          var before = currentUserName;
+          applyRole(currentRole, false);
+          var parts = [];
+          if (res.changed.name) parts.push('Họ tên: ' + before + ' → ' + res.account.name);
+          if (res.changed.phone) parts.push('Đổi số điện thoại đăng nhập');
+          pushAudit('Sửa thông tin cá nhân', 'Tài khoản ' + currentRole, parts.join(' · '));
+        },
+        onPassword: function () { pushAudit('Đổi mật khẩu', 'Tài khoản ' + currentRole, 'Người dùng tự đổi mật khẩu tài khoản của mình'); }
+      });
     });
     document.getElementById('btnAdminLogout').addEventListener('click', function () { if (window.ALSStore) ALSStore.clearSession(); window.location.href = 'auth.html#login'; });
 
@@ -2064,7 +2088,7 @@
           if (s) s.state = 'Chờ an vị';
           var pf = profiles.find(function (x) { return x.slot === c.slot; });
           if (pf) pf.state = 'Chờ kích hoạt';
-          tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Lễ an vị', title: 'Lễ an vị ' + c.soul, dharmaName: c.soul, slot: c.slot, orderCode: c.id, deadline: 'Hôm nay', note: 'Quét QR tại ô và chụp ảnh xác nhận an vị', status: 'Mới giao', completedAt: null, ref: c.slot, staff: 'Chú tiểu Minh Đức', due: 'Hôm nay' });
+          tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Lễ an vị', title: 'Lễ an vị ' + c.soul, dharmaName: c.soul, slot: c.slot, orderCode: c.id, deadline: 'Hôm nay', note: 'Quét QR tại ô và chụp ảnh xác nhận an vị', status: 'Mới giao', completedAt: null, ref: c.slot, staff: staffName('nhanvien'), due: 'Hôm nay' });
           pushAudit('Lên lịch an vị', c.id, 'Giao NV quét QR ô ' + c.slot);
           ALSStore.persist(); notify('Đã lên lịch an vị cho ' + c.id + ' và giao việc sang NV Hiện trường.', 'success'); renderAll();
         });
@@ -2633,8 +2657,8 @@
           ord.status = parts[1];
           var mo = miniOrders.find(function (x) { return x.code === ord.code; }); if (mo) mo.status = parts[1];
           var isCare = ord.serviceType === ALSStore.CARE_SERVICE;
-          if (parts[1] === 'Đang chuẩn bị' && isCare) tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chăm sóc định kỳ', title: 'Chăm sóc & thay hoa ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: ord.prayer || 'Lau dọn, thay hoa tại ô', status: 'Mới giao', completedAt: null, ref: ord.slot, staff: 'Chú tiểu Minh Đức', due: ord.date });
-          else if (parts[1] === 'Đang chuẩn bị') tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: 'Cô Tâm Hạnh', due: ord.date });
+          if (parts[1] === 'Đang chuẩn bị' && isCare) tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chăm sóc định kỳ', title: 'Chăm sóc & thay hoa ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: ord.prayer || 'Lau dọn, thay hoa tại ô', status: 'Mới giao', completedAt: null, ref: ord.slot, staff: staffName('nhanvien'), due: ord.date });
+          else if (parts[1] === 'Đang chuẩn bị') tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: staffName('nhanvien2'), due: ord.date });
           ALSStore.persist(); notify('Đã chuyển đơn ' + ord.code + ' sang trạng thái: ' + parts[1] + '.', 'success'); renderAll();
         });
       });
@@ -2880,6 +2904,9 @@
       renderCameras(editable);
       document.getElementById('btnSubmitDispatch').disabled = !editable;
       document.getElementById('btnSubmitDispatch').classList.toggle('opacity-50', !editable);
+      var dtStaff = document.getElementById('dtStaff');
+      var staffHtml = ALSStore.getAccounts().filter(function (a) { return a.group === 'staff'; }).map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + '</option>'; }).join('');
+      if (staffHtml && dtStaff.dataset.src !== staffHtml) { dtStaff.innerHTML = staffHtml; dtStaff.dataset.src = staffHtml; }
       var dtSlot = document.getElementById('dtSlot');
       if (!dtSlot.options.length) dtSlot.innerHTML = slots.filter(function (s) { return s.state !== 'Trống'; }).map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + s.soul + '</option>'; }).join('');
       document.getElementById('adminTasksList').innerHTML = tasks.map(function (t) {

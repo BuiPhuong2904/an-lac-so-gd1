@@ -21,8 +21,34 @@
     { id: 'thuquy', phone: '0900000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
     { id: 'nguoidaidien', phone: '0900000005', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
     { id: 'thanhvien', phone: '0900000006', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai · Xem lịch âm, đặt lễ & xem camera' },
-    { id: 'nhanvien', phone: '0900000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp' }
+    { id: 'nhanvien', phone: '0900000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp', shift: 'Ca ngày · 07:00 - 17:00', area: 'Tháp Bảo Ân & Tháp Từ Bi' }
   ];
+  // Tài khoản nội bộ có sẵn nhưng không nằm trong danh sách tài khoản mẫu ở trang đăng nhập
+  var EXTRA_ACCOUNTS = [
+    { id: 'nhanvien2', phone: '0900000008', pass: '123456', name: 'Cô Tâm Hạnh', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Chuẩn bị mâm lễ & chăm sóc ô', shift: 'Ca ngày · 07:00 - 17:00', area: 'Tháp Bảo Ân · Khu bếp lễ' }
+  ];
+
+  // Checklist mặc định theo loại việc. Mục có `auto` do ứng dụng tự đánh dấu khi có bằng chứng, không tick tay.
+  var TASK_CHECKLISTS = {
+    'Lễ an vị': [
+      { key: 'slot', label: 'Kiểm tra đúng mã ô & vệ sinh ô' },
+      { key: 'qr', label: 'Quét đúng mã QR tại ô', auto: 'qr' },
+      { key: 'place', label: 'Đặt hũ cốt & hoa lễ an vị' },
+      { key: 'photo', label: 'Chụp ảnh trực tiếp xác nhận', auto: 'photo' }
+    ],
+    'Chuẩn bị mâm lễ': [
+      { key: 'items', label: 'Kiểm tra đúng lễ vật theo đơn' },
+      { key: 'arrange', label: 'Bày biện đúng bàn lễ / ô' },
+      { key: 'qr', label: 'Quét đúng mã QR tại ô', auto: 'qr' },
+      { key: 'photo', label: 'Chụp ảnh mâm lễ trực tiếp', auto: 'photo' }
+    ],
+    'Chăm sóc định kỳ': [
+      { key: 'clean', label: 'Lau dọn tủ kính & bàn thờ' },
+      { key: 'flowers', label: 'Thay nước / hoa tươi' },
+      { key: 'qr', label: 'Quét đúng mã QR tại ô', auto: 'qr' },
+      { key: 'photo', label: 'Chụp ảnh xác nhận trực tiếp', auto: 'photo' }
+    ]
+  };
 
   function getTodayVi() {
     var d = new Date();
@@ -249,12 +275,26 @@
     return out;
   }
 
+  function isTaskFinished(t) { return t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị'; }
+
+  // Việc cũ hoặc việc vừa giao từ Web Admin chưa có checklist thì thêm theo loại việc
+  function ensureTaskChecklist(t) {
+    if (Array.isArray(t.checklist) && t.checklist.length) return t;
+    var type = TASK_CHECKLISTS[t.type] ? t.type
+      : (/^Lễ an vị/.test(t.title || '') ? 'Lễ an vị' : (/mâm/i.test(t.title || '') ? 'Chuẩn bị mâm lễ' : 'Chăm sóc định kỳ'));
+    t.checklist = clone(TASK_CHECKLISTS[type]).map(function (it) { it.done = isTaskFinished(t); return it; });
+    return t;
+  }
+
   function ensure() {
     var s = read();
     if (!s) {
       s = { version: VERSION, updatedAt: Date.now(), data: clone(SEED) };
+      s.data.tasks.forEach(ensureTaskChecklist);
       write(s);
     } else {
+      if (!Array.isArray(s.data.tasks)) s.data.tasks = clone(SEED.tasks);
+      s.data.tasks.forEach(ensureTaskChecklist);
       if (!s.data.holdRequests) s.data.holdRequests = [];
       if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
@@ -355,12 +395,15 @@
   function writeAccountsBox(items) {
     try {
       global.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify({ v: ACCOUNTS_VERSION, items: items }));
-    } catch (e) { /* ignore */ }
+      return true;
+    } catch (e) { return false; }
   }
 
   function reset() {
-    write({ version: VERSION, updatedAt: Date.now(), data: clone(SEED) });
-    writeAccountsBox(clone(DEMO_ACCOUNTS));
+    var fresh = clone(SEED);
+    fresh.tasks.forEach(ensureTaskChecklist);
+    write({ version: VERSION, updatedAt: Date.now(), data: fresh });
+    writeAccountsBox(backfillAccounts(clone(DEMO_ACCOUNTS)));
     try {
       global.localStorage.removeItem(SESSION_KEY);
     } catch (e) { /* ignore */ }
@@ -372,20 +415,138 @@
     return clone(s.data[name] || []);
   }
 
+  function phoneTaken(accs, phone, exceptId) {
+    // SĐT cũ vẫn thuộc về chủ tài khoản, để người khác không nhận nhầm hồ sơ gắn theo số đó
+    return accs.some(function (a) {
+      return a.id !== exceptId && [a.phone].concat(a.prevPhones || []).some(function (p) { return phoneKey(p) === phoneKey(phone); });
+    });
+  }
+
+  function backfillAccounts(items) {
+    DEMO_ACCOUNTS.concat(EXTRA_ACCOUNTS).forEach(function (def) {
+      var cur = items.find(function (a) { return a.id === def.id; });
+      if (!cur) {
+        if (!phoneTaken(items, def.phone)) items.push(clone(def));
+        return;
+      }
+      Object.keys(def).forEach(function (k) { if (cur[k] === undefined) cur[k] = def[k]; });
+    });
+    return items;
+  }
+
   function getAccounts() {
     try {
       var raw = global.localStorage.getItem(ACCOUNTS_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && parsed.v === ACCOUNTS_VERSION && Array.isArray(parsed.items) && parsed.items.length) {
-          return clone(parsed.items);
+          return backfillAccounts(parsed.items);
         }
       }
-      var fresh = clone(DEMO_ACCOUNTS);
+      var fresh = backfillAccounts(clone(DEMO_ACCOUNTS));
       writeAccountsBox(fresh);
-      return clone(fresh);
+      return fresh;
     } catch (e) { /* ignore */ }
-    return clone(DEMO_ACCOUNTS);
+    return backfillAccounts(clone(DEMO_ACCOUNTS));
+  }
+
+  // Tài khoản mẫu ở trang đăng nhập: tên, SĐT, mật khẩu luôn đọc theo tài khoản hiện tại,
+  // để nút "Vào ngay" vẫn dùng được sau khi đổi thông tin
+  var liveDemoAccounts = DEMO_ACCOUNTS.map(function (def) {
+    var out = clone(def);
+    ['name', 'phone', 'pass'].forEach(function (k) {
+      Object.defineProperty(out, k, { enumerable: true, get: function () { return (getAccount(def.id) || def)[k]; } });
+    });
+    return out;
+  });
+
+  function getAccount(id) { return getAccounts().find(function (a) { return a.id === id; }) || null; }
+
+  function sessionOf(a) {
+    return {
+      accountId: a.id,
+      name: a.name,
+      role: a.role,
+      phone: a.phone,
+      prevPhones: a.prevPhones || [],
+      prevNames: a.prevNames || [],
+      target: resolveTarget(a.role),
+      pendingVerify: Boolean(a.pendingVerify),
+      slotRef: a.slotRef || '',
+      loginAt: Date.now()
+    };
+  }
+
+  // Vào nhanh / đổi vai trò trong bản trải nghiệm: lấy đúng thông tin mới nhất của tài khoản
+  function startDemoSession(id, extra) {
+    var a = getAccount(id);
+    return a ? setSession(Object.assign(sessionOf(a), extra || {})) : null;
+  }
+
+  function accountIndexOf(accs, sess) {
+    if (!sess) return -1;
+    if (sess.accountId) return accs.findIndex(function (a) { return a.id === sess.accountId; });
+    // Phiên lưu từ bản cũ chưa có accountId
+    var same = accs.filter(function (a) { return a.role === sess.role && a.name === sess.name; });
+    var hit = same.find(function (a) { return phoneKey(a.phone) === phoneKey(sess.phone); }) || (same.length === 1 && !sess.pendingVerify ? same[0] : null);
+    return hit ? accs.indexOf(hit) : -1;
+  }
+
+  // null khi chưa đăng nhập, hoặc phiên Zalo chỉ nhập SĐT nên chưa có tài khoản
+  function getCurrentAccount() {
+    var accs = getAccounts();
+    var a = accs[accountIndexOf(accs, getSession())];
+    if (!a) return null;
+    delete a.pass;
+    return a;
+  }
+
+  var NO_ACCOUNT = 'Phiên này chưa gắn với tài khoản nào. Vui lòng đăng nhập lại.';
+  var NOT_SAVED = 'Không lưu được: bộ nhớ trình duyệt đã đầy hoặc bị chặn.';
+
+  function updateCurrentAccountProfile(p) {
+    var accs = getAccounts();
+    var sess = getSession();
+    var a = accs[accountIndexOf(accs, sess)];
+    if (!a) return { ok: false, error: NO_ACCOUNT };
+    var name = String(p.name === undefined ? a.name : p.name).trim().replace(/\s+/g, ' ');
+    var phone = String(p.phone === undefined ? a.phone : p.phone).replace(/[\s.\-]/g, '');
+    if (name.length < 2 || name.length > 60) return { ok: false, error: 'Họ tên cần từ 2 đến 60 ký tự.' };
+    if (/[<>"&]/.test(name)) return { ok: false, error: 'Họ tên không được chứa các ký tự < > " &.' };
+    if (!/^0\d{9,10}$/.test(phone)) return { ok: false, error: 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.' };
+    if (phoneTaken(accs, phone, a.id)) return { ok: false, error: 'Số điện thoại này đã được dùng cho tài khoản khác.' };
+    var oldName = a.name, oldPhone = a.phone;
+    var keepOld = function (list, old, now) { return (list || []).concat(old).filter(function (x, i, all) { return x !== now && all.indexOf(x) === i; }); };
+    if (phoneKey(oldPhone) !== phone) a.prevPhones = keepOld(a.prevPhones, oldPhone, phone);
+    if (oldName !== name) a.prevNames = keepOld(a.prevNames, oldName, name);
+    a.name = name;
+    a.phone = phone;
+    if (!writeAccountsBox(accs)) return { ok: false, error: NOT_SAVED };
+    setSession(Object.assign({}, sess, { accountId: a.id, name: name, phone: phone, prevPhones: a.prevPhones || [], prevNames: a.prevNames || [] }));
+    // Việc chưa xong đang giao cho người này đi theo tên mới; nhật ký đã ghi thì giữ nguyên
+    if (a.group === 'staff' && oldName !== name) {
+      mutate(function (d) {
+        d.tasks.forEach(function (t) { if (t.staff === oldName && !isTaskFinished(t)) t.staff = name; });
+        return { ok: true };
+      });
+    }
+    return { ok: true, account: getCurrentAccount(), changed: { name: oldName !== name, phone: phoneKey(oldPhone) !== phone } };
+  }
+
+  function changeCurrentAccountPassword(oldPass, newPass) {
+    var accs = getAccounts();
+    var sess = getSession();
+    var a = accs[accountIndexOf(accs, sess)];
+    if (!a) return { ok: false, error: NO_ACCOUNT };
+    var next = String(newPass || '');
+    if (a.pass !== String(oldPass || '')) return { ok: false, error: 'Mật khẩu hiện tại chưa đúng.' };
+    if (next.trim().length < 4) return { ok: false, error: 'Mật khẩu mới cần ít nhất 4 ký tự.' };
+    if (next !== next.trim()) return { ok: false, error: 'Mật khẩu mới không được có khoảng trắng ở đầu hoặc cuối.' };
+    if (next === a.pass) return { ok: false, error: 'Mật khẩu mới phải khác mật khẩu hiện tại.' };
+    a.pass = next;
+    if (!writeAccountsBox(accs)) return { ok: false, error: NOT_SAVED };
+    setSession(Object.assign({}, sess, { accountId: a.id }));
+    return { ok: true };
   }
 
   function getSession() {
@@ -428,18 +589,7 @@
       var phoneNorm = String(a.phone || '').replace(/\s+/g, '').toLowerCase();
       var idNorm = String(a.id || '').toLowerCase();
       if ((q === phoneNorm || q === idNorm) && a.pass === p) {
-        var dest = resolveTarget(a.role);
-        var sess = {
-          name: a.name,
-          role: a.role,
-          phone: a.phone,
-          target: dest,
-          pendingVerify: Boolean(a.pendingVerify),
-          slotRef: a.slotRef || '',
-          loginAt: Date.now()
-        };
-        setSession(sess);
-        return sess;
+        return setSession(sessionOf(a));
       }
     }
     return null;
@@ -448,11 +598,7 @@
   function registerAccount(payload) {
     var phoneClean = String(payload.phone || '').replace(/\s+/g, '');
     var accs = getAccounts();
-    for (var i = 0; i < accs.length; i++) {
-      if (String(accs[i].phone || '').replace(/\s+/g, '') === phoneClean) {
-        return { ok: false, error: 'Số điện thoại này đã được đăng ký tài khoản.' };
-      }
-    }
+    if (phoneTaken(accs, phoneClean)) return { ok: false, error: 'Số điện thoại này đã được đăng ký tài khoản.' };
     var slotRef = String(payload.slotRef || '').trim();
     var pendingVerify = payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) : Boolean(slotRef);
     var role = 'Người đại diện';
@@ -487,16 +633,7 @@
       reload();
     }
 
-    var sess = {
-      name: newAcc.name,
-      role: newAcc.role,
-      phone: newAcc.phone,
-      target: target,
-      slotRef: newAcc.slotRef,
-      pendingVerify: pendingVerify,
-      loginAt: Date.now()
-    };
-    setSession(sess);
+    var sess = setSession(sessionOf(newAcc));
     return { ok: true, session: sess, account: newAcc };
   }
 
@@ -934,7 +1071,10 @@
       if (mainSlot && p.slot === mainSlot) return true;
       if (!ok) return false;
       if (sess.slotRef && p.slot === sess.slotRef) return true;
-      return Boolean(phoneKey(sess.phone)) && phoneKey(p.phone) === phoneKey(sess.phone) && personKey(p.rep) === personKey(sess.name);
+      // Đổi SĐT / họ tên tài khoản không làm mất hồ sơ đã gắn theo thông tin cũ
+      var phones = [sess.phone].concat(sess.prevPhones || []).map(phoneKey);
+      var names = [sess.name].concat(sess.prevNames || []).map(personKey);
+      return Boolean(phoneKey(p.phone)) && phones.indexOf(phoneKey(p.phone)) !== -1 && names.indexOf(personKey(p.rep)) !== -1;
     });
   }
 
@@ -1224,12 +1364,118 @@
     return applyMerge(ensure().data, keepId, mergeId, '');
   }
 
+  // ==================== HỘP THÔNG TIN CÁ NHÂN (dùng chung 4 kênh) ====================
+  // opts: { rows: [{ label, value }], hint, onSaved(res), onPassword() }
+  function openProfileModal(opts) {
+    var doc = global.document;
+    var sess = getSession();
+    if (!sess || doc.getElementById('alsProfileModal')) return;
+    opts = opts || {};
+    var acc = getCurrentAccount();
+    var opener = doc.activeElement;
+    var escH = function (v) {
+      return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    };
+    var inputCls = 'w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] text-sm text-wood-900 focus:outline-none focus:border-gold-500 focus:bg-white';
+    var field = function (id, label, type, value, ac) {
+      return '<div><label for="' + id + '" class="block font-semibold text-wood-900 mb-1">' + label + '</label>' +
+        '<input id="' + id + '" type="' + type + '" value="' + escH(value) + '" autocomplete="' + ac + '" required class="' + inputCls + '" /></div>';
+    };
+    var row = function (r) {
+      return '<div class="flex items-start justify-between gap-3 py-2"><dt class="text-wood-700 shrink-0">' + escH(r.label) + '</dt><dd class="font-semibold text-wood-900 text-right min-w-0 break-words">' + escH(r.value) + '</dd></div>';
+    };
+    var msg = function (id) { return '<p id="' + id + '" role="status" class="hidden rounded-xl border px-3 py-2 font-medium"></p>'; };
+
+    var box = doc.createElement('div');
+    box.id = 'alsProfileModal';
+    box.className = 'fixed inset-0 z-[70] bg-wood-950/60 flex items-center justify-center p-3';
+    box.innerHTML =
+      '<div role="dialog" aria-modal="true" aria-labelledby="alsProfileTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden text-xs text-wood-900">' +
+        '<div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between gap-2 shrink-0"><h3 id="alsProfileTitle" class="text-sm font-extrabold">Thông tin cá nhân</h3>' +
+          '<button type="button" data-als-close aria-label="Đóng" class="w-9 h-9 -mr-2 rounded-lg hover:bg-wood-50 text-wood-700 text-lg font-bold">&times;</button></div>' +
+        '<div class="p-5 space-y-5 overflow-y-auto">' +
+          '<dl class="divide-y divide-[#EAE2D6]" id="alsProfileRows"></dl>' +
+          (acc
+            ? '<form id="alsProfileForm" class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Sửa họ tên, số điện thoại</h4>' +
+                field('alsPfName', 'Họ tên', 'text', acc.name, 'name') + field('alsPfPhone', 'Số điện thoại (dùng để đăng nhập)', 'tel', acc.phone, 'tel') +
+                (opts.hint ? '<p class="text-[11px] text-wood-700 leading-relaxed">' + escH(opts.hint) + '</p>' : '') + msg('alsPfMsg') +
+                '<button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu thông tin</button></form>' +
+              '<form id="alsPassForm" class="space-y-3 border-t border-[#EAE2D6] pt-4"><h4 class="text-sm font-bold">Đổi mật khẩu</h4>' +
+                field('alsPwOld', 'Mật khẩu hiện tại', 'password', '', 'current-password') + field('alsPwNew', 'Mật khẩu mới (ít nhất 4 ký tự)', 'password', '', 'new-password') +
+                field('alsPwAgain', 'Nhập lại mật khẩu mới', 'password', '', 'new-password') + msg('alsPwMsg') +
+                '<button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Đổi mật khẩu</button></form>'
+            : '<p class="rounded-xl bg-amber-50 border border-amber-300 text-amber-950 px-3 py-2.5 leading-relaxed">Phiên này chỉ dùng số điện thoại, chưa có tài khoản An Lạc Số nên chưa sửa được thông tin và mật khẩu. <a href="auth.html#register" class="font-bold underline">Đăng ký tài khoản</a></p>') +
+        '</div></div>';
+    doc.body.appendChild(box);
+
+    var $ = function (id) { return doc.getElementById(id); };
+    function drawRows() {
+      var now = getSession() || sess;
+      $('alsProfileRows').innerHTML = [{ label: 'Họ tên', value: now.name }, { label: 'Số điện thoại', value: now.phone || (acc && acc.phone) || 'Chưa có' }, { label: 'Vai trò', value: now.role }]
+        .concat(opts.rows || []).map(row).join('');
+    }
+    function say(id, text, ok) {
+      $(id).className = 'rounded-xl border px-3 py-2 font-medium ' + (ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+      $(id).textContent = text;
+    }
+    function close() {
+      doc.removeEventListener('keydown', onKey, true);
+      box.remove();
+      if (opener && opener.focus) opener.focus();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+      if (e.key !== 'Tab') return;
+      var items = box.querySelectorAll('button, input, a[href]');
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    // Phiên có thể đã đổi ở tab khác trong lúc hộp đang mở
+    function sameAccount(msgId) {
+      var now = getCurrentAccount();
+      if (now && now.id === acc.id) return true;
+      say(msgId, 'Phiên đăng nhập đã thay đổi. Vui lòng đóng và mở lại mục này.', false);
+      return false;
+    }
+    doc.addEventListener('keydown', onKey, true);
+    box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('[data-als-close]')) close(); });
+    drawRows();
+    box.querySelector('[data-als-close]').focus();
+    if (!acc) return;
+
+    $('alsProfileForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!sameAccount('alsPfMsg')) return;
+      var res = updateCurrentAccountProfile({ name: $('alsPfName').value, phone: $('alsPfPhone').value });
+      if (!res.ok) { say('alsPfMsg', res.error, false); return; }
+      $('alsPfName').value = res.account.name;
+      $('alsPfPhone').value = res.account.phone;
+      var any = res.changed.name || res.changed.phone;
+      if (any && opts.onSaved) opts.onSaved(res);
+      drawRows();
+      say('alsPfMsg', any ? 'Đã lưu thông tin.' + (res.changed.phone ? ' Lần sau đăng nhập bằng số ' + res.account.phone + '.' : '') : 'Thông tin không có gì thay đổi.', true);
+    });
+    $('alsPassForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!sameAccount('alsPwMsg')) return;
+      if ($('alsPwNew').value !== $('alsPwAgain').value) { say('alsPwMsg', 'Mật khẩu nhập lại không khớp.', false); return; }
+      var res = changeCurrentAccountPassword($('alsPwOld').value, $('alsPwNew').value);
+      if (!res.ok) { say('alsPwMsg', res.error, false); return; }
+      e.target.reset();
+      if (opts.onPassword) opts.onPassword();
+      say('alsPwMsg', 'Đã đổi mật khẩu. Lần đăng nhập sau dùng mật khẩu mới.', true);
+    });
+  }
+
   global.ALSStore = {
     KEY: KEY,
     SESSION_KEY: SESSION_KEY,
     ACCOUNTS_KEY: ACCOUNTS_KEY,
     seed: SEED,
-    demoAccounts: DEMO_ACCOUNTS,
+    demoAccounts: liveDemoAccounts,
     getTodayVi: getTodayVi,
     parseViDate: parseViDate,
     CARE_SERVICE: CARE_SERVICE,
@@ -1248,6 +1494,14 @@
     resolveTarget: resolveTarget,
     authenticate: authenticate,
     registerAccount: registerAccount,
+    getAccount: getAccount,
+    getCurrentAccount: getCurrentAccount,
+    startDemoSession: startDemoSession,
+    updateCurrentAccountProfile: updateCurrentAccountProfile,
+    changeCurrentAccountPassword: changeCurrentAccountPassword,
+    openProfileModal: openProfileModal,
+    ensureTaskChecklist: ensureTaskChecklist,
+    isTaskFinished: isTaskFinished,
     registerSlotHold: registerSlotHold,
     DEMO_DATE: DEMO_DATE,
     TOWERS: TOWERS,

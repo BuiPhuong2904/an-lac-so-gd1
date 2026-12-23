@@ -519,6 +519,16 @@
 
         <!-- 7. CẢNH BÁO -->
         <section id="scr-cai-dat" class="hidden space-y-3.5">
+          <button type="button" id="btnMiniProfile" class="warm-card w-full p-4 flex items-center gap-3 text-left hover:border-gold-500 transition-colors">
+            <span class="w-10 h-10 rounded-full bg-gold-100 border border-gold-400/60 text-gold-700 flex items-center justify-center shrink-0"><i data-lucide="user-round" class="w-5 h-5"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-extrabold text-wood-900">Thông tin cá nhân</span>
+              <span id="miniProfileSummary" class="block text-[11px] text-wood-700 truncate tabular-nums"></span>
+              <span class="block text-[11px] font-semibold text-gold-700">Sửa thông tin, đổi mật khẩu</span>
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-gold-700 shrink-0"></i>
+          </button>
+
           <div class="warm-card p-4 space-y-3">
             <h2 class="text-sm font-extrabold text-wood-900">Cài đặt cảnh báo cá nhân</h2>
 
@@ -726,12 +736,12 @@
 
         <div class="space-y-3 my-5">
           <button type="button" data-zalo-login="rep" class="w-full py-3 px-4 rounded-xl bg-wood-900 hover:bg-wood-800 text-white text-xs font-bold flex items-center justify-between gap-2 shadow-sm transition-colors">
-            <span class="text-left"><span class="block text-gold-400 text-[10px] font-semibold">Tiếp tục với Zalo (1 chạm)</span>Chị Nguyễn Thị Lan · Người đại diện</span>
+            <span class="text-left"><span class="block text-gold-400 text-[10px] font-semibold">Tiếp tục với Zalo (1 chạm)</span><span data-account-name="nguoidaidien">Chị Nguyễn Thị Lan</span> · Người đại diện</span>
             <i data-lucide="arrow-right" class="w-4 h-4 text-gold-400 shrink-0"></i>
           </button>
 
           <button type="button" data-zalo-login="member" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gold-50 border border-[#E2D9CC] text-wood-900 text-xs font-bold flex items-center justify-between gap-2 transition-colors">
-            <span class="text-left"><span class="block text-wood-700 text-[10px] font-medium">Tiếp tục với Zalo (1 chạm)</span>Anh Nguyễn Minh Quân · Thành viên</span>
+            <span class="text-left"><span class="block text-wood-700 text-[10px] font-medium">Tiếp tục với Zalo (1 chạm)</span><span data-account-name="thanhvien">Anh Nguyễn Minh Quân</span> · Thành viên</span>
             <i data-lucide="arrow-right" class="w-4 h-4 text-gold-700 shrink-0"></i>
           </button>
 
@@ -1351,7 +1361,17 @@
     }
 
     let activeMiniSession = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null, miniRedirecting = false;
+    // Tên hiện tại của hai tài khoản gia đình mẫu (có thể đã được sửa ở Thông tin cá nhân)
+    const DEMO_FAMILY = { rep: 'nguoidaidien', member: 'thanhvien' };
+    const demoName = role => (ALSStore.getAccount(DEMO_FAMILY[role]) || {}).name || '';
+    function syncAccountNames() {
+      document.querySelectorAll('[data-account-name]').forEach(n => { n.textContent = (ALSStore.getAccount(n.dataset.accountName) || {}).name || n.textContent; });
+      const bare = v => v.replace(/^(Chị|Anh|Cô|Chú|Ông|Bà|Bác)\s+/i, '');
+      members[0].name = bare(demoName('rep')) || members[0].name;
+      members[1].name = bare(demoName('member')) || members[1].name;
+    }
     function syncMiniSurfaceSession() {
+      syncAccountNames();
       activeMiniSession = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
       const gate = document.getElementById('miniAuthGate');
       if (!activeMiniSession) { if (gate) gate.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); return false; }
@@ -1366,10 +1386,8 @@
 
     document.querySelectorAll('[data-zalo-login]').forEach(btn => btn.addEventListener('click', () => {
       const isRep = btn.dataset.zaloLogin === 'rep';
-      if (window.ALSStore && ALSStore.setSession) {
-        ALSStore.setSession({ name: isRep ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân', role: isRep ? 'Người đại diện' : 'Thành viên gia đình', phone: isRep ? '0900000005' : '0900000006', target: 'portal_gia_dinh.html', loginAt: Date.now() });
-      }
-      syncMiniSurfaceSession(); applyMiniRoleUi(); showToast(isRep ? 'Đã liên kết Zalo: Chị Nguyễn Thị Lan.' : 'Đã liên kết Zalo: Anh Nguyễn Minh Quân.', 'success');
+      const sess = ALSStore.startDemoSession(DEMO_FAMILY[isRep ? 'rep' : 'member']);
+      syncMiniSurfaceSession(); applyMiniRoleUi(); showToast(`Đã liên kết Zalo: ${sess.name}.`, 'success');
     }));
 
     document.getElementById('miniZaloPhoneForm').addEventListener('submit', e => {
@@ -1385,7 +1403,8 @@
       document.querySelectorAll('.top-role-btn').forEach(b => b.className = b.dataset.quickRole === currentRole ? 'top-role-btn px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold' : 'top-role-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100');
       const expectedRoleName = isRep ? 'Người đại diện' : 'Thành viên gia đình';
       const sessMatch = activeMiniSession && activeMiniSession.name && activeMiniSession.role === expectedRoleName;
-      const dispName = sessMatch ? activeMiniSession.name : (isRep ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân');
+      const dispName = sessMatch ? activeMiniSession.name : demoName(currentRole);
+      document.getElementById('miniProfileSummary').textContent = [dispName, activeMiniSession && activeMiniSession.phone].filter(Boolean).join(' · ');
       document.getElementById('headerUserRole').textContent = `${dispName} · ${expectedRoleName}`;
       if (sessMatch && document.getElementById('moDonor')) document.getElementById('moDonor').value = activeMiniSession.name;
       document.getElementById('roleBadgeMini').textContent = isRep ? 'Chủ hồ sơ' : 'Thành viên';
@@ -1414,13 +1433,18 @@
       currentRole = newRole;
       if (activeMiniSession && window.ALSStore && ALSStore.setSession) {
         const rLabel = currentRole === 'rep' ? 'Người đại diện' : 'Thành viên gia đình';
-        const nLabel = currentRole === 'rep' ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân';
-        activeMiniSession = ALSStore.setSession({ ...activeMiniSession, role: rLabel, name: activeMiniSession.role === rLabel ? activeMiniSession.name : nLabel, target: 'portal_gia_dinh.html' });
+        if (activeMiniSession.role !== rLabel) activeMiniSession = ALSStore.startDemoSession(DEMO_FAMILY[currentRole]);
       }
       applyMiniRoleUi();
       showToast(currentRole === 'rep' ? 'Đã bật quyền Người đại diện.' : 'Đã chuyển sang Thành viên gia đình.', currentRole === 'rep' ? 'success' : 'warning');
     }
 
+    document.getElementById('btnMiniProfile').addEventListener('click', () => {
+      ALSStore.openProfileModal({
+        hint: 'Số liên hệ ghi trên hồ sơ lưu giữ do nhà chùa cập nhật riêng.',
+        onSaved: () => { syncMiniSurfaceSession(); applyMiniRoleUi(); }
+      });
+    });
     document.querySelectorAll('.role-switch-btn').forEach(btn => btn.addEventListener('click', () => setMiniRole(btn.dataset.role)));
     document.querySelectorAll('.top-role-btn').forEach(btn => btn.addEventListener('click', () => setMiniRole(btn.dataset.quickRole)));
     document.getElementById('btnLogoutMini').addEventListener('click', () => { if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession(); syncMiniSurfaceSession(); showToast('Đã đăng xuất khỏi Zalo Mini App.', 'info'); });

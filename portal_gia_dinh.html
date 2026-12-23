@@ -128,7 +128,7 @@
         </div>
         <div class="leading-tight">
           <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors">CHÙA AN LẠC</span>
-          <span class="block text-[10px] font-medium text-wood-100/70">An Lạc Số · Tưởng niệm &amp; Cầu siêu</span>
+          <span class="hidden sm:block text-[10px] font-medium text-wood-100/70">An Lạc Số · Tưởng niệm &amp; Cầu siêu</span>
         </div>
       </a>
 
@@ -205,6 +205,10 @@
               </div>
             </div>
           </div>
+
+          <button type="button" id="btnPortalProfile" class="w-full py-2.5 px-3.5 rounded-xl bg-white hover:bg-gold-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="user-round" class="w-3.5 h-3.5 text-gold-700"></i><span>Thông tin cá nhân</span>
+          </button>
 
           <div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] text-xs space-y-1">
             <div class="flex items-center justify-between gap-1">
@@ -652,21 +656,31 @@
 
     function isLinkedDemoFamily(sess) {
       if (!sess || sess.pendingVerify) return false;
+      // Đã có mã tài khoản thì xét theo mã: sửa họ tên / SĐT không làm mất, cũng không tự có thêm liên kết
+      if (sess.accountId === 'nguoidaidien' || sess.accountId === 'thanhvien') return true;
       var p = String(sess.phone || '').replace(/\s+/g, '');
       var n = String(sess.name || '').toLowerCase();
       return p === '0900000005' || p === '0900000006' || p === '0903456789' || p === '0903888999'
-        || n.indexOf('nguyễn thị lan') !== -1 || n.indexOf('nguyễn minh quân') !== -1;
+        || (!sess.accountId && (n.indexOf('nguyễn thị lan') !== -1 || n.indexOf('nguyễn minh quân') !== -1));
+    }
+
+    // Phiếu cũ vẫn ghi họ tên trước khi đổi
+    function isMyDonor(donor, sess) {
+      return [sess && sess.name].concat((sess && sess.prevNames) || []).some(function (v) {
+        var key = String(v || '').toLowerCase().replace(/^(chị|anh|cô|chú)\s+/i, '').trim();
+        return key && donor.indexOf(key) !== -1;
+      });
     }
 
     function syncPendingVerifyFromAdmin(sess) {
       if (!sess || !sess.pendingVerify || !sess.slotRef) return sess;
-      var phoneNorm = String(sess.phone || '').replace(/\s+/g, '');
+      var phones = [sess.phone].concat(sess.prevPhones || []).map(function (p) { return String(p || '').replace(/\s+/g, ''); }).filter(Boolean);
       var slotNorm = String(sess.slotRef || '').trim().toLowerCase();
       var approved = holdRequests.some(function (r) {
         if (r.status !== 'Đã lập hợp đồng') return false;
         var rSlot = String(r.slot || '').trim().toLowerCase();
         var rBy = String(r.by || '').replace(/\s+/g, '').toLowerCase();
-        return rSlot === slotNorm && (phoneNorm && rBy.indexOf(phoneNorm) !== -1);
+        return rSlot === slotNorm && phones.some(function (p) { return rBy.indexOf(p) !== -1; });
       });
       if (approved) {
         sess.pendingVerify = false;
@@ -678,9 +692,8 @@
     }
 
     function isMyFamilyOrder(o, sess, linked) {
-      var uName = (sess && sess.name ? sess.name : '').toLowerCase().replace(/^(chị|anh|cô|chú)\s+/i, '').trim();
       var donor = String(o.donor || '').toLowerCase();
-      if (uName && donor.indexOf(uName) !== -1) return true;
+      if (isMyDonor(donor, sess)) return true;
       if (!linked) return false;
       var soul = String(o.soul || '').toLowerCase();
       return o.slot === 'BA-T1-P1-A02' || soul.indexOf('minh tâm') !== -1 || soul.indexOf('nguyễn văn an') !== -1
@@ -688,9 +701,8 @@
     }
 
     function isMyFamilyMerit(m, sess, linked) {
-      var uName = (sess && sess.name ? sess.name : '').toLowerCase().replace(/^(chị|anh|cô|chú)\s+/i, '').trim();
       var donor = String(m.donor || '').toLowerCase();
-      if (uName && donor.indexOf(uName) !== -1) return true;
+      if (isMyDonor(donor, sess)) return true;
       if (!linked) return false;
       var soul = String(m.soul || '').toLowerCase();
       return soul.indexOf('minh tâm') !== -1 || soul.indexOf('nguyễn văn an') !== -1
@@ -933,6 +945,7 @@
       var linked = isLinkedDemoFamily(sess);
       var isRep = linked && sess.role === 'Người đại diện';
       var dispName = sess.name || 'Thân nhân';
+      ['nguoidaidien', 'thanhvien'].forEach(function (id, i) { var a = ALSStore.getAccount(id); if (a) familyMembers[i].name = a.name; });
 
       document.getElementById('headerUserName').textContent = dispName;
       document.getElementById('cardUserName').textContent = dispName;
@@ -1048,15 +1061,22 @@
     }
 
     function switchFamilyRole(newRole) {
-      var isRep = newRole === 'Người đại diện';
-      ALSStore.setSession({
-        name: isRep ? 'Chị Nguyễn Thị Lan' : 'Anh Nguyễn Minh Quân',
-        role: newRole, phone: isRep ? '0900000005' : '0900000006',
-        target: 'portal_gia_dinh.html', pendingVerify: false, slotRef: 'BA-T1-P1-A02', loginAt: Date.now()
-      });
+      ALSStore.startDemoSession(newRole === 'Người đại diện' ? 'nguoidaidien' : 'thanhvien', { slotRef: MAIN_SLOT });
       syncPortalState();
       notifyPortal('Đã chuyển sang vai trò: ' + newRole + '.', 'info');
     }
+    document.getElementById('btnPortalProfile').addEventListener('click', function () {
+      var sess = ALSStore.getSession();
+      if (!sess) return;
+      var slots = ALSStore.getFamilyProfiles(sess, isLinkedDemoFamily(sess) ? MAIN_SLOT : '').map(function (p) { return p.slot; });
+      var link = slots.length ? 'Đã liên kết ô ' + slots.join(', ')
+        : (sess.pendingVerify ? 'Chờ xác minh' + (sess.slotRef ? ' ô ' + sess.slotRef : '') : 'Chưa liên kết ô');
+      ALSStore.openProfileModal({
+        rows: [{ label: 'Liên kết ô', value: link }],
+        hint: 'Số liên hệ ghi trên hồ sơ lưu giữ do nhà chùa cập nhật riêng.',
+        onSaved: syncPortalState
+      });
+    });
     document.getElementById('btnSwitchRep').addEventListener('click', function () { switchFamilyRole('Người đại diện'); });
     document.getElementById('btnSwitchMember').addEventListener('click', function () { switchFamilyRole('Thành viên gia đình'); });
     document.getElementById('btnResetDemo').addEventListener('click', function () { if (window.ALSStore) ALSStore.reset(); window.location.href = 'index.html'; });

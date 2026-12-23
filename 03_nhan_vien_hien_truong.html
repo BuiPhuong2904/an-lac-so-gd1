@@ -297,6 +297,7 @@
               <p id="confirmOutcomeText" class="leading-relaxed text-wood-700"></p>
             </div>
 
+            <p id="confirmMissing" aria-live="polite" class="text-xs font-semibold text-rose-700 text-center empty:hidden"></p>
             <button type="button" id="btnSubmitComplete" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận hoàn thành</span>
             </button>
@@ -310,7 +311,7 @@
       </main>
 
       <!-- Bottom Navigation -->
-      <nav class="bg-white border-t border-[#EAE2D6] px-3 py-2 grid grid-cols-3 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng nhân viên">
+      <nav class="bg-white border-t border-[#EAE2D6] px-3 py-2 grid grid-cols-4 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng nhân viên">
         <button type="button" data-nav="viec-giao" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-gold-700 bg-gold-50 font-bold text-[11px]">
           <i data-lucide="list-checks" class="w-4 h-4"></i><span>Việc giao</span>
         </button>
@@ -319,6 +320,9 @@
         </button>
         <button type="button" data-nav="hoan-thanh" class="staff-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-xl text-wood-700 hover:bg-wood-50 font-medium text-[11px]">
           <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Hoàn thành</span>
+        </button>
+        <button type="button" id="btnStaffProfile" aria-label="Thông tin cá nhân" class="flex flex-col items-center gap-1 py-1.5 rounded-xl text-wood-700 hover:bg-wood-50 font-medium text-[11px]">
+          <i data-lucide="user-round" class="w-4 h-4"></i><span>Cá nhân</span>
         </button>
       </nav>
 
@@ -345,12 +349,28 @@
             <input id="stLoginPass" type="password" value="123456" required class="w-full h-10 px-3 rounded-xl bg-wood-50 border border-[#E2D9CC] focus:outline-none focus:border-gold-500" />
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold transition-colors">Đăng nhập vào ca trực</button>
+          <p id="staffLoginError" role="alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-3 py-2 font-medium"></p>
           <button type="button" id="btnStaffQuickLogin" class="w-full py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold transition-colors">Vào nhanh: Chú tiểu Minh Đức</button>
         </form>
 
         <p class="text-[10px] text-center text-wood-700/80">Tài khoản nội bộ do Trụ trì / Quản trị Chùa An Lạc cấp</p>
       </div>
       <div id="toastWrap" class="absolute bottom-20 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
+    </div>
+  </div>
+
+  <!-- Chi tiết công việc -->
+  <div id="taskDetailModal" class="hidden fixed inset-0 z-[60] bg-wood-950/60 flex items-end sm:items-center justify-center p-3">
+    <div role="dialog" aria-modal="true" aria-labelledby="tdTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-[410px] max-h-[88vh] flex flex-col overflow-hidden pane-fade">
+      <div class="px-4 py-3 border-b border-[#EAE2D6] flex items-start justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold text-gold-700">Chi tiết công việc</p>
+          <h3 id="tdTitle" class="text-sm font-extrabold text-wood-900 mt-0.5 break-words"></h3>
+        </div>
+        <button type="button" id="btnCloseTaskDetail" aria-label="Đóng" class="w-9 h-9 -mr-1.5 rounded-lg hover:bg-wood-50 text-wood-700 text-lg font-bold shrink-0">&times;</button>
+      </div>
+      <div id="tdBody" class="p-4 space-y-4 overflow-y-auto text-xs"></div>
+      <div id="tdActions" class="p-3 border-t border-[#EAE2D6] flex gap-2 shrink-0"></div>
     </div>
   </div>
 
@@ -365,8 +385,14 @@
       if (!t.orderCode) t.orderCode = t.ref || '';
       if (!t.note) t.note = '';
       if (t.completedAt === undefined) t.completedAt = null;
-      return t;
+      return window.ALSStore ? ALSStore.ensureTaskChecklist(t) : t;
     }
+
+    const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isFinished = t => t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị';
+    const checklistOf = t => t.checklist || [];
+    const doneCount = t => checklistOf(t).filter(c => c.done).length;
+    const checklistComplete = t => checklistOf(t).length > 0 && checklistOf(t).every(c => c.done);
 
     if (window.ALSStore) {
       ALSStore.attach('tasks', tasks);
@@ -400,6 +426,20 @@
     let selectedTaskId = tasks[0] ? tasks[0].id : 'NV-01';
     let qrMatched = false;
     let photoTimestamp = null;
+
+    // Mục "Quét QR" và "Chụp ảnh" luôn khớp với bằng chứng đang có của việc đang làm, không tick tay
+    function applyEvidence(t) {
+      if (isFinished(t)) return;
+      const mine = t.id === selectedTaskId;
+      checklistOf(t).forEach(c => {
+        if (c.auto === 'qr') c.done = mine && qrMatched;
+        if (c.auto === 'photo') c.done = mine && Boolean(photoTimestamp);
+      });
+    }
+    function syncEvidence() {
+      tasks.forEach(applyEvidence);
+      if (window.ALSStore) ALSStore.persist();
+    }
 
     const statusStyles = {
       'Mới giao': 'bg-gold-50 text-gold-700 border-gold-400/60',
@@ -497,7 +537,7 @@
       document.getElementById('taskVisibleCount').textContent = `${filtered.length}/${tasks.length} việc`;
 
       document.getElementById('taskListContainer').innerHTML = filtered.map(t => `
-        <div class="warm-card p-3.5 space-y-2">
+        <div data-open-task="${escH(t.id)}" class="warm-card p-3.5 space-y-2 cursor-pointer hover:border-gold-500 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-800">${t.type}</span>
@@ -506,8 +546,9 @@
             <span class="text-[11px] font-extrabold text-gold-700 tabular-nums">${t.slot}</span>
           </div>
           <div>
-            <h3 class="text-sm font-extrabold text-wood-900">${t.title}</h3>
+            <h3 class="text-sm font-extrabold text-wood-900"><button type="button" class="text-left hover:text-gold-700">${escH(t.title)}</button></h3>
             <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} · Hạn: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
+            <p class="text-[11px] text-wood-700 mt-1 flex items-center justify-between gap-2"><span class="tabular-nums">Checklist: <strong class="text-wood-900">${doneCount(t)}/${checklistOf(t).length} mục</strong></span><span class="font-semibold text-gold-700 inline-flex items-center gap-0.5">Xem chi tiết<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></p>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             ${t.status === 'Mới giao' ? `<button type="button" data-accept="${t.id}" class="flex-1 py-2 rounded-xl bg-wood-100 hover:bg-[#E7DFD3] text-wood-900 text-xs font-semibold transition-colors">Nhận việc</button>` : ''}
@@ -516,24 +557,91 @@
         </div>
       `).join('') || '<div class="warm-card p-6 text-center text-xs text-wood-700">Không có việc khớp bộ lọc hiện tại.</div>';
 
-      document.querySelectorAll('[data-accept]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = tasks.find(x => x.id === btn.dataset.accept);
-          if (t) { t.status = 'Đã nhận việc'; renderTasks(); showToast(`Đã nhận việc ${t.id} (${t.slot})`, 'success'); }
-        });
-      });
-
-      document.querySelectorAll('[data-start]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedTaskId = btn.dataset.start;
-          qrMatched = false;
-          photoTimestamp = null;
-          switchScreen('quet-qr');
-        });
-      });
-
       if (window.lucide) lucide.createIcons();
     }
+
+    function acceptTask(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t || t.status !== 'Mới giao') return;
+      t.status = 'Đã nhận việc'; renderTasks(); showToast(`Đã nhận việc ${t.id} (${t.slot})`, 'success');
+    }
+    function startTask(id) {
+      selectedTaskId = id;
+      qrMatched = false;
+      photoTimestamp = null;
+      document.getElementById('careNote').value = '';
+      syncEvidence();
+      closeTaskDetail();
+      renderTasks();
+      switchScreen('quet-qr');
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('taskListContainer').addEventListener('click', e => {
+      const accept = e.target.closest('[data-accept]'), start = e.target.closest('[data-start]'), card = e.target.closest('[data-open-task]');
+      if (accept) acceptTask(accept.dataset.accept);
+      else if (start) startTask(start.dataset.start);
+      else if (card) openTaskDetail(card.dataset.openTask);
+    });
+
+    // ==================== CHI TIẾT CÔNG VIỆC ====================
+    let detailTaskId = null;
+    function relatedCode(t) {
+      if (/^ALS-/.test(t.orderCode || '')) return t.orderCode;
+      const c = contracts.find(x => x.slot === t.slot && x.state !== 'Đã hủy giữ chỗ' && x.state !== 'Đã gộp');
+      return c ? c.id : 'Không gắn đơn / hợp đồng';
+    }
+    function checklistHtml(t, editable) {
+      return checklistOf(t).map((c, i) => {
+        const locked = !editable || Boolean(c.auto);
+        const hint = c.auto && !isFinished(t) ? (c.done ? 'Đã ghi nhận tự động' : (c.auto === 'qr' ? 'Tự đánh dấu khi quét đúng mã tại ô' : 'Tự đánh dấu khi chụp ảnh trực tiếp')) : '';
+        return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${c.done ? 'bg-emerald-50 border-emerald-200' : 'bg-wood-50 border-[#EAE2D6]'} ${locked ? '' : 'cursor-pointer hover:border-gold-500'}">
+          <input type="checkbox" data-check="${i}" ${c.done ? 'checked' : ''} ${locked ? 'disabled' : ''} class="w-5 h-5 shrink-0 accent-[#B0852B]" />
+          <span class="min-w-0"><span class="block font-semibold leading-5 ${c.done ? 'text-emerald-800' : 'text-wood-900'}">${escH(c.label)}</span>${hint ? `<span class="block text-[11px] text-wood-700">${hint}</span>` : ''}</span>
+        </label>`;
+      }).join('');
+    }
+    function renderTaskDetail() {
+      const t = tasks.find(x => x.id === detailTaskId);
+      if (!t) { closeTaskDetail(); return; }
+      const row = (label, value, cls = '') => `<div class="flex items-start justify-between gap-3 py-2"><dt class="text-wood-700 shrink-0">${label}</dt><dd class="font-semibold text-right min-w-0 break-words ${cls || 'text-wood-900'}">${escH(value)}</dd></div>`;
+      document.getElementById('tdTitle').textContent = t.title;
+      document.getElementById('tdBody').innerHTML = `
+        <dl class="divide-y divide-[#EAE2D6] -my-2">
+          ${row('Mã việc', t.id)}
+          ${row('Loại việc', t.type)}
+          ${row('Trạng thái', t.status, t.status === 'Quá hạn' ? 'text-rose-700' : '')}
+          ${row('Mã ô', t.slot)}
+          ${row('Hương linh / Pháp danh', t.dharmaName || 'Theo hồ sơ')}
+          ${row('Mã đơn / Hợp đồng', relatedCode(t))}
+          ${row('Hạn chót', t.deadline || 'Chưa đặt hạn', t.status === 'Quá hạn' ? 'text-rose-700' : '')}
+          ${row('Người phụ trách', t.staff || 'Chưa phân công')}
+          ${t.completedAt ? row('Hoàn thành lúc', t.completedAt) : ''}
+        </dl>
+        <div class="rounded-xl bg-gold-50 border border-gold-400/50 p-3"><p class="font-bold text-gold-700">Ghi chú của thầy tri khách</p><p class="text-wood-900 mt-1 leading-relaxed break-words">${escH(t.note || 'Không có ghi chú thêm.')}</p></div>
+        <div class="space-y-2"><p class="font-bold text-wood-900 flex justify-between gap-2"><span>Checklist công việc</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>${checklistHtml(t, false)}
+          ${isFinished(t) ? '' : '<p class="text-[11px] text-wood-700">Đánh dấu từng mục ở bước Xác nhận hoàn thành.</p>'}</div>`;
+      document.getElementById('tdActions').innerHTML = isFinished(t)
+        ? `<div class="flex-1 py-2.5 text-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${t.status}</div>`
+        : `${t.status === 'Mới giao' ? '<button type="button" id="btnTdAccept" class="px-4 py-2.5 rounded-xl bg-wood-100 hover:bg-[#E7DFD3] text-wood-900 text-xs font-bold transition-colors">Nhận việc</button>' : ''}<button type="button" id="btnTdStart" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Bắt đầu Quét QR &amp; Chụp</span></button>`;
+      if (window.lucide) lucide.createIcons();
+    }
+    function openTaskDetail(id) {
+      detailTaskId = id;
+      document.getElementById('taskDetailModal').classList.remove('hidden');
+      renderTaskDetail();
+      document.getElementById('btnCloseTaskDetail').focus();
+    }
+    function closeTaskDetail() {
+      detailTaskId = null;
+      document.getElementById('taskDetailModal').classList.add('hidden');
+    }
+    document.getElementById('btnCloseTaskDetail').addEventListener('click', closeTaskDetail);
+    document.getElementById('taskDetailModal').addEventListener('click', e => {
+      if (e.target.id === 'taskDetailModal') closeTaskDetail();
+      else if (e.target.closest('#btnTdAccept')) { acceptTask(detailTaskId); renderTaskDetail(); }
+      else if (e.target.closest('#btnTdStart')) startTask(detailTaskId);
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaskDetail(); });
 
     function renderCapture() {
       const t = getSelectedTask();
@@ -591,19 +699,27 @@
       const t = getSelectedTask();
       if (!t) return;
       const note = document.getElementById('careNote').value.trim();
-      const ok = qrMatched && Boolean(photoTimestamp);
+      const finished = isFinished(t);
+      const ok = checklistComplete(t) && qrMatched && Boolean(photoTimestamp);
+      const evidenceRow = (good, label, value) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${good ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}"><span>${label}</span><strong class="text-right">${value}</strong></div>`;
 
       document.getElementById('confirmChecklist').innerHTML = `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
           <span class="text-wood-700">Công việc</span><strong class="text-wood-900">${t.id} · ${t.type}</strong>
         </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl border ${qrMatched ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}">
-          <span>Quét mã QR tại ô ${t.slot}</span><strong>${qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp'}</strong>
-        </div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl border ${photoTimestamp ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-700'}">
-          <span>Ảnh chụp trực tiếp (gắn giờ)</span><strong>${photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp'}</strong>
-        </div>
-        ${note ? `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700">Ghi chú: </span><strong class="text-wood-900">${note}</strong></div>` : ''}`;
+        ${finished ? evidenceRow(true, 'Trạng thái', `${t.status} · ${t.completedAt}`) : evidenceRow(qrMatched, `Quét mã QR tại ô ${t.slot}`, qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp') + evidenceRow(Boolean(photoTimestamp), 'Ảnh chụp trực tiếp (gắn giờ)', photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp')}
+        ${note ? `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700">Ghi chú: </span><strong class="text-wood-900">${escH(note)}</strong></div>` : ''}
+        <p class="pt-2 font-bold text-wood-900 flex justify-between gap-2"><span>Checklist ${t.type.toLowerCase()}</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>
+        ${checklistHtml(t, !finished)}`;
+
+      const missing = [];
+      if (!finished) {
+        const manual = checklistOf(t).filter(c => !c.auto && !c.done).length;
+        if (!qrMatched) missing.push('quét đúng mã QR');
+        if (!photoTimestamp) missing.push('chụp ảnh trực tiếp');
+        if (manual) missing.push(`đánh dấu ${manual} mục checklist`);
+      }
+      document.getElementById('confirmMissing').textContent = missing.length ? `Còn thiếu: ${missing.join(', ')}.` : '';
 
       const outcomeMap = {
         'Lễ an vị': `Mở khóa kích hoạt Lễ an vị cho ô ${t.slot} bên Web Admin và khởi tạo lịch lễ âm.`,
@@ -618,17 +734,16 @@
         preview.innerHTML = `<div class="bg-wood-900 text-white px-3 py-2.5 flex items-center justify-between text-[11px]"><span class="inline-flex items-center gap-1.5"><i data-lucide="camera" class="w-3.5 h-3.5 text-gold-400"></i>Ảnh trực tiếp: ${t.slot}</span><span class="text-emerald-300 tabular-nums">${photoTimestamp}</span></div>`;
       } else preview.classList.add('hidden');
 
-      const isFinished = t.status === 'Hoàn thành' || t.status === 'Đã chuẩn bị';
       const btn = document.getElementById('btnSubmitComplete');
-      btn.disabled = !ok || isFinished;
+      btn.disabled = !ok || finished;
       btn.innerHTML = t.type === 'Chuẩn bị mâm lễ'
         ? '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận Đã chuẩn bị</span>'
         : '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Xác nhận hoàn thành</span>';
-      btn.className = (!ok || isFinished)
+      btn.className = (!ok || finished)
         ? 'w-full py-3 rounded-xl bg-wood-100 text-wood-700/60 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-not-allowed'
         : 'w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors';
 
-      const doneTasks = tasks.filter(x => x.status === 'Hoàn thành' || x.status === 'Đã chuẩn bị');
+      const doneTasks = tasks.filter(isFinished);
       document.getElementById('completedList').innerHTML = doneTasks.map(x => `
         <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
           <div class="min-w-0"><p class="font-bold text-wood-900 truncate">${x.title}</p><p class="text-[11px] text-wood-700 tabular-nums">${x.slot} · ${x.completedAt}</p></div>
@@ -637,7 +752,16 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    document.querySelectorAll('.staff-nav-btn').forEach(btn => btn.addEventListener('click', () => switchScreen(btn.dataset.nav)));
+    document.getElementById('confirmChecklist').addEventListener('change', e => {
+      const t = getSelectedTask(), item = t && checklistOf(t)[e.target.dataset.check];
+      if (!item || item.auto || isFinished(t)) return;
+      item.done = e.target.checked;
+      if (window.ALSStore) ALSStore.persist();
+      const idx = e.target.dataset.check;
+      renderConfirm(); renderTasks();
+      const again = document.querySelector(`#confirmChecklist [data-check="${idx}"]`);
+      if (again) again.focus();
+    });
     document.querySelectorAll('#taskFilterChips .quick-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('#taskFilterChips .quick-chip').forEach(c => c.classList.remove('active'));
@@ -651,10 +775,11 @@
 
     document.getElementById('btnScanOk').addEventListener('click', () => {
       const t = getSelectedTask(); if (!t) return;
-      qrMatched = true; renderCapture(); showToast(`Khớp đúng mã QR tại ô ${t.slot}!`, 'success');
+      qrMatched = true; syncEvidence(); renderTasks(); renderCapture(); showToast(`Khớp đúng mã QR tại ô ${t.slot}!`, 'success');
     });
     document.getElementById('btnScanWrong').addEventListener('click', () => {
       const t = getSelectedTask(); qrMatched = false;
+      syncEvidence(); renderTasks();
       const qrBox = document.getElementById('qrPreviewBox');
       qrBox.className = 'rounded-2xl border-2 border-rose-400 bg-rose-50 p-5 flex flex-col items-center justify-center text-center gap-2 transition-colors';
       document.getElementById('qrStatusBadge').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
@@ -665,13 +790,15 @@
     });
     document.getElementById('btnTakePhoto').addEventListener('click', () => {
       if (!qrMatched) { showToast('Vui lòng quét đúng mã QR tại ô trước khi chụp ảnh!', 'warning'); return; }
-      photoTimestamp = formatNow(); renderCapture(); showToast(`Đã chụp ảnh trực tiếp & gắn giờ: ${photoTimestamp}`, 'success');
+      photoTimestamp = formatNow(); syncEvidence(); renderTasks(); renderCapture(); showToast(`Đã chụp ảnh trực tiếp & gắn giờ: ${photoTimestamp}`, 'success');
     });
     document.getElementById('btnGalleryBlocked').addEventListener('click', () => showToast('CHẶN: Không cho chọn ảnh từ thư viện để chống gửi ảnh cũ!', 'error'));
     document.getElementById('btnGoConfirm').addEventListener('click', () => switchScreen('hoan-thanh'));
     document.getElementById('btnSubmitComplete').addEventListener('click', () => {
       const t = getSelectedTask();
-      if (!t || !qrMatched || !photoTimestamp) { showToast('Thiếu mã QR khớp hoặc ảnh trực tiếp!', 'error'); return; }
+      if (!t || isFinished(t)) return;
+      if (!qrMatched || !photoTimestamp) { showToast('Thiếu mã QR khớp hoặc ảnh trực tiếp!', 'error'); return; }
+      if (!checklistComplete(t)) { showToast('Vui lòng đánh dấu đủ checklist trước khi hoàn thành!', 'error'); return; }
       t.status = t.type === 'Chuẩn bị mâm lễ' ? 'Đã chuẩn bị' : 'Hoàn thành';
       t.completedAt = formatNow();
       storeAfterTaskDone(t);
@@ -684,7 +811,9 @@
     function syncStaffSession() {
       const sess = window.ALSStore && ALSStore.getSession ? ALSStore.getSession() : null;
       const gate = document.getElementById('staffAuthGate');
-      if (!sess) { if (gate) gate.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); return; }
+      const quick = window.ALSStore && ALSStore.getAccount('nhanvien');
+      if (quick) document.getElementById('btnStaffQuickLogin').textContent = 'Vào nhanh: ' + quick.name;
+      if (!sess) { closeTaskDetail(); if (gate) gate.classList.remove('hidden'); if (window.lucide) lucide.createIcons(); return; }
       if (sess.role && sess.role !== 'Nhân viên hiện trường') {
         if (!staffRedirecting) {
           staffRedirecting = true;
@@ -699,35 +828,61 @@
       if (el && sess.name) el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;
     }
 
-    function doStaffLogin(name, phone) {
-      if (window.ALSStore && ALSStore.setSession) {
-        ALSStore.setSession({ name: name || 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', phone: phone || '0900000007', target: '03_nhan_vien_hien_truong.html', loginAt: Date.now() });
-      }
-      syncStaffSession();
-      showToast('Đăng nhập ca trực thành công: ' + (name || 'Chú tiểu Minh Đức') + '.', 'success');
+    function staffLoginError(text) {
+      const box = document.getElementById('staffLoginError');
+      box.textContent = text;
+      box.classList.toggle('hidden', !text);
     }
+    function afterStaffLogin(sess) {
+      staffLoginError('');
+      syncStaffSession();
+      if (sess.role === 'Nhân viên hiện trường') showToast('Đăng nhập ca trực thành công: ' + sess.name + '.', 'success');
+    }
+
+    document.getElementById('btnStaffProfile').addEventListener('click', () => {
+      const acc = ALSStore.getCurrentAccount() || {};
+      ALSStore.openProfileModal({
+        rows: [{ label: 'Ca trực', value: acc.shift || 'Chưa phân ca' }, { label: 'Khu vực phụ trách', value: acc.area || 'Chưa phân khu vực' }],
+        hint: 'Các việc chưa xong đang giao cho bạn sẽ hiện theo họ tên mới.',
+        onSaved: () => { syncStaffSession(); renderTasks(); }
+      });
+    });
 
     document.getElementById('staffLoginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const phone = document.getElementById('stLoginPhone').value.trim();
-      const pass = document.getElementById('stLoginPass').value.trim();
-      if (!phone || !pass) { showToast('Vui lòng nhập đầy đủ SĐT và mật khẩu.', 'error'); return; }
-      doStaffLogin(phone === '0900000008' ? 'Cô Tâm Hạnh' : 'Chú tiểu Minh Đức', phone);
+      const pass = document.getElementById('stLoginPass').value;
+      if (!phone || !pass) { staffLoginError('Vui lòng nhập đầy đủ SĐT và mật khẩu.'); return; }
+      const sess = ALSStore.authenticate(phone, pass);
+      if (!sess) { staffLoginError('Số điện thoại / mã NV hoặc mật khẩu chưa đúng.'); return; }
+      afterStaffLogin(sess);
     });
-    document.getElementById('btnStaffQuickLogin').addEventListener('click', () => doStaffLogin('Chú tiểu Minh Đức', '0900000007'));
+    document.getElementById('btnStaffQuickLogin').addEventListener('click', () => {
+      const sess = ALSStore.startDemoSession('nhanvien');
+      if (sess) afterStaffLogin(sess);
+    });
     document.getElementById('btnLogoutStaff').addEventListener('click', () => { if (window.ALSStore && ALSStore.clearSession) ALSStore.clearSession(); syncStaffSession(); showToast('Đã đăng xuất tài khoản nhân viên.', 'info'); });
     document.getElementById('btnHideDemoBar').addEventListener('click', () => document.getElementById('demoBar').classList.add('hidden'));
     document.getElementById('btnResetDemo').addEventListener('click', () => {
       if (window.ALSStore) ALSStore.reset();
       tasks.forEach(normTask); qrMatched = false; photoTimestamp = null; activeStatusFilter = 'all'; activeFilter = 'all';
       selectedTaskId = tasks[0] ? tasks[0].id : 'NV-01';
+      syncEvidence(); closeTaskDetail(); syncStaffSession();
       renderTasks(); switchScreen('viec-giao'); showToast('Đã khôi phục dữ liệu mẫu.', 'info');
     });
 
     syncStaffSession();
     if (window.ALSStore) {
-      ALSStore.onChange(() => { syncStaffSession(); tasks.forEach(normTask); renderTasks(); });
+      ALSStore.onChange(() => {
+        syncStaffSession(); tasks.forEach(normTask);
+        // Việc đang làm bị gỡ ở kênh khác thì bỏ luôn bằng chứng, không chuyển sang việc khác
+        if (!tasks.some(t => t.id === selectedTaskId)) { selectedTaskId = tasks[0] ? tasks[0].id : ''; qrMatched = false; photoTimestamp = null; }
+        tasks.forEach(applyEvidence);
+        renderTasks(); renderConfirm();
+        if (detailTaskId) renderTaskDetail();
+      });
     }
+    syncEvidence();
     renderTasks();
     switchScreen(window.location.hash || 'viec-giao');
   </script>
