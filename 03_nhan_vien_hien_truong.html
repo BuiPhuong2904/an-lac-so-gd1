@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>An Lạc Số - Ứng dụng Nhân viên hiện trường</title>
+  <link rel="icon" type="image/png" href="images/vp-pagoda-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="als_store.js"></script>
+  <script src="als_media.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -17,7 +19,7 @@
           fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
             wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
-            gold: { 700: '#9A7220', 600: '#B0852B', 500: '#C89B3C', 400: '#D9B462', 100: '#F8F0DC', 50: '#FDF9F0' }
+            gold: { 700: '#A34700', 600: '#DB7400', 500: '#FA9C14', 400: '#FFB733', 100: '#FFEED2', 50: '#FFF8EC' }
           }
         }
       }
@@ -71,9 +73,9 @@
       cursor: pointer;
     }
     .kpi-btn.active {
-      border-color: #C89B3C;
-      background: #FDF9F0;
-      box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.45);
+      border-color: #FA9C14;
+      background: #FFF8EC;
+      box-shadow: inset 0 0 0 1px rgba(250, 156, 20, 0.45);
     }
     .quick-chip {
       padding: 0.32rem 0.72rem;
@@ -86,11 +88,11 @@
       transition: all 0.15s ease;
       cursor: pointer;
     }
-    .quick-chip:hover { border-color: #C89B3C; color: #2B211D; }
+    .quick-chip:hover { border-color: #FA9C14; color: #2B211D; }
     .quick-chip.active {
       background: #2B211D;
       border-color: #2B211D;
-      color: #D9B462;
+      color: #FFB733;
       font-weight: 700;
     }
     .toast-enter { animation: slideUp 0.22s ease; }
@@ -103,6 +105,13 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .pane-fade { animation: paneFade 0.16s ease-out; }
+    /* Thanh trải nghiệm trên điện thoại: một dòng, vuốt ngang */
+    @media (max-width: 639px) {
+      #demoBar > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #demoBar > div::-webkit-scrollbar { display: none; }
+      #demoBar > div > div { flex-wrap: nowrap; flex-shrink: 0; margin-left: 0; }
+      #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -156,12 +165,10 @@
       <!-- App Header -->
       <header class="bg-gradient-to-r from-wood-900 to-wood-800 text-white border-b border-wood-800 px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="clipboard-check" class="w-4.5 h-4.5"></i>
-          </div>
+          <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-10 h-10 shrink-0" />
           <div class="min-w-0">
             <h1 class="text-sm font-extrabold text-white leading-tight truncate">Nhân viên hiện trường</h1>
-            <p id="headerStaffUser" class="text-[11px] text-gold-100/80 truncate">Chú tiểu Minh Đức · Chùa An Lạc</p>
+            <p id="headerStaffUser" class="text-[11px] text-gold-100/80 truncate">Chú tiểu Minh Đức · VP Pagoda</p>
           </div>
         </div>
         <button type="button" id="btnLogoutStaff" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-800/80 text-white border border-white/15 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors" title="Đăng xuất và quay về Trang chủ">
@@ -246,7 +253,7 @@
                   <rect x="4" y="52" width="24" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="5"/>
                   <rect x="11" y="59" width="10" height="10"/>
                   <rect x="35" y="10" width="6" height="6"/><rect x="35" y="22" width="6" height="6"/>
-                  <rect x="35" y="35" width="10" height="10" fill="#C89B3C"/><rect x="52" y="38" width="8" height="8"/>
+                  <rect x="35" y="35" width="10" height="10" fill="#FA9C14"/><rect x="52" y="38" width="8" height="8"/>
                   <rect x="14" y="36" width="10" height="6"/><rect x="50" y="56" width="8" height="8"/>
                   <rect x="64" y="56" width="10" height="10"/><rect x="36" y="62" width="8" height="10"/>
                 </svg>
@@ -355,7 +362,7 @@
             <i data-lucide="clipboard-check" class="w-7 h-7"></i>
           </div>
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-widest text-gold-700">Nội bộ Chùa An Lạc</p>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-gold-700">Nội bộ VP Pagoda</p>
             <h2 class="text-lg font-extrabold text-wood-900 mt-0.5">Đăng nhập NV Hiện trường</h2>
             <p class="text-xs text-wood-700 mt-1">Mọi thao tác quét QR và chụp ảnh tại ô đều gắn đích danh tài khoản đang đăng nhập.</p>
           </div>
@@ -375,7 +382,7 @@
           <button type="button" id="btnStaffQuickLogin" class="w-full py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold transition-colors">Vào nhanh: Chú tiểu Minh Đức</button>
         </form>
 
-        <p class="text-[10px] text-center text-wood-700/80">Tài khoản nội bộ do Trụ trì / Quản trị Chùa An Lạc cấp</p>
+        <p class="text-[10px] text-center text-wood-700/80">Tài khoản nội bộ do Trụ trì / Quản trị VP Pagoda cấp</p>
       </div>
       <div id="toastWrap" class="absolute bottom-20 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
 
@@ -679,7 +686,7 @@
         const locked = !editable || Boolean(c.auto);
         const hint = c.auto && !isFinished(t) ? (c.done ? 'Đã ghi nhận tự động' : (c.auto === 'qr' ? 'Tự đánh dấu khi quét đúng mã tại ô' : 'Tự đánh dấu khi chụp ảnh trực tiếp')) : '';
         return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${c.done ? 'bg-emerald-50 border-emerald-200' : 'bg-wood-50 border-[#EAE2D6]'} ${locked ? '' : 'cursor-pointer hover:border-gold-500'}">
-          <input type="checkbox" data-check="${i}" ${c.done ? 'checked' : ''} ${locked ? 'disabled' : ''} class="w-5 h-5 shrink-0 accent-[#B0852B]" />
+          <input type="checkbox" data-check="${i}" ${c.done ? 'checked' : ''} ${locked ? 'disabled' : ''} class="w-5 h-5 shrink-0 accent-[#DB7400]" />
           <span class="min-w-0"><span class="block font-semibold leading-5 ${c.done ? 'text-emerald-800' : 'text-wood-900'}">${escH(c.label)}</span>${hint ? `<span class="block text-[11px] text-wood-700">${hint}</span>` : ''}</span>
         </label>`;
       }).join('');
@@ -772,6 +779,7 @@
             </div>
             <p class="text-xs font-bold text-white">${t.type} · ${t.slot}</p>
             <p class="text-[11px] text-gold-400 mt-0.5">${t.dharmaName || t.title}</p>
+            ${ALSMedia.img(ALSMedia.taskImage(t.type), 'Ảnh minh họa ' + t.type)}
           </div>
           <div class="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-sm rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[10px] text-emerald-300 tabular-nums">
             <span>LIVE CAM · ${t.slot}</span><span>${photoTimestamp}</span>

@@ -301,7 +301,7 @@
 
   var SEED = {
     siteConfig: {
-      name: 'Chùa An Lạc',
+      name: 'VP Pagoda',
       tagline: 'An Lạc Số · Ký gửi & Cầu siêu',
       address: 'Số 128 Đường An Lạc, Phường An Lạc, TP. Hồ Chí Minh (Địa chỉ mẫu)',
       hotline: '028 3800 0000 (Mẫu)',
@@ -310,13 +310,44 @@
       heroDesc: 'Dù ở gần hay ở xa, gia đình vẫn dễ dàng xem sơ đồ tháp cốt, đăng ký khóa lễ cầu siêu, nhận nhắc ngày giỗ âm lịch qua Zalo và xem ảnh nhà chùa chăm sóc, thay hoa định kỳ.',
       bankName: 'Vietcombank',
       bankAccount: '0071 0000 00000 (TK Mẫu)',
-      bankHolder: 'CHÙA AN LẠC (DEMO)',
+      bankHolder: 'VP PAGODA (DEMO)',
       packages: [
         { name: 'Ký gửi 5 năm', term: '5 năm', price: 12000000, desc: 'Gồm Thẻ An Vị QR, lau dọn hương khói định kỳ và nhắc ngày giỗ âm lịch qua Zalo.' },
         { name: 'Ký gửi 10 năm', term: '10 năm', price: 20000000, desc: 'Giữ nguyên vị trí cố định, gửi ảnh chăm sóc thay hoa định kỳ về điện thoại gia đình.' },
         { name: 'Ký gửi dài hạn', term: 'Dài hạn', price: 45000000, desc: 'Hỗ trợ ô đôi song thân, ưu tiên vị trí tầng 1 Tháp Bảo Ân và Tháp Từ Bi.' }
-      ]
+      ],
+      // Ảnh nhà chùa tự tải lên: { vị trí: 'img:mã' }. Bỏ trống thì dùng ảnh mặc định. Tệp ảnh nằm ở ALSMedia, không nằm trong localStorage.
+      images: {},
+      // Chữ các phần trên trang chủ. Dùng được {tên chùa}, {ngân hàng}, {số tài khoản}, {chủ tài khoản} và **chữ đậm**
+      texts: {
+        benTitle: 'Web này giúp gia đình bạn làm gì?',
+        benDesc: 'Mọi việc liên quan đến ký gửi tro cốt, cúng giỗ và thăm viếng tại {tên chùa} đều gói gọn trong một nơi dễ dùng.',
+        ben0T: 'Không lo quên ngày giỗ',
+        ben0D: 'Hệ thống tự tính sẵn ngày 49 ngày, 100 ngày, giỗ đầu và giỗ hằng năm (kể cả năm có tháng nhuận), rồi nhắn nhắc trước qua Zalo để cả nhà kịp chuẩn bị.',
+        ben1T: 'Đặt lễ cầu siêu dù ở xa',
+        ben1D: 'Con cháu đi làm xa hay ở nước ngoài vẫn đăng ký ghi sớ trực tuyến được. Có thể chọn dự trực tiếp hoặc ủy thác nhà chùa, xem trực tiếp khóa lễ và nhận ảnh mâm lễ.',
+        ben2T: 'An tâm chốn an nghỉ',
+        ben2D: 'Xem trực tiếp ô còn trống tại Tháp Bảo Ân & Tháp Từ Bi, có Thẻ An Vị QR định danh và nhận ảnh nhân viên nhà chùa lau dọn, thay hoa định kỳ ngay tại ô.',
+        stepTitle: 'Sử dụng chỉ với 3 bước đơn giản',
+        step0T: 'Chọn việc cần đăng ký',
+        step0D: 'Chọn ô ký gửi còn trống trên sơ đồ bên dưới hoặc điền phiếu đăng ký khóa lễ cầu siêu trực tiếp ngay trên trang này.',
+        step1T: 'Xác nhận & Cúng dường minh bạch',
+        step1D: 'Đăng ký tùy tâm được xác nhận ngay không cần trả trước. Nếu ủy thác lễ phẩm hoặc ký gửi, chuyển khoản VietQR thẳng vào tài khoản {tên chùa}.',
+        step2T: 'Theo dõi qua Zalo hoặc Web',
+        step2D: 'Nhận Phiếu công đức điện tử, lịch nhắc giỗ tự động, xem camera khóa lễ và ảnh chăm sóc tại ô bất cứ lúc nào.',
+        faqTitle: 'Câu hỏi gia đình thường hỏi'
+      },
+      faq: [
+        { q: 'Chuyển khoản cúng dường hoặc ký gửi có đúng tài khoản của chùa không?', a: 'Đúng. Mọi mã VietQR trên hệ thống đều chuyển thẳng vào tài khoản đứng tên **{chủ tài khoản}** ({ngân hàng} - {số tài khoản}), không qua tài khoản cá nhân. Sau khi nhận được, hệ thống tự cấp Phiếu công đức điện tử cho gia đình.' },
+        { q: 'Gia đình ở xa không tới chùa được thì đăng ký lễ có yên tâm không?', a: 'Gia đình chỉ cần chọn hình thức **Ủy thác cho Nhà chùa từ xa**. Đến giờ làm lễ, gia đình có thể mở Zalo Mini App xem trực tiếp khóa lễ tại Chánh điện và nhận ảnh chụp lễ phẩm thực tế từ nhân viên nhà chùa.' },
+        { q: 'Chỉ nhớ ngày giỗ âm lịch (không nhớ ngày dương) có đăng ký được không?', a: 'Được. Khi tạo hồ sơ, gia đình chỉ cần đánh dấu **Chỉ nhớ giỗ âm**, hệ thống sẽ tự quy đổi ra ngày dương lịch mỗi năm (kể cả năm có tháng nhuận) để nhắc gia đình trước 7 ngày.' },
+        { q: 'Thông tin cá nhân của người thân có bị lộ ra ngoài không?', a: 'Không. Trên trang tra cứu và tưởng niệm công khai chỉ hiện tên hương linh và vị trí Tháp/Tầng/Ô. Toàn bộ số điện thoại, CCCD và lịch sử công đức đều được mã hóa và chỉ hiện riêng cho gia đình sau khi đăng nhập.' }
+      ],
+      // Khối tự do: { id, title, text, imgs: [mã ảnh], side: 'left'|'right', btn, url, place: 'top'|'benefits'|'slots'|'faq', on }
+      blocks: []
     },
+    // Bản nháp trang chủ: chỉ giữ các mục khác bản đang hiển thị. Tài khoản thụ hưởng không đi qua nháp.
+    siteDraft: { changes: null, by: '', at: '', pubBy: '', pubAt: '' },
 
     // Chỉ lưu phần kết nối / đối soát. Ngân hàng, STK, chủ TK luôn nằm ở siteConfig (một nguồn duy nhất).
     bankConfig: {
@@ -717,13 +748,16 @@
       Object.keys(SEED.siteConfig).forEach(function (k) {
         if (s.data.siteConfig[k] === undefined) s.data.siteConfig[k] = clone(SEED.siteConfig[k]);
       });
+      // Dữ liệu lưu từ trước khi đổi tên: chỉ đổi khi vẫn là tên mẫu cũ, tên nhà chùa tự nhập thì giữ nguyên
+      if (s.data.siteConfig.name === 'Ch\u00f9a An L\u1ea1c') s.data.siteConfig.name = SEED.siteConfig.name;
+      if (s.data.siteConfig.bankHolder === 'CH\u00d9A AN L\u1ea0C (DEMO)') s.data.siteConfig.bankHolder = SEED.siteConfig.bankHolder;
       if (!isPlainObject(s.data.bankConfig)) s.data.bankConfig = {};
       Object.keys(SEED.bankConfig).forEach(function (k) {
         if (s.data.bankConfig[k] === undefined) s.data.bankConfig[k] = SEED.bankConfig[k];
       });
       if (!Array.isArray(s.data.cameras)) s.data.cameras = clone(SEED.cameras);
       ['alertRules', 'sendLogs', 'familyMembers', 'familyRequests', 'lunarReplies', 'anviExceptions', 'services', 'relicLedger', 'stocktakes', 'familyContacts', 'familyNotes', 'zaloTemplates', 'customRules', 'broadcasts'].forEach(function (k) { if (!Array.isArray(s.data[k])) s.data[k] = clone(SEED[k]); });
-      ['quietHours', 'notifyPrefs', 'opsConfig', 'ruleRuns'].forEach(function (k) { if (!isPlainObject(s.data[k])) s.data[k] = clone(SEED[k]); });
+      ['quietHours', 'notifyPrefs', 'opsConfig', 'ruleRuns', 'siteDraft'].forEach(function (k) { if (!isPlainObject(s.data[k])) s.data[k] = clone(SEED[k]); });
       Object.keys(SEED.opsConfig).forEach(function (k) { if (s.data.opsConfig[k] === undefined) s.data.opsConfig[k] = clone(SEED.opsConfig[k]); });
       if (stampMerits(s.data.meritLedger)) write(s);
       // Mẫu cảnh báo mới thêm ở bản sau, và cảnh báo bắt buộc luôn phải bật
@@ -1155,12 +1189,14 @@
 
   // ==================== SITE CONFIG ====================
   // Trả về cấu hình trang chủ; trường nào để trống thì dùng giá trị mặc định.
-  function getSiteConfig() {
-    var raw = ensure().data.siteConfig || {};
+  // draft = true: lấy bản nháp đè lên bản đang hiển thị (dùng cho Xem trước)
+  function getSiteConfig(draft) {
+    var d = ensure().data, raw = d.siteConfig || {};
+    if (draft === true && d.siteDraft && d.siteDraft.changes) raw = Object.assign({}, raw, d.siteDraft.changes);
     var def = SEED.siteConfig;
     var out = {};
     Object.keys(def).forEach(function (k) {
-      if (k === 'packages') return;
+      if (['packages', 'images', 'texts', 'faq', 'blocks'].indexOf(k) !== -1) return;
       var v = String(raw[k] === undefined || raw[k] === null ? '' : raw[k]).trim();
       out[k] = v || def[k];
     });
@@ -1173,7 +1209,19 @@
         desc: String(p.desc || '').trim() || dp.desc
       };
     });
+    out.images = isPlainObject(raw.images) ? clone(raw.images) : {};
+    out.texts = {};
+    Object.keys(def.texts).forEach(function (k) { out.texts[k] = String((raw.texts || {})[k] || '').trim() || def.texts[k]; });
+    out.faq = clone(Array.isArray(raw.faq) ? raw.faq : def.faq).filter(function (x) { return String(x.q || '').trim() && String(x.a || '').trim(); });
+    out.blocks = clone(Array.isArray(raw.blocks) ? raw.blocks : []);
     return out;
+  }
+
+  function hasSiteDraft() { return Boolean((ensure().data.siteDraft || {}).changes); }
+  // Chỉ nhận liên kết an toàn: trang trong hệ thống, mục trên trang chủ, http(s), gọi điện, email. Sai thì trả về ''
+  function safeLink(url) {
+    var u = String(url || '').trim();
+    return /^(https?:\/\/[^\s]+|tel:[+\d\s.]+|mailto:[^\s]+@[^\s]+|#[\w-]+|[\w-]+\.html([?#][^\s]*)?)$/i.test(u) ? u : '';
   }
 
   function termYears(term) {
@@ -4108,7 +4156,7 @@
     var box = document.createElement('div'), back = document.activeElement;
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', doc.title);
     box.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(29,22,19,.6);display:flex;align-items:center;justify-content:center;padding:12px';
-    box.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max-width:820px;height:90vh;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #EAE2D6;font-size:13px"><strong style="min-width:0">' + escDoc(doc.title) + '</strong><span style="display:flex;gap:8px;flex-shrink:0"><button type="button" data-doc-print style="padding:7px 12px;border-radius:9px;background:#C99A2E;color:#1D1613;font-weight:700">In hoặc lưu PDF</button><button type="button" data-doc-close aria-label="Đóng" style="width:32px;border-radius:9px;background:#F4EEE4;font-weight:700">&times;</button></span></div><iframe title="' + escDoc(doc.title) + '" style="flex:1;border:0;width:100%"></iframe></div>';
+    box.innerHTML = '<div style="background:#fff;border-radius:16px;width:100%;max-width:820px;height:90vh;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #EAE2D6;font-size:13px"><strong style="min-width:0">' + escDoc(doc.title) + '</strong><span style="display:flex;gap:8px;flex-shrink:0"><button type="button" data-doc-print style="padding:7px 12px;border-radius:9px;background:#FA9C14;color:#1D1613;font-weight:700">In hoặc lưu PDF</button><button type="button" data-doc-close aria-label="Đóng" style="width:32px;border-radius:9px;background:#F4EEE4;font-weight:700">&times;</button></span></div><iframe title="' + escDoc(doc.title) + '" style="flex:1;border:0;width:100%"></iframe></div>';
     document.body.appendChild(box);
     var frame = box.querySelector('iframe');
     frame.srcdoc = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>' + escDoc(doc.title) + '</title><style>@page{margin:14mm}body{margin:0;padding:18px}@media print{body{padding:0}}</style></head><body>' + doc.html + '</body></html>';
@@ -4306,6 +4354,8 @@
     TOWERS: TOWERS,
     MAINTENANCE: MAINTENANCE,
     getSiteConfig: getSiteConfig,
+    hasSiteDraft: hasSiteDraft,
+    safeLink: safeLink,
     dueForTerm: dueForTerm,
     getRenewPackage: getRenewPackage,
     priceForTerm: priceForTerm,

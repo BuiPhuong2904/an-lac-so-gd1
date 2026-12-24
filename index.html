@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>An Lạc Số - Ký gửi tro cốt, Đặt lễ cầu siêu &amp; Nhắc giỗ trực tuyến</title>
+  <link rel="icon" type="image/png" href="images/vp-pagoda-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="als_store.js"></script>
+  <script src="als_media.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -17,7 +19,7 @@
           fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
             wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
-            gold: { 700: '#9A7220', 600: '#B0852B', 500: '#C89B3C', 400: '#D9B462', 100: '#F8F0DC', 50: '#FDF9F0' }
+            gold: { 700: '#A34700', 600: '#DB7400', 500: '#FA9C14', 400: '#FFB733', 100: '#FFEED2', 50: '#FFF8EC' }
           }
         }
       }
@@ -39,7 +41,7 @@
       transition: box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .warm-card-hover:hover {
-      border-color: #D9B462;
+      border-color: #FFB733;
       box-shadow: 0 14px 28px -10px rgba(43, 33, 29, 0.1);
     }
     .field-input {
@@ -56,13 +58,12 @@
     .field-input:focus {
       outline: none;
       background: #FFFFFF;
-      border-color: #C89B3C;
-      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
+      border-color: #FA9C14;
+      box-shadow: 0 0 0 3px rgba(250, 156, 20, 0.16);
     }
     .hero-bg {
-      background: radial-gradient(circle at 82% 20%, rgba(200, 155, 60, 0.22), transparent 45%),
-                  radial-gradient(circle at 12% 88%, rgba(154, 114, 32, 0.14), transparent 40%),
-                  linear-gradient(135deg, #2B211D 0%, #3D2F2A 52%, #1D1613 100%);
+      background: linear-gradient(100deg, rgba(29, 22, 19, 0.9) 0%, rgba(43, 33, 29, 0.72) 48%, rgba(29, 22, 19, 0.3) 100%),
+                  var(--hero-img, url('images/chua.jpg')) center / cover no-repeat, #2B211D;
     }
     section[id] { scroll-margin-top: 84px; }
     details summary::-webkit-details-marker { display: none; }
@@ -71,9 +72,22 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .pane-fade { animation: fadeIn 0.2s ease-out; }
+    @media (max-width: 1023px) { .hero-bg { background-image: linear-gradient(rgba(29, 22, 19, 0.78), rgba(29, 22, 19, 0.78)), var(--hero-img, url('images/chua.jpg')); } }
+    /* Thanh trải nghiệm trên điện thoại: một dòng, vuốt ngang */
+    @media (max-width: 639px) {
+      #demoBar > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #demoBar > div::-webkit-scrollbar { display: none; }
+      #demoBar > div > div { flex-wrap: nowrap; flex-shrink: 0; margin-left: 0; }
+      #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Chỉ hiện khi Web Admin mở Xem trước (index.html?xemthu=1) -->
+  <div id="previewBar" role="status" class="hidden bg-gold-500 text-wood-950 text-xs font-semibold px-4 py-2 text-center">
+    <span id="previewText"></span> <a href="01_web_admin.html#sitecfg" target="alsAdmin" class="underline font-bold">Về màn sửa nội dung</a>
+  </div>
 
   <!-- ==================== THANH DEMO MỎNG TRÊN CÙNG (CÓ THỂ ẨN) ==================== -->
   <div id="demoBar" class="bg-wood-950 text-wood-100 border-b border-wood-800 text-[11px]">
@@ -101,11 +115,9 @@
   <header class="bg-wood-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-wood-800 shadow-md shadow-wood-950/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
       <a href="#trang-chu" class="flex items-center gap-2 sm:gap-2.5 min-w-0 sm:shrink-0 group">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shadow-sm">
-          <i data-lucide="flower-2" class="w-5 h-5"></i>
-        </div>
+        <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-11 h-11 shrink-0" />
         <div>
-          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors leading-tight" data-site="nameUpper">CHÙA AN LẠC</span>
+          <span class="block whitespace-nowrap text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors leading-tight" data-site="nameUpper">VP PAGODA</span>
           <span class="hidden sm:block text-[10px] font-medium text-wood-100/70" data-site="tagline">An Lạc Số · Ký gửi &amp; Cầu siêu</span>
         </div>
       </a>
@@ -132,7 +144,7 @@
           Đăng nhập
         </a>
 
-        <a href="#dat-le" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors">
+        <a href="#dat-le" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold items-center gap-1.5 shadow-sm transition-colors">
           <i data-lucide="scroll-text" class="hidden sm:block w-3.5 h-3.5"></i>
           <span class="whitespace-nowrap">Đăng ký lễ</span>
         </a>
@@ -172,10 +184,10 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-6 space-y-5">
+            <div class="rounded-2xl bg-wood-950/60 backdrop-blur-md border border-white/15 p-6 space-y-5">
               <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
                 <div>
-                  <p class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">Hôm nay tại <span data-site="name">Chùa An Lạc</span></p>
+                  <p class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">Hôm nay tại <span data-site="name">VP Pagoda</span></p>
                   <p class="text-lg font-extrabold text-white mt-0.5" id="heroToday"></p>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold">Mở cửa <span data-site="openHours">07:00 – 18:00</span></span>
@@ -228,58 +240,62 @@
       </div>
     </section>
 
+    <div data-home-blocks="top"></div>
+
     <!-- ==================== 2. LỢI ÍCH ==================== -->
     <section id="loi-ich" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
       <div class="text-center max-w-2xl mx-auto space-y-2">
         <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Gọn nhẹ &amp; Chu toàn</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900">Web này giúp gia đình bạn làm gì?</h2>
-        <p class="text-sm text-wood-700">Mọi việc liên quan đến ký gửi tro cốt, cúng giỗ và thăm viếng tại <span data-site="name">Chùa An Lạc</span> đều gói gọn trong một nơi dễ dùng.</p>
+        <h2 data-home="benTitle" class="text-2xl sm:text-3xl font-extrabold text-wood-900">Web này giúp gia đình bạn làm gì?</h2>
+        <p data-home="benDesc" class="text-sm text-wood-700">Mọi việc liên quan đến ký gửi tro cốt, cúng giỗ và thăm viếng tại <span data-site="name">VP Pagoda</span> đều gói gọn trong một nơi dễ dùng.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <article class="warm-card warm-card-hover p-6 space-y-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-700 border border-gold-100 flex items-center justify-center"><i data-lucide="calendar-heart" class="w-6 h-6"></i></div>
-          <h3 class="text-lg font-extrabold text-wood-900">Không lo quên ngày giỗ</h3>
-          <p class="text-sm text-wood-700 leading-relaxed">Hệ thống tự tính sẵn ngày 49 ngày, 100 ngày, giỗ đầu và giỗ hằng năm (kể cả năm có tháng nhuận), rồi nhắn nhắc trước qua Zalo để cả nhà kịp chuẩn bị.</p>
+        <article class="warm-card warm-card-hover overflow-hidden p-6 space-y-3.5">
+          <div class="relative -mx-6 -mt-6 h-44 overflow-hidden bg-gold-50 text-gold-700 flex items-center justify-center"><i data-lucide="calendar-heart" class="w-10 h-10"></i><img data-home-img="ben0" src="images/huong.jpg" alt="Thắp hương ngày giỗ" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" /></div>
+          <h3 data-home="ben0T" class="text-lg font-extrabold text-wood-900">Không lo quên ngày giỗ</h3>
+          <p data-home="ben0D" class="text-sm text-wood-700 leading-relaxed">Hệ thống tự tính sẵn ngày 49 ngày, 100 ngày, giỗ đầu và giỗ hằng năm (kể cả năm có tháng nhuận), rồi nhắn nhắc trước qua Zalo để cả nhà kịp chuẩn bị.</p>
         </article>
 
-        <article class="warm-card warm-card-hover p-6 space-y-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-700 border border-gold-100 flex items-center justify-center"><i data-lucide="scroll-text" class="w-6 h-6"></i></div>
-          <h3 class="text-lg font-extrabold text-wood-900">Đặt lễ cầu siêu dù ở xa</h3>
-          <p class="text-sm text-wood-700 leading-relaxed">Con cháu đi làm xa hay ở nước ngoài vẫn đăng ký ghi sớ trực tuyến được. Có thể chọn dự trực tiếp hoặc ủy thác nhà chùa, xem trực tiếp khóa lễ và nhận ảnh mâm lễ.</p>
+        <article class="warm-card warm-card-hover overflow-hidden p-6 space-y-3.5">
+          <div class="relative -mx-6 -mt-6 h-44 overflow-hidden bg-gold-50 text-gold-700 flex items-center justify-center"><i data-lucide="scroll-text" class="w-10 h-10"></i><img data-home-img="ben1" src="images/tung-kinh.jpg" alt="Khóa lễ tụng kinh cầu siêu" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" /></div>
+          <h3 data-home="ben1T" class="text-lg font-extrabold text-wood-900">Đặt lễ cầu siêu dù ở xa</h3>
+          <p data-home="ben1D" class="text-sm text-wood-700 leading-relaxed">Con cháu đi làm xa hay ở nước ngoài vẫn đăng ký ghi sớ trực tuyến được. Có thể chọn dự trực tiếp hoặc ủy thác nhà chùa, xem trực tiếp khóa lễ và nhận ảnh mâm lễ.</p>
         </article>
 
-        <article class="warm-card warm-card-hover p-6 space-y-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-700 border border-gold-100 flex items-center justify-center"><i data-lucide="qr-code" class="w-6 h-6"></i></div>
-          <h3 class="text-lg font-extrabold text-wood-900">An tâm chốn an nghỉ</h3>
-          <p class="text-sm text-wood-700 leading-relaxed">Xem trực tiếp ô còn trống tại Tháp Bảo Ân &amp; Tháp Từ Bi, có Thẻ An Vị QR định danh và nhận ảnh nhân viên nhà chùa lau dọn, thay hoa định kỳ ngay tại ô.</p>
+        <article class="warm-card warm-card-hover overflow-hidden p-6 space-y-3.5">
+          <div class="relative -mx-6 -mt-6 h-44 overflow-hidden bg-gold-50 text-gold-700 flex items-center justify-center"><i data-lucide="qr-code" class="w-10 h-10"></i><img data-home-img="ben2" src="images/hoa-cung.jpg" alt="Hoa dâng cúng tại chùa" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" /></div>
+          <h3 data-home="ben2T" class="text-lg font-extrabold text-wood-900">An tâm chốn an nghỉ</h3>
+          <p data-home="ben2D" class="text-sm text-wood-700 leading-relaxed">Xem trực tiếp ô còn trống tại Tháp Bảo Ân &amp; Tháp Từ Bi, có Thẻ An Vị QR định danh và nhận ảnh nhân viên nhà chùa lau dọn, thay hoa định kỳ ngay tại ô.</p>
         </article>
       </div>
     </section>
+
+    <div data-home-blocks="benefits"></div>
 
     <!-- ==================== 3. 3 BƯỚC ==================== -->
     <section id="cach-dung" class="bg-white border-y border-[#EAE2D6] py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Dễ dùng cho mọi lứa tuổi</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900">Sử dụng chỉ với 3 bước đơn giản</h2>
+          <h2 data-home="stepTitle" class="text-2xl sm:text-3xl font-extrabold text-wood-900">Sử dụng chỉ với 3 bước đơn giản</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="p-6 rounded-2xl bg-wood-50 border border-[#EAE2D6] space-y-2.5">
             <span class="inline-flex w-8 h-8 rounded-full bg-wood-900 text-gold-400 font-extrabold text-sm items-center justify-center">1</span>
-            <h3 class="text-base font-extrabold text-wood-900">Chọn việc cần đăng ký</h3>
-            <p class="text-xs sm:text-sm text-wood-700 leading-relaxed">Chọn ô ký gửi còn trống trên sơ đồ bên dưới hoặc điền phiếu đăng ký khóa lễ cầu siêu trực tiếp ngay trên trang này.</p>
+            <h3 data-home="step0T" class="text-base font-extrabold text-wood-900">Chọn việc cần đăng ký</h3>
+            <p data-home="step0D" class="text-xs sm:text-sm text-wood-700 leading-relaxed">Chọn ô ký gửi còn trống trên sơ đồ bên dưới hoặc điền phiếu đăng ký khóa lễ cầu siêu trực tiếp ngay trên trang này.</p>
           </div>
           <div class="p-6 rounded-2xl bg-wood-50 border border-[#EAE2D6] space-y-2.5">
             <span class="inline-flex w-8 h-8 rounded-full bg-wood-900 text-gold-400 font-extrabold text-sm items-center justify-center">2</span>
-            <h3 class="text-base font-extrabold text-wood-900">Xác nhận &amp; Cúng dường minh bạch</h3>
-            <p class="text-xs sm:text-sm text-wood-700 leading-relaxed">Đăng ký tùy tâm được xác nhận ngay không cần trả trước. Nếu ủy thác lễ phẩm hoặc ký gửi, chuyển khoản VietQR thẳng vào tài khoản <span data-site="name">Chùa An Lạc</span>.</p>
+            <h3 data-home="step1T" class="text-base font-extrabold text-wood-900">Xác nhận &amp; Cúng dường minh bạch</h3>
+            <p data-home="step1D" class="text-xs sm:text-sm text-wood-700 leading-relaxed">Đăng ký tùy tâm được xác nhận ngay không cần trả trước. Nếu ủy thác lễ phẩm hoặc ký gửi, chuyển khoản VietQR thẳng vào tài khoản <span data-site="name">VP Pagoda</span>.</p>
           </div>
           <div class="p-6 rounded-2xl bg-wood-50 border border-[#EAE2D6] space-y-2.5">
             <span class="inline-flex w-8 h-8 rounded-full bg-wood-900 text-gold-400 font-extrabold text-sm items-center justify-center">3</span>
-            <h3 class="text-base font-extrabold text-wood-900">Theo dõi qua Zalo hoặc Web</h3>
-            <p class="text-xs sm:text-sm text-wood-700 leading-relaxed">Nhận Phiếu công đức điện tử, lịch nhắc giỗ tự động, xem camera khóa lễ và ảnh chăm sóc tại ô bất cứ lúc nào.</p>
+            <h3 data-home="step2T" class="text-base font-extrabold text-wood-900">Theo dõi qua Zalo hoặc Web</h3>
+            <p data-home="step2D" class="text-xs sm:text-sm text-wood-700 leading-relaxed">Nhận Phiếu công đức điện tử, lịch nhắc giỗ tự động, xem camera khóa lễ và ảnh chăm sóc tại ô bất cứ lúc nào.</p>
           </div>
         </div>
       </div>
@@ -394,13 +410,15 @@
       </div>
     </section>
 
+    <div data-home-blocks="slots"></div>
+
     <!-- ==================== 5. ĐĂNG KÝ KHÓA LỄ ==================== -->
     <section id="dat-le" class="bg-white border-y border-[#EAE2D6] py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Ghi danh Sớ trực tuyến</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900 mt-1">Đăng ký khóa lễ cầu siêu tại <span data-site="name">Chùa An Lạc</span></h2>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900 mt-1">Đăng ký khóa lễ cầu siêu tại <span data-site="name">VP Pagoda</span></h2>
             <p class="text-xs sm:text-sm text-wood-700 mt-1">Điền thông tin bên dưới để ghi tên hương linh vào Sớ khóa lễ. Không bắt buộc đăng nhập.</p>
           </div>
           <span id="poAutoFillBadge" class="hidden px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
@@ -496,9 +514,9 @@
                 <div class="flex justify-between gap-2 pt-2.5 border-t border-[#EAE2D6]"><dt class="text-wood-700">Mức cúng dường:</dt><dd id="poSumAmount" class="font-extrabold text-emerald-800 tabular-nums">Tùy tâm (0 ₫ trả trước)</dd></div>
               </dl>
               <div class="p-3.5 rounded-xl bg-white border border-[#EAE2D6] text-[11px] text-wood-700 space-y-1">
-                <p class="font-bold text-wood-900">Tài khoản thụ hưởng <span data-site="name">Chùa An Lạc</span></p>
+                <p class="font-bold text-wood-900">Tài khoản thụ hưởng <span data-site="name">VP Pagoda</span></p>
                 <p><span data-site="bankName">Vietcombank</span> · STK: <strong data-site="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong></p>
-                <p>Chủ TK: <strong data-site="bankHolder">CHÙA AN LẠC (DEMO)</strong></p>
+                <p>Chủ TK: <strong data-site="bankHolder">VP PAGODA (DEMO)</strong></p>
               </div>
             </div>
 
@@ -515,21 +533,23 @@
       </div>
     </section>
 
+    <div data-home-blocks="faq"></div>
+
     <!-- ==================== 6. HỎI ĐÁP & LIÊN HỆ ==================== -->
     <section id="hoi-dap" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-14">
-      <div class="max-w-3xl mx-auto space-y-6">
+      <div id="homeFaqWrap" class="max-w-3xl mx-auto space-y-6">
         <div class="text-center space-y-2">
           <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Giải đáp nhanh</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900">Câu hỏi gia đình thường hỏi</h2>
+          <h2 data-home="faqTitle" class="text-2xl sm:text-3xl font-extrabold text-wood-900">Câu hỏi gia đình thường hỏi</h2>
         </div>
 
-        <div class="space-y-3 text-sm">
+        <div id="homeFaq" class="space-y-3 text-sm">
           <details class="warm-card p-5 group" open>
             <summary class="font-bold text-wood-900 cursor-pointer flex items-center justify-between gap-2">
               <span>1. Chuyển khoản cúng dường hoặc ký gửi có đúng tài khoản của chùa không?</span>
               <i data-lucide="chevron-down" class="w-4 h-4 text-gold-700 shrink-0"></i>
             </summary>
-            <p class="text-xs sm:text-sm text-wood-700 mt-2.5 leading-relaxed">Đúng. Mọi mã VietQR trên hệ thống đều chuyển thẳng vào tài khoản đứng tên <strong data-site="bankHolder">CHÙA AN LẠC (DEMO)</strong> (<span data-site="bankName">Vietcombank</span> - <span data-site="bankAccount" class="tabular-nums">0071 0000 00000 (TK Mẫu)</span>), không qua tài khoản cá nhân. Sau khi nhận được, hệ thống tự cấp Phiếu công đức điện tử cho gia đình.</p>
+            <p class="text-xs sm:text-sm text-wood-700 mt-2.5 leading-relaxed">Đúng. Mọi mã VietQR trên hệ thống đều chuyển thẳng vào tài khoản đứng tên <strong data-site="bankHolder">VP PAGODA (DEMO)</strong> (<span data-site="bankName">Vietcombank</span> - <span data-site="bankAccount" class="tabular-nums">0071 0000 00000 (TK Mẫu)</span>), không qua tài khoản cá nhân. Sau khi nhận được, hệ thống tự cấp Phiếu công đức điện tử cho gia đình.</p>
           </details>
 
           <details class="warm-card p-5 group">
@@ -561,7 +581,7 @@
       <div id="lien-he" class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4">
         <div class="lg:col-span-5 warm-card p-6 bg-wood-900 text-white border-wood-800 space-y-4">
           <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Hỗ trợ trực tiếp</span>
-          <h2 class="text-2xl font-extrabold">Ban Tri khách · <span data-site="name">Chùa An Lạc</span></h2>
+          <h2 class="text-2xl font-extrabold">Ban Tri khách · <span data-site="name">VP Pagoda</span></h2>
           <p class="text-xs text-wood-100/80 leading-relaxed">Nếu cô chú lớn tuổi chưa quen thao tác trên điện thoại, vui lòng gọi trực tiếp hoặc ghé Ban Tri khách để quý Thầy và ban hộ tự hỗ trợ.</p>
           <div class="space-y-3 text-xs text-wood-100/90 pt-2">
             <p class="flex items-start gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i><span data-site="address">Số 128 Đường An Lạc, Phường An Lạc, TP. Hồ Chí Minh (Địa chỉ mẫu)</span></p>
@@ -647,7 +667,7 @@
           <div>
             <label class="block font-semibold text-wood-900 mb-1">Ngày mất (Dương)</label>
             <input id="wshDeathSolar" type="date" class="field-input" />
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="wshLunarOnly" type="checkbox" class="accent-[#B0852B]" />Chỉ nhớ giỗ âm</label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="wshLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
           </div>
           <div><label class="block font-semibold text-wood-900 mb-1">Ngày giỗ (Âm)</label><input id="wshDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="field-input" /></div>
         </div>
@@ -679,7 +699,7 @@
             </div>
           </div>
           <label class="flex items-start gap-2 text-[11px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-3 py-2 cursor-pointer">
-            <input id="wshBringOriginals" type="checkbox" checked class="accent-[#B0852B] mt-0.5 shrink-0" />
+            <input id="wshBringOriginals" type="checkbox" checked class="accent-[#DB7400] mt-0.5 shrink-0" />
             <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
           </label>
         </div>
@@ -692,7 +712,7 @@
   <footer class="bg-wood-900 text-wood-100/80 border-t border-wood-800 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
       <div class="md:col-span-5 space-y-2">
-        <p class="text-sm font-extrabold text-white"><span data-site="nameUpper">CHÙA AN LẠC</span> · AN LẠC SỐ</p>
+        <p class="text-sm font-extrabold text-white"><span data-site="nameUpper">VP PAGODA</span> · AN LẠC SỐ</p>
         <p class="leading-relaxed">Cổng thông tin ký gửi tro cốt, đăng ký khóa lễ cầu siêu và nhắc giỗ âm lịch dành cho gia đình Phật tử.</p>
       </div>
       <div class="md:col-span-4 space-y-1.5">
@@ -747,21 +767,90 @@
 
     // Nội dung trang chủ do Web Admin cấu hình (siteConfig); trường trống dùng giá trị mặc định
     var siteCfg = null;
+    var wantsPreview = new URLSearchParams(location.search).has('xemthu');
+    var OFFICE_ROLES = ['Trụ trì', 'Thầy tri khách', 'Ban hộ tự', 'Thủ quỹ'];
+    // Bản nháp chỉ hiện cho người của nhà chùa đang đăng nhập
+    function previewOn() {
+      var s = wantsPreview ? ALSStore.getSession() : null;
+      return Boolean(s && OFFICE_ROLES.indexOf(s.role) !== -1);
+    }
+    // Chữ do nhà chùa nhập: luôn thoát ký tự HTML trước, rồi mới thay tên chùa, chữ đậm và xuống dòng
+    function richText(s) {
+      var map = { 'tên chùa': siteCfg.name, 'ngân hàng': siteCfg.bankName, 'số tài khoản': siteCfg.bankAccount, 'chủ tài khoản': siteCfg.bankHolder };
+      return escHtml(String(s || '').trim())
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\{([^{}]+)\}/g, function (all, k) { var v = map[k.trim().toLowerCase()]; return v === undefined ? all : escHtml(v); })
+        .replace(/\n/g, '<br>');
+    }
+    function setHtml(node, html) {
+      if (node.dataset.src === html) return false;
+      node.innerHTML = html; node.dataset.src = html;
+      return true;
+    }
+    function homeBlockHtml(b) {
+      var imgs = (b.imgs || []).filter(Boolean), title = escHtml(b.title);
+      var url = ALSStore.safeLink(b.url), ext = /^https?:/i.test(url);
+      var photo = function (ref, cls) {
+        return '<button type="button" data-photo-zoom data-real data-title="' + title + '" aria-label="Phóng to ảnh: ' + title + '" class="relative block w-full overflow-hidden rounded-2xl bg-wood-100 ' + cls + '"><img data-media="' + escHtml(ref) + '" alt="' + title + '" class="absolute inset-0 w-full h-full object-cover" hidden /></button>';
+      };
+      var body = '<h2 class="text-2xl sm:text-3xl font-extrabold text-wood-900 break-words">' + title + '</h2>' +
+        (String(b.text || '').trim() ? '<p class="text-sm text-wood-700 leading-relaxed break-words">' + richText(b.text) + '</p>' : '') +
+        (b.btn && url ? '<a href="' + escHtml(url) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' class="inline-flex px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold transition-colors">' + escHtml(b.btn) + '</a>' : '');
+      var inner = imgs.length === 1
+        ? '<div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-center"><div class="' + (b.side === 'right' ? 'md:order-2' : '') + '">' + photo(imgs[0], 'h-64 md:h-80') + '</div><div class="space-y-3.5">' + body + '</div></div>'
+        : '<div class="max-w-2xl mx-auto text-center space-y-3.5">' + body + '</div>' + (imgs.length ? '<div class="grid grid-cols-2 ' + (imgs.length % 3 === 0 ? 'md:grid-cols-3' : (imgs.length === 2 ? '' : 'md:grid-cols-4')) + ' gap-3 sm:gap-4 mt-6">' + imgs.map(function (r) { return photo(r, 'h-40 sm:h-52'); }).join('') + '</div>' : '');
+      return '<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">' + inner + '</section>';
+    }
+    function applyHomeContent() {
+      document.querySelectorAll('[data-home]').forEach(function (n) { setHtml(n, richText(siteCfg.texts[n.getAttribute('data-home')])); });
+      document.querySelectorAll('[data-home-img]').forEach(function (n) {
+        var k = n.getAttribute('data-home-img'), t = siteCfg.texts[k + 'T'];
+        if (siteCfg.images[k] && t) n.alt = t;
+        ALSMedia.show(n, siteCfg.images[k], ALSMedia.SITE_IMAGES[k]);
+      });
+      ALSMedia.applyLogo(siteCfg.images.logo);
+      var hero = document.getElementById('trang-chu'), heroRef = siteCfg.images.hero || '';
+      hero.dataset.want = heroRef;
+      ALSMedia.load(heroRef).then(function (u) {
+        if (hero.dataset.want !== heroRef) return;
+        if (u) hero.style.setProperty('--hero-img', 'url("' + u + '")'); else hero.style.removeProperty('--hero-img');
+      });
+      document.getElementById('homeFaqWrap').classList.toggle('hidden', !siteCfg.faq.length);
+      setHtml(document.getElementById('homeFaq'), siteCfg.faq.map(function (x, i) {
+        return '<details class="warm-card p-5 group"' + (i ? '' : ' open') + '><summary class="font-bold text-wood-900 cursor-pointer flex items-center justify-between gap-2"><span>' + (i + 1) + '. ' + richText(x.q) + '</span><i data-lucide="chevron-down" class="w-4 h-4 text-gold-700 shrink-0"></i></summary>' +
+          '<p class="text-xs sm:text-sm text-wood-700 mt-2.5 leading-relaxed">' + richText(x.a) + '</p></details>';
+      }).join(''));
+      document.querySelectorAll('[data-home-blocks]').forEach(function (box) {
+        var at = box.getAttribute('data-home-blocks');
+        if (setHtml(box, siteCfg.blocks.filter(function (b) { return b.on !== false && b.title && b.place === at; }).map(homeBlockHtml).join(''))) ALSMedia.hydrate(box);
+      });
+    }
     function applySiteConfig() {
-      siteCfg = ALSStore.getSiteConfig();
+      var preview = previewOn();
+      siteCfg = ALSStore.getSiteConfig(preview);
+      if (wantsPreview) {
+        document.getElementById('previewBar').classList.remove('hidden');
+        document.getElementById('demoBar').classList.add('hidden');
+        document.getElementById('previewText').textContent = !preview ? 'Cần đăng nhập tài khoản nhà chùa để xem bản nháp. Đây là trang chủ đang hiển thị.'
+          : (ALSStore.hasSiteDraft() ? 'Bản xem trước, gia đình chưa thấy nội dung này.' : 'Không có bản nháp. Đây là trang chủ đang hiển thị.');
+      }
+      applyHomeContent();
       document.querySelectorAll('[data-site]').forEach(function (el) {
         var key = el.getAttribute('data-site');
         el.textContent = key === 'nameUpper' ? siteCfg.name.toLocaleUpperCase('vi') : siteCfg[key];
       });
       document.title = siteCfg.name + ' · ' + siteCfg.tagline;
-      document.getElementById('pubPackagesGrid').innerHTML = siteCfg.packages.map(function (p, i) {
-        return '<div class="warm-card p-5 space-y-2' + (i === 1 ? ' border-gold-400 bg-gold-50/45' : '') + '">' +
+      var pkgCards = siteCfg.packages.map(function (p, i) {
+        return '<div class="warm-card overflow-hidden p-5 space-y-2' + (i === 1 ? ' border-gold-400 bg-gold-50/45' : '') + '">' +
+          '<div class="relative -mx-5 -mt-5 mb-4 h-32 overflow-hidden bg-wood-100"><img data-home-img="pkg' + i + '" alt="' + escHtml(p.name) + '" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" hidden /></div>' +
           '<span class="text-[11px] font-bold uppercase text-gold-700">Thời hạn: ' + escHtml(p.term) + '</span>' +
           '<h3 class="text-lg font-extrabold text-wood-900">' + escHtml(p.name) + '</h3>' +
           '<p class="text-2xl font-extrabold text-wood-900 tabular-nums">' + fmtVnd(p.price) + '</p>' +
           '<p class="text-xs text-wood-700">' + escHtml(p.desc) + '</p>' +
         '</div>';
       }).join('');
+      setHtml(document.getElementById('pubPackagesGrid'), pkgCards);
+      document.querySelectorAll('#pubPackagesGrid [data-home-img]').forEach(function (n) { var k = n.getAttribute('data-home-img'); ALSMedia.show(n, siteCfg.images[k], ALSMedia.SITE_IMAGES[k]); });
       var pkgHtml = siteCfg.packages.map(function (p) {
         return '<option value="' + escHtml(p.term + '|' + p.price + '|' + ALSStore.dueForTerm(p.term)) + '">' + escHtml(p.term) + ' (' + fmtVnd(p.price) + ')</option>';
       }).join('');
@@ -769,6 +858,13 @@
       if (sel.dataset.src !== pkgHtml) { sel.innerHTML = pkgHtml; sel.dataset.src = pkgHtml; }
     }
     function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
+
+    // Đang xem trước thì không gửi phiếu thật vào hệ thống
+    document.addEventListener('submit', function (e) {
+      if (!wantsPreview || e.target.id === 'quickLookupForm') return;
+      e.preventDefault(); e.stopPropagation();
+      notifyIndex('Đang ở chế độ xem trước nên phiếu không được gửi.', 'info');
+    }, true);
 
     document.getElementById('btnHideDemoBar').addEventListener('click', function () {
       document.getElementById('demoBar').classList.add('hidden');
@@ -1452,7 +1548,7 @@
       var res = ALSStore.createFamilyRequest({ kind: 'Gọi lại tư vấn', by: val('ctName'), phone: val('ctPhone'), note: val('ctNote'), sess: sess && ALSStore.isFamilyRole(sess.role) ? sess : null, source: 'Trang chủ' });
       document.getElementById('ctErr').textContent = res.ok ? '' : res.error;
       if (!res.ok) return;
-      notifyIndex('Đã gửi yêu cầu ' + res.request.code + '. Ban Tri khách ' + (siteCfg ? siteCfg.name : 'Chùa An Lạc') + ' sẽ gọi lại sớm nhất.', 'success');
+      notifyIndex('Đã gửi yêu cầu ' + res.request.code + '. Ban Tri khách ' + (siteCfg ? siteCfg.name : 'VP Pagoda') + ' sẽ gọi lại sớm nhất.', 'success');
       e.target.reset();
     });
 

@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hồ sơ gia đình - An Lạc Số · Chùa An Lạc</title>
+  <title>Hồ sơ gia đình - An Lạc Số · VP Pagoda</title>
+  <link rel="icon" type="image/png" href="images/vp-pagoda-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="als_store.js"></script>
+  <script src="als_media.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -17,7 +19,7 @@
           fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
             wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
-            gold: { 700: '#9A7220', 600: '#B0852B', 500: '#C89B3C', 400: '#D9B462', 100: '#F8F0DC', 50: '#FDF9F0' }
+            gold: { 700: '#A34700', 600: '#DB7400', 500: '#FA9C14', 400: '#FFB733', 100: '#FFEED2', 50: '#FFF8EC' }
           }
         }
       }
@@ -45,7 +47,7 @@
       transition: color 0.15s ease;
       white-space: nowrap;
     }
-    .nav-link:hover, .nav-link.active { color: #D9B462; font-weight: 600; }
+    .nav-link:hover, .nav-link.active { color: #FFB733; font-weight: 600; }
     .portal-tab-btn {
       display: inline-flex;
       align-items: center;
@@ -60,10 +62,10 @@
     }
     .portal-tab-btn:hover { background: #FAF7F2; color: #2B211D; }
     .portal-tab-btn.active {
-      background: #FDF9F0;
-      color: #9A7220;
+      background: #FFF8EC;
+      color: #A34700;
       font-weight: 700;
-      box-shadow: inset 0 0 0 1px rgba(200, 155, 60, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(250, 156, 20, 0.5);
     }
     .field-input {
       width: 100%;
@@ -79,8 +81,8 @@
     .field-input:focus {
       outline: none;
       background: #FFFFFF;
-      border-color: #C89B3C;
-      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
+      border-color: #FA9C14;
+      box-shadow: 0 0 0 3px rgba(250, 156, 20, 0.16);
     }
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(4px); }
@@ -89,6 +91,13 @@
     .pane-fade { animation: fadeSlideIn 0.18s ease-out; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Thanh trải nghiệm trên điện thoại: một dòng, vuốt ngang */
+    @media (max-width: 639px) {
+      #demoBar > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #demoBar > div::-webkit-scrollbar { display: none; }
+      #demoBar > div > div { flex-wrap: nowrap; flex-shrink: 0; margin-left: 0; }
+      #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -123,11 +132,9 @@
   <header class="bg-wood-900/95 backdrop-blur-md text-white sticky top-0 z-40 border-b border-wood-800 shadow-md shadow-wood-950/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shadow-sm">
-          <i data-lucide="flower-2" class="w-5 h-5"></i>
-        </div>
+        <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-11 h-11 shrink-0" />
         <div class="leading-tight">
-          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors">CHÙA AN LẠC</span>
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors">VP PAGODA</span>
           <span class="hidden sm:block text-[10px] font-medium text-wood-100/70">An Lạc Số · Tưởng niệm &amp; Cầu siêu</span>
         </div>
       </a>
@@ -376,7 +383,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#EAE2D6]">
               <div>
                 <h2 class="text-base font-extrabold text-wood-900">Phiếu đăng ký khóa lễ của gia đình</h2>
-                <p class="text-xs text-wood-700 mt-0.5"><span data-bank="bankName">Vietcombank</span> · STK: <strong data-bank="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong> · Chủ TK: <strong data-bank="bankHolder" class="text-wood-900">CHÙA AN LẠC (DEMO)</strong></p>
+                <p class="text-xs text-wood-700 mt-0.5"><span data-bank="bankName">Vietcombank</span> · STK: <strong data-bank="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong> · Chủ TK: <strong data-bank="bankHolder" class="text-wood-900">VP PAGODA (DEMO)</strong></p>
               </div>
               <button type="button" data-open-order-modal class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Đăng ký lễ mới</span>
@@ -541,7 +548,7 @@
           <div>
             <label class="block font-semibold mb-1">Ngày mất (Dương)</label>
             <input id="hrDeathSolar" type="date" class="field-input" />
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="hrLunarOnly" type="checkbox" class="accent-[#B0852B]" />Chỉ nhớ giỗ âm</label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="hrLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
           </div>
           <div><label class="block font-semibold mb-1">Ngày giỗ (Âm)</label><input id="hrDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="field-input" /></div>
         </div>
@@ -573,7 +580,7 @@
             </div>
           </div>
           <label class="flex items-start gap-2 text-[11px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-3 py-2 cursor-pointer">
-            <input id="hrBringOriginals" type="checkbox" checked class="accent-[#B0852B] mt-0.5 shrink-0" />
+            <input id="hrBringOriginals" type="checkbox" checked class="accent-[#DB7400] mt-0.5 shrink-0" />
             <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
           </label>
         </div>
@@ -585,7 +592,7 @@
   <!-- Footer -->
   <footer class="bg-wood-900 text-wood-100/80 border-t border-wood-800 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
-      <span>Chùa An Lạc · An Lạc Số · Đồng hành cùng gia đình Phật tử</span>
+      <span>VP Pagoda · An Lạc Số · Đồng hành cùng gia đình Phật tử</span>
       <span>Hotline Ban Tri khách: <strong class="text-white tabular-nums">028 3800 0000 (Mẫu)</strong></span>
     </div>
   </footer>
@@ -1115,7 +1122,7 @@
         var myPhotos = portalPhotoLogs.filter(function (p) { return pfSlot && p.slot === pfSlot; });
         document.getElementById('carePhotoSlot').textContent = pfSlot;
         document.getElementById('portalPhotoHistoryList').innerHTML = myPhotos.length
-          ? myPhotos.map(function (p) { return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + p.note + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + p.slot + ' · ' + p.time + ' · NV: ' + p.staff + '</p></div><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">' + p.type + '</span></div>'; }).join('')
+          ? myPhotos.map(function (p) { return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start gap-3">' + ALSMedia.thumb(p, 'w-20 h-20') + '<div class="flex-1 min-w-0"><p class="font-bold text-wood-900">' + p.note + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + p.slot + ' · ' + p.time + ' · NV: ' + p.staff + '</p></div><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">' + p.type + '</span></div>'; }).join('')
           : '<p class="text-wood-700 text-center py-4">Chưa có ảnh chăm sóc mới tại ô này.</p>';
       }
 
