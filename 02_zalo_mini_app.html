@@ -4,12 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>An Lạc Số - Zalo Mini App (Thân nhân)</title>
+  <link rel="icon" type="image/png" href="images/vp-pagoda-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="als_store.js"></script>
+  <script src="als_media.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -17,7 +19,7 @@
           fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
             wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
-            gold: { 700: '#9A7220', 600: '#B0852B', 500: '#C89B3C', 400: '#D9B462', 100: '#F8F0DC', 50: '#FDF9F0' }
+            gold: { 700: '#A34700', 600: '#DB7400', 500: '#FA9C14', 400: '#FFB733', 100: '#FFEED2', 50: '#FFF8EC' }
           }
         }
       }
@@ -63,8 +65,8 @@
     .m-input:focus {
       outline: none;
       background: #FFFFFF;
-      border-color: #C89B3C;
-      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
+      border-color: #FA9C14;
+      box-shadow: 0 0 0 3px rgba(250, 156, 20, 0.16);
     }
     .quick-chip {
       padding: 0.32rem 0.68rem;
@@ -77,11 +79,11 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .quick-chip:hover { border-color: #C89B3C; color: #2B211D; }
+    .quick-chip:hover { border-color: #FA9C14; color: #2B211D; }
     .quick-chip.active {
       background: #2B211D;
       border-color: #2B211D;
-      color: #D9B462;
+      color: #FFB733;
       font-weight: 700;
     }
     .toast-enter { animation: slideUp 0.2s ease; }
@@ -106,6 +108,13 @@
     .pane-fade { animation: paneFade 0.16s ease-out; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Thanh trải nghiệm trên điện thoại: một dòng, vuốt ngang */
+    @media (max-width: 639px) {
+      #demoBar > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #demoBar > div::-webkit-scrollbar { display: none; }
+      #demoBar > div > div { flex-wrap: nowrap; flex-shrink: 0; margin-left: 0; }
+      #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -127,6 +136,11 @@
         <span class="text-wood-100/60 hidden md:inline">Quyền nhanh:</span>
         <button type="button" data-quick-role="rep" class="top-role-btn px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold">Người đại diện</button>
         <button type="button" data-quick-role="member" class="top-role-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Thành viên</button>
+        <span id="demoCamTools" class="hidden inline-flex items-center gap-1.5">
+          <span class="text-wood-100/60">Thử camera:</span>
+          <button type="button" id="btnCamDenied" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Không có đơn</button>
+          <button type="button" id="btnCamOffline" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Mất tín hiệu</button>
+        </span>
         <button type="button" id="btnTopResetDemo" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-rose-900/70 text-wood-100">
           <i data-lucide="rotate-ccw" class="w-3 h-3"></i><span>Đặt lại</span>
         </button>
@@ -154,11 +168,9 @@
 
       <header class="bg-gradient-to-r from-wood-900 to-wood-800 text-white px-4 py-3 flex items-center justify-between gap-2 border-b border-wood-800">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-gold-500 to-gold-700 text-wood-950 flex items-center justify-center shrink-0 shadow-sm">
-            <i data-lucide="flower-2" class="w-4 h-4"></i>
-          </div>
+          <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-10 h-10 shrink-0" />
           <div class="truncate">
-            <h1 class="text-sm font-extrabold leading-tight truncate">Chùa An Lạc · An Lạc Số</h1>
+            <h1 class="text-sm font-extrabold leading-tight truncate">VP Pagoda · An Lạc Số</h1>
             <p id="headerUserRole" class="text-[10px] text-gold-100/85 truncate">Chị Nguyễn Thị Lan · Người đại diện</p>
           </div>
         </div>
@@ -171,14 +183,9 @@
         </div>
       </header>
 
-      <div class="bg-white border-b border-[#EAE2D6] px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar" id="topPillNav">
-        <button type="button" data-screen="qr-hoso" class="pill-nav quick-chip active shrink-0">1. QR &amp; Hồ sơ</button>
-        <button type="button" data-screen="so-do" class="pill-nav quick-chip shrink-0">2. Sơ đồ &amp; Lưu giữ</button>
-        <button type="button" data-screen="lich-am" class="pill-nav quick-chip shrink-0">3. Lịch âm</button>
-        <button type="button" data-screen="dat-le" class="pill-nav quick-chip shrink-0">4. Đặt lễ</button>
-        <button type="button" data-screen="thanh-toan" class="pill-nav quick-chip shrink-0">5. VietQR &amp; Phiếu</button>
-        <button type="button" data-screen="camera" class="pill-nav quick-chip shrink-0">6. Camera &amp; Ảnh</button>
-        <button type="button" data-screen="cai-dat" class="pill-nav quick-chip shrink-0">7. Cảnh báo</button>
+      <div id="miniSubBar" class="hidden bg-white border-b border-[#EAE2D6] px-3 py-1.5 items-center gap-2">
+        <button type="button" data-screen="qr-hoso" class="inline-flex items-center gap-1 min-h-[36px] px-2 rounded-lg hover:bg-gold-50 text-gold-700 text-xs font-bold"><i data-lucide="chevron-left" class="w-4 h-4"></i><span>Hồ sơ</span></button>
+        <span id="miniSubTitle" class="text-xs font-bold text-wood-900"></span>
       </div>
 
       <main class="flex-1 overflow-y-auto p-3.5 pb-20 space-y-3.5">
@@ -196,6 +203,10 @@
 
         <!-- 1. QR & HỒ SƠ -->
         <section id="scr-qr-hoso" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-screen="lich-am" class="warm-card p-3 flex items-center gap-2.5 text-left text-xs font-bold text-wood-900 hover:border-gold-500"><i data-lucide="calendar-days" class="w-5 h-5 text-gold-700 shrink-0"></i><span>Lịch âm &amp; ngày giỗ</span></button>
+            <button type="button" data-screen="thanh-toan" class="warm-card p-3 flex items-center gap-2.5 text-left text-xs font-bold text-wood-900 hover:border-gold-500"><i data-lucide="wallet" class="w-5 h-5 text-gold-700 shrink-0"></i><span>VietQR &amp; Phiếu</span></button>
+          </div>
           <div id="miniLockedCard" class="hidden warm-card p-5 text-center space-y-3">
             <i data-lucide="lock-keyhole" class="w-7 h-7 text-gold-700 mx-auto"></i>
             <div>
@@ -474,7 +485,7 @@
                 <rect x="6" y="66" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
                 <rect x="14" y="74" width="12" height="12"/>
                 <rect x="44" y="12" width="10" height="10"/><rect x="44" y="28" width="10" height="10"/>
-                <rect x="42" y="44" width="16" height="16" fill="#C89B3C"/>
+                <rect x="42" y="44" width="16" height="16" fill="#FA9C14"/>
                 <rect x="16" y="44" width="14" height="10"/><rect x="68" y="46" width="12" height="10"/>
                 <rect x="44" y="72" width="10" height="16"/><rect x="66" y="70" width="14" height="14"/>
                 <rect x="84" y="74" width="10" height="16"/>
@@ -484,7 +495,7 @@
 
             <div class="bg-wood-50 border border-[#EAE2D6] rounded-xl p-3 text-left text-[11px] space-y-1">
               <p class="flex justify-between gap-3"><span class="text-wood-700 shrink-0">Ngân hàng:</span><strong data-bank="bankName" class="text-wood-900 text-right">Vietcombank</strong></p>
-              <p class="flex justify-between gap-3"><span class="text-wood-700 shrink-0">Chủ TK:</span><strong data-bank="bankHolder" class="text-wood-900 text-right">CHÙA AN LẠC (DEMO)</strong></p>
+              <p class="flex justify-between gap-3"><span class="text-wood-700 shrink-0">Chủ TK:</span><strong data-bank="bankHolder" class="text-wood-900 text-right">VP PAGODA (DEMO)</strong></p>
               <p class="flex justify-between gap-3"><span class="text-wood-700 shrink-0">Số tài khoản:</span><strong data-bank="bankAccount" class="tabular-nums text-wood-900 text-right">0071 0000 00000 (TK Mẫu)</strong></p>
               <p class="flex justify-between"><span class="text-wood-700">Số tiền:</span><strong id="qrAmountLabel" class="text-gold-700 tabular-nums">1.200.000 ₫</strong></p>
               <p class="flex justify-between"><span class="text-wood-700">Nội dung:</span><strong id="qrContentLabel" class="tabular-nums text-wood-900">ALS-DL-2026-109</strong></p>
@@ -525,11 +536,7 @@
             <div id="miniCamList" class="grid grid-cols-2 gap-1.5"></div>
             <div id="miniCamBox" class="rounded-2xl bg-wood-900 text-white aspect-video flex flex-col items-center justify-center p-4 text-center relative overflow-hidden"></div>
 
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" id="btnCamAllowed" class="py-2 px-1 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold">Có đơn (Mở)</button>
-              <button type="button" id="btnCamDenied" class="py-2 px-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold">Không đơn</button>
-              <button type="button" id="btnCamOffline" class="py-2 px-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold">Gián đoạn</button>
-            </div>
+            <button type="button" id="btnCamAllowed" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-4 h-4"></i><span>Xem trực tiếp</span></button>
 
             <p id="miniCamRetention" class="text-[10px] text-wood-700">Bản ghi xem lại tự đóng sau <strong id="miniCamDays">15 ngày</strong> để giữ riêng tư khóa lễ.</p>
           </div>
@@ -647,7 +654,7 @@
               <div>
                 <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày mất (Dương)</label>
                 <input id="mrDeathSolar" type="date" class="m-input text-[11px]" />
-                <label class="inline-flex items-center gap-1 text-[10px] text-wood-700 mt-1 cursor-pointer"><input id="mrLunarOnly" type="checkbox" class="accent-[#B0852B]" />Chỉ nhớ giỗ âm</label>
+                <label class="inline-flex items-center gap-1 text-[10px] text-wood-700 mt-1 cursor-pointer"><input id="mrLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
               </div>
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày giỗ (Âm)</label><input id="mrDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="m-input" /></div>
             </div>
@@ -679,7 +686,7 @@
                 <input id="mrCremationFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
               </div>
               <label class="flex items-start gap-1.5 text-[10px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-2.5 py-2 cursor-pointer">
-                <input id="mrBringOriginals" type="checkbox" checked class="accent-[#B0852B] mt-0.5 shrink-0" />
+                <input id="mrBringOriginals" type="checkbox" checked class="accent-[#DB7400] mt-0.5 shrink-0" />
                 <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
               </label>
             </div>
@@ -706,7 +713,7 @@
               <div>
                 <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày mất (Dương)</label>
                 <input id="epDeathSolar" type="text" placeholder="15/06/2025" class="m-input" />
-                <label class="inline-flex items-center gap-1 text-[10px] text-wood-700 mt-1 cursor-pointer"><input id="epLunarOnly" type="checkbox" class="accent-[#B0852B]" />Chỉ nhớ giỗ âm</label>
+                <label class="inline-flex items-center gap-1 text-[10px] text-wood-700 mt-1 cursor-pointer"><input id="epLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
               </div>
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày giỗ (Âm)</label><input id="epDeathLunar" type="text" placeholder="20/05 ÂL" class="m-input" /></div>
             </div>
@@ -788,12 +795,10 @@
       <!-- Màn hình Đăng nhập Zalo 1 chạm -->
       <div id="miniAuthGate" class="hidden absolute inset-0 z-30 bg-[#FAF7F2] flex flex-col justify-between p-5 overflow-y-auto">
         <div class="pt-6 text-center space-y-3">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-wood-900 to-wood-800 text-gold-400 border border-gold-500/40 flex items-center justify-center shadow-md">
-            <i data-lucide="flower-2" class="w-7 h-7"></i>
-          </div>
+          <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-20 h-20 mx-auto" />
           <div>
             <p class="text-[11px] font-bold uppercase tracking-widest text-gold-700">Zalo Mini App</p>
-            <h2 class="text-lg font-extrabold text-wood-900 mt-0.5">Chùa An Lạc · An Lạc Số</h2>
+            <h2 class="text-lg font-extrabold text-wood-900 mt-0.5">VP Pagoda · An Lạc Số</h2>
             <p class="text-xs text-wood-700 mt-1 leading-relaxed">Liên kết Zalo để tự động khớp hồ sơ hương linh và nhận nhắc ngày giỗ âm lịch.</p>
           </div>
         </div>
@@ -838,13 +843,13 @@
           </div>
         </form>
 
-        <p class="text-[10px] text-center text-wood-700/80">Đồng hành cùng gia đình Phật tử Chùa An Lạc</p>
+        <p class="text-[10px] text-center text-wood-700/80">Đồng hành cùng gia đình Phật tử VP Pagoda</p>
       </div>
       <div id="toastWrap" class="absolute bottom-16 left-3 right-3 z-40 space-y-2 pointer-events-none"></div>
     </div>
 
     <div class="max-w-[430px] mx-auto mt-3 flex items-center justify-between text-[11px] text-wood-700 px-1">
-      <span>Chùa An Lạc · An Lạc Số</span>
+      <span>VP Pagoda · An Lạc Số</span>
       <button type="button" id="btnOpenMiniDemo" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-wood-700 hover:text-wood-900 hover:bg-white/80 transition-colors">
         <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-gold-700"></i>
         <span>Phân quyền &amp; Demo</span>
@@ -1086,9 +1091,14 @@
       const valid = ['qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat'];
       const target = valid.includes(name) ? name : 'qr-hoso';
       activeMiniScreen = target;
-      document.querySelectorAll('.pill-nav').forEach(p => p.classList.toggle('active', p.dataset.screen === target));
+      // Lịch âm và VietQR & Phiếu mở từ trang Hồ sơ nên có thanh quay lại, mục Hồ sơ vẫn sáng
+      const subTitle = { 'lich-am': 'Lịch âm & ngày giỗ', 'thanh-toan': 'VietQR & Phiếu công đức' }[target];
+      const subBar = document.getElementById('miniSubBar');
+      subBar.classList.toggle('hidden', !subTitle); subBar.classList.toggle('flex', Boolean(subTitle));
+      document.getElementById('miniSubTitle').textContent = subTitle || '';
+      document.getElementById('demoCamTools').classList.toggle('hidden', target !== 'camera');
       document.querySelectorAll('.bot-nav').forEach(b => {
-        const active = b.dataset.screen === target;
+        const active = b.dataset.screen === (subTitle ? 'qr-hoso' : target);
         b.classList.toggle('text-gold-700', active); b.classList.toggle('font-bold', active); b.classList.toggle('text-wood-700', !active);
       });
       const skel = document.getElementById('miniScreenSkeleton');
@@ -1173,10 +1183,10 @@
       byId('miniPhotoSlot').textContent = photoSlot ? `tại ô ${photoSlot}` : 'chăm sóc';
       byId('cardLatestCareLabel').textContent = myPhotos[0] ? `Hương khói: ${myPhotos[0].note} (${myPhotos[0].time})` : '';
       byId('miniPhotoLogsList').innerHTML = myPhotos.map(p => `
-        <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2">
-          <div class="min-w-0"><p class="font-bold text-wood-900 truncate">${escMini(p.note)}</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ${escMini(p.slot)} · ${escMini(p.time)} · NV: ${escMini(p.staff)}</p></div>
-          <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">${escMini(p.type)}</span>
-        </div>`).join('') || `<p class="py-3 text-center text-wood-700">${linked ? 'Chưa có ảnh chăm sóc tại ô này.' : 'Ảnh chăm sóc sẽ hiện sau khi liên kết hồ sơ.'}</p>`;
+        <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start gap-3">
+          ${ALSMedia.thumb(p, 'w-20 h-20')}
+          <div class="min-w-0 flex-1"><p class="font-bold text-wood-900">${escMini(p.note)}</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ${escMini(p.slot)} · ${escMini(p.time)} · NV: ${escMini(p.staff)}</p><span class="inline-block mt-1.5 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">${escMini(p.type)}</span></div>
+          </div>`).join('') || `<p class="py-3 text-center text-wood-700">${linked ? 'Chưa có ảnh chăm sóc tại ô này.' : 'Ảnh chăm sóc sẽ hiện sau khi liên kết hồ sơ.'}</p>`;
 
       const mine = myProfiles();
       const myMerit = meritLedger.filter(m => {
@@ -1269,7 +1279,7 @@
       const p = ALSStore.getNotifyPrefs(s), byId = id => document.getElementById(id), rules = ALSStore.get('alertRules');
       byId('prefChannel').value = p.channel; byId('prefFrom').value = p.from; byId('prefTo').value = p.to; byId('prefErr').textContent = '';
       byId('prefRequired').innerHTML = rules.filter(r => r.required).map(r => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-700"><span class="inline-flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-gold-700"></i>${escMini(r.name)}</span><span class="text-[11px] font-semibold">Luôn bật</span></div>`).join('');
-      byId('prefOptional').innerHTML = rules.filter(r => !r.required && r.to !== 'Ban hộ tự' && r.id !== 'care-late').map(r => `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#EAE2D6] cursor-pointer"><span>${escMini(r.name)}</span><input type="checkbox" data-pref="${escMini(r.id)}" ${p.off.includes(r.id) ? '' : 'checked'} class="w-4 h-4 accent-[#B0852B]" /></label>`).join('');
+      byId('prefOptional').innerHTML = rules.filter(r => !r.required && r.to !== 'Ban hộ tự' && r.id !== 'care-late').map(r => `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#EAE2D6] cursor-pointer"><span>${escMini(r.name)}</span><input type="checkbox" data-pref="${escMini(r.id)}" ${p.off.includes(r.id) ? '' : 'checked'} class="w-4 h-4 accent-[#DB7400]" /></label>`).join('');
     }
 
     // Mỗi lần chỉ mở một dãy (50 ô), chia trang 15 ô cho vừa màn hình điện thoại
@@ -1417,7 +1427,7 @@
       document.getElementById('moServiceList').innerHTML = listMiniServices().map(v => {
         const on = Boolean(currentService) && v.id === currentService.id;
         return `<button type="button" data-service="${escMini(v.id)}" aria-pressed="${on}" class="w-full p-3 rounded-xl border text-left flex items-center gap-3 transition-colors ${on ? 'bg-gold-50 border-gold-500' : 'bg-wood-50 border-[#EAE2D6] hover:border-gold-500'}">
-          <i data-lucide="${v.icon}" class="w-5 h-5 text-gold-700 shrink-0"></i>
+          ${ALSMedia.service(v.icon, v.name)}
           <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-wood-900">${escMini(v.name)}</span><span class="block text-[11px] text-wood-700">${escMini(v.desc)}</span><span class="block text-[11px] font-semibold text-gold-700">${escMini(priceRange(v))}</span></span>
           <i data-lucide="chevron-right" class="w-4 h-4 text-wood-700 shrink-0"></i></button>`;
       }).join('');
@@ -1602,7 +1612,7 @@
       else if (camMode === 'denied') html = view('shield-x', 'text-rose-400', 'Từ chối phát hình', 'Gia đình chưa có đơn lễ cho khóa lễ này');
       else if (camMode === 'offline') html = view('wifi-off', 'text-gold-400', 'Tín hiệu tạm gián đoạn', 'Vui lòng thử lại sau ít phút');
       else if (!on) html = view('video-off', 'text-gold-400', 'Camera đang tạm dừng', 'Nhà chùa sẽ mở lại khi có khóa lễ');
-      else if (camMode === 'live') html = view('radio', 'text-emerald-400', `Đang phát trực tiếp ${cam.zone}`, '', true);
+      else if (camMode === 'live') html = `${ALSMedia.camera(cam)}<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-bold">● LIVE</span>`;
       else html = view('video', 'text-gold-400', `${cam.name} · ${cam.zone}`, 'Kiểm tra quyền hợp lệ trước khi phát hình');
       document.getElementById('miniCamBox').innerHTML = html;
       if (window.lucide) lucide.createIcons();
