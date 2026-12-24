@@ -197,7 +197,7 @@
             <button type="button" id="btnOpenSidebar" class="lg:hidden w-9 h-9 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-center text-wood-900 shrink-0"><i data-lucide="menu" class="w-4.5 h-4.5"></i></button>
             <div class="min-w-0">
               <h1 id="topbarTitle" class="text-base sm:text-lg font-extrabold text-wood-900 truncate">Tổng quan vận hành</h1>
-              <p id="topbarDate" class="text-[11px] text-wood-700 hidden sm:block tabular-nums leading-tight"></p>
+              <p id="topbarDate" class="text-[11px] text-wood-700 hidden sm:block tabular-nums leading-tight truncate"></p>
             </div>
           </div>
 
@@ -208,9 +208,9 @@
               <kbd class="qs-kbd hidden xl:inline px-1.5 rounded border border-[#E2D9CC] bg-white text-[10px] font-semibold">Ctrl K</kbd>
             </button>
 
-            <button type="button" id="btnOpenAuditModal" class="px-2 sm:px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-wood-100 border border-[#EAE2D6] text-wood-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <button type="button" id="btnOpenAuditModal" aria-label="Nhật ký Audit" title="Nhật ký Audit" class="px-2 sm:px-3 py-1.5 rounded-xl bg-wood-50 hover:bg-wood-100 border border-[#EAE2D6] text-wood-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="history" class="w-3.5 h-3.5 text-gold-700"></i>
-              <span class="hidden sm:inline">Nhật ký Audit</span>
+              <span class="hidden 2xl:inline">Nhật ký Audit</span>
               <span id="topbarAuditCount" class="px-1.5 py-0.5 rounded-full bg-wood-900 text-gold-400 text-[10px] font-bold tabular-nums">2</span>
             </button>
 
@@ -226,9 +226,9 @@
               <span id="topbarUserRole" class="hidden xl:inline px-2 py-0.5 rounded-md bg-wood-900 text-gold-400 text-[10px] font-semibold">Thầy tri khách</span>
             </button>
 
-            <button type="button" id="btnAdminLogout" class="px-2 sm:px-3 py-1.5 min-h-[30px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-[#EAE2D6] hover:border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+            <button type="button" id="btnAdminLogout" aria-label="Đăng xuất" title="Đăng xuất" class="px-2 sm:px-3 py-1.5 min-h-[30px] rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-[#EAE2D6] hover:border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Đăng xuất</span>
+              <span class="hidden 2xl:inline">Đăng xuất</span>
             </button>
           </div>
         </div>
@@ -1659,7 +1659,10 @@
 
     function switchScreen(scr) {
       if (!SCREEN_TITLES[scr]) scr = 'dashboard';
+      var moved = scr !== activeScreen;
       activeScreen = scr;
+      // Giữ màn đang mở trên địa chỉ để tải lại trang không bị về Tổng quan
+      if (location.hash.slice(1) !== scr) history.replaceState(null, '', '#' + scr);
       siteFormDirty = false;
       bankFormDirty = false;
       document.querySelectorAll('.admin-screen').forEach(function (el) { el.classList.toggle('hidden', el.id !== 'scr-' + scr); });
@@ -1667,6 +1670,7 @@
       document.getElementById('topbarTitle').textContent = SCREEN_TITLES[scr];
       closeMobileSidebar();
       renderAll();
+      if (moved) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function closeMobileSidebar() {
@@ -2500,6 +2504,7 @@
             acts = '<div class="flex flex-col items-end gap-1.5">' + acts + '<button type="button" data-c-cancel-hold="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Hủy giữ chỗ</button></div>';
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
+            if (!c.nvVerified) acts = '<button type="button" disabled title="Nhân viên hiện trường quét mã QR tại ô xong mới kích hoạt được" class="px-2.5 py-1 rounded-lg bg-wood-100 text-wood-700 border border-[#E2D9CC] font-semibold cursor-not-allowed">Chờ quét QR</button>';
             if (proc.current === 4) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>';
             else if (!c.nvVerified) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-white hover:bg-wood-50 text-wood-900 border border-[#E2D9CC] font-semibold">Đổi lịch</button> ' + acts;
             if (!c.nvVerified && isTruTri()) acts += ' <button type="button" data-c-override="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Duyệt ngoại lệ</button>';
@@ -2541,7 +2546,7 @@
         b.addEventListener('click', function () {
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-anvi'); });
           if (!c) return;
-          if (!c.nvVerified) { notify('Chặn kích hoạt (BR-ALS-05): NV Hiện trường chưa quét mã QR xác nhận tại ô ' + c.slot + '.', 'error'); return; }
+          if (!c.nvVerified) { notify('Chưa kích hoạt được: NV Hiện trường chưa quét mã QR xác nhận tại ô ' + c.slot + '.', 'error'); return; }
           var s = finishPlacement(c);
           var pf = profiles.find(function (x) { return x.slot === c.slot; }); if (pf) pf.state = 'Đang hoạt động';
           pushAudit('Kích hoạt lưu giữ & an vị', c.id, 'Đã xác nhận QR & mở hoạt động hồ sơ ô ' + c.slot);
@@ -2556,7 +2561,7 @@
           c.nvVerified = true;
           var s = finishPlacement(c);
           var pf = profiles.find(function (x) { return x.slot === c.slot; }); if (pf) pf.state = 'Đang hoạt động';
-          pushAudit('Duyệt ngoại lệ an vị (BR-ALS-05)', c.id, 'Trụ trì duyệt bỏ qua bước quét QR ô ' + c.slot);
+          pushAudit('Duyệt ngoại lệ an vị', c.id, 'Trụ trì duyệt bỏ qua bước quét QR ô ' + c.slot);
           ALSStore.persist(); notify('Trụ trì đã duyệt ngoại lệ kích hoạt an vị cho ' + c.id + ' (đã ghi Audit).', 'warning'); renderAll();
         });
       });
@@ -3001,8 +3006,9 @@
         var ta = viDateToTime(a.solar), tb = viDateToTime(b.solar);
         return (ta === null ? Infinity : ta) === (tb === null ? Infinity : tb) ? 0 : ((ta === null ? Infinity : ta) - (tb === null ? Infinity : tb));
       });
+      var sesInfo = ALSStore.listSessions(sessionsList, orders);
       el('lunarEventsList').innerHTML = list.map(function (ev) {
-        var cnt = ev.session ? orders.filter(function (o) { return o.session === ev.session && o.status !== 'Đã hủy'; }).length : 0;
+        var ses = ev.session && sesInfo.find(function (x) { return x.name === ev.session; }), cnt = ses ? ses.used : 0;
         return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2">' +
           '<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">' +
             '<div class="min-w-0"><p class="font-bold text-wood-900">' + esc(ev.title) + '</p><p class="text-[11px] text-wood-700 mt-0.5">' + esc(ev.desc) + (cnt ? ' · ' + cnt + ' hồ sơ đăng ký' : '') + '</p></div>' +
@@ -3137,7 +3143,7 @@
           if (!ord) return;
           document.getElementById('coCode').value = ord.code;
           document.getElementById('coInfo').textContent = ord.code + ' · ' + ord.soul + ' (' + ord.session + ')';
-          document.getElementById('coNewSession').innerHTML = sessionsList.filter(function (s) { return !s.full; }).map(function (s) { return '<option value="' + s.name + '|' + s.shortDate + '">' + s.name + ' (' + s.shortDate + ')</option>'; }).join('');
+          document.getElementById('coNewSession').innerHTML = ALSStore.listSessions(sessionsList, orders).filter(function (s) { return s.state === 'OK'; }).map(function (s) { return '<option value="' + s.name + '|' + s.shortDate + '">' + s.name + ' (' + s.shortDate + ')</option>'; }).join('');
           // Đơn chăm sóc không thuộc khóa lễ nào nên chỉ có thể hủy
           var onlyCancel = ord.serviceType === ALSStore.CARE_SERVICE;
           el('coOptReschedule').disabled = onlyCancel;
@@ -3160,16 +3166,15 @@
     function renderSessions() {
       document.getElementById('btnOpenNewSession').classList.toggle('hidden', !canEdit('sessions'));
       var grid = document.getElementById('sessionsGrid');
-      grid.innerHTML = sessionsList.map(function (s) {
-        var matched = orders.filter(function (o) { return o.session === s.name && o.status !== 'Đã hủy'; });
-        var count = s.full ? s.cap : Math.min(s.cap, matched.length + (s.name === 'Cầu siêu sáng Rằm' ? 8 : 0));
+      grid.innerHTML = ALSStore.listSessions(sessionsList, orders).map(function (s) {
+        var count = s.used, full = !s.left;
         var pct = Math.round((count / s.cap) * 100);
         return '<div class="warm-card p-5 flex flex-col justify-between gap-4 text-xs">' +
           '<div class="space-y-2.5">' +
-            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-wood-700 tabular-nums">' + s.date + '</span>' + (s.full ? statePill('Quá hạn').replace('Quá hạn', 'Đã đủ chỗ') : statePill('Đang hoạt động').replace('Đang hoạt động', 'Đang nhận đơn')) + '</div>' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-wood-700 tabular-nums">' + s.date + '</span>' + (s.state === 'CUTOFF' ? statePill('Đã đóng').replace('Đã đóng', 'Đã qua') : s.state === 'FULL' ? statePill('Quá hạn').replace('Quá hạn', 'Đã đủ chỗ') : statePill('Đang hoạt động').replace('Đang hoạt động', 'Đang nhận đơn')) + '</div>' +
             '<h3 class="text-base font-extrabold text-wood-900">' + s.name + '</h3>' +
             '<p class="text-wood-700 leading-relaxed">' + s.desc + '</p>' +
-            '<div class="space-y-1 pt-1"><div class="flex justify-between text-[11px]"><span>Sức chứa (BR-ALS-09)</span><strong class="tabular-nums">' + count + '/' + s.cap + ' hồ sơ</strong></div><div class="h-2 rounded-full bg-wood-100 overflow-hidden"><div class="h-full rounded-full ' + (s.full ? 'bg-rose-600' : 'bg-gold-500') + '" style="width:' + pct + '%"></div></div></div>' +
+            '<div class="space-y-1 pt-1"><div class="flex justify-between text-[11px]"><span>Sức chứa</span><strong class="tabular-nums">' + count + '/' + s.cap + ' hồ sơ</strong></div><div class="h-2 rounded-full bg-wood-100 overflow-hidden"><div class="h-full rounded-full ' + (full ? 'bg-rose-600' : 'bg-gold-500') + '" style="width:' + pct + '%"></div></div></div>' +
           '</div>' +
           '<button type="button" data-open-so="' + s.name + '" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold inline-flex items-center justify-center gap-1.5 transition-colors"><i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Xem &amp; Xuất Sớ Cầu Siêu (PDF)</span></button>' +
         '</div>';
@@ -3372,8 +3377,8 @@
     }
 
     var ALERT_STEPS = [
-      { label: 'Nhắc Zalo L1', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 30 ngày' },
-      { label: 'Nhắc Zalo L2', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 7 ngày' },
+      { label: 'Nhắc Zalo L1', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 30 ngày', before: 30 },
+      { label: 'Nhắc Zalo L2', icon: 'message-circle', channel: 'Zalo', hint: 'Trước hạn 7 ngày', before: 7 },
       { label: 'Gọi điện', icon: 'phone', channel: 'Điện thoại', hint: 'Gọi người đại diện' },
       { label: 'Thư bảo đảm', icon: 'mail', channel: 'Thư bảo đảm', hint: 'Gửi về địa chỉ hồ sơ' },
       { label: 'Trụ trì duyệt', icon: 'shield-check', channel: 'Hội đồng Trụ trì', hint: 'Chỉ Trụ trì được duyệt' }
@@ -3399,6 +3404,13 @@
         (can ? '<button type="button" data-alert-renew="' + esc(c.id) + '" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Lập phiếu gia hạn</button>' : '') + '</div>';
     }
 
+    // Hai lần nhắc Zalo có mốc cố định: báo ngày nên gửi để không nhắc quá sớm
+    function alertDueLabel(st, due) {
+      var t = st.before && ALSStore.parseViDate(due);
+      if (!t || t - st.before * 86400000 <= ALSStore.parseViDate(todayVi())) return 'Bước tiếp theo';
+      var d = new Date(t - st.before * 86400000);
+      return 'Nên gửi từ ' + String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+    }
     function alertStepOf(id) { return Math.min(5, Math.max(0, Number(alertSteps[id]) || 0)); }
 
     // Ô tới hạn nhưng chưa có hợp đồng: vẫn phải hiện để không bị bỏ sót
@@ -3419,7 +3431,7 @@
         var last = logs.filter(function (h) { return h.step === n; }).pop();
         var dot = done ? 'bg-emerald-700 text-white' : (isNext ? 'bg-gold-500 text-wood-950' : 'bg-wood-100 text-wood-700');
         var box = done ? 'bg-emerald-50/60 border-emerald-200' : (isNext ? 'bg-gold-50 border-gold-400' : 'bg-white border-[#EAE2D6]');
-        var status = done ? (last ? esc(last.time) : 'Đã thực hiện') : (isLock ? 'Khóa, chờ Trụ trì' : (isNext ? 'Bước tiếp theo' : 'Chưa tới'));
+        var status = done ? (last ? esc(last.time) : 'Đã thực hiện') : (isLock ? 'Khóa, chờ Trụ trì' : (isNext ? alertDueLabel(st, c.due) : 'Chưa tới'));
         return '<li ' + (isNext ? 'aria-current="step" ' : '') + 'class="p-3 rounded-xl border flex sm:flex-col gap-2.5 min-w-0 ' + box + '">' +
           '<span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 ' + dot + '"><i data-lucide="' + (done ? 'check' : (isLock ? 'lock' : st.icon)) + '" class="w-4 h-4"></i></span>' +
           '<div class="min-w-0"><p class="font-bold text-wood-900">' + n + '. ' + st.label + '</p><p class="text-[11px] text-wood-700">' + st.hint + '</p>' +
@@ -4079,9 +4091,7 @@
     });
 
     document.getElementById('btnOpenWalkinOrder').addEventListener('click', function () {
-      document.getElementById('woSession').innerHTML = sessionsList.map(function (s) {
-        return '<option value="' + s.name + '|' + s.shortDate + '|' + (s.full ? 'FULL' : 'OK') + '">' + s.name + ' (' + s.shortDate + ')' + (s.full ? ' - ĐÃ ĐỦ CHỖ' : '') + '</option>';
-      }).join('');
+      ALSStore.fillSessionSelect(document.getElementById('woSession'));
       syncWalkinMethod();
       document.getElementById('walkinOrderModal').classList.remove('hidden');
     });
@@ -4091,7 +4101,8 @@
       e.preventDefault();
       if (!guardEdit('orders')) return;
       var sp = document.getElementById('woSession').value.split('|');
-      if (sp[2] === 'FULL') { notify('Khóa lễ "' + sp[0] + '" đã đủ sức chứa (BR-ALS-09). Vui lòng chọn khóa khác.', 'error'); return; }
+      if (sp[2] === 'CUTOFF') { notify('Khóa lễ "' + sp[0] + '" đã hết hạn nhận đơn. Vui lòng chọn khóa sắp tới.', 'error'); return; }
+      if (sp[2] === 'FULL') { notify('Khóa lễ "' + sp[0] + '" đã đủ sức chứa. Vui lòng chọn khóa khác.', 'error'); return; }
       var pp = document.getElementById('woPricing').value.split('|');
       var amt = Number(pp[1]);
       var attend = document.getElementById('woAttend').value;
@@ -4685,7 +4696,9 @@
       return true;
     }
 
+    window.addEventListener('hashchange', function () { var s = location.hash.slice(1); if (SCREEN_TITLES[s] && s !== activeScreen) switchScreen(s); });
     if (syncAdminSession() && window.ALSStore) {
+      if (SCREEN_TITLES[location.hash.slice(1)]) switchScreen(location.hash.slice(1));
       ALSStore.onChange(function () {
         if (!syncAdminSession()) return;
         ALSStore.reload();

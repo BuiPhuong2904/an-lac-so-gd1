@@ -176,7 +176,7 @@
               <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-gold-400 font-semibold">Hôm nay tại <span data-site="name">Chùa An Lạc</span></p>
-                  <p class="text-lg font-extrabold text-white mt-0.5">13/11 Âm lịch · 21/12/2026</p>
+                  <p class="text-lg font-extrabold text-white mt-0.5" id="heroToday"></p>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold">Mở cửa <span data-site="openHours">07:00 – 18:00</span></span>
               </div>
@@ -188,7 +188,7 @@
                 </a>
                 <a href="#dat-le" class="rounded-xl bg-wood-950/45 hover:bg-wood-950/65 border border-white/10 p-3.5 transition-colors">
                   <p class="text-wood-100/70">Khóa lễ gần nhất</p>
-                  <p class="text-base font-bold text-white mt-1">Sáng Rằm · 23/12</p>
+                  <p class="text-base font-bold text-white mt-1" id="heroNextSession"></p>
                 </a>
               </div>
 
@@ -433,10 +433,6 @@
               <div>
                 <label for="poSession" class="block text-xs font-semibold text-wood-900 mb-1.5">Chọn khóa lễ *</label>
                 <select id="poSession" aria-describedby="poSessionErr" class="field-input">
-                  <option value="Cầu siêu sáng Rằm|23/12|OK">Cầu siêu sáng Rằm · 23/12 (Còn 8 chỗ)</option>
-                  <option value="Tụng kinh chiều Chủ nhật|27/12|OK">Tụng kinh chiều Chủ nhật · 27/12 (Còn 14 chỗ)</option>
-                  <option value="Đại lễ Cầu an|25/12|FULL">Đại lễ Cầu an · 25/12 [Đã đủ 20/20 hồ sơ]</option>
-                  <option value="Lễ Cầu siêu tối nay|21/12|CUTOFF">Lễ Cầu siêu tối nay · 21/12 [Đã hết hạn chốt Sớ]</option>
                 </select>
                 <p id="poSessionErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
               </div>
@@ -492,7 +488,7 @@
             <div class="warm-card p-6 space-y-4 bg-wood-50/70">
               <h3 class="text-sm font-extrabold text-wood-900 border-b border-[#EAE2D6] pb-3">Tóm tắt phiếu đăng ký</h3>
               <dl class="space-y-2.5 text-xs">
-                <div class="flex justify-between gap-2"><dt class="text-wood-700">Khóa lễ:</dt><dd id="poSumSession" class="font-bold text-wood-900 text-right">Cầu siêu sáng Rằm (23/12)</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-wood-700">Khóa lễ:</dt><dd id="poSumSession" class="font-bold text-wood-900 text-right"></dd></div>
                 <div class="flex justify-between gap-2"><dt class="text-wood-700">Hình thức:</dt><dd id="poSumAttend" class="font-semibold text-wood-900">Ủy thác từ xa</dd></div>
                 <div class="flex justify-between gap-2 pt-2.5 border-t border-[#EAE2D6]"><dt class="text-wood-700">Mức cúng dường:</dt><dd id="poSumAmount" class="font-extrabold text-emerald-800 tabular-nums">Tùy tâm (0 ₫ trả trước)</dd></div>
               </dl>
@@ -630,8 +626,8 @@
         <div>
           <label class="block font-semibold text-wood-900 mb-1">Gói thời hạn lưu giữ *</label>
           <select id="wshPkg" class="field-input font-medium">
-            <option value="5 năm|12000000|21/12/2031">5 năm (12.000.000 ₫)</option>
-            <option value="10 năm|20000000|21/12/2036">10 năm (20.000.000 ₫)</option>
+            <option value="5 năm|12000000|">5 năm (12.000.000 ₫)</option>
+            <option value="10 năm|20000000|">10 năm (20.000.000 ₫)</option>
             <option value="Dài hạn|45000000|-">Dài hạn (45.000.000 ₫)</option>
           </select>
         </div>
@@ -1370,6 +1366,11 @@
       e.preventDefault();
       var firstBad = '';
       PO_FIELDS.forEach(function (id) { var msg = poCheck(id); poError(id, msg); if (msg && !firstBad) firstBad = id; });
+      if (!firstBad) {
+        // Chỗ có thể vừa hết trong lúc khách điền phiếu
+        ALSStore.fillSessionSelect(document.getElementById('poSession'));
+        var late = poCheck('poSession'); poError('poSession', late); if (late) firstBad = 'poSession';
+      }
       if (firstBad) { document.getElementById(firstBad).focus(); notifyIndex(document.getElementById(firstBad + 'Err').textContent, 'error'); return; }
       var parts = document.getElementById('poSession').value.split('|');
       var pricing = document.getElementById('poPricing').value;
@@ -1433,6 +1434,11 @@
       if (!window.ALSStore) return;
       ALSStore.reload();
       applySiteConfig();
+      var today = ALSStore.getTodayVi();
+      document.getElementById('heroToday').textContent = ALSStore.lunarLabel(today) + ' Âm lịch · ' + today;
+      var nextSes = ALSStore.fillSessionSelect(document.getElementById('poSession')).find(function (x) { return x.state === 'OK'; });
+      document.getElementById('heroNextSession').textContent = nextSes ? nextSes.name + ' · ' + nextSes.shortDate : 'Đang cập nhật';
+      updateBookingLiveSummary();
       document.getElementById('heroEmptySlots').textContent = ALSStore.slotStats(portalSlotGroups, portalSlots).empty.toLocaleString('vi-VN');
 
       var sess = ALSStore.syncPendingVerify();
@@ -1532,7 +1538,7 @@
       var pkgParts = document.getElementById('wshPkg').value.split('|');
       var pkg = pkgParts[0];
       var fee = Number(pkgParts[1]) || 12000000;
-      var due = pkgParts[2] || '21/12/2031';
+      var due = pkgParts[2] || ALSStore.dueForTerm(pkgParts[0]);
       var soul1 = document.getElementById('wshSoul').value.trim();
       var dharma1 = document.getElementById('wshDharma').value.trim() || 'Đang cập nhật';
       var soul2 = document.getElementById('wshSoul2').value.trim();

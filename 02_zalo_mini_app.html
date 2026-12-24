@@ -1291,28 +1291,12 @@
       { name: 'Mâm lễ chay', icon: 'utensils', desc: 'Nhà chùa chuẩn bị mâm chay cúng trong khóa lễ', suggest: 500000, fixed: FULL_MEAL, pricing: 'fixed', prayer: 'Dâng mâm lễ chay, hồi hướng cho hương linh', fits: x => !isGrandSession(x) },
       { name: CARE_SERVICE, icon: 'sprout', desc: 'Lau dọn, thay hoa tại ô và gửi ảnh cho gia đình', suggest: 300000, fixed: { amount: 800000, label: 'Gói chăm sóc định kỳ' }, pricing: 'fixed', prayer: 'Lau dọn, thay hoa tại ô', care: true, fits: () => false }
     ];
-    // Khóa lễ mẫu của Mini App, thêm vào danh sách do Web Admin quản lý
-    const EXTRA_SESSIONS = [
-      { name: 'Trọn 7 tuần thất', shortDate: '28/12', left: 5, state: 'OK' },
-      { name: 'Cầu siêu chiều Rằm', shortDate: '23/12', left: 0, state: 'FULL' },
-      { name: 'Lễ Cầu siêu tối nay', shortDate: '21/12', left: 0, state: 'CUTOFF' }
-    ];
     let currentService = null, bookingProfileId = '', bookingLunarId = '', soulTouched = false;
 
-    function listMiniSessions() {
-      const stored = ALSStore.get('sessions');
-      const today = ALSStore.parseViDate(ALSStore.DEMO_DATE);
-      const list = stored.map(x => {
-        const cap = Number(x.cap) || 20;
-        // Cùng cách đếm với màn Khóa lễ của Web Admin (khóa Rằm có sẵn 8 hồ sơ ghi tại chùa)
-        const used = orders.filter(o => o.session === x.name && o.status !== 'Đã hủy').length + (x.name === 'Cầu siêu sáng Rằm' ? 8 : 0);
-        const day = ALSStore.parseViDate(x.date || x.shortDate), left = x.full ? 0 : Math.max(0, cap - used);
-        return { name: x.name, shortDate: x.shortDate, cap, left, state: day !== null && day < today ? 'CUTOFF' : (left ? 'OK' : 'FULL') };
-      });
-      return list.concat(EXTRA_SESSIONS.filter(x => !list.some(y => y.name === x.name)));
-    }
+    // Danh sách và số chỗ lấy từ kho chung, giống Trang chủ và Web Admin
+    const listMiniSessions = () => ALSStore.listSessions(null, orders);
     const sessionKey = x => `${x.name}|${x.shortDate}`;
-    const sessionNote = x => x.state === 'FULL' ? `Đã đủ ${x.cap || 20}/${x.cap || 20} hồ sơ` : (x.state === 'CUTOFF' ? 'Đã hết hạn chốt Sớ' : `còn ${x.left} chỗ`);
+    const sessionNote = x => x.note;
 
     const isSlotCodeMini = v => /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(String(v || ''));
     function familyProfiles() {

@@ -464,9 +464,6 @@
           <div>
             <label class="block font-semibold mb-1">Khóa lễ *</label>
             <select id="qoSession" class="field-input">
-              <option value="Cầu siêu sáng Rằm|23/12|OK">Cầu siêu sáng Rằm · 23/12</option>
-              <option value="Tụng kinh chiều Chủ nhật|27/12|OK">Tụng kinh chiều Chủ nhật · 27/12</option>
-              <option value="Đại lễ Cầu an|25/12|FULL">Đại lễ Cầu an · 25/12 (Đã đủ chỗ)</option>
             </select>
           </div>
           <div>
@@ -510,8 +507,8 @@
           <div>
             <label class="block font-semibold mb-1">Gói thời hạn lưu giữ *</label>
             <select id="hrPkg" class="field-input font-medium">
-              <option value="5 năm|12000000|21/12/2031">5 năm (12.000.000 ₫)</option>
-              <option value="10 năm|20000000|21/12/2036">10 năm (20.000.000 ₫)</option>
+              <option value="5 năm|12000000|">5 năm (12.000.000 ₫)</option>
+              <option value="10 năm|20000000|">10 năm (20.000.000 ₫)</option>
               <option value="Dài hạn|45000000|-">Dài hạn (45.000.000 ₫)</option>
             </select>
           </div>
@@ -701,6 +698,7 @@
       var sess = ALSStore ? ALSStore.getSession() : null;
       document.getElementById('qoSoul').value = soulLabel(mainProfile());
       document.getElementById('qoDonor').value = (sess && sess.name) ? sess.name : '';
+      ALSStore.fillSessionSelect(document.getElementById('qoSession'));
       document.getElementById('quickOrderModal').classList.remove('hidden');
     }
 
@@ -762,7 +760,9 @@
 
     document.getElementById('quickOrderForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      ALSStore.fillSessionSelect(document.getElementById('qoSession'));
       var parts = document.getElementById('qoSession').value.split('|');
+      if (parts[2] === 'CUTOFF') { notifyPortal('Khóa lễ "' + parts[0] + '" đã hết hạn nhận đơn. Vui lòng chọn khóa lễ sắp tới.', 'error'); return; }
       if (parts[2] === 'FULL') { notifyPortal('Khóa lễ "' + parts[0] + '" đã đủ hồ sơ.', 'error'); return; }
       var pricing = document.getElementById('qoPricing').value;
       var isFree = pricing === 'free';
