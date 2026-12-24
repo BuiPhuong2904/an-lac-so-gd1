@@ -48,6 +48,12 @@
       { key: 'flowers', label: 'Thay nước / hoa tươi' },
       { key: 'qr', label: 'Quét đúng mã QR tại ô', auto: 'qr' },
       { key: 'photo', label: 'Chụp ảnh xác nhận trực tiếp', auto: 'photo' }
+    ],
+    // Việc tự tạo sau khi Trụ trì duyệt an vị ngoại lệ, không giao tay từ màn Giao việc
+    'Quét bổ sung mã QR': [
+      { key: 'stick', label: 'Dán mã QR in lại tại đúng ô' },
+      { key: 'qr', label: 'Quét đúng mã QR tại ô', auto: 'qr' },
+      { key: 'photo', label: 'Chụp ảnh mã QR đã dán', auto: 'photo' }
     ]
   };
 
@@ -428,6 +434,39 @@
       { time: '16:40 20/12/2026', actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', action: 'Lên lịch an vị', target: 'ALS-HD-2026-018', detail: 'Giao việc quét QR ô đôi BA-T1-P1-A04' }
     ],
 
+    // required: không tắt được. days: số ngày nhắc trước hạn (riêng care-late là số ngày tối đa giữa hai lần chăm sóc)
+    alertRules: [
+      { id: 'contract-expiring', name: 'Hợp đồng sắp hết hạn', desc: 'Tin nhắc ở Bước 1 và Bước 2 của quy trình nhắc hạn', required: true, enabled: true, days: [30, 7], recipient: 'Người đại diện', recipients: ['Người đại diện', 'Cả gia đình'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: 'SMS' },
+      { id: 'payment-received', name: 'Tiền đã về', desc: 'Gửi khi Thủ quỹ đối soát đủ tiền', required: true, enabled: true, recipient: 'Người đại diện', recipients: ['Người đại diện'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: 'SMS' },
+      { id: 'session-change', name: 'Khóa lễ đổi giờ hoặc hủy', desc: 'Gửi ngay cho mọi gia đình đã đặt, kể cả giờ yên lặng', required: true, enabled: true, recipient: 'Người đặt lễ', recipients: ['Người đặt lễ'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: 'SMS' },
+      { id: 'memorial', name: 'Ngày giỗ, tuần thất, 49 và 100 ngày', desc: 'Nhắc theo mốc riêng của từng hương linh', required: false, enabled: true, days: [7, 1], recipient: 'Cả gia đình', recipients: ['Người đại diện', 'Cả gia đình'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: 'SMS' },
+      { id: 'grand', name: 'Đại lễ và khóa lễ chung', desc: 'Rằm, Vu Lan và các khóa lễ chung', required: false, enabled: true, days: [3], recipient: 'Người đại diện', recipients: ['Người đại diện', 'Cả gia đình'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: '' },
+      { id: 'care-photo', name: 'Ảnh chăm sóc và kết quả lễ', desc: 'Gửi khi nhân viên hoàn thành việc hoặc khóa lễ hoàn mãn', required: false, enabled: true, recipient: 'Người đại diện', recipients: ['Người đại diện', 'Cả gia đình'], channel: 'Zalo', channels: ['Zalo', 'Thông báo ứng dụng', 'Email'], backup: '' },
+      { id: 'request-result', name: 'Kết quả yêu cầu của gia đình', desc: 'Di dời, đổi chủ hồ sơ, cấp lại thẻ', required: false, enabled: true, recipient: 'Người đại diện', recipients: ['Người đại diện'], channel: 'Zalo', channels: ['Zalo', 'SMS', 'Email'], backup: 'SMS' },
+      { id: 'care-late', name: 'Ô lâu chưa được chăm sóc', desc: 'Hiện trong Việc cần xử lý khi quá số ngày này', required: false, enabled: true, days: [30], recipient: 'Thầy tri khách', recipients: ['Thầy tri khách'], channel: 'Web Admin', channels: ['Web Admin'], backup: '' }
+    ],
+    quietHours: { from: '22:00', to: '06:30' },
+    notifyPrefs: {},
+    // owner: dấu chủ của gia đình nhận tin (xem ownerKey), để Mini App và cổng gia đình lọc đúng tin của mình
+    sendLogs: [
+      { id: 'TB-0905', rule: 'payment-received', to: 'Nguyễn Thị Lan', phone: '0900 000 005', channel: 'Zalo', content: 'Nhà chùa đã nhận 1.200.000 ₫ cho phiếu ALS-DL-2026-101.', ref: 'ALS-DL-2026-101', owner: 'gia-dinh-mau', profileId: 'HL-01', time: '09:20 21/12/2026', status: 'Đã xem', seenAt: '09:41 21/12/2026' },
+      { id: 'TB-0904', rule: 'care-photo', to: 'Nguyễn Thị Lan', phone: '0900 000 005', channel: 'Zalo', content: 'Nhà chùa đã chăm sóc tại ô BA-T1-P1-A02. Mời gia đình xem ảnh.', ref: 'NV-04', owner: 'gia-dinh-mau', profileId: 'HL-01', time: '10:16 19/12/2026', status: 'Đã gửi' },
+      { id: 'TB-0903', rule: 'contract-expiring', to: 'Nguyễn Thị Lan', phone: '0900 000 005', channel: 'Zalo', content: 'Nhắc lần 1: Ô BA-T1-P1-A02 hết hạn lưu giữ ngày 15/01/2027. Mời gia đình gia hạn để giữ nguyên vị trí.', ref: 'ALS-HD-2026-011', owner: 'gia-dinh-mau', profileId: 'HL-01', time: '08:30 16/12/2026', status: 'Đã xem', seenAt: '19:05 16/12/2026' },
+      { id: 'TB-0902', rule: 'contract-expiring', to: 'Đỗ Thị Nga', phone: '0900 000 013', channel: 'Zalo', content: 'Nhắc lần 2: Ô BA-T2-P1-B01 hết hạn lưu giữ ngày 01/11/2026. Mời gia đình gia hạn để giữ nguyên vị trí.', ref: 'ALS-HD-2026-004', owner: 'sdt-0900000013', profileId: 'HL-03', time: '08:20 25/10/2026', status: 'Lỗi', error: 'Người nhận chưa quan tâm Zalo OA của nhà chùa' },
+      { id: 'TB-0901', rule: 'contract-expiring', to: 'Đỗ Thị Nga', phone: '0900 000 013', channel: 'Zalo', content: 'Nhắc lần 1: Ô BA-T2-P1-B01 hết hạn lưu giữ ngày 01/11/2026. Mời gia đình gia hạn để giữ nguyên vị trí.', ref: 'ALS-HD-2026-004', owner: 'sdt-0900000013', profileId: 'HL-03', time: '08:15 02/10/2026', status: 'Đã gửi' }
+    ],
+
+    familyMembers: [
+      { id: 'TV-01', profileId: 'HL-01', accountId: 'nguoidaidien', name: 'Nguyễn Thị Lan', rel: 'Con gái', phone: '0900 000 005', status: 'Đã duyệt', isRep: true },
+      { id: 'TV-02', profileId: 'HL-01', accountId: 'thanhvien', name: 'Nguyễn Minh Quân', rel: 'Con trai', phone: '0900 000 006', status: 'Đã duyệt', isRep: false },
+      { id: 'TV-03', profileId: 'HL-01', accountId: '', name: 'Trần Thu Hà', rel: 'Cháu nội', phone: '0900 000 021', status: 'Chờ duyệt', isRep: false }
+    ],
+    familyRequests: [
+      { code: 'YC-101', kind: 'Gọi lại tư vấn', by: 'Trần Quốc Việt', phone: '0900 000 031', owner: '', profileId: '', slot: '', contractId: '', note: 'Muốn hỏi ô đôi cho song thân tại Tháp Bảo Ân', status: 'Mới gửi', createdAt: '16:20 21/12/2026', source: 'Trang chủ' }
+    ],
+    lunarReplies: [],
+    anviExceptions: [],
+
     alertSteps: { 'ALS-HD-2026-011': 1, 'ALS-HD-2026-004': 4 },
 
     alertHistory: {
@@ -580,11 +619,11 @@
   // Trạng thái thời hạn đi theo ngày hết hạn thật, để không sót hợp đồng vẫn ghi "Đang lưu giữ" khi đã tới hạn.
   // Chỉ nâng mức cảnh báo; quay về "Đang lưu giữ" là việc của đối soát gia hạn.
   function syncExpiryStates(d) {
-    var now = readFullDate(getTodayVi()).jd, changed = false;
+    var now = readFullDate(getTodayVi()).jd, notice = expiryNoticeDays(d), changed = false;
     (d.contracts || []).forEach(function (c) {
       var due = readFullDate(c.due), key = c.state === 'Chờ an vị' && c.resumeState ? 'resumeState' : 'state';
       if (!due || KEEPING_STATES.indexOf(c[key]) === -1) return;
-      var want = due.jd < now ? 'Quá hạn' : (due.jd - now <= EXPIRY_NOTICE_DAYS ? 'Sắp hết hạn' : 'Đang lưu giữ');
+      var want = due.jd < now ? 'Quá hạn' : (due.jd - now <= notice ? 'Sắp hết hạn' : 'Đang lưu giữ');
       if (KEEPING_STATES.indexOf(want) <= KEEPING_STATES.indexOf(c[key])) return;
       c[key] = want;
       changed = true;
@@ -622,6 +661,15 @@
         if (s.data.bankConfig[k] === undefined) s.data.bankConfig[k] = SEED.bankConfig[k];
       });
       if (!Array.isArray(s.data.cameras)) s.data.cameras = clone(SEED.cameras);
+      ['alertRules', 'sendLogs', 'familyMembers', 'familyRequests', 'lunarReplies', 'anviExceptions'].forEach(function (k) { if (!Array.isArray(s.data[k])) s.data[k] = clone(SEED[k]); });
+      ['quietHours', 'notifyPrefs'].forEach(function (k) { if (!isPlainObject(s.data[k])) s.data[k] = clone(SEED[k]); });
+      // Mẫu cảnh báo mới thêm ở bản sau, và cảnh báo bắt buộc luôn phải bật
+      SEED.alertRules.forEach(function (def) {
+        var cur = s.data.alertRules.find(function (r) { return r.id === def.id; });
+        if (!cur) { s.data.alertRules.push(clone(def)); return; }
+        Object.keys(def).forEach(function (k) { if (cur[k] === undefined) cur[k] = clone(def[k]); });
+        if (def.required) { cur.required = true; cur.enabled = true; }
+      });
       if (!isPlainObject(s.data.alertHistory)) s.data.alertHistory = backfillAlertHistory(s.data.alertSteps);
       // Giao dịch mẫu trong dữ liệu cũ chưa có ngày thì lấy theo SEED; giao dịch khác giữ nguyên là chưa có ngày
       if (Array.isArray(s.data.transactions)) {
@@ -770,18 +818,18 @@
     var all = orders || get('orders');
     return (sessions || get('sessions')).map(function (x) {
       var cap = Number(x.cap) || 20, day = parseViDate(x.date || x.shortDate), hm = String(x.date || '').match(/(\d{1,2}):(\d{2})/);
-      var booked = all.filter(function (o) { return o.session === x.name && o.status !== 'Đã hủy'; }).length + (Number(x.offline) || 0);
+      var booked = all.reduce(function (n, o) { return n + (o.session === x.name && o.status !== 'Đã hủy' ? orderSouls(o).length : 0); }, 0) + (Number(x.offline) || 0);
       var past = day !== null && (day < today || (day === today && Boolean(hm) && mins >= Number(hm[1]) * 60 + Number(hm[2])));
-      var used = x.full ? cap : Math.min(cap, booked), left = cap - used, state = past ? 'CUTOFF' : (left ? 'OK' : 'FULL');
-      return { name: x.name, date: x.date, shortDate: x.shortDate, desc: x.desc, cap: cap, used: used, left: left, day: day, state: state,
-        note: state === 'CUTOFF' ? 'Đã hết hạn nhận đơn' : (state === 'FULL' ? 'Đã đủ ' + cap + '/' + cap + ' hồ sơ' : 'Còn ' + left + ' chỗ') };
+      var used = x.full && !x.status ? cap : Math.min(cap, booked), left = cap - used, state = past || x.status ? 'CUTOFF' : (left ? 'OK' : 'FULL');
+      return { name: x.name, date: x.date, shortDate: x.shortDate, desc: x.desc, cap: cap, used: used, left: left, day: day, state: state, status: x.status || '', closeReason: x.closeReason || '', started: past,
+        note: x.status ? (x.status === 'Đã hủy' ? 'Đã hủy' : 'Đã hoàn thành') : state === 'CUTOFF' ? 'Đã hết hạn nhận đơn' : (state === 'FULL' ? 'Đã đủ ' + cap + '/' + cap + ' hồ sơ' : 'Còn ' + left + ' chỗ') };
     }).sort(function (a, b) {
       return ((a.state === 'CUTOFF') - (b.state === 'CUTOFF')) || ((a.day === null ? Infinity : a.day) > (b.day === null ? Infinity : b.day) ? 1 : -1);
     });
   }
   // Nạp ô chọn khóa lễ (giá trị "tên|ngày|trạng thái"), giữ lựa chọn đang có, mặc định là khóa lễ gần nhất còn chỗ
   function fillSessionSelect(sel) {
-    var list = listSessions(), keep = sel.value.split('|').slice(0, 2).join('|'), key = function (x) { return x.name + '|' + x.shortDate; };
+    var list = listSessions().filter(function (x) { return !x.status; }), keep = sel.value.split('|').slice(0, 2).join('|'), key = function (x) { return x.name + '|' + x.shortDate; };
     sel.replaceChildren.apply(sel, list.map(function (x) { return new Option(x.name + ' · ' + x.shortDate + ' (' + x.note + ')', key(x) + '|' + x.state); }));
     var pick = (sel.dataset.ready && list.find(function (x) { return key(x) === keep; })) || list.find(function (x) { return x.state === 'OK'; });
     if (pick) sel.value = key(pick) + '|' + pick.state;
@@ -828,7 +876,7 @@
   // để nút "Vào ngay" vẫn dùng được sau khi đổi thông tin
   var liveDemoAccounts = DEMO_ACCOUNTS.map(function (def) {
     var out = clone(def);
-    ['name', 'phone', 'pass'].forEach(function (k) {
+    ['name', 'phone', 'pass', 'role', 'desc'].forEach(function (k) {
       Object.defineProperty(out, k, { enumerable: true, get: function () { return (getAccount(def.id) || def)[k]; } });
     });
     return out;
@@ -855,7 +903,7 @@
   // Vào nhanh / đổi vai trò trong bản trải nghiệm: lấy đúng thông tin mới nhất của tài khoản
   function startDemoSession(id, extra) {
     var a = getAccount(id);
-    return a ? setSession(Object.assign(sessionOf(a), extra || {})) : null;
+    return a && !a.locked ? setSession(Object.assign(sessionOf(a), extra || {})) : null;
   }
 
   function accountIndexOf(accs, sess) {
@@ -924,7 +972,7 @@
     if (next.trim().length < 4) return { ok: false, error: 'Mật khẩu mới cần ít nhất 4 ký tự.' };
     if (next !== next.trim()) return { ok: false, error: 'Mật khẩu mới không được có khoảng trắng ở đầu hoặc cuối.' };
     if (next === a.pass) return { ok: false, error: 'Mật khẩu mới phải khác mật khẩu hiện tại.' };
-    a.pass = next;
+    a.pass = next; delete a.mustChangePass;
     if (!writeAccountsBox(accs)) return { ok: false, error: NOT_SAVED };
     setSession(Object.assign({}, sess, { accountId: a.id }));
     return { ok: true };
@@ -932,8 +980,10 @@
 
   function getSession() {
     try {
-      var raw = global.localStorage.getItem(SESSION_KEY);
-      return raw ? JSON.parse(raw) : null;
+      var raw = global.localStorage.getItem(SESSION_KEY), sess = raw ? JSON.parse(raw) : null;
+      // Tài khoản vừa bị khóa thì phiên đang mở cũng hết hiệu lực
+      if (sess && sess.accountId && isInternalSide(sess.role) && (getAccount(sess.accountId) || {}).locked) { clearSession(); return null; }
+      return sess;
     } catch (e) { return null; }
   }
 
@@ -950,6 +1000,7 @@
     return ['Trụ trì', 'Thầy tri khách', 'Ban hộ tự', 'Thủ quỹ'].indexOf(role) !== -1;
   }
 
+  function isInternalSide(role) { return isInternalRole(role) || role === 'Nhân viên hiện trường'; }
   function isFamilyRole(role) {
     return role === 'Người đại diện' || role === 'Thành viên gia đình';
   }
@@ -960,7 +1011,10 @@
     return 'portal_gia_dinh.html';
   }
 
+  var authError = '';
+  function getAuthError() { return authError; }
   function authenticate(identifier, password) {
+    authError = 'Số điện thoại hoặc mật khẩu chưa đúng.';
     var q = String(identifier || '').trim().toLowerCase().replace(/\s+/g, '');
     var p = String(password || '');
     if (!q || !p) return null;
@@ -970,6 +1024,8 @@
       var phoneNorm = String(a.phone || '').replace(/\s+/g, '').toLowerCase();
       var idNorm = String(a.id || '').toLowerCase();
       if ((q === phoneNorm || q === idNorm) && a.pass === p) {
+        if (a.locked) { authError = 'Tài khoản này đã bị khóa. Vui lòng liên hệ Trụ trì.'; return null; }
+        authError = '';
         return setSession(sessionOf(a));
       }
     }
@@ -984,8 +1040,11 @@
     // SĐT trùng với người đại diện của một hồ sơ sẵn có thì cũng phải qua Ban Tri khách xác minh
     var claimed = view('profiles').find(function (p) { return !p.mergedInto && phoneKey(p.phone) && phoneKey(p.phone) === phoneKey(phoneClean); });
     if (claimed && !slotRef) slotRef = isSlotCode(claimed.slot) ? claimed.slot : claimed.id;
-    var pendingVerify = payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) || Boolean(claimed) : Boolean(slotRef);
-    var role = 'Người đại diện';
+    // Người thân được mời: vào danh sách chờ người đại diện duyệt, không tự nhận quyền chủ hồ sơ
+    var invite = !claimed && view('familyMembers').find(function (m) { return m.status === 'Đã mời' && phoneKey(m.phone) === phoneKey(phoneClean); });
+    if (invite) slotRef = '';
+    var pendingVerify = invite ? true : payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) || Boolean(claimed) : Boolean(slotRef);
+    var role = invite ? 'Thành viên gia đình' : 'Người đại diện';
     var target = resolveTarget(role);
     var newAcc = {
       id: 'user_' + Date.now(),
@@ -997,10 +1056,16 @@
       slotRef: slotRef,
       pendingVerify: pendingVerify,
       target: target,
-      desc: pendingVerify ? 'Người đại diện mới (chờ xác minh liên kết hồ sơ)' : 'Người đại diện mới (chưa gắn ô lưu giữ)'
+      desc: invite ? 'Thành viên gia đình (chờ người đại diện duyệt)' : pendingVerify ? 'Người đại diện mới (chờ xác minh liên kết hồ sơ)' : 'Người đại diện mới (chưa gắn ô lưu giữ)'
     };
+    if (invite) newAcc.inviteWait = true;
     accs.unshift(newAcc);
     writeAccountsBox(accs);
+    if (invite) mutate(function (d) {
+      var m = d.familyMembers.find(function (x) { return x.id === invite.id; });
+      m.accountId = newAcc.id; m.status = 'Chờ duyệt';
+      return { ok: true };
+    });
 
     if (pendingVerify && slotRef) {
       var s = ensure();
@@ -1371,6 +1436,7 @@
       }
       if (c) {
         if (['Đang giữ chỗ', 'Chờ an vị'].indexOf(c.state) === -1) return fail('', 'Hợp đồng ' + c.id + ' đang "' + c.state + '" nên không cần lên lịch an vị.');
+        if (openException(d, c.id)) return fail('', 'Nhân viên đã báo không quét được QR, đang chờ Trụ trì duyệt nên chưa đổi lịch được.');
         if (c.nvVerified) return fail('', 'Nhân viên đã xác nhận an vị tại ô ' + code + ', không đổi lịch được nữa.');
         if (c.state === 'Đang giữ chỗ' && d.transactions.some(function (x) { return x.order === c.id && isTxOpen(x); })) return fail('', 'Hợp đồng ' + c.id + ' chưa thu đủ phí nên chưa lên lịch an vị được.');
         t = d.tasks.find(function (x) { return x.type === 'Lễ an vị' && x.slot === code && !isTaskFinished(x); }) || t;
@@ -1383,7 +1449,7 @@
       if (new Date(+day[1], day[2] - 1, +day[3], 23, 59, 59) < now) return fail('date', 'Ngày đã qua. Vui lòng chọn từ hôm nay trở đi.');
       if (time && new Date(+day[1], day[2] - 1, +day[3], +time.slice(0, 2), +time.slice(3)) < now) return fail('time', 'Giờ này đã qua. Vui lòng chọn giờ khác.');
       var staff = String(p.staff || '').trim();
-      if (!getAccounts().some(function (a) { return a.group === 'staff' && a.name === staff; })) return fail('staff', 'Vui lòng chọn nhân viên phụ trách.');
+      if (!activeStaff().some(function (a) { return a.name === staff; })) return fail('staff', 'Vui lòng chọn nhân viên phụ trách.');
 
       var date = day[3] + '/' + day[2] + '/' + day[1], when = (time ? time + ' ' : '') + date, isNew = !t, moved = Boolean(c && c.scheduled);
       if (isNew) {
@@ -1392,6 +1458,7 @@
         t = { id: id, type: type, title: c ? 'Lễ an vị ' + who : type + ' · ' + who, dharmaName: who, slot: code, orderCode: c ? c.id : id, status: 'Mới giao', completedAt: null, ref: code };
         d.tasks.unshift(t);
       } else if (t.staff !== staff || String(t.deadline || '').replace(/hôm nay.*/i, getTodayVi()) !== when) t.status = 'Mới giao';   // đổi người hoặc đổi giờ thì nhân viên phải nhận lại
+      if (t.issue) { t.lastIssue = t.issue; delete t.issue; t.status = 'Mới giao'; }   // sửa lại việc nghĩa là sự cố đã được xử lý
       t.checklist = buildTaskChecklist(type, p.checklist, t.checklist);
       t.deadline = t.due = when; t.staff = staff; t.note = String(p.note || '').trim().slice(0, 300);
       if (c) {
@@ -1624,6 +1691,11 @@
         var sl = d.slots.find(function (x) { return x.code === c.slot; });
         if (sl) sl.state = 'Chờ an vị';
       }
+      if (full && posted > 0) {
+        var text = 'Nhà chùa đã nhận đủ tiền cho ' + t.order + (renewed ? ', hạn mới đến ' + rc.due : '') + '.';
+        var payer = c && d.profiles.find(function (x) { return !x.mergedInto && x.slot === c.slot; });
+        if (o) noticeOrder(d, 'payment-received', o, { content: text }); else if (payer) noticeProfile(d, 'payment-received', payer, { ref: t.order, content: text });
+      }
       return { ok: true, tx: clone(t), posted: posted, full: full, remaining: remainingOf(d, t.order, o ? o.amount : 0), renewed: renewed, contract: rc ? clone(rc) : null };
     });
   }
@@ -1787,10 +1859,12 @@
           c.slot = r.newSlot;
           // Sang ô mới phải quét QR lại tại ô đó rồi mới trở về trạng thái cũ
           if (keeping) { c.resumeState = c.state; c.state = to.state = 'Chờ an vị'; c.scheduled = true; delete c.anvi; p.state = 'Chờ kích hoạt'; }
-          c.nvVerified = false;
+          c.nvVerified = false; delete c.anviException;
           c.moves = (c.moves || []).concat(mark);
         }
-        r.tasks.forEach(function (t) { t.slot = r.newSlot; if (t.ref === r.oldSlot) t.ref = r.newSlot; });
+        // Việc quét bổ sung ở ô cũ không còn cần: ô mới có việc an vị quét QR riêng
+        d.tasks = d.tasks.filter(function (t) { return !(t.type === RESCAN_TYPE && t.slot === r.oldSlot && !isTaskFinished(t)); });
+        r.tasks.forEach(function (t) { t.slot = r.newSlot; if (t.ref === r.oldSlot) t.ref = r.newSlot; if (t.status === 'Chờ duyệt ngoại lệ') t.status = 'Mới giao'; });
         r.orders.forEach(function (o) { o.slot = r.newSlot; });
         d.lunarEvents.forEach(function (ev) { ['title', 'desc'].forEach(function (k) { ev[k] = String(ev[k] || '').split(r.oldSlot).join(r.newSlot); }); });
         if (c && c.scheduled && !r.tasks.some(function (t) { return t.type === 'Lễ an vị'; })) {
@@ -1806,7 +1880,10 @@
       }
       Object.assign(from, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
       delete from.paper;
-      return { ok: true, oldSlot: r.oldSlot, newSlot: r.newSlot, contractId: c ? c.id : '', contractState: c ? c.state : '', tasks: r.tasks.map(function (t) { return t.id; }) };
+      if (c) d.anviExceptions.forEach(function (x) { if (x.contractId === c.id && x.status === 'Chờ Trụ trì duyệt') { x.status = 'Đã từ chối'; x.decision = 'Hợp đồng đã đổi ô'; } });
+      var ask = d.familyRequests.find(function (x) { return x.kind === 'Di dời tro cốt' && x.profileId === p.id && isRequestOpen(x); });
+      if (ask) closeRequestIn(d, ask, 'Đã xong', r.newSlot ? 'Đã chuyển sang ô ' + r.newSlot + '.' : 'Đã đưa tro cốt ra khỏi chùa.', opts.actor || '');
+      return { ok: true, request: ask ? ask.code : '', oldSlot: r.oldSlot, newSlot: r.newSlot, contractId: c ? c.id : '', contractState: c ? c.state : '', tasks: r.tasks.map(function (t) { return t.id; }) };
     });
   }
 
@@ -1912,7 +1989,15 @@
   }
 
   // Hai tài khoản mẫu dùng chung một gia đình (hồ sơ HL-01), kể cả sau khi hồ sơ được chuyển ô
-  function isDemoFamily(sess) { return Boolean(sess) && ['nguoidaidien', 'thanhvien'].indexOf(sess.accountId) !== -1; }
+  function isDemoId(id) { return ['nguoidaidien', 'thanhvien'].indexOf(id) !== -1; }
+  // Thành viên bị người đại diện thu hồi quyền thì không còn được xem hồ sơ của gia đình mẫu
+  function isDemoFamily(sess) {
+    return Boolean(sess) && isDemoId(sess.accountId) && !view('familyMembers').some(function (m) { return m.accountId === sess.accountId && m.status === 'Đã thu hồi'; });
+  }
+  // Tài khoản mẫu đang giữ vai trò này (hai tài khoản có thể đã đổi vai sau khi đổi chủ hồ sơ)
+  function demoFamilyAccount(role) {
+    return ['nguoidaidien', 'thanhvien'].find(function (id) { return (getAccount(id) || {}).role === role; }) || (role === 'Người đại diện' ? 'nguoidaidien' : 'thanhvien');
+  }
   function demoFamilySlot() {
     var p = resolveProfile('HL-01');
     return p && isSlotCode(p.slot) ? p.slot : '';
@@ -1969,7 +2054,11 @@
 
   // Phiếu liên kết đã được Ban Tri khách duyệt thì mở quyền cho cả phiên và tài khoản
   function syncPendingVerify() {
-    var sess = getSession();
+    var sess = getSession(), own = sess && sess.accountId ? getAccount(sess.accountId) : null;
+    // Vai trò và quyền xem hồ sơ có thể vừa đổi: được duyệt, bị thu hồi, hoặc đổi chủ hồ sơ
+    if (own && own.group === 'family' && (own.role !== sess.role || Boolean(own.pendingVerify) !== Boolean(sess.pendingVerify) || (own.profileId || '') !== (sess.profileId || ''))) {
+      sess = setSession(Object.assign({}, sess, { role: own.role, pendingVerify: Boolean(own.pendingVerify), profileId: own.profileId || '' }));
+    }
     if (!sess || !sess.slotRef || (!sess.pendingVerify && sess.profileId)) return sess;
     var want = String(sess.slotRef).trim().toUpperCase();
     var ok = view('holdRequests').find(function (r) {
@@ -2024,7 +2113,8 @@
     var scheduled = keeping || Boolean(c && (c.scheduled || c.nvVerified)) || Boolean(slot && view('tasks').some(function (t) {
       return t.type === 'Lễ an vị' && t.slot === code && t.status !== 'Hoàn thành';
     }));
-    var scanned = Boolean(c && c.nvVerified);
+    var scanned = Boolean(c && c.nvVerified), exc = Boolean(c && c.anviException);
+    var waitingExc = c && !scanned ? openException({ anviExceptions: view('anviExceptions') }, c.id) : null;
     var photo = slot ? view('photoLogs').find(function (x) { return x.type === 'Lễ an vị' && x.slot === code; }) : null;
     var renewTx = c ? view('transactions').find(function (t) { return t.order === c.id + '-GH' && isTxOpen(t); }) : null;
     var due = c && c.due && c.due !== '-' ? c.due : '';
@@ -2050,7 +2140,7 @@
       2: c ? !missingDocs.length : null,
       3: pay ? pay.paid : null,
       4: scheduled,
-      5: scanned || Boolean(keeping && photo) || (keeping && !c ? null : false),
+      5: exc || (c && c.imported && keeping) ? null : scanned || Boolean(keeping && photo) || (keeping && !c ? null : false),
       6: false
     };
     var last = { short: '', tone: 'ok', detail: 'Chưa tới', now: '', next: '' };
@@ -2088,6 +2178,8 @@
     var attention = [];
     if (!closed && !gone && c) {
       if (missingDocs.length && cur !== 2) { attention.push('Thiếu ' + missingDocs.length + ' giấy tờ'); now.next += ' Gia đình cũng cần ' + askDocs + '.'; }
+      if (exc) attention.push(EXCEPTION_LABEL);
+      if (waitingExc) attention.push('Chờ Trụ trì duyệt ngoại lệ');
       if (!pay.paid && cur !== 3) { attention.push(pay.status === 'Chờ đối soát' ? 'Phí chờ đối soát' : 'Chưa thu đủ phí'); if (cur !== 2) now.next += ' Về tịnh tài lưu giữ: ' + askPay + '.'; }
     }
 
@@ -2096,7 +2188,7 @@
       { key: 'docs', label: 'Đối chiếu giấy tờ bản gốc', family: 'Đối chiếu giấy tờ', detail: c ? docsCount + '/3 giấy tờ' : noContract },
       { key: 'payment', label: 'Thanh toán / Đối soát VietQR', family: 'Thanh toán', detail: pay ? pay.status + (pay.remaining ? ' · Còn ' + fmtMoney(pay.remaining) : '') : noContract },
       { key: 'schedule', label: 'Xếp lịch an vị', family: 'Hẹn ngày an vị', detail: scheduled ? (anviTime(c) ? 'Hẹn ' + anviTime(c) : 'Đã xếp lịch') : 'Chưa xếp lịch' },
-      { key: 'verify', label: 'NV quét QR & Ảnh xác nhận an vị', family: 'Lễ an vị', detail: (scanned ? 'Đã quét QR' : (keeping ? 'Không có vết quét QR' : 'Chưa quét QR')) + (photo ? ' · Có ảnh an vị' : '') },
+      { key: 'verify', label: 'NV quét QR & Ảnh xác nhận an vị', family: 'Lễ an vị', detail: exc ? EXCEPTION_LABEL : (c && c.imported && keeping && !scanned ? 'An vị trước khi có hệ thống' : '') || (scanned ? 'Đã quét QR' : (keeping ? 'Không có vết quét QR' : 'Chưa quét QR')) + (photo ? ' · Có ảnh an vị' : '') },
       { key: 'care', label: 'Đang lưu giữ & Chăm sóc định kỳ', family: 'Lưu giữ & chăm sóc', detail: last.detail }
     ];
     var steps = defs.map(function (x, i) {
@@ -2432,8 +2524,802 @@
     });
   }
 
+  // ==================== CẢNH BÁO & NHẬT KÝ GỬI TIN ====================
+  // Bản trải nghiệm không gửi tin thật: mỗi tin chỉ là một dòng nhật ký để xem đúng luồng.
+  // Tin đang chờ (giờ yên lặng hoặc hẹn trước) tự tính là "Đã gửi" khi qua giờ hẹn, không cần tác vụ nền.
+  var SEND_LOG_MAX = 300;
+  function alertRuleIn(d, id) { return (d.alertRules || []).find(function (r) { return r.id === id; }) || null; }
+  function getAlertRule(id) { return alertRuleIn({ alertRules: view('alertRules') }, id); }
+  function expiryNoticeDays(d) {
+    var r = alertRuleIn(d, 'contract-expiring'), n = r && Number((r.days || [])[0]);
+    return n > 0 ? n : EXPIRY_NOTICE_DAYS;
+  }
+  function toMinutes(v) { var m = String(v || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+  // Trả về mốc hết giờ yên lặng nếu thời điểm đó đang nằm trong khung yên lặng, ngược lại trả về 0
+  function quietUntil(at, from, to) {
+    var a = toMinutes(from), b = toMinutes(to);
+    if (a === null || b === null || a === b) return 0;
+    var d = new Date(at), m = d.getHours() * 60 + d.getMinutes(), inside = a < b ? m >= a && m < b : m >= a || m < b;
+    if (!inside) return 0;
+    var end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(b / 60), b % 60);
+    if (end <= d) end.setDate(end.getDate() + 1);
+    return end.getTime();
+  }
+  // Dấu chủ của người nhận, để Mini App và cổng gia đình lọc đúng thông báo của mình
+  function ownerOf(d, p) {
+    if (p.owner) return p.owner;
+    if (p.profileId === 'HL-01') return 'gia-dinh-mau';
+    var key = phoneKey(p.phone), a = key && getAccounts().find(function (x) { return x.group === 'family' && phoneKey(x.phone) === key; });
+    return a ? ownerKey({ accountId: a.id }) : (key ? 'sdt-' + key : '');
+  }
+  // p: { to, phone, owner, profileId, content, ref, urgent, sendAfter }. Trả về trạng thái tin, hoặc '' nếu không gửi
+  function sendNotice(d, ruleId, p) {
+    var r = alertRuleIn(d, ruleId);
+    if (!r || (!r.required && !r.enabled)) return '';
+    var owner = ownerOf(d, p), pref = (d.notifyPrefs || {})[owner] || {};
+    if (!r.required && (pref.off || []).indexOf(ruleId) !== -1) return '';
+    var channel = pref.channel || r.channel, now = Date.now(), at = Math.max(now, p.sendAfter || 0);
+    var q = p.urgent ? 0 : quietUntil(at, pref.from || d.quietHours.from, pref.to || d.quietHours.to);
+    if (q) at = q;
+    var needPhone = channel !== 'Thông báo ứng dụng' && channel !== 'Email', bad = needPhone && !/^0\d{9,10}$/.test(phoneKey(p.phone));
+    var log = {
+      id: uniqueCode(d.sendLogs, 'id', 'TB-', 1000, 8999), rule: ruleId, to: p.to || 'Gia đình', phone: p.phone || '', channel: channel, content: p.content, ref: p.ref || '',
+      owner: owner, profileId: p.profileId || '', time: fmtStamp(at), status: bad ? 'Lỗi' : (at > now ? 'Chờ gửi' : 'Đã gửi')
+    };
+    if (log.status === 'Chờ gửi') log.sendAfter = at;
+    if (bad) log.error = 'Chưa có số điện thoại hợp lệ';
+    d.sendLogs.unshift(log);
+    if (d.sendLogs.length > SEND_LOG_MAX) d.sendLogs.length = SEND_LOG_MAX;
+    return log.status;
+  }
+  // Gửi cho người đại diện, hoặc cả gia đình khi mẫu cảnh báo chọn vậy
+  function noticeProfile(d, ruleId, prof, p) {
+    var r = alertRuleIn(d, ruleId), list = [{ to: prof.rep, phone: prof.phone }], n = 0;
+    if (r && r.recipient === 'Cả gia đình') familyMembersIn(d, prof).forEach(function (m) {
+      if (!m.isRep && m.status === 'Đã duyệt' && m.phone && phoneKey(m.phone) !== phoneKey(prof.phone)) list.push({ to: m.name, phone: m.phone });
+    });
+    list.forEach(function (x) { if (sendNotice(d, ruleId, Object.assign({}, p, x, { profileId: prof.id }))) n++; });
+    return n;
+  }
+  function noticeOrder(d, ruleId, o, p) {
+    var prof = d.profiles.find(function (x) { return !x.mergedInto && x.slot === o.slot && sharesSoul(o.soul, x.name); });
+    return sendNotice(d, ruleId, Object.assign({ to: o.donor, phone: o.phone || (prof && personKey(prof.rep) === personKey(o.donor) ? prof.phone : (prof ? prof.phone : '')), owner: o.owner || '', profileId: prof ? prof.id : '', ref: o.code }, p));
+  }
+  function dropQueuedIn(d, ref) {
+    d.sendLogs = d.sendLogs.filter(function (x) { return !(x.ref === ref && x.status === 'Chờ gửi' && x.sendAfter > Date.now()); });
+  }
+  function dropQueuedNotices(ref) { return mutate(function (d) { dropQueuedIn(d, ref); return { ok: true }; }); }
+  function liveLog(x) { return x.status === 'Chờ gửi' && x.sendAfter <= Date.now() ? Object.assign({}, x, { status: 'Đã gửi' }) : Object.assign({}, x); }
+  function listSendLogs() { return view('sendLogs').map(liveLog); }
+
+  function updateAlertRule(id, p) {
+    return mutate(function (d) {
+      var r = alertRuleIn(d, id), fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      if (!r) return fail('', 'Không tìm thấy mẫu cảnh báo này.');
+      if (r.required && p.enabled === false) return fail('enabled', '"' + r.name + '" là cảnh báo bắt buộc nên không tắt được.');
+      var days = r.days ? (p.days || []).map(Number) : null;
+      if (days) {
+        if (days.length !== r.days.length || days.some(function (n) { return !Number.isInteger(n) || n < 1 || n > 365; })) return fail('days', 'Số ngày phải là số nguyên từ 1 đến 365.');
+        if (days.length > 1 && days[1] >= days[0]) return fail('days', 'Lần nhắc sau phải gần hạn hơn lần nhắc trước.');
+      }
+      if (r.recipients.indexOf(p.recipient) === -1) return fail('recipient', 'Vui lòng chọn người nhận.');
+      if (r.channels.indexOf(p.channel) === -1) return fail('channel', 'Vui lòng chọn kênh gửi.');
+      if (p.backup && p.backup === p.channel) return fail('backup', 'Kênh dự phòng phải khác kênh gửi chính.');
+      var was = [r.enabled ? 'bật' : 'tắt', (r.days || []).join('/'), r.recipient, r.channel, r.backup || 'không dự phòng'].join(', ');
+      r.enabled = r.required || Boolean(p.enabled); if (days) r.days = days;
+      r.recipient = p.recipient; r.channel = p.channel; r.backup = p.backup || '';
+      var now = [r.enabled ? 'bật' : 'tắt', (r.days || []).join('/'), r.recipient, r.channel, r.backup || 'không dự phòng'].join(', ');
+      if (was !== now) addAudit(d, p.actor, 'Sửa thiết lập cảnh báo', r.name, was + ' → ' + now);
+      return { ok: true, changed: was !== now };
+    });
+  }
+  function setQuietHours(p) {
+    return mutate(function (d) {
+      if (toMinutes(p.from) === null || toMinutes(p.to) === null) return { ok: false, error: 'Vui lòng nhập đủ giờ bắt đầu và giờ kết thúc.' };
+      if (p.from === p.to) return { ok: false, error: 'Giờ bắt đầu và giờ kết thúc phải khác nhau.' };
+      addAudit(d, p.actor, 'Sửa giờ yên lặng', 'Cảnh báo', d.quietHours.from + ' – ' + d.quietHours.to + ' → ' + p.from + ' – ' + p.to);
+      d.quietHours = { from: p.from, to: p.to };
+      return { ok: true };
+    });
+  }
+  // Tin lỗi được gửi lại qua kênh dự phòng (nếu có), dùng số điện thoại mới nhất trên hồ sơ
+  function retryNotice(id, actor) {
+    return mutate(function (d) {
+      var x = d.sendLogs.find(function (l) { return l.id === id; });
+      if (!x || x.status !== 'Lỗi') return { ok: false, error: 'Tin này không còn ở trạng thái lỗi.' };
+      var r = alertRuleIn(d, x.rule), prof = x.profileId && resolveProfile(x.profileId, d.profiles), phone = prof ? prof.phone : x.phone;
+      if (!/^0\d{9,10}$/.test(phoneKey(phone))) return { ok: false, error: 'Người nhận chưa có số điện thoại hợp lệ. Hãy cập nhật hồ sơ trước.' };
+      x.phone = phone; x.channel = (r && r.backup) || x.channel; x.status = 'Đã gửi'; x.time = fmtStamp(Date.now()); delete x.error;
+      addAudit(d, actor, 'Gửi lại tin', x.id, 'Qua ' + x.channel + ' cho ' + x.to);
+      return { ok: true, log: clone(x) };
+    });
+  }
+  // Bước 1 và 2 của quy trình nhắc hạn là tin Zalo nên cũng phải có trong nhật ký gửi tin
+  function logContractReminder(contractId, step) {
+    return mutate(function (d) {
+      var c = d.contracts.find(function (x) { return x.id === contractId; });
+      var prof = c && d.profiles.find(function (x) { return !x.mergedInto && x.slot === c.slot; });
+      if (!prof) return { ok: false, error: 'Không tìm thấy hồ sơ của hợp đồng.' };
+      return { ok: true, sent: noticeProfile(d, 'contract-expiring', prof, { ref: c.id, content: 'Nhắc lần ' + step + ': Ô ' + c.slot + ' hết hạn lưu giữ ngày ' + c.due + '. Mời gia đình gia hạn để giữ nguyên vị trí.' }) };
+    });
+  }
+
+  // Cài đặt nhận tin của từng gia đình
+  var FAMILY_CHANNELS = ['Zalo', 'Thông báo ứng dụng', 'SMS', 'Email'];
+  function getNotifyPrefs(sess) {
+    var p = view('notifyPrefs')[ownerKey(sess)] || {}, q = view('quietHours');
+    return { channel: p.channel || 'Zalo', from: p.from || q.from || '22:00', to: p.to || q.to || '06:30', off: (p.off || []).slice() };
+  }
+  function saveNotifyPrefs(sess, p) {
+    if (!sess) return { ok: false, error: 'Vui lòng đăng nhập để lưu cài đặt.' };
+    if (FAMILY_CHANNELS.indexOf(p.channel) === -1) return { ok: false, error: 'Vui lòng chọn kênh nhận tin.' };
+    if (toMinutes(p.from) === null || toMinutes(p.to) === null || p.from === p.to) return { ok: false, error: 'Giờ yên lặng cần đủ giờ bắt đầu và kết thúc, và hai giờ phải khác nhau.' };
+    return mutate(function (d) {
+      // Chỉ được tắt những mẫu tùy chọn
+      var off = (p.off || []).filter(function (id) { var r = alertRuleIn(d, id); return r && !r.required; });
+      d.notifyPrefs[ownerKey(sess)] = { channel: p.channel, from: p.from, to: p.to, off: off };
+      return { ok: true };
+    });
+  }
+  function isMyNotice(x, sess, ids) {
+    var phones = [sess.phone].concat(sess.prevPhones || []).map(phoneKey);
+    return (x.owner && x.owner === ownerKey(sess)) || (x.profileId && ids.indexOf(x.profileId) !== -1) || (Boolean(phoneKey(x.phone)) && phones.indexOf(phoneKey(x.phone)) !== -1);
+  }
+  function myProfileIds(sess) { return getFamilyProfiles(sess, isDemoFamily(sess) ? demoFamilySlot() : '').map(function (p) { return p.id; }); }
+  // Thông báo của gia đình đang đăng nhập; tài khoản chờ xác minh chưa được xem
+  function listFamilyNotices(sess) {
+    if (!sess || sess.pendingVerify) return [];
+    var ids = myProfileIds(sess);
+    return listSendLogs().filter(function (x) { return (x.status === 'Đã gửi' || x.status === 'Đã xem') && isMyNotice(x, sess, ids); });
+  }
+  function markNoticesSeen(sess) {
+    if (!listFamilyNotices(sess).some(function (x) { return x.status === 'Đã gửi'; })) return { ok: false };
+    return mutate(function (d) {
+      var ids = myProfileIds(sess);
+      d.sendLogs.forEach(function (x) { if (liveLog(x).status === 'Đã gửi' && isMyNotice(x, sess, ids)) { x.status = 'Đã xem'; x.seenAt = fmtStamp(Date.now()); delete x.sendAfter; } });
+      return { ok: true };
+    });
+  }
+
+  // Xếp lịch nhắc các mốc lễ đang "Chờ nhắc": hẹn gửi 08:00 trước ngày lễ theo số ngày đã thiết lập
+  function scheduleLunarReminders(actor) {
+    return mutate(function (d) {
+      var today = parseViDate(getTodayVi()), out = { ok: true, events: 0, sent: 0, self: 0, skipped: [] };
+      var data = { profiles: d.profiles, contracts: d.contracts, lunarEvents: d.lunarEvents, orders: [], photoLogs: [] };
+      d.lunarEvents.forEach(function (ev) {
+        if (ev.remind !== 'Chờ nhắc' || ev.cancelled) return;
+        var day = ev.solar ? parseViDate(ev.solar) : null;
+        if (day === null) { out.skipped.push(ev.title + ' (chưa có ngày dương)'); return; }
+        if (day < today) { out.skipped.push(ev.title + ' (đã qua)'); return; }
+        var common = ev.type === 'Khóa lễ chung', ruleId = common ? 'grand' : 'memorial', r = alertRuleIn(d, ruleId);
+        if (!r.enabled) { out.skipped.push(ev.title + ' (mẫu "' + r.name + '" đang tắt)'); return; }
+        var y = ev.solar.split('/'), days = r.days || [1];
+        d.profiles.forEach(function (p) {
+          if (p.mergedInto || p.state !== 'Đang hoạt động') return;
+          if (!common && profileLinks(p, data).lunarEvents.indexOf(ev) === -1) return;
+          if (d.lunarReplies.some(function (x) { return x.eventId === ev.id && x.profileId === p.id; })) { out.self++; return; }
+          var seen = false;
+          days.forEach(function (n) {
+            var at = new Date(+y[2], y[1] - 1, +y[0] - n, 8, 0).getTime();
+            // Mốc nhắc đã qua thì chỉ gửi ngay một lần, không gửi dồn nhiều tin
+            if (at <= Date.now()) { if (seen) return; seen = true; at = 0; }
+            out.sent += noticeProfile(d, ruleId, p, { ref: ev.id, sendAfter: at, content: ev.title + ' vào ' + ev.lunar + ' (' + ev.solar + '). Gia đình có thể đặt lễ tại chùa hoặc báo tự cúng tại nhà.' });
+          });
+        });
+        ev.remind = 'Đã lên lịch nhắc';
+        out.events++;
+      });
+      if (!out.events) return { ok: false, error: out.skipped.length ? 'Chưa xếp lịch được: ' + out.skipped.join('; ') + '.' : 'Không có mốc lễ nào đang chờ nhắc.' };
+      addAudit(d, actor, 'Lên lịch nhắc lễ', out.events + ' mốc lễ', out.sent + ' tin' + (out.self ? ' · Bỏ qua ' + out.self + ' gia đình đã báo tự cúng tại nhà' : '') + (out.skipped.length ? ' · Chưa xếp: ' + out.skipped.join('; ') : ''));
+      return out;
+    });
+  }
+
+  // ==================== GIA ĐÌNH BÁO TỰ CÚNG TẠI NHÀ ====================
+  function setLunarReply(eventId, sess, on) {
+    return mutate(function (d) {
+      var ev = d.lunarEvents.find(function (x) { return x.id === eventId; }), p = getMainProfile(sess), owner = ownerKey(sess);
+      if (!ev) return { ok: false, error: 'Mốc lễ này vừa được nhà chùa thay đổi.' };
+      if (!p) return { ok: false, error: 'Tài khoản chưa liên kết hồ sơ hương linh nào.' };
+      d.lunarReplies = d.lunarReplies.filter(function (x) { return !(x.eventId === eventId && x.owner === owner); });
+      if (on) {
+        // Mốc riêng của người thân thứ hai thì ghi theo đúng hồ sơ đó
+        var data = { profiles: d.profiles, contracts: d.contracts, lunarEvents: d.lunarEvents, orders: [], photoLogs: [] };
+        var mine = getFamilyProfiles(sess, isDemoFamily(sess) ? demoFamilySlot() : '').find(function (x) { return profileLinks(x, data).lunarEvents.indexOf(ev) !== -1; }) || p;
+        d.lunarReplies.unshift({ eventId: eventId, owner: owner, profileId: mine.id, soul: mine.name, by: sess.name, reply: 'Tự cúng tại nhà', at: fmtStamp(Date.now()) });
+      }
+      return { ok: true };
+    });
+  }
+
+  // ==================== YÊU CẦU CỦA GIA ĐÌNH ====================
+  var REQUEST_KINDS = ['Gọi lại tư vấn', 'Di dời tro cốt', 'Đổi chủ hồ sơ', 'Báo mất Thẻ An Vị'];
+  function isRequestOpen(r) { return r.status === 'Mới gửi' || r.status === 'Đang xử lý'; }
+  function fmtPhone(v) { return phoneKey(v).replace(/^(\d{4})(\d{3})(\d{3,4})$/, '$1 $2 $3'); }
+  // p: { kind, by, phone, sess, profileId, note, memberId, source }
+  function createFamilyRequest(p) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; };
+      if (REQUEST_KINDS.indexOf(p.kind) === -1) return fail('Loại yêu cầu không hợp lệ.');
+      var by = String(p.by || (p.sess && p.sess.name) || '').trim(), phone = String(p.phone || (p.sess && p.sess.phone) || ''), note = String(p.note || '').trim().slice(0, 500);
+      if (!by) return fail('Vui lòng nhập họ tên.');
+      if (!/^0\d{9,10}$/.test(phoneKey(phone))) return fail('Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
+      var r = { code: uniqueCode(d.familyRequests, 'code', 'YC-', 100, 899), kind: p.kind, by: by, phone: fmtPhone(phone), owner: p.sess ? ownerKey(p.sess) : '', profileId: '', slot: '', contractId: '', note: note, status: 'Mới gửi', createdAt: fmtStamp(Date.now()), source: p.source || 'Trang chủ' };
+      if (p.kind === 'Gọi lại tư vấn') {
+        if (d.familyRequests.some(function (x) { return x.kind === r.kind && isRequestOpen(x) && phoneKey(x.phone) === phoneKey(phone); })) return fail('Số điện thoại này đã có yêu cầu gọi lại đang chờ. Ban Tri khách sẽ gọi sớm.');
+      } else {
+        var prof = resolveProfile(p.profileId, d.profiles);
+        if (!prof || !isSlotCode(prof.slot)) return fail('Hồ sơ này không còn gắn với ô nào tại chùa.');
+        if (d.familyRequests.some(function (x) { return x.kind === r.kind && x.profileId === prof.id && isRequestOpen(x); })) return fail('Yêu cầu "' + r.kind + '" của hồ sơ này đang được nhà chùa xử lý.');
+        var c = activeContract(d.contracts, prof.slot);
+        r.profileId = prof.id; r.slot = prof.slot; r.contractId = c ? c.id : '';
+        if (p.kind === 'Di dời tro cốt') {
+          if (!c || KEEPING_STATES.indexOf(c.state) === -1) return fail('Hợp đồng chưa ở trạng thái lưu giữ nên chưa thể yêu cầu di dời.');
+          if (!note) return fail('Vui lòng ghi lý do di dời.');
+        }
+        if (p.kind === 'Đổi chủ hồ sơ') {
+          var m = d.familyMembers.find(function (x) { return x.id === p.memberId && x.profileId === prof.id; });
+          if (!m || m.isRep || m.status !== 'Đã duyệt') return fail('Vui lòng chọn một thành viên đã được duyệt.');
+          if (!m.accountId) return fail(m.name + ' chưa có tài khoản nên chưa nhận quyền được. Hãy mời thành viên đăng ký trước.');
+          if (!note) return fail('Vui lòng ghi lý do chuyển quyền.');
+          r.memberId = m.id; r.newRep = memberName(m);
+        }
+        if (p.kind === 'Báo mất Thẻ An Vị') prof.card = Object.assign(cardOf(prof), { status: 'Đã khóa', lockedAt: r.createdAt });
+      }
+      d.familyRequests.unshift(r);
+      addAudit(d, by + ' (' + ((p.sess && p.sess.role) || 'Khách') + ')', 'Gửi yêu cầu', r.code, r.kind + (r.slot ? ' · Ô ' + r.slot : '') + (r.newRep ? ' · Chuyển quyền cho ' + r.newRep : ''));
+      return { ok: true, request: clone(r) };
+    });
+  }
+  function closeRequestIn(d, r, status, result, actor) {
+    r.status = status; r.result = result; r.doneBy = actor; r.doneAt = fmtStamp(Date.now());
+    if (r.kind !== 'Gọi lại tư vấn') sendNotice(d, 'request-result', { to: r.by, phone: r.phone, owner: r.owner, profileId: r.profileId, ref: r.code, content: r.kind + ' (ô ' + r.slot + '): ' + (status === 'Từ chối' ? 'chưa thực hiện được. ' : 'đã xong. ') + result });
+  }
+  // p: { action: 'take' | 'done' | 'reject', result, actor }
+  function resolveFamilyRequest(code, p) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; };
+      var r = d.familyRequests.find(function (x) { return x.code === code; }), text = String(p.result || '').trim().slice(0, 300);
+      if (!r || !isRequestOpen(r)) return fail('Yêu cầu ' + code + ' đã được xử lý trước đó.');
+      if (p.action === 'take') {
+        r.status = 'Đang xử lý'; r.owner2 = p.actor;
+        addAudit(d, p.actor, 'Nhận xử lý yêu cầu', r.code, r.kind + ' · ' + r.by);
+        return { ok: true, request: clone(r) };
+      }
+      if (!text) return fail(p.action === 'reject' ? 'Vui lòng ghi lý do từ chối.' : 'Vui lòng ghi kết quả xử lý.');
+      if (p.action === 'reject') {
+        // Từ chối cấp lại thẻ (vd: gia đình đã tìm thấy) thì mở lại thẻ cũ
+        if (r.kind === 'Báo mất Thẻ An Vị') { var kp = resolveProfile(r.profileId, d.profiles); if (kp && kp.card) kp.card.status = 'Đang hiệu lực'; }
+        closeRequestIn(d, r, 'Từ chối', text, p.actor);
+      } else {
+        var prof = r.profileId ? resolveProfile(r.profileId, d.profiles) : null;
+        if (r.kind === 'Di dời tro cốt') return fail('Yêu cầu di dời chỉ đóng khi đã thực hiện di dời trên hồ sơ.');
+        if (r.kind === 'Đổi chủ hồ sơ') { var err = changeRepIn(d, prof, r); if (err) return fail(err); }
+        if (r.kind === 'Báo mất Thẻ An Vị') renewCardIn(prof);
+        closeRequestIn(d, r, 'Đã xong', text, p.actor);
+      }
+      addAudit(d, p.actor, r.status === 'Từ chối' ? 'Từ chối yêu cầu' : 'Hoàn tất yêu cầu', r.code, r.kind + ' · ' + text);
+      return { ok: true, request: clone(r) };
+    });
+  }
+  // Chuyển quyền Người đại diện: đổi trên hồ sơ, hợp đồng, ô, danh sách thành viên và vai trò của hai tài khoản
+  function changeRepIn(d, prof, r) {
+    var next = d.familyMembers.find(function (m) { return m.id === r.memberId; });
+    if (!prof || !next || next.status !== 'Đã duyệt' || !next.accountId) return 'Thành viên nhận quyền không còn hợp lệ. Vui lòng từ chối và nhờ gia đình gửi lại.';
+    var accs = getAccounts(), to = accs.find(function (a) { return a.id === next.accountId; });
+    if (!to) return 'Không tìm thấy tài khoản của thành viên nhận quyền.';
+    var old = d.familyMembers.find(function (m) { return m.profileId === prof.id && m.isRep; }), key = phoneKey(prof.phone);
+    var from = accs.find(function (a) { return a.group === 'family' && a !== to && ((old && old.accountId === a.id) || (key && phoneKey(a.phone) === key)); });
+    if (!old) { old = { id: uniqueCode(d.familyMembers, 'id', 'TV-', 10, 89), profileId: prof.id, accountId: from ? from.id : '', name: prof.rep, rel: prof.relation || 'Người đại diện cũ', phone: prof.phone }; d.familyMembers.push(old); }
+    old.isRep = false; old.status = 'Đã duyệt'; next.isRep = true;
+    var name = bareName(to.name);
+    prof.rep = name; prof.phone = fmtPhone(to.phone); prof.relation = next.rel || '';
+    // CCCD đang lưu là của người đại diện cũ nên phải đối chiếu lại
+    prof.cccd = '';
+    d.slots.forEach(function (s) { if (s.code === prof.slot) s.rep = name; });
+    var c = activeContract(d.contracts, prof.slot);
+    if (c) { c.rep = name; if (c.docsVerified) c.docsVerified.repCccd = false; }
+    to.role = 'Người đại diện'; to.profileId = prof.id; to.pendingVerify = false;
+    if (from) { from.role = 'Thành viên gia đình'; from.profileId = prof.id; }
+    [to, from].forEach(function (a) { if (a && /^Chủ hồ sơ|^Con trai/.test(a.desc || '')) a.desc = a === to ? 'Chủ hồ sơ ô ' + prof.slot : 'Xem lịch âm, đặt lễ & xem camera'; });
+    return writeAccountsBox(accs) ? '' : NOT_SAVED;
+  }
+
+  // ==================== THẺ AN VỊ ====================
+  function cardOf(p) { return p.card ? p.card : { version: 1, status: 'Đang hiệu lực', issuedAt: '' }; }
+  function getCard(p) {
+    var c = cardOf(p);
+    return { no: 'TAV-' + String(p.id).replace(/^HL-/, '') + '-' + pad2(c.version), version: c.version, status: isSlotCode(p.slot) ? c.status : 'Hết hiệu lực', issuedAt: c.issuedAt || '', lockedAt: c.lockedAt || '' };
+  }
+  function renewCardIn(p) { p.card = { version: cardOf(p).version + 1, status: 'Đang hiệu lực', issuedAt: getTodayVi() }; }
+  function reissueCard(profileId, reason, actor) {
+    return mutate(function (d) {
+      var p = resolveProfile(profileId, d.profiles), why = String(reason || '').trim();
+      if (!p || !isSlotCode(p.slot)) return { ok: false, error: 'Hồ sơ này không còn gắn với ô nào nên không cấp thẻ được.' };
+      if (!why) return { ok: false, error: 'Vui lòng ghi lý do cấp lại thẻ.' };
+      renewCardIn(p);
+      var r = d.familyRequests.find(function (x) { return x.kind === 'Báo mất Thẻ An Vị' && x.profileId === p.id && isRequestOpen(x); });
+      if (r) closeRequestIn(d, r, 'Đã xong', 'Đã cấp thẻ mới ' + getCard(p).no, actor);
+      addAudit(d, actor, 'Cấp lại Thẻ An Vị', p.id, getCard(p).no + ' · Thẻ cũ hết hiệu lực · Lý do: ' + why);
+      return { ok: true, card: getCard(p) };
+    });
+  }
+
+  // ==================== THÀNH VIÊN GIA ĐÌNH ====================
+  function bareName(v) { return String(v || '').replace(/^(Chị|Anh|Cô|Chú|Ông|Bà|Bác)\s+/i, ''); }
+  function memberName(m) { var a = m.accountId && getAccount(m.accountId); return a ? bareName(a.name) : m.name; }
+  function familyMembersIn(d, prof) {
+    var list = d.familyMembers.filter(function (m) { return m.profileId === prof.id; }).map(function (m) {
+      var a = m.accountId && getAccount(m.accountId);
+      return Object.assign({}, m, { name: memberName(m), phone: a ? a.phone : m.phone });
+    });
+    if (!list.some(function (m) { return m.isRep; })) list.unshift({ id: '', profileId: prof.id, name: prof.rep, rel: prof.relation || '', phone: prof.phone, status: 'Đã duyệt', isRep: true });
+    return list.sort(function (a, b) { return Boolean(b.isRep) - Boolean(a.isRep); });
+  }
+  function getFamilyMembers(profileId) {
+    var p = resolveProfile(profileId);
+    return p ? familyMembersIn({ familyMembers: view('familyMembers') }, p) : [];
+  }
+  function requireRepOf(sess, p) { return Boolean(sess) && !sess.pendingVerify && sess.role === 'Người đại diện' && Boolean(p) && myProfileIds(sess).indexOf(p.id) !== -1; }
+  function inviteMember(sess, p) {
+    return mutate(function (d) {
+      var prof = resolveProfile(p.profileId, d.profiles), fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      var name = String(p.name || '').trim().replace(/\s+/g, ' '), rel = String(p.rel || '').trim(), phone = phoneKey(p.phone);
+      if (!requireRepOf(sess, prof)) return fail('', 'Chỉ Người đại diện của hồ sơ này mới được mời thành viên.');
+      if (name.length < 2 || /[<>"&]/.test(name)) return fail('name', 'Vui lòng nhập họ tên, không dùng các ký tự < > " &.');
+      if (!rel) return fail('rel', 'Vui lòng nhập quan hệ với hương linh.');
+      if (!/^0\d{9,10}$/.test(phone)) return fail('phone', 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
+      var cur = familyMembersIn(d, prof).find(function (m) { return phoneKey(m.phone) === phone; });
+      if (cur && cur.status !== 'Đã thu hồi') return fail('phone', cur.name + ' đã có trong danh sách với số điện thoại này.');
+      var acc = getAccounts().find(function (a) { return phoneKey(a.phone) === phone; });
+      if (acc && (acc.group !== 'family' || getFamilyProfiles(sessionOf(acc)).some(function (x) { return x.id !== prof.id; }))) return fail('phone', 'Số điện thoại này đang dùng cho một tài khoản khác. Vui lòng liên hệ Ban Tri khách.');
+      if (cur) d.familyMembers = d.familyMembers.filter(function (m) { return m.id !== cur.id; });
+      // Đã có tài khoản thì chỉ chờ người đại diện duyệt; chưa có thì chờ người thân đăng ký bằng đúng số này
+      var m = { id: uniqueCode(d.familyMembers, 'id', 'TV-', 10, 89), profileId: prof.id, accountId: acc ? acc.id : '', name: name, rel: rel, phone: fmtPhone(phone), status: acc ? 'Chờ duyệt' : 'Đã mời', isRep: false, invitedAt: fmtStamp(Date.now()) };
+      d.familyMembers.push(m);
+      addAudit(d, sess.name + ' (' + sess.role + ')', 'Mời thành viên gia đình', prof.id, name + ' · ' + rel);
+      return { ok: true, member: clone(m) };
+    });
+  }
+  // Duyệt / thu hồi có hiệu lực thật: tài khoản của thành viên được mở hoặc mất quyền xem hồ sơ
+  function setMemberStatus(sess, memberId, status) {
+    return mutate(function (d) {
+      var m = d.familyMembers.find(function (x) { return x.id === memberId; }), prof = m && resolveProfile(m.profileId, d.profiles);
+      if (!m || !requireRepOf(sess, prof)) return { ok: false, error: 'Chỉ Người đại diện của hồ sơ này mới được thực hiện.' };
+      if (m.isRep) return { ok: false, error: 'Không thể thay đổi quyền của Người đại diện tại đây.' };
+      m.status = status;
+      var accs = getAccounts(), a = m.accountId && accs.find(function (x) { return x.id === m.accountId; });
+      if (a && !isDemoId(a.id)) {
+        a.role = 'Thành viên gia đình'; a.pendingVerify = status !== 'Đã duyệt'; a.profileId = status === 'Đã duyệt' ? prof.id : ''; a.slotRef = '';
+        delete a.inviteWait;
+        if (!writeAccountsBox(accs)) return { ok: false, error: NOT_SAVED };
+      }
+      addAudit(d, sess.name + ' (' + sess.role + ')', status === 'Đã duyệt' ? 'Duyệt thành viên gia đình' : (status === 'Đã thu hồi' ? 'Thu hồi quyền thành viên' : 'Cập nhật thành viên'), prof.id, memberName(m));
+      return { ok: true, member: clone(m) };
+    });
+  }
+
+  // ==================== KHÓA LỄ & SỚ ====================
+  // Chỉ đơn đã xác nhận mới được ghi tên vào Sớ
+  var SO_READY = ['Đã xác nhận', 'Đang chuẩn bị', 'Đang làm lễ', 'Hoàn thành'];
+  function orderSouls(o) { return (o.souls || []).length ? o.souls : [{ soul: o.soul, deathDate: o.deathDate, age: o.age, slot: o.slot }]; }
+  // Tách nhiều hương linh trong một đơn, ghép đúng hồ sơ của gia đình nếu trùng tên
+  function parseSouls(texts, family) {
+    var names = [];
+    [].concat(texts).forEach(function (text) {
+      var m = String(text || '').trim().match(/^(.*?)\s*\(Pháp danh\s+(.*?)\)\s*$/i), base = m ? m[1] : String(text || ''), dh = m ? m[2].split(/\s*&\s*/) : [];
+      base.split('&').forEach(function (x, i) {
+        x = x.trim().replace(/\s+/g, ' ');
+        if (x) x += dh[i] && dh[i] !== 'Đang cập nhật' ? ' (Pháp danh ' + dh[i] + ')' : '';
+        if (x && names.indexOf(x) === -1) names.push(x);
+      });
+    });
+    var souls = names.map(function (n) {
+      var bare = n.replace(/\s*\(Pháp danh.*$/i, ''), p = (family || []).find(function (f) { return sharesSoul(bare, f.name); });
+      return p ? { soul: n, deathDate: (p.solar || 'Chưa cập nhật') + ' (' + (p.lunar || 'Chưa cập nhật') + ')', age: Number(p.age) || 0, slot: p.slot } : { soul: n, deathDate: 'Theo thông tin đăng ký', age: 0, slot: '' };
+    });
+    return { souls: souls, label: names.join(' & ') };
+  }
+  function sessionOrders(d, name) { return d.orders.filter(function (o) { return o.session === name && o.status !== 'Đã hủy'; }); }
+  function sessionTotals(name) {
+    var list = sessionOrders({ orders: view('orders') }, name), out = { orders: list.length, ready: 0, waiting: 0, souls: 0, trays: 0, veg: 0, guests: 0, waitTrays: 0, waitVeg: 0, printed: 0, unprinted: 0 };
+    list.forEach(function (o) {
+      var ok = SO_READY.indexOf(o.status) !== -1, tray = o.mode === 'Cố định' || o.serviceType === 'Mâm lễ chay' ? 1 : 0, veg = Number(o.vegMeals) || 0;
+      if (!ok) { out.waiting++; out.waitTrays += tray; out.waitVeg += veg; return; }
+      out.ready++; out.souls += orderSouls(o).length; out.trays += tray; out.veg += veg; out.guests += Number(o.guests) || 0;
+      if (o.soPrinted) out.printed++; else out.unprinted++;
+    });
+    return out;
+  }
+  // onlyNew: chỉ các đơn chưa in, dùng cho bản in bổ sung
+  function listSoOrders(name, onlyNew) {
+    return sessionOrders({ orders: view('orders') }, name).filter(function (o) { return SO_READY.indexOf(o.status) !== -1 && !(onlyNew && o.soPrinted); });
+  }
+  function markSoPrinted(name, codes, actor) {
+    return mutate(function (d) {
+      var hit = sessionOrders(d, name).filter(function (o) { return codes.indexOf(o.code) !== -1 && !o.soPrinted; });
+      if (!hit.length) return { ok: false, error: 'Các đơn này đã được đánh dấu in trước đó.' };
+      hit.forEach(function (o) { o.soPrinted = { at: fmtStamp(Date.now()), by: actor }; });
+      addAudit(d, actor, 'Đánh dấu đã in Sớ', name, hit.length + ' đơn: ' + hit.map(function (o) { return o.code; }).join(', '));
+      return { ok: true, count: hit.length };
+    });
+  }
+  function sessionParts(v) { var m = String(v || '').match(/(\d{2})\/(\d{2})\/(\d{4}).*?(\d{1,2}:\d{2})/); return m ? { date: m[1] + '/' + m[2] + '/' + m[3], time: m[4].padStart(5, '0'), at: new Date(+m[3], m[2] - 1, +m[1], +m[4].split(':')[0], +m[4].split(':')[1]).getTime() } : null; }
+  function readSessionForm(p) {
+    var day = String(p.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), cap = Number(p.cap);
+    if (!day) return { field: 'date', error: 'Vui lòng chọn ngày làm lễ.' };
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time || '')) return { field: 'time', error: 'Vui lòng chọn giờ làm lễ.' };
+    if (!Number.isInteger(cap) || cap < 1 || cap > 500) return { field: 'cap', error: 'Sức chứa phải là số nguyên từ 1 đến 500.' };
+    var date = day[3] + '/' + day[2] + '/' + day[1];
+    var at = sessionParts(date + ' · ' + p.time).at;
+    if (at <= Date.now()) return { field: 'date', error: 'Thời điểm này đã qua. Vui lòng chọn ngày giờ sắp tới.' };
+    return { full: date + ' · ' + p.time, date: date, time: p.time, short: date.slice(0, 5), cap: cap };
+  }
+  function createSession(p) {
+    return mutate(function (d) {
+      var name = String(p.name || '').trim(), f = readSessionForm(p);
+      if (!name) return { ok: false, field: 'name', error: 'Vui lòng nhập tên khóa lễ.' };
+      if (/[|<>"]/.test(name)) return { ok: false, field: 'name', error: 'Tên khóa lễ không được chứa các ký tự | < > ".' };
+      // Đơn lễ gắn với khóa lễ theo tên, nên hai khóa lễ trùng tên sẽ bị gộp danh sách
+      if (d.sessions.some(function (x) { return x.name === name; })) return { ok: false, field: 'name', error: 'Đã có khóa lễ trùng tên. Hãy thêm ngày hoặc tháng vào tên để phân biệt.' };
+      if (f.error) return { ok: false, field: f.field, error: f.error };
+      d.sessions.unshift({ name: name, date: f.full, shortDate: f.short, cap: f.cap, full: false, desc: String(p.desc || '').trim() || 'Chánh điện · Nhận đăng ký trực tuyến và tại quầy.' });
+      addAudit(d, p.actor, 'Mở khóa lễ mới', name, 'Ngày ' + f.full + ' · Sức chứa ' + f.cap + ' hồ sơ');
+      return { ok: true };
+    });
+  }
+  // Mỗi đơn báo một lần, gửi ngay kể cả giờ yên lặng vì gia đình có thể đang trên đường tới chùa
+  function noticeSession(d, list, content) {
+    var out = { sent: 0, failed: [] };
+    list.forEach(function (o) { var st = noticeOrder(d, 'session-change', o, { content: content, urgent: true }); if (st === 'Lỗi') out.failed.push(o.donor); else if (st) out.sent++; });
+    return out;
+  }
+  function moveOrderIn(d, o, ses) {
+    o.session = ses.name; o.date = ses.shortDate; delete o.soPrinted;
+    var mo = (d.miniOrders || []).find(function (x) { return x.code === o.code; });
+    if (mo && !mo.serviceType) mo.title = ses.name; else if (mo) mo.title = ses.name;
+    d.tasks.forEach(function (t) { if (t.orderCode === o.code && !isTaskFinished(t)) { t.deadline = t.due = String(ses.date).slice(0, 10); t.status = 'Mới giao'; } });
+  }
+  function updateSession(name, p) {
+    return mutate(function (d) {
+      var s = d.sessions.find(function (x) { return x.name === name; }), f = readSessionForm(p), reason = String(p.reason || '').trim();
+      if (!s || s.status) return { ok: false, error: 'Khóa lễ này đã kết thúc hoặc đã hủy nên không sửa được.' };
+      if (f.error) return { ok: false, field: f.field, error: f.error };
+      var list = sessionOrders(d, name), used = list.reduce(function (a, o) { return a + orderSouls(o).length; }, 0) + (Number(s.offline) || 0), old = s.date, moved = f.full !== s.date;
+      if (f.cap < used) return { ok: false, field: 'cap', error: 'Khóa lễ đã có ' + used + ' hồ sơ nên sức chứa không được nhỏ hơn số này.' };
+      if (moved && list.length && !reason) return { ok: false, field: 'reason', error: 'Khóa lễ đã có người đặt. Vui lòng ghi lý do đổi giờ để báo gia đình.' };
+      var capWas = s.cap;
+      s.cap = f.cap; s.desc = String(p.desc || '').trim() || s.desc;
+      if (f.cap > capWas) s.full = false;
+      var res = { sent: 0, failed: [] };
+      if (moved) {
+        s.date = f.full; s.shortDate = f.short;
+        list.forEach(function (o) { moveOrderIn(d, o, s); });
+        d.lunarEvents.forEach(function (ev) {
+          if (ev.session !== name) return;
+          ev.solar = f.date; ev.lunar = lunarLabel(f.date) + ' ÂL'; ev.desc = String(ev.desc || '').replace(/\d{1,2}:\d{2}/, f.time);
+          dropQueuedIn(d, ev.id); if (ev.remind === 'Đã lên lịch nhắc') ev.remind = 'Chờ nhắc';
+        });
+        res = noticeSession(d, list, 'Khóa lễ "' + name + '" đổi giờ: ' + old + ' → ' + f.full + '. Lý do: ' + (reason || 'điều chỉnh lịch') + '.');
+      }
+      addAudit(d, p.actor, moved ? 'Đổi giờ khóa lễ' : 'Sửa khóa lễ', name, (moved ? old + ' → ' + f.full + ' · Báo ' + res.sent + '/' + list.length + ' gia đình · Lý do: ' + (reason || '-') : 'Sức chứa ' + capWas + ' → ' + f.cap));
+      return { ok: true, moved: moved, booked: list.length, sent: res.sent, failed: res.failed };
+    });
+  }
+  // p: { reason, moveTo, actor }. Không chọn khóa thay thế thì hủy các đơn, đơn đã thu tiền được đánh dấu để Thủ quỹ xử lý
+  function cancelSession(name, p) {
+    return mutate(function (d) {
+      var s = d.sessions.find(function (x) { return x.name === name; }), reason = String(p.reason || '').trim();
+      if (!s || s.status) return { ok: false, error: 'Khóa lễ này đã kết thúc hoặc đã hủy trước đó.' };
+      if (!reason) return { ok: false, field: 'reason', error: 'Vui lòng ghi lý do hủy khóa lễ.' };
+      var list = sessionOrders(d, name), to = null;
+      if (list.some(function (o) { return o.status === 'Hoàn thành' || o.status === 'Đang làm lễ'; })) return { ok: false, error: 'Khóa lễ đang diễn ra hoặc đã làm lễ nên không hủy được.' };
+      if (p.moveTo) {
+        var info = listSessions(d.sessions, d.orders).find(function (x) { return x.name === p.moveTo && x.name !== name; });
+        to = d.sessions.find(function (x) { return x.name === p.moveTo; });
+        var need = list.reduce(function (a, o) { return a + orderSouls(o).length; }, 0);
+        if (!info || info.state !== 'OK') return { ok: false, field: 'moveTo', error: 'Khóa lễ thay thế không còn nhận đơn.' };
+        if (info.left < need) return { ok: false, field: 'moveTo', error: 'Khóa lễ thay thế chỉ còn ' + info.left + ' chỗ, không đủ cho ' + need + ' hồ sơ.' };
+      }
+      s.status = 'Đã hủy'; s.closeReason = reason; s.closedAt = fmtStamp(Date.now());
+      var res = noticeSession(d, list, 'Khóa lễ "' + name + '" (' + s.date + ') đã hủy. Lý do: ' + reason + '. ' + (to ? 'Phiếu của gia đình được chuyển sang "' + to.name + '" (' + to.date + ').' : 'Ban Tri khách sẽ liên hệ về phiếu đã đăng ký.'));
+      var refund = [];
+      list.forEach(function (o) {
+        if (to) { moveOrderIn(d, o, to); return; }
+        var rel = d.transactions.filter(function (t) { return t.order === o.code && t.status !== TX_CLOSED; });
+        if (rel.some(function (t) { return Number(t.actual) > 0 || t.status === 'Chờ đối soát'; })) { o.refundNeeded = true; refund.push(o.code); }
+        rel.forEach(function (t) { if (t.status === 'Chờ thanh toán' && !(Number(t.actual) > 0)) { t.status = TX_CLOSED; t.closedBy = o.code; } });
+        o.status = 'Đã hủy'; o.cancelReason = 'Nhà chùa hủy khóa lễ: ' + reason;
+        var mo = (d.miniOrders || []).find(function (x) { return x.code === o.code; }); if (mo) mo.status = 'Đã hủy';
+        d.tasks = d.tasks.filter(function (t) { return t.orderCode !== o.code || isTaskFinished(t); });
+      });
+      d.lunarEvents.forEach(function (ev) { if (ev.session === name) { ev.cancelled = true; dropQueuedIn(d, ev.id); } });
+      addAudit(d, p.actor, 'Hủy khóa lễ', name, list.length + ' đơn ' + (to ? 'chuyển sang ' + to.name : 'đã hủy') + ' · Báo ' + res.sent + '/' + list.length + ' gia đình' + (refund.length ? ' · Cần xử lý tiền: ' + refund.join(', ') : '') + ' · Lý do: ' + reason);
+      return { ok: true, booked: list.length, sent: res.sent, failed: res.failed, refund: refund, movedTo: to ? to.name : '' };
+    });
+  }
+  function settleRefund(code, note, actor) {
+    return mutate(function (d) {
+      var o = d.orders.find(function (x) { return x.code === code; }), text = String(note || '').trim();
+      if (!o || !o.refundNeeded) return { ok: false, error: 'Đơn này không còn khoản cần xử lý.' };
+      if (!text) return { ok: false, error: 'Vui lòng ghi cách xử lý khoản tiền.' };
+      o.refundNeeded = false; o.refundNote = text;
+      addAudit(d, actor, 'Xử lý tiền đơn đã hủy', code, text);
+      return { ok: true };
+    });
+  }
+  function completeSession(name, actor) {
+    return mutate(function (d) {
+      var s = d.sessions.find(function (x) { return x.name === name; }), at = s && sessionParts(s.date);
+      if (!s || s.status) return { ok: false, error: 'Khóa lễ này đã kết thúc hoặc đã hủy trước đó.' };
+      if (at && at.at > Date.now()) return { ok: false, error: 'Khóa lễ chưa tới giờ (' + s.date + ') nên chưa thể hoàn thành.' };
+      var done = 0, left = [];
+      sessionOrders(d, name).forEach(function (o) {
+        if (SO_READY.indexOf(o.status) === -1) { left.push(o.code); return; }
+        if (o.status === 'Hoàn thành') return;
+        o.status = 'Hoàn thành'; done++;
+        var mo = (d.miniOrders || []).find(function (x) { return x.code === o.code; }); if (mo) mo.status = 'Hoàn thành';
+        noticeOrder(d, 'care-photo', o, { content: 'Khóa lễ "' + name + '" đã hoàn mãn. Cảm ơn gia đình đã đồng hành cùng nhà chùa.' });
+      });
+      s.status = 'Hoàn thành'; s.closedAt = fmtStamp(Date.now());
+      addAudit(d, actor, 'Hoàn thành khóa lễ', name, done + ' đơn hoàn thành' + (left.length ? ' · Chưa xác nhận, giữ nguyên: ' + left.join(', ') : ''));
+      return { ok: true, done: done, left: left };
+    });
+  }
+
+  // ==================== AN VỊ NGOẠI LỆ & SỰ CỐ HIỆN TRƯỜNG ====================
+  var RESCAN_TYPE = 'Quét bổ sung mã QR';
+  var EXCEPTION_LABEL = 'An vị ngoại lệ - chưa quét QR';
+  var EXCEPTION_REASONS = ['Mã QR bị mờ hoặc rách', 'Mã QR bị mất', 'Camera điện thoại bị hỏng', 'Ô thiếu sáng, không quét được'];
+  var ISSUE_KINDS = ['Ô hoặc tủ kính bị hư hỏng', 'Thiếu lễ vật hoặc dụng cụ', 'Không vào được khu vực', 'Trùng lịch, không kịp làm', 'Lý do khác'];
+  function openException(d, contractId) { return d.anviExceptions.find(function (x) { return x.contractId === contractId && x.status === 'Chờ Trụ trì duyệt'; }) || null; }
+  function getOpenException(contractId) { return openException({ anviExceptions: view('anviExceptions') }, contractId); }
+  // p: { taskId, typedCode, reason, note, photoAt, staff }
+  function requestAnviException(p) {
+    return mutate(function (d) {
+      var fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      var t = d.tasks.find(function (x) { return x.id === p.taskId; });
+      if (!t || t.type !== 'Lễ an vị' || isTaskFinished(t)) return fail('', 'Chỉ báo không quét được cho việc an vị đang làm.');
+      var c = d.contracts.find(function (x) { return x.slot === t.slot && x.state === 'Chờ an vị'; });
+      if (!c) return fail('', 'Ô ' + t.slot + ' không có hợp đồng đang chờ an vị.');
+      if (openException(d, c.id)) return fail('', 'Yêu cầu của ô này đang chờ Trụ trì duyệt.');
+      if (EXCEPTION_REASONS.indexOf(p.reason) === -1) return fail('reason', 'Vui lòng chọn lý do không quét được.');
+      if (String(p.typedCode || '').trim().toUpperCase() !== t.slot) return fail('typedCode', 'Mã ô nhập tay không khớp với ô được giao. Hãy kiểm tra lại biển tên trên ô.');
+      if (!p.photoAt) return fail('photo', 'Vui lòng chụp ảnh trực tiếp tại ô.');
+      var x = { code: uniqueCode(d.anviExceptions, 'code', 'NL-', 100, 899), contractId: c.id, slot: t.slot, taskId: t.id, soul: c.soul, reason: p.reason, note: String(p.note || '').trim().slice(0, 300), staff: p.staff, photoAt: p.photoAt, sentAt: fmtStamp(Date.now()), status: 'Chờ Trụ trì duyệt' };
+      d.anviExceptions.unshift(x);
+      t.status = 'Chờ duyệt ngoại lệ';
+      addAudit(d, p.staff + ' (Nhân viên hiện trường)', 'Báo không quét được QR', c.id, 'Ô ' + t.slot + ' · ' + x.reason + ' · Đã nhập tay đúng mã ô, có ảnh lúc ' + x.photoAt);
+      return { ok: true, code: x.code };
+    });
+  }
+  // p: { approve, reason, actor, role }
+  function decideAnviException(code, p) {
+    return mutate(function (d) {
+      var x = d.anviExceptions.find(function (e) { return e.code === code; }), why = String(p.reason || '').trim();
+      if (p.role !== 'Trụ trì') return { ok: false, error: 'Chỉ Trụ trì được duyệt an vị ngoại lệ.' };
+      if (!x || x.status !== 'Chờ Trụ trì duyệt') return { ok: false, error: 'Yêu cầu này đã được xử lý trước đó.' };
+      if (why.length < 5) return { ok: false, error: 'Vui lòng ghi rõ lý do quyết định.' };
+      var c = d.contracts.find(function (e) { return e.id === x.contractId; }), t = d.tasks.find(function (e) { return e.id === x.taskId; });
+      if (!c || c.state !== 'Chờ an vị' || c.slot !== x.slot) return { ok: false, error: 'Hợp đồng đã đổi ô hoặc đổi trạng thái nên không duyệt được yêu cầu này.' };
+      x.decidedBy = p.actor; x.decidedAt = fmtStamp(Date.now()); x.decision = why; x.status = p.approve ? 'Đã duyệt' : 'Đã từ chối';
+      if (!p.approve) {
+        if (t) { t.status = 'Đã nhận việc'; t.note = ('Trụ trì chưa duyệt ngoại lệ: ' + why + '. ' + (t.note || '')).slice(0, 300); }
+        addAudit(d, p.actor, 'Từ chối an vị ngoại lệ', c.id, 'Ô ' + x.slot + ' · Lý do: ' + why);
+        return { ok: true, approved: false, contractId: c.id };
+      }
+      // Không đánh dấu "đã quét QR": hồ sơ mang nhãn ngoại lệ cho tới khi quét bổ sung
+      c.state = c.resumeState || 'Đang lưu giữ'; delete c.resumeState;
+      c.anviException = { code: x.code, at: x.decidedAt, by: p.actor };
+      d.slots.forEach(function (s) { if (s.code === c.slot) s.state = c.state; });
+      d.profiles.forEach(function (f) { if (f.slot === c.slot && !f.mergedInto) f.state = 'Đang hoạt động'; });
+      if (t) { t.status = 'Hoàn thành'; t.completedAt = x.photoAt; ensureTaskChecklist(t).checklist.forEach(function (i) { if (i.auto !== 'qr') i.done = true; }); }
+      d.photoLogs.unshift({ type: 'Lễ an vị', slot: x.slot, time: x.photoAt, staff: x.staff, note: EXCEPTION_LABEL });
+      var who = c.soul, id = uniqueCode(d.tasks, 'id', 'NV-', 10, 89);
+      d.tasks.unshift({ id: id, type: RESCAN_TYPE, title: 'In lại mã & quét bổ sung ô ' + x.slot, dharmaName: who, slot: x.slot, orderCode: c.id, deadline: getTodayVi(), due: getTodayVi(), note: 'Nhận mã QR in lại từ Ban Tri khách, dán tại ô rồi quét. Lý do trước đó: ' + x.reason + '.', status: 'Mới giao', completedAt: null, ref: x.slot, staff: x.staff, checklist: buildTaskChecklist(RESCAN_TYPE) });
+      x.rescanTaskId = id;
+      addAudit(d, p.actor, 'Duyệt an vị ngoại lệ', c.id, 'Ô ' + x.slot + ' · Chưa quét QR · NV báo: ' + x.reason + ' · Lý do duyệt: ' + why + ' · Đã giao việc quét bổ sung ' + id);
+      return { ok: true, approved: true, contractId: c.id, taskId: id };
+    });
+  }
+  // Gọi sau khi nhân viên hoàn thành một việc: gỡ nhãn ngoại lệ nếu là việc quét bổ sung, và báo cho gia đình
+  function afterTaskDone(taskId) {
+    return mutate(function (d) {
+      var t = d.tasks.find(function (x) { return x.id === taskId; });
+      if (!t || !isTaskFinished(t)) return { ok: false, error: 'Việc này chưa hoàn thành.' };
+      if (t.type === RESCAN_TYPE) {
+        var c = d.contracts.find(function (x) { return x.id === t.orderCode && x.slot === t.slot; });
+        if (c && c.anviException) {
+          var ex = d.anviExceptions.find(function (x) { return x.code === c.anviException.code; });
+          if (ex) ex.clearedAt = fmtStamp(Date.now());
+          delete c.anviException; c.nvVerified = true;
+          addAudit(d, t.staff + ' (Nhân viên hiện trường)', 'Quét bổ sung mã QR', c.id, 'Ô ' + t.slot + ' · Đã gỡ nhãn an vị ngoại lệ');
+        }
+      } else {
+        var p = d.profiles.find(function (x) { return !x.mergedInto && x.slot === t.slot; });
+        if (p) noticeProfile(d, 'care-photo', p, { ref: t.id, content: (t.type === 'Lễ an vị' ? 'Đã có ảnh xác nhận an vị' : (t.type === 'Chuẩn bị mâm lễ' ? 'Mâm lễ đã chuẩn bị xong' : 'Nhà chùa đã chăm sóc')) + ' tại ô ' + t.slot + '. Mời gia đình xem ảnh.' });
+      }
+      return { ok: true };
+    });
+  }
+  function reportTaskIssue(taskId, p) {
+    return mutate(function (d) {
+      var t = d.tasks.find(function (x) { return x.id === taskId; }), note = String(p.note || '').trim().slice(0, 300);
+      if (!t || isTaskFinished(t)) return { ok: false, error: 'Việc này đã hoàn thành hoặc không còn trên hệ thống.' };
+      if (t.status === 'Chờ duyệt ngoại lệ') return { ok: false, error: 'Việc này đang chờ Trụ trì duyệt ngoại lệ.' };
+      if (ISSUE_KINDS.indexOf(p.kind) === -1) return { ok: false, field: 'kind', error: 'Vui lòng chọn loại sự cố.' };
+      if (p.kind === 'Lý do khác' && !note) return { ok: false, field: 'note', error: 'Vui lòng mô tả sự cố.' };
+      t.issue = { kind: p.kind, note: note, by: p.staff, at: fmtStamp(Date.now()) };
+      t.status = 'Có sự cố';
+      addAudit(d, p.staff + ' (Nhân viên hiện trường)', 'Báo sự cố hiện trường', t.id, 'Ô ' + t.slot + ' · ' + p.kind + (note ? ' · ' + note : ''));
+      return { ok: true };
+    });
+  }
+
+  // Ô đang lưu giữ mà lần chăm sóc gần nhất đã quá số ngày cho phép. Ô hồ sơ giấy chưa nhập thì chưa theo dõi được.
+  function listCareOverdue() {
+    var r = getAlertRule('care-late');
+    if (!r || !r.enabled) return [];
+    var max = (r.days || [30])[0], today = parseViDate(getTodayVi()), logs = view('photoLogs'), tasks = view('tasks');
+    return view('slots').filter(function (s) { return KEEPING_STATES.indexOf(s.state) !== -1; }).map(function (s) {
+      var last = logs.reduce(function (m, x) {
+        var t = x.slot === s.code && (x.type === 'Chăm sóc định kỳ' || x.type === 'Lễ an vị') ? parseViDate(x.time) : null;
+        return t !== null && (m === null || t > m) ? t : m;
+      }, null);
+      var busy = tasks.find(function (t) { return t.slot === s.code && t.type === 'Chăm sóc định kỳ' && !isTaskFinished(t); });
+      return { slot: s.code, soul: s.soul, days: last === null ? null : Math.round((today - last) / 86400000), task: busy ? busy.id : '' };
+    }).filter(function (x) { return x.days === null || x.days > max; }).sort(function (a, b) { return (b.days === null ? 1e9 : b.days) - (a.days === null ? 1e9 : a.days); });
+  }
+
+  // ==================== TÀI KHOẢN NỘI BỘ ====================
+  var INTERNAL_ROLES = ['Trụ trì', 'Thầy tri khách', 'Ban hộ tự', 'Thủ quỹ', 'Nhân viên hiện trường'];
+  function tempPass() { return String(Math.floor(100000 + Math.random() * 900000)); }
+  function listInternalAccounts() {
+    return getAccounts().filter(function (a) { return a.group === 'internal' || a.group === 'staff'; }).map(function (a) { delete a.pass; return a; })
+      .sort(function (a, b) { return INTERNAL_ROLES.indexOf(a.role) - INTERNAL_ROLES.indexOf(b.role); });
+  }
+  function activeStaff() { return getAccounts().filter(function (a) { return a.group === 'staff' && !a.locked; }); }
+  // Quyền xét theo phiên đang đăng nhập, không theo nút bấm trên màn hình
+  function accountAdmin(fn) {
+    var me = getCurrentAccount(), accs = getAccounts();
+    if (!me || me.role !== 'Trụ trì') return { ok: false, error: 'Chỉ Trụ trì được quản lý tài khoản nội bộ.' };
+    var res = fn(accs, me);
+    if (res.ok && !writeAccountsBox(accs)) return { ok: false, error: NOT_SAVED };
+    if (res.ok) mutate(function (d) { addAudit(d, me.name + ' (Trụ trì)', res.audit[0], res.audit[1], res.audit[2]); return { ok: true }; });
+    return res;
+  }
+  function createInternalAccount(p) {
+    return accountAdmin(function (accs) {
+      var name = String(p.name || '').trim().replace(/\s+/g, ' '), phone = phoneKey(p.phone), staff = p.role === 'Nhân viên hiện trường';
+      var fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      if (name.length < 2 || name.length > 60 || /[<>"&]/.test(name)) return fail('name', 'Họ tên cần từ 2 đến 60 ký tự và không chứa < > " &.');
+      if (accs.some(function (a) { return (a.group === 'staff' || a.group === 'internal') && a.name === name; })) return fail('name', 'Đã có tài khoản nội bộ trùng họ tên này. Hãy thêm pháp danh hoặc chức danh để phân biệt.');
+      if (!/^0\d{9,10}$/.test(phone)) return fail('phone', 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
+      if (phoneTaken(accs, phone)) return fail('phone', 'Số điện thoại này đã được dùng cho tài khoản khác.');
+      if (INTERNAL_ROLES.indexOf(p.role) === -1) return fail('role', 'Vui lòng chọn vai trò.');
+      var pass = tempPass(), a = { id: 'nb_' + Date.now().toString(36), phone: phone, pass: pass, name: name, role: p.role, group: staff ? 'staff' : 'internal', target: resolveTarget(p.role), desc: 'Tài khoản nội bộ', mustChangePass: true, createdAt: getTodayVi() };
+      if (staff) { a.shift = String(p.shift || '').trim(); a.area = String(p.area || '').trim(); }
+      accs.push(a);
+      return { ok: true, tempPass: pass, name: name, audit: ['Thêm tài khoản nội bộ', name, p.role] };
+    });
+  }
+  function setAccountLocked(id, locked) {
+    return accountAdmin(function (accs, me) {
+      var a = accs.find(function (x) { return x.id === id && x.group !== 'family'; });
+      if (!a) return { ok: false, error: 'Không tìm thấy tài khoản này.' };
+      if (a.id === me.id) return { ok: false, error: 'Bạn không thể tự khóa tài khoản đang đăng nhập.' };
+      a.locked = Boolean(locked);
+      return { ok: true, name: a.name, audit: [locked ? 'Khóa tài khoản' : 'Mở khóa tài khoản', a.name, a.role] };
+    });
+  }
+  function resetAccountPassword(id) {
+    return accountAdmin(function (accs, me) {
+      var a = accs.find(function (x) { return x.id === id && x.group !== 'family'; });
+      if (!a) return { ok: false, error: 'Không tìm thấy tài khoản này.' };
+      if (a.id === me.id) return { ok: false, error: 'Hãy đổi mật khẩu của bạn ở mục Thông tin cá nhân.' };
+      a.pass = tempPass(); a.mustChangePass = true;
+      return { ok: true, name: a.name, tempPass: a.pass, audit: ['Cấp lại mật khẩu', a.name, 'Mật khẩu tạm, phải đổi khi đăng nhập'] };
+    });
+  }
+
+  // ==================== NHẬP HỒ SƠ GIẤY HÀNG LOẠT ====================
+  // Chỉ nhận ô đang ghi "đã có người, hồ sơ giấy". Ô Trống phải lập hợp đồng mới để đi đúng quy trình an vị có quét QR.
+  function checkImportRows(rows) {
+    var groups = view('slotGroups'), slots = view('slots'), contracts = view('contracts'), seen = {};
+    return rows.map(function (x) {
+      var err = [], code = String(x.slot || '').trim().toUpperCase(), s = code ? findSlot(groups, slots, code) : null, r = Object.assign({}, x, { slot: code });
+      if (!code) err.push('Thiếu mã ô');
+      else if (seen[code]) err.push('Mã ô bị lặp trong tệp');
+      else if (!s) err.push('Mã ô không có trên sơ đồ');
+      else if (s.state === 'Trống') err.push('Ô đang Trống, cần lập hợp đồng mới');
+      else if (!s.paper || activeContract(contracts, code)) err.push('Ô đã có hồ sơ trên hệ thống');
+      if (code) seen[code] = true;
+      if (!String(x.name || '').trim()) err.push('Thiếu tên hương linh');
+      if (!String(x.rep || '').trim()) err.push('Thiếu người đại diện');
+      if (!/^0\d{9,10}$/.test(phoneKey(x.phone))) err.push('Số điện thoại chưa đúng');
+      if (x.solar && !readFullDate(x.solar)) err.push('Ngày mất chưa đúng dạng ngày/tháng/năm');
+      if (x.due && x.due !== '-' && !readFullDate(x.due)) err.push('Ngày hết hạn chưa đúng dạng ngày/tháng/năm');
+      if (!x.solar && !x.lunar) err.push('Cần ngày mất dương hoặc ngày giỗ âm');
+      if (x.lunar && !/^\d{1,2}\/\d{1,2}(\D|$)/.test(x.lunar)) err.push('Ngày giỗ âm chưa đúng dạng ngày/tháng');
+      if (x.age && !(Number(x.age) > 0 && Number(x.age) < 130)) err.push('Tuổi chưa đúng');
+      r.errors = err;
+      return r;
+    });
+  }
+  function importPaperProfiles(rows, actor) {
+    var good = checkImportRows(rows).filter(function (r) { return !r.errors.length; });
+    if (!good.length) return { ok: false, error: 'Không có dòng nào hợp lệ để nhập.' };
+    return mutate(function (d) {
+      good.forEach(function (r) {
+        var s = materializeSlot(d.slotGroups, d.slots, r.slot), name = String(r.name).trim(), dharma = String(r.dharma || '').trim() || '-', rep = String(r.rep).trim(), due = r.due && r.due !== '-' ? r.due : '-';
+        var pid = uniqueCode(d.profiles, 'id', 'HL-', 100, 899);
+        var lunar = String(r.lunar || '').trim() || lunarLabel(r.solar);
+        Object.assign(s, { state: 'Đang lưu giữ', soul: name, dharma: dharma, rep: rep, souls: [{ name: name, dharma: dharma }] }); delete s.paper;
+        d.profiles.unshift({ id: pid, name: name, dharma: dharma, lunar: lunar ? lunar.replace(/\s*ÂL$/i, '') + ' ÂL' : 'Chưa cập nhật', solar: r.solar || 'Chỉ nhớ giỗ âm', age: Number(r.age) || 0, slot: r.slot, rep: rep, phone: fmtPhone(r.phone), cccd: '', members: 0, state: 'Đang hoạt động', hasPhoto: false, imported: true });
+        d.contracts.unshift({ id: uniqueCode(d.contracts, 'id', 'ALS-HD-2026-', 200, 799), slot: r.slot, soul: name + (dharma !== '-' ? ' (' + dharma + ')' : ''), rep: rep, pkg: String(r.pkg || '').trim() || 'Theo hồ sơ giấy', fee: Number(r.fee) || 0, due: due, state: 'Đang lưu giữ', scheduled: true, nvVerified: false, imported: true, docsVerified: { deathCert: false, cremationCert: false, repCccd: false }, docsNote: 'Nhập từ hồ sơ giấy, cần đối chiếu lại bản gốc', docsFiles: [] });
+      });
+      syncExpiryStates(d);
+      addAudit(d, actor, 'Nhập hồ sơ giấy từ Excel', good.length + ' hồ sơ', 'Ô: ' + good.slice(0, 20).map(function (r) { return r.slot; }).join(', ') + (good.length > 20 ? '…' : ''));
+      return { ok: true, count: good.length };
+    });
+  }
+
   global.ALSStore = {
     KEY: KEY,
+    getAlertRule: getAlertRule,
+    updateAlertRule: updateAlertRule,
+    setQuietHours: setQuietHours,
+    listSendLogs: listSendLogs,
+    retryNotice: retryNotice,
+    dropQueuedNotices: dropQueuedNotices,
+    logContractReminder: logContractReminder,
+    scheduleLunarReminders: scheduleLunarReminders,
+    getNotifyPrefs: getNotifyPrefs,
+    saveNotifyPrefs: saveNotifyPrefs,
+    listFamilyNotices: listFamilyNotices,
+    markNoticesSeen: markNoticesSeen,
+    setLunarReply: setLunarReply,
+    createFamilyRequest: createFamilyRequest,
+    resolveFamilyRequest: resolveFamilyRequest,
+    isRequestOpen: isRequestOpen,
+    getCard: getCard,
+    reissueCard: reissueCard,
+    getFamilyMembers: getFamilyMembers,
+    inviteMember: inviteMember,
+    setMemberStatus: setMemberStatus,
+    orderSouls: orderSouls,
+    parseSouls: parseSouls,
+    sessionTotals: sessionTotals,
+    listSoOrders: listSoOrders,
+    markSoPrinted: markSoPrinted,
+    createSession: createSession,
+    updateSession: updateSession,
+    cancelSession: cancelSession,
+    settleRefund: settleRefund,
+    completeSession: completeSession,
+    getOpenException: getOpenException,
+    requestAnviException: requestAnviException,
+    decideAnviException: decideAnviException,
+    afterTaskDone: afterTaskDone,
+    reportTaskIssue: reportTaskIssue,
+    listCareOverdue: listCareOverdue,
+    listInternalAccounts: listInternalAccounts,
+    activeStaff: activeStaff,
+    createInternalAccount: createInternalAccount,
+    setAccountLocked: setAccountLocked,
+    resetAccountPassword: resetAccountPassword,
+    checkImportRows: checkImportRows,
+    importPaperProfiles: importPaperProfiles,
+    demoFamilyAccount: demoFamilyAccount,
+    getAuthError: getAuthError,
+    REQUEST_KINDS: REQUEST_KINDS,
+    EXCEPTION_REASONS: EXCEPTION_REASONS,
+    EXCEPTION_LABEL: EXCEPTION_LABEL,
+    ISSUE_KINDS: ISSUE_KINDS,
+    RESCAN_TYPE: RESCAN_TYPE,
+    INTERNAL_ROLES: INTERNAL_ROLES,
+    SO_READY: SO_READY,
+    FAMILY_CHANNELS: FAMILY_CHANNELS,
     SESSION_KEY: SESSION_KEY,
     ACCOUNTS_KEY: ACCOUNTS_KEY,
     seed: SEED,

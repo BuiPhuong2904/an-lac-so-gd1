@@ -684,7 +684,7 @@
       if (!window.ALSStore) return;
       const sess = ALSStore.authenticate(idVal, passVal);
       if (!sess) {
-        showToast('Thông tin tài khoản hoặc mật khẩu chưa chính xác.', 'error');
+        showToast(ALSStore.getAuthError() || 'Số điện thoại hoặc mật khẩu chưa đúng.', 'error');
         return;
       }
       renderSessionBanner();

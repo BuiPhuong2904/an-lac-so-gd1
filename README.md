@@ -13,16 +13,18 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 | `index.html` | Trang chủ công khai (nội dung lấy từ màn Nội dung trang chủ của Web Admin) | 1 trang | Trong phạm vi GĐ 1 |
 | `auth.html` | Đăng nhập & đăng ký, tự chuyển đến đúng kênh theo vai trò | 2 tab | Trong phạm vi GĐ 1 |
 | `portal_gia_dinh.html` | Hồ sơ gia đình trên web (Người đại diện, Thành viên gia đình) | 4 tab + Thông tin cá nhân | Trong phạm vi GĐ 1 |
-| `01_web_admin.html` | Đơn vị quản lý Nhà chùa (Web Admin) | 11 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
+| `01_web_admin.html` | Đơn vị quản lý Nhà chùa (Web Admin) | 14 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `02_zalo_mini_app.html` | Thân nhân (Zalo Mini App, khung 430px) | 7 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `03_nhan_vien_hien_truong.html` | Nhân viên hiện trường (khung 430px) | 3 màn hình + Chi tiết công việc, Thông tin cá nhân | `[Chờ chốt phạm vi]` |
 | `04_mo_rong_vppos.html` | Trang tưởng niệm công khai & Quản trị nền tảng VPPOS | 2 tab | `[Chờ chốt phạm vi]` |
 | `als_store.js` | Kho dữ liệu demo dùng chung (localStorage): dữ liệu, tài khoản, phiên đăng nhập | - | Trong phạm vi GĐ 1 |
+| `als_excel.js` | Đọc và tạo file Excel ngay trên trình duyệt (nhập hồ sơ giấy, xuất báo cáo) | - | Trong phạm vi GĐ 1 |
 
 ### Chức năng bổ sung
-- **Web Admin:** Nội dung trang chủ (nội dung, bảng giá, ngân hàng); sơ đồ 10.000 ô theo Tháp → Tầng → Phòng → Tủ có phân trang; lọc theo ngày và trạng thái; xác minh giấy tờ; quy trình 6 bước và gộp hồ sơ hương linh; cấu hình camera; nhật ký liên hệ trong cảnh báo 5 bước.
-- **Gia đình (Web & Mini App):** theo dõi tiến trình hồ sơ 6 bước; đặt lễ 2 bước trên Mini App.
-- **NV hiện trường:** bấm thẻ việc để xem chi tiết. Nút hoàn thành chỉ mở khi đủ checklist theo loại việc, quét đúng mã QR và chụp ảnh trực tiếp. Hai mục Quét QR và Chụp ảnh do ứng dụng tự đánh dấu.
+- **Web Admin:** Nội dung trang chủ (nội dung, bảng giá, ngân hàng); sơ đồ 10.000 ô theo Tháp → Tầng → Phòng → Tủ có phân trang; lọc theo ngày và trạng thái; xác minh giấy tờ; quy trình 6 bước và gộp hồ sơ hương linh; cấu hình camera; nhật ký liên hệ trong quy trình nhắc hạn 5 bước.
+- **Web Admin (mới):** tiếp nhận yêu cầu của gia đình; sửa, đổi giờ, hủy và hoàn thành khóa lễ; in Sớ bổ sung; thiết lập cảnh báo và nhật ký gửi tin; 5 báo cáo xuất Excel/PDF; tài khoản nội bộ; in và cấp lại Thẻ An Vị, mã QR tại ô, hợp đồng; nhập hồ sơ giấy từ Excel; nhắc ô lâu chưa chăm sóc.
+- **Gia đình (Web & Mini App):** theo dõi tiến trình hồ sơ 6 bước; đặt lễ 2 bước trên Mini App; một đơn ghi nhiều hương linh; mời thành viên; gửi và theo dõi yêu cầu (báo mất thẻ, đổi chủ, di dời); xem tin từ nhà chùa; lưu cài đặt cảnh báo.
+- **NV hiện trường:** mặc định chỉ hiện việc của mình; báo sự cố; báo không quét được QR. Bấm thẻ việc để xem chi tiết. Nút hoàn thành chỉ mở khi đủ checklist theo loại việc, quét đúng mã QR và chụp ảnh trực tiếp. Hai mục Quét QR và Chụp ảnh do ứng dụng tự đánh dấu.
 - **Thông tin cá nhân (cả 4 kênh):** sửa họ tên, số điện thoại và đổi mật khẩu. Web Admin ghi Audit Log cho các thao tác này.
 
 ## 3. Phân quyền RBAC sơ bộ (có hiệu lực thật trên UI)
@@ -43,14 +45,18 @@ Ký hiệu: **R** Xem · **W** Tạo/Sửa · **A** Tạo/Sửa và Duyệt/Đ�
 | 8. Khóa lễ & Sớ Cầu Siêu PDF (G) | A | W | R | R |
 | 9. VietQR, Đối soát & Sổ công đức (F) | A | R | A | W |
 | 10. Camera & Nhật ký ảnh (H) | A | W | R | R |
-| 11. Cảnh báo 5 bước (I) | A | W (trừ bước 5) | W (trừ bước 5) | R |
+| 11. Cảnh báo & Nhắc nhở (I) | A | W (trừ bước 5) | W (trừ bước 5) | R |
+| 12. Yêu cầu gia đình | A | W | R | R |
+| 13. Báo cáo | A | R | R | R |
+| 14. Tài khoản nội bộ | A | R | R | R |
 
-Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu của mình. Bước 5 của Cảnh báo chỉ `Trụ trì` được duyệt.
+Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu của mình. Bước 5 của quy trình nhắc hạn, an vị ngoại lệ và tài khoản nội bộ chỉ `Trụ trì` được duyệt.
 
-- **Khóa an toàn lõi (áp dụng cho cả `Trụ trì`):** Không thể bỏ qua bước xếp lịch & bằng chứng NV quét đúng QR + chụp ảnh trực tiếp trước khi `Xác nhận an vị` (`BR-ALS-05`), và không thể tắt 3 cảnh báo bắt buộc.
+- **Khóa an toàn lõi (áp dụng cho cả `Trụ trì`):** Không thể bỏ qua bước xếp lịch & bằng chứng NV quét đúng QR + chụp ảnh trực tiếp trước khi `Xác nhận an vị` (`BR-ALS-05`), và không thể tắt 3 cảnh báo bắt buộc (sắp hết hạn, tiền đã về, khóa lễ đổi giờ hoặc hủy).
+- **An vị ngoại lệ khi không quét được QR:** nhân viên chọn lý do, nhập tay đúng mã ô và chụp ảnh trực tiếp → `Trụ trì` xem ảnh, ghi lý do, duyệt → hồ sơ mang nhãn "An vị ngoại lệ - chưa quét QR", có ghi Audit và tự giao việc in lại mã, quét bổ sung. Quét xong nhãn mới được gỡ.
 
 ### Zalo Mini App (`02_zalo_mini_app.html`) - 2 nhóm quyền thân nhân
-- **`Người đại diện` (Chủ hồ sơ):** Mở toàn quyền sửa thông tin chính, báo mất thẻ QR, đổi chủ hồ sơ, chọn ô trống đăng ký mới, hủy giữ chỗ, gia hạn, yêu cầu di dời và duyệt/thu hồi thành viên gia đình.
+- **`Người đại diện` (Chủ hồ sơ):** Mở toàn quyền sửa thông tin chính, báo mất thẻ QR, đổi chủ hồ sơ, chọn ô trống đăng ký mới, hủy giữ chỗ, gia hạn, yêu cầu di dời và mời/duyệt/thu hồi thành viên gia đình.
 - **`Thành viên gia đình`:** Tự động disable các nút đặc quyền chủ hồ sơ (kèm ghi chú khóa ngay trên control), đóng/reset modal đăng ký đang mở nếu chuyển quyền; vẫn xem hồ sơ, lịch âm, đặt lễ, thanh toán đơn lễ, xem camera/ảnh và cài đặt nhắc cá nhân.
 
 ## 4. Ghi chú dữ liệu mẫu (Mock Data)
