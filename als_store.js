@@ -227,9 +227,10 @@
   var LINK_TERM = 'Liên kết hồ sơ hiện có';
   var CARE_SERVICE = 'Chăm sóc & thay hoa định kỳ';
 
-  var DEMO_DATE = '21/12/2026';
+  // Ngày làm việc của demo là ngày thật trên máy, để mọi trang cùng hiện một ngày
+  var DEMO_DATE = getTodayVi();
   // Tăng số này khi cần sửa dữ liệu mẫu đã lưu trong trình duyệt từ bản cũ (xem migrateDataFix)
-  var DATA_FIX = 2;
+  var DATA_FIX = 3;
   // Còn từ ngần này ngày trở xuống thì hợp đồng vào diện nhắc hạn (Bước 1 của Cảnh báo 5 bước)
   var EXPIRY_NOTICE_DAYS = 30;
   var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
@@ -273,6 +274,8 @@
     });
     return out;
   }
+
+  var RAM_CHAP = lunarToSolar(15, 12, 2026);
 
   var SEED = {
     siteConfig: {
@@ -320,7 +323,8 @@
       { id: 'LE-01', title: 'Khóa lễ Cầu siêu sáng Rằm', type: 'Khóa lễ chung', lunar: '15/11 ÂL', solar: '23/12/2026', desc: '08:00 tại Chánh điện', remind: 'Chờ nhắc', session: 'Cầu siêu sáng Rằm' },
       { id: 'LE-02', title: 'Giỗ hết (Đại tường) · Hương linh Minh Tâm (Nguyễn Văn An)', type: 'Mốc riêng hương linh', lunar: '20/05 ÂL', solar: lunarToSolar(20, 5, 2027), desc: 'Ô BA-T1-P1-A02 · Đại diện: Chị Nguyễn Thị Lan (0900 000 005)', remind: 'Chờ nhắc', session: '' },
       { id: 'LE-03', title: 'Tụng kinh chiều Chủ nhật', type: 'Khóa lễ chung', lunar: '19/11 ÂL', solar: '27/12/2026', desc: '14:00 tại Chánh điện · Tiếp nhận cúng thất & hồi hướng', remind: 'Chờ nhắc', session: 'Tụng kinh chiều Chủ nhật' },
-      { id: 'LE-04', title: 'Giỗ hằng năm · Hương linh Tịnh Hải (Đỗ Văn Long)', type: 'Tháng nhuận', lunar: '03/12 ÂL (lùi từ nhuận)', solar: '', desc: 'Ô BA-T2-P1-B01 · Tự động quy đổi lịch tháng nhuận', remind: 'Chờ nhắc', session: '' }
+      { id: 'LE-04', title: 'Giỗ hằng năm · Hương linh Tịnh Hải (Đỗ Văn Long)', type: 'Tháng nhuận', lunar: '03/12 ÂL (lùi từ nhuận)', solar: '', desc: 'Ô BA-T2-P1-B01 · Tự động quy đổi lịch tháng nhuận', remind: 'Chờ nhắc', session: '' },
+      { id: 'LE-05', title: 'Khóa lễ Cầu siêu Rằm tháng Chạp', type: 'Khóa lễ chung', lunar: '15/12 ÂL', solar: RAM_CHAP, desc: '08:00 tại Chánh điện', remind: 'Chờ nhắc', session: 'Cầu siêu Rằm tháng Chạp' }
     ],
 
     slots: [
@@ -351,7 +355,10 @@
       { id: 'HL-01', name: 'Nguyễn Văn An', dharma: 'Minh Tâm', lunar: '20/05 ÂL', solar: '15/06/2025', age: 84, slot: 'BA-T1-P1-A02', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 2, state: 'Đang hoạt động', hasPhoto: true },
       { id: 'HL-02', name: 'Phạm Văn Đức & Phạm Thị Xuân', dharma: 'Quảng Trí & Diệu Xuân', lunar: '12/11 ÂL', solar: '20/12/2026', age: 76, slot: 'BA-T1-P1-A04', rep: 'Phạm Thị Hoa', phone: '0900 000 012', cccd: '000000003219', members: 1, state: 'Chờ kích hoạt', hasPhoto: true },
       { id: 'HL-03', name: 'Đỗ Văn Long', dharma: 'Tịnh Hải', lunar: '03/12 ÂL (lùi từ nhuận)', solar: 'Chỉ nhớ giỗ âm', age: 78, slot: 'BA-T2-P1-B01', rep: 'Đỗ Thị Nga', phone: '0900 000 013', cccd: '000000009102', members: 0, state: 'Đang hoạt động', hasPhoto: false },
-      { id: 'HL-04', name: 'Lê Văn Bình', dharma: 'Tịnh Tâm', lunar: '10/02 ÂL', solar: '12/03/2022', age: 62, slot: 'Đã di dời', rep: 'Lê Minh Tuấn', phone: '0900 000 014', cccd: '000000004411', members: 1, state: 'Đã bảo lưu', hasPhoto: false }
+      { id: 'HL-04', name: 'Lê Văn Bình', dharma: 'Tịnh Tâm', lunar: '10/02 ÂL', solar: '12/03/2022', age: 62, slot: 'Đã di dời', rep: 'Lê Minh Tuấn', phone: '0900 000 014', cccd: '000000004411', members: 1, state: 'Đã bảo lưu', hasPhoto: false },
+      { id: 'HL-05', name: 'Vũ Thị Mùi', dharma: 'Tâm An', lunar: '02/10 ÂL', solar: '10/11/2026', age: 72, slot: 'BA-T1-P1-A05', rep: 'Vũ Minh Tuấn', phone: '0900 000 015', cccd: '000000005527', members: 0, state: 'Chờ thanh toán', hasPhoto: false },
+      { id: 'HL-06', name: 'Bùi Văn Hòa & Bùi Thị Sen', dharma: 'Thiện Tâm & Diệu Ngọc', lunar: '28/02 nhuận ÂL', solar: '18/04/2023', age: 79, slot: 'TB-T1-P1-C01', rep: 'Bùi Quốc Bảo', phone: '0900 000 016', cccd: '000000006638', members: 0, state: 'Đang hoạt động', hasPhoto: false },
+      { id: 'HL-07', name: 'Đặng Thị Lý', dharma: 'Chân Như', lunar: '13/08 ÂL', solar: '08/09/2022', age: 82, slot: 'TB-T1-P1-C04', rep: 'Đặng Quang', phone: '0900 000 017', cccd: '000000007749', members: 0, state: 'Đang hoạt động', hasPhoto: false }
     ],
 
     orders: [
@@ -407,10 +414,13 @@
 
     holdRequests: [],
 
+    // offline = số hồ sơ ghi tại chùa, không có đơn trên hệ thống
     sessions: [
-      { name: 'Cầu siêu sáng Rằm', date: '23/12/2026 · 08:00', shortDate: '23/12', cap: 20, full: false, desc: 'Chánh điện · Tự động tổng hợp đơn Đã xác nhận vào Sớ Cầu Siêu.' },
+      { name: 'Cầu siêu sáng Rằm', date: '23/12/2026 · 08:00', shortDate: '23/12', cap: 20, offline: 8, full: false, desc: 'Chánh điện · Tự động tổng hợp đơn Đã xác nhận vào Sớ Cầu Siêu.' },
       { name: 'Tụng kinh chiều Chủ nhật', date: '27/12/2026 · 14:00', shortDate: '27/12', cap: 20, full: false, desc: 'Chánh điện · Phù hợp cúng tuần thất, 49 ngày, 100 ngày.' },
-      { name: 'Đại lễ Cầu an', date: '25/12/2026 · 08:30', shortDate: '25/12', cap: 20, full: true, desc: 'Đã đủ 20/20 hồ sơ (Hệ thống tự khóa nhận thêm đơn mới).' }
+      { name: 'Đại lễ Cầu an', date: '25/12/2026 · 08:30', shortDate: '25/12', cap: 20, full: true, desc: 'Đã đủ 20/20 hồ sơ (Hệ thống tự khóa nhận thêm đơn mới).' },
+      { name: 'Trọn 7 tuần thất', date: '28/12/2026 · 08:00', shortDate: '28/12', cap: 20, offline: 15, full: false, desc: 'Chánh điện · Cúng đủ 7 tuần thất cho hương linh mới mất.' },
+      { name: 'Cầu siêu Rằm tháng Chạp', date: RAM_CHAP + ' · 08:00', shortDate: RAM_CHAP.slice(0, 5), cap: 20, full: false, desc: 'Chánh điện · Khóa lễ cầu siêu cuối năm.' }
     ],
 
     auditLogs: [
@@ -418,12 +428,11 @@
       { time: '16:40 20/12/2026', actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', action: 'Lên lịch an vị', target: 'ALS-HD-2026-018', detail: 'Giao việc quét QR ô đôi BA-T1-P1-A04' }
     ],
 
-    alertSteps: { 'ALS-HD-2026-011': 2, 'ALS-HD-2026-004': 4 },
+    alertSteps: { 'ALS-HD-2026-011': 1, 'ALS-HD-2026-004': 4 },
 
     alertHistory: {
       'ALS-HD-2026-011': [
-        { step: 1, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:30 16/12/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc hạn, gia đình đã xem nhưng chưa phản hồi' },
-        { step: 2, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '09:05 20/12/2026', channel: 'Zalo', note: 'Nhắc sớm lần 2, gia đình hẹn báo lại sau khi họp mặt' }
+        { step: 1, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:30 16/12/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc hạn, gia đình đã xem nhưng chưa phản hồi' }
       ],
       'ALS-HD-2026-004': [
         { step: 1, actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', time: '08:15 02/10/2026', channel: 'Zalo', note: 'Đã gửi tin nhắc hạn, chưa có phản hồi' },
@@ -517,7 +526,31 @@
     var c04 = (d.slots || []).find(function (s) { return s.code === add.slot; });
     if (Array.isArray(d.contracts) && c04 && c04.state === 'Sắp hết hạn' && sharesSoul(c04.soul, add.soul) && !activeContract(d.contracts, add.slot) &&
       !d.contracts.some(function (c) { return c.id === add.id; })) d.contracts.push(clone(add));
+    migrateDataFix3(d);
     d.dataFix = DATA_FIX;
+  }
+  function migrateDataFix3(d) {
+    // Khóa lễ và mốc lễ mẫu mới; khóa lễ Rằm bổ sung số hồ sơ ghi tại chùa
+    if (Array.isArray(d.sessions)) SEED.sessions.forEach(function (x) {
+      var had = d.sessions.find(function (s) { return s.name === x.name; });
+      if (!had) { if (x.name === 'Trọn 7 tuần thất' || x.name === 'Cầu siêu Rằm tháng Chạp') d.sessions.push(clone(x)); }
+      else if (x.offline && had.offline === undefined) had.offline = x.offline;
+    });
+    var le = SEED.lunarEvents.find(function (x) { return x.id === 'LE-05'; });
+    if (Array.isArray(d.lunarEvents) && !d.lunarEvents.some(function (x) { return x.id === le.id || x.session === le.session; })) d.lunarEvents.push(clone(le));
+    // Hợp đồng mẫu chưa có hồ sơ hương linh
+    if (Array.isArray(d.profiles)) SEED.profiles.slice(4).forEach(function (x) {
+      var c = activeContract(d.contracts || [], x.slot);
+      if (!c || !sharesSoul(c.soul, x.name) || d.profiles.some(function (p) { return p.slot === x.slot; })) return;
+      var p = clone(x), n = Number(x.id.slice(3));
+      while (d.profiles.some(function (o) { return o.id === p.id; })) p.id = 'HL-' + pad2(++n);
+      if (c.state === 'Chờ an vị') p.state = 'Chờ kích hoạt';
+      else if (c.state !== 'Đang giữ chỗ') p.state = 'Đang hoạt động';
+      d.profiles.push(p);
+    });
+    // Nhật ký mẫu ghi nhắc lần 2 quá sớm (mốc đúng là 7 ngày trước hạn)
+    var id = 'ALS-HD-2026-011', logs = d.alertHistory && d.alertHistory[id];
+    if (d.alertSteps && d.alertSteps[id] === 2 && Array.isArray(logs) && logs.length === 2 && logs[1].time === '09:05 20/12/2026') { logs.pop(); d.alertSteps[id] = 1; }
   }
   function migrateDataFix1(d) {
     var same = function (key, id, was, fields) {
@@ -728,6 +761,32 @@
   function get(name) {
     var s = ensure();
     return clone(s.data[name] || []);
+  }
+
+  // Danh sách khóa lễ dùng chung cho mọi trang: cùng cách đếm chỗ, cùng cách khóa lễ đã qua.
+  // state: OK (còn nhận đơn) | FULL (đủ chỗ) | CUTOFF (đã tới giờ làm lễ)
+  function listSessions(sessions, orders) {
+    var now = new Date(), today = parseViDate(getTodayVi()), mins = now.getHours() * 60 + now.getMinutes();
+    var all = orders || get('orders');
+    return (sessions || get('sessions')).map(function (x) {
+      var cap = Number(x.cap) || 20, day = parseViDate(x.date || x.shortDate), hm = String(x.date || '').match(/(\d{1,2}):(\d{2})/);
+      var booked = all.filter(function (o) { return o.session === x.name && o.status !== 'Đã hủy'; }).length + (Number(x.offline) || 0);
+      var past = day !== null && (day < today || (day === today && Boolean(hm) && mins >= Number(hm[1]) * 60 + Number(hm[2])));
+      var used = x.full ? cap : Math.min(cap, booked), left = cap - used, state = past ? 'CUTOFF' : (left ? 'OK' : 'FULL');
+      return { name: x.name, date: x.date, shortDate: x.shortDate, desc: x.desc, cap: cap, used: used, left: left, day: day, state: state,
+        note: state === 'CUTOFF' ? 'Đã hết hạn nhận đơn' : (state === 'FULL' ? 'Đã đủ ' + cap + '/' + cap + ' hồ sơ' : 'Còn ' + left + ' chỗ') };
+    }).sort(function (a, b) {
+      return ((a.state === 'CUTOFF') - (b.state === 'CUTOFF')) || ((a.day === null ? Infinity : a.day) > (b.day === null ? Infinity : b.day) ? 1 : -1);
+    });
+  }
+  // Nạp ô chọn khóa lễ (giá trị "tên|ngày|trạng thái"), giữ lựa chọn đang có, mặc định là khóa lễ gần nhất còn chỗ
+  function fillSessionSelect(sel) {
+    var list = listSessions(), keep = sel.value.split('|').slice(0, 2).join('|'), key = function (x) { return x.name + '|' + x.shortDate; };
+    sel.replaceChildren.apply(sel, list.map(function (x) { return new Option(x.name + ' · ' + x.shortDate + ' (' + x.note + ')', key(x) + '|' + x.state); }));
+    var pick = (sel.dataset.ready && list.find(function (x) { return key(x) === keep; })) || list.find(function (x) { return x.state === 'OK'; });
+    if (pick) sel.value = key(pick) + '|' + pick.state;
+    sel.dataset.ready = '1';
+    return list;
   }
 
   function phoneTaken(accs, phone, exceptId) {
@@ -1016,12 +1075,12 @@
     return !prefix || String(code).toUpperCase().indexOf(prefix) === 0 ? String(code) : prefix + ' ' + code;
   }
 
-  // Hạn lưu giữ tính từ ngày giả lập của demo: "10 năm" -> 21/12/2036, "Dài hạn" -> "-"
+  // Hạn lưu giữ tính từ hôm nay: "10 năm" -> cùng ngày của 10 năm sau, "Dài hạn" -> "-"
   function dueForTerm(term) {
     var m = String(term || '').match(/(\d+)\s*năm/i);
     if (!m) return '-';
-    var p = DEMO_DATE.split('/');
-    return p[0] + '/' + p[1] + '/' + (Number(p[2]) + Number(m[1]));
+    var p = getTodayVi().split('/'), y = Number(p[2]) + Number(m[1]), v = p[0] + '/' + p[1] + '/' + y;
+    return readFullDate(v) ? v : '28/02/' + y;   // 29/02 rơi vào năm không nhuận
   }
 
   // ==================== SƠ ĐỒ Ô: DÃY Ô + OVERRIDE ====================
@@ -2380,6 +2439,8 @@
     seed: SEED,
     demoAccounts: liveDemoAccounts,
     getTodayVi: getTodayVi,
+    listSessions: listSessions,
+    fillSessionSelect: fillSessionSelect,
     parseViDate: parseViDate,
     solarToLunar: solarToLunar,
     lunarToSolar: lunarToSolar,
