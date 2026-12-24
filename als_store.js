@@ -51,6 +51,23 @@
     ]
   };
 
+  // Checklist do nhà chùa soạn. Quét QR và chụp ảnh là bằng chứng bắt buộc nên luôn có mặt, không bỏ được.
+  // Giữ dấu "đã làm" của mục cùng tên khi sửa việc đang làm dở.
+  function buildTaskChecklist(type, items, old) {
+    var base = TASK_CHECKLISTS[type] || TASK_CHECKLISTS['Chăm sóc định kỳ'], seen = {}, out = [];
+    var src = Array.isArray(items) ? items.slice() : base;
+    ['qr', 'photo'].forEach(function (a) { if (!src.some(function (x) { return x.auto === a; })) src.push({ auto: a }); });
+    src.forEach(function (x, i) {
+      var fixed = x.auto && base.find(function (b) { return b.auto === x.auto; });
+      var label = (fixed ? fixed.label : String(x.label || '')).trim().slice(0, 120), k = label.toLowerCase();
+      if (!label || seen[k]) return;
+      seen[k] = true;
+      var was = (old || []).find(function (o) { return o.label === label; });
+      out.push(fixed ? { key: fixed.key, label: label, auto: fixed.auto, done: Boolean(was && was.done) } : { key: 'c' + (i + 1), label: label, done: Boolean(was && was.done) });
+    });
+    return out;
+  }
+
   function getTodayVi() {
     var d = new Date();
     var dd = String(d.getDate()).padStart(2, '0');
@@ -1273,6 +1290,62 @@
     });
   }
 
+  // Lịch an vị đã hẹn của hợp đồng; hợp đồng cũ chưa ghi ngày giờ thì trả về rỗng
+  function anviTime(c) { return c && c.anvi && c.anvi.date ? c.anvi.time + ' ngày ' + c.anvi.date : ''; }
+
+  // Giao việc mới, sửa việc đã giao, hoặc lên / đổi lịch an vị. Mọi kiểm tra nằm trước thay đổi đầu tiên.
+  // p: { contractId | taskId | (type, slot), date 'yyyy-mm-dd', time 'hh:mm', staff, note, checklist: [{ label, auto }], actor }
+  function assignTask(p) {
+    return mutate(function (d) {
+      var fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      var byId = function (list, id) { return list.find(function (x) { return x.id === id; }); };
+      var t = p.taskId ? byId(d.tasks, p.taskId) : null, c = p.contractId ? byId(d.contracts, p.contractId) : null;
+      if (p.taskId && (!t || isTaskFinished(t))) return fail('', 'Việc này đã hoàn thành hoặc không còn trên hệ thống.');
+      if (p.contractId && !c) return fail('', 'Không tìm thấy hợp đồng ' + p.contractId + '.');
+      var type = c ? 'Lễ an vị' : (t ? t.type : p.type), code = c ? c.slot : (t ? t.slot : p.slot), anvi = type === 'Lễ an vị';
+      if (!TASK_CHECKLISTS[type]) return fail('', 'Loại công việc không hợp lệ.');
+      if (!code) return fail('', 'Vui lòng chọn mã ô.');
+      // Giao "Lễ an vị" cho ô đang chờ an vị thì đi chung lịch của hợp đồng, tránh có hai việc cho một lễ
+      if (anvi && !c) {
+        var act = activeContract(d.contracts, code);
+        if (act && KEEPING_STATES.indexOf(act.state) === -1) c = act;
+      }
+      if (c) {
+        if (['Đang giữ chỗ', 'Chờ an vị'].indexOf(c.state) === -1) return fail('', 'Hợp đồng ' + c.id + ' đang "' + c.state + '" nên không cần lên lịch an vị.');
+        if (c.nvVerified) return fail('', 'Nhân viên đã xác nhận an vị tại ô ' + code + ', không đổi lịch được nữa.');
+        if (c.state === 'Đang giữ chỗ' && d.transactions.some(function (x) { return x.order === c.id && isTxOpen(x); })) return fail('', 'Hợp đồng ' + c.id + ' chưa thu đủ phí nên chưa lên lịch an vị được.');
+        t = d.tasks.find(function (x) { return x.type === 'Lễ an vị' && x.slot === code && !isTaskFinished(x); }) || t;
+      }
+      var day = String(p.date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), time = String(p.time || '').trim();
+      if (!day || !readFullDate(p.date)) return fail('date', 'Vui lòng chọn ngày.');
+      if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return fail('time', 'Giờ chưa đúng, VD: 08:30.');
+      if (anvi && !time) return fail('time', 'Vui lòng chọn giờ làm lễ.');
+      var now = new Date();
+      if (new Date(+day[1], day[2] - 1, +day[3], 23, 59, 59) < now) return fail('date', 'Ngày đã qua. Vui lòng chọn từ hôm nay trở đi.');
+      if (time && new Date(+day[1], day[2] - 1, +day[3], +time.slice(0, 2), +time.slice(3)) < now) return fail('time', 'Giờ này đã qua. Vui lòng chọn giờ khác.');
+      var staff = String(p.staff || '').trim();
+      if (!getAccounts().some(function (a) { return a.group === 'staff' && a.name === staff; })) return fail('staff', 'Vui lòng chọn nhân viên phụ trách.');
+
+      var date = day[3] + '/' + day[2] + '/' + day[1], when = (time ? time + ' ' : '') + date, isNew = !t, moved = Boolean(c && c.scheduled);
+      if (isNew) {
+        var s = d.slots.find(function (x) { return x.code === code; }), id = uniqueCode(d.tasks, 'id', 'NV-', 10, 89);
+        var who = c ? c.soul : ((s && (s.dharma || s.soul)) || code);
+        t = { id: id, type: type, title: c ? 'Lễ an vị ' + who : type + ' · ' + who, dharmaName: who, slot: code, orderCode: c ? c.id : id, status: 'Mới giao', completedAt: null, ref: code };
+        d.tasks.unshift(t);
+      } else if (t.staff !== staff || String(t.deadline || '').replace(/hôm nay.*/i, getTodayVi()) !== when) t.status = 'Mới giao';   // đổi người hoặc đổi giờ thì nhân viên phải nhận lại
+      t.checklist = buildTaskChecklist(type, p.checklist, t.checklist);
+      t.deadline = t.due = when; t.staff = staff; t.note = String(p.note || '').trim().slice(0, 300);
+      if (c) {
+        c.state = 'Chờ an vị'; c.scheduled = true; c.anvi = { date: date, time: time, staff: staff };
+        d.slots.forEach(function (x) { if (x.code === code) x.state = 'Chờ an vị'; });
+        d.profiles.forEach(function (x) { if (x.slot === code && !x.mergedInto) x.state = 'Chờ kích hoạt'; });
+      }
+      addAudit(d, p.actor, c ? (moved ? 'Đổi lịch an vị' : 'Lên lịch an vị') : (isNew ? 'Giao việc hiện trường' : 'Sửa việc hiện trường'), c ? c.id : t.id,
+        'Ô ' + code + ' · ' + when + ' · Giao ' + staff + ' · Checklist ' + t.checklist.length + ' mục');
+      return { ok: true, taskId: t.id, contractId: c ? c.id : '', when: when, staff: staff, isNew: isNew, moved: moved };
+    });
+  }
+
   function uniqueCode(list, field, prefix, min, span) {
     var code, tries = 0;
     do {
@@ -1654,7 +1727,7 @@
         if (c) {
           c.slot = r.newSlot;
           // Sang ô mới phải quét QR lại tại ô đó rồi mới trở về trạng thái cũ
-          if (keeping) { c.resumeState = c.state; c.state = to.state = 'Chờ an vị'; c.scheduled = true; p.state = 'Chờ kích hoạt'; }
+          if (keeping) { c.resumeState = c.state; c.state = to.state = 'Chờ an vị'; c.scheduled = true; delete c.anvi; p.state = 'Chờ kích hoạt'; }
           c.nvVerified = false;
           c.moves = (c.moves || []).concat(mark);
         }
@@ -1950,7 +2023,7 @@
       if (cur === 2) now = { short: 'Chờ đối chiếu giấy tờ', tone: 'warn', now: 'Đối chiếu giấy tờ bản gốc', next: 'Gia đình ' + askDocs + '.' + (askPay ? ' Về tịnh tài lưu giữ: ' + askPay + '.' : '') };
       if (cur === 3) now = { short: pay.status === 'Chờ đối soát' ? 'Chờ đối soát' : 'Chờ thu đủ phí', tone: 'warn', now: 'Thanh toán tịnh tài lưu giữ', next: cap(askPay) + '.' };
       if (cur === 4) now = { short: 'Chờ xếp lịch an vị', tone: 'warn', now: 'Hẹn ngày làm lễ an vị', next: 'Ban Tri khách sẽ liên hệ gia đình để hẹn ngày giờ làm lễ.' };
-      if (cur === 5) now = { short: 'Chờ NV quét QR', tone: 'warn', now: 'Đã xếp lịch lễ an vị', next: 'Nhà chùa sẽ quét mã tại ô và gửi ảnh xác nhận sau lễ an vị.' };
+      if (cur === 5) now = { short: 'Chờ NV quét QR', tone: 'warn', now: 'Đã xếp lịch lễ an vị', next: (anviTime(c) ? 'Lễ an vị hẹn lúc ' + anviTime(c) + ' tại ô ' + code + '. ' : '') + 'Nhà chùa sẽ quét mã tại ô và gửi ảnh xác nhận sau lễ an vị.' };
     }
     // Việc còn sót ở bước khác: vẫn phải nhắc dù hồ sơ đã đi tiếp
     var attention = [];
@@ -1963,7 +2036,7 @@
       { key: 'hold', label: 'Tiếp nhận & Giữ chỗ', family: 'Giữ chỗ ô', detail: closed || (slot ? 'Ô ' + code : (gone ? 'Đã trả ô' : (isSlotCode(code) ? 'Ô ' + code + ' chưa được giữ' : 'Chưa gắn ô'))) },
       { key: 'docs', label: 'Đối chiếu giấy tờ bản gốc', family: 'Đối chiếu giấy tờ', detail: c ? docsCount + '/3 giấy tờ' : noContract },
       { key: 'payment', label: 'Thanh toán / Đối soát VietQR', family: 'Thanh toán', detail: pay ? pay.status + (pay.remaining ? ' · Còn ' + fmtMoney(pay.remaining) : '') : noContract },
-      { key: 'schedule', label: 'Xếp lịch an vị', family: 'Hẹn ngày an vị', detail: scheduled ? 'Đã xếp lịch' : 'Chưa xếp lịch' },
+      { key: 'schedule', label: 'Xếp lịch an vị', family: 'Hẹn ngày an vị', detail: scheduled ? (anviTime(c) ? 'Hẹn ' + anviTime(c) : 'Đã xếp lịch') : 'Chưa xếp lịch' },
       { key: 'verify', label: 'NV quét QR & Ảnh xác nhận an vị', family: 'Lễ an vị', detail: (scanned ? 'Đã quét QR' : (keeping ? 'Không có vết quét QR' : 'Chưa quét QR')) + (photo ? ' · Có ảnh an vị' : '') },
       { key: 'care', label: 'Đang lưu giữ & Chăm sóc định kỳ', family: 'Lưu giữ & chăm sóc', detail: last.detail }
     ];
@@ -2360,6 +2433,8 @@
     changeCurrentAccountPassword: changeCurrentAccountPassword,
     openProfileModal: openProfileModal,
     ensureTaskChecklist: ensureTaskChecklist,
+    getChecklistTemplate: function (type) { return buildTaskChecklist(type); },
+    assignTask: assignTask,
     isTaskFinished: isTaskFinished,
     registerSlotHold: registerSlotHold,
     DEMO_DATE: DEMO_DATE,

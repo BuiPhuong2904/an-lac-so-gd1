@@ -745,7 +745,17 @@
                   <option value="Cô Tâm Hạnh">Cô Tâm Hạnh</option>
                 </select>
               </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label for="dtDate" class="block font-semibold mb-1">Ngày làm *</label><input id="dtDate" type="date" class="field-input" /></div>
+                <div><label for="dtTime" class="block font-semibold mb-1">Giờ</label><input id="dtTime" type="time" class="field-input" /></div>
+              </div>
               <div><label class="block font-semibold text-wood-900 mb-1">Ghi chú yêu cầu *</label><input id="dtNote" type="text" required placeholder="VD: Lau tủ kính, thay bình hoa sen trắng" class="field-input" /></div>
+              <div>
+              <div class="flex items-center justify-between gap-2 mb-1"><span class="font-semibold">Checklist cho nhân viên</span><button type="button" data-cl-reset="dt" class="text-gold-700 hover:underline font-semibold">Dùng lại mẫu</button></div>
+              <div id="cl-dt" data-cl="dt" class="space-y-1.5"></div>
+              <button type="button" data-cl-add="dt" class="mt-2 w-full py-2 rounded-lg border border-dashed border-[#D9CEBE] hover:bg-wood-50 text-wood-900 font-semibold">+ Thêm mục</button>
+            </div>
+              <p id="dtErr" role="alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold"></p>
               <button type="submit" id="btnSubmitDispatch" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold transition-colors">Giao việc đồng bộ sang NV Hiện trường</button>
             </form>
           </div>
@@ -1272,6 +1282,36 @@
   </div>
 
   <!-- ==================== MODAL PHIẾU GIA HẠN TẠI QUẦY ==================== -->
+  <!-- Lên / đổi lịch an vị và sửa việc đã giao -->
+  <div id="assignModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <form id="assignForm" novalidate role="dialog" aria-modal="true" aria-labelledby="asTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto pane-fade">
+      <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
+        <h3 id="asTitle" class="text-sm font-extrabold text-wood-900">Lên lịch an vị</h3>
+        <button type="button" data-close-modal="assignModal" aria-label="Đóng" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div id="asInfo" class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-900 space-y-1"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label for="asDate" class="block font-semibold mb-1">Ngày *</label><input id="asDate" type="date" class="field-input" /></div>
+          <div><label for="asTime" class="block font-semibold mb-1">Giờ <span id="asTimeReq">*</span></label><input id="asTime" type="time" class="field-input" /></div>
+        </div>
+        <p id="asLunar" aria-live="polite" class="text-wood-700"></p>
+        <div><label for="asStaff" class="block font-semibold mb-1">Nhân viên phụ trách *</label><select id="asStaff" class="field-input"></select></div>
+        <div><label for="asNote" class="block font-semibold mb-1">Ghi chú cho nhân viên</label><input id="asNote" type="text" maxlength="300" placeholder="VD: Đặt hoa sen trắng trước giờ lễ 15 phút" class="field-input" /></div>
+        <div>
+              <div class="flex items-center justify-between gap-2 mb-1"><span class="font-semibold">Checklist cho nhân viên</span><button type="button" data-cl-reset="as" class="text-gold-700 hover:underline font-semibold">Dùng lại mẫu</button></div>
+              <div id="cl-as" data-cl="as" class="space-y-1.5"></div>
+              <button type="button" data-cl-add="as" class="mt-2 w-full py-2 rounded-lg border border-dashed border-[#D9CEBE] hover:bg-wood-50 text-wood-900 font-semibold">+ Thêm mục</button>
+            </div>
+        <p id="asErr" role="alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold"></p>
+        <div class="flex gap-2">
+          <button type="button" data-close-modal="assignModal" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-wood-50 border border-[#E2D9CC] text-wood-900 font-semibold">Để sau</button>
+          <button type="submit" id="asSubmit" class="flex-1 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lên lịch &amp; giao việc</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
   <div id="renewModal" class="hidden fixed inset-0 z-50 bg-wood-950/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <form id="renewForm" novalidate role="dialog" aria-modal="true" aria-labelledby="rnTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto pane-fade">
       <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
@@ -2317,6 +2357,9 @@
       return !related.some(ALSStore.isTxOpen);
     }
 
+    // Bản nháp checklist của form giao việc (dt) và bảng xếp lịch (as)
+    var clDrafts = {}, assignCtx = {}, openTaskCl = {};
+
     // Hợp đồng vừa chuyển ô thì trở về đúng trạng thái thời hạn trước khi chuyển
     function finishPlacement(c) {
       c.state = c.resumeState || 'Đang lưu giữ'; delete c.resumeState;
@@ -2326,6 +2369,10 @@
     function holdLine(c) {
       var h = ALSStore.getHoldInfo(c);
       return h ? '<p class="mt-1.5 text-[11px] font-semibold tabular-nums ' + (h.expired ? 'text-rose-700' : 'text-wood-700') + '">Giữ đến ' + h.until + '<br>' + h.left + '</p>' : '';
+    }
+
+    function anviLine(c) {
+      return c.state === 'Chờ an vị' && c.anvi ? '<p class="mt-1.5 text-[11px] font-semibold tabular-nums text-wood-700">Lễ: ' + esc(c.anvi.time + ' ' + c.anvi.date) + '<br>' + esc(c.anvi.staff) + '</p>' : '';
     }
 
     function renderHoldRequestsAdmin() {
@@ -2454,6 +2501,7 @@
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
             if (proc.current === 4) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>';
+            else if (!c.nvVerified) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-white hover:bg-wood-50 text-wood-900 border border-[#E2D9CC] font-semibold">Đổi lịch</button> ' + acts;
             if (!c.nvVerified && isTruTri()) acts += ' <button type="button" data-c-override="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">Duyệt ngoại lệ</button>';
           } else if (openRenewTx(c)) acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 font-semibold">Gia hạn chờ đối soát</button>';
           else if (c.state === 'Sắp hết hạn' || c.state === 'Quá hạn') acts = '<button type="button" data-c-renew="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Lập phiếu gia hạn</button>';
@@ -2465,7 +2513,7 @@
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + dateOrFlag('contracts', c) + '</p></td>' +
           '<td class="px-4 py-3">' + qrBadge + '</td>' +
           '<td class="px-4 py-3">' + docsCell + '</td>' +
-          '<td class="px-4 py-3">' + statePill(c.state) + holdLine(c) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
+          '<td class="px-4 py-3">' + statePill(c.state) + holdLine(c) + anviLine(c) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap">' + acts + '</td>' +
         '</tr>';
       }).join('');
@@ -2485,16 +2533,7 @@
 
       tbody.querySelectorAll('[data-c-sched]').forEach(function (b) {
         b.addEventListener('click', function () {
-          var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-sched'); });
-          if (!c) return;
-          c.state = 'Chờ an vị'; c.scheduled = true;
-          var s = slots.find(function (x) { return x.code === c.slot; });
-          if (s) s.state = 'Chờ an vị';
-          var pf = profiles.find(function (x) { return x.slot === c.slot; });
-          if (pf) pf.state = 'Chờ kích hoạt';
-          tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Lễ an vị', title: 'Lễ an vị ' + c.soul, dharmaName: c.soul, slot: c.slot, orderCode: c.id, deadline: 'Hôm nay', note: 'Quét QR tại ô và chụp ảnh xác nhận an vị', status: 'Mới giao', completedAt: null, ref: c.slot, staff: staffName('nhanvien'), due: 'Hôm nay' });
-          pushAudit('Lên lịch an vị', c.id, 'Giao NV quét QR ô ' + c.slot);
-          ALSStore.persist(); notify('Đã lên lịch an vị cho ' + c.id + ' và giao việc sang NV Hiện trường.', 'success'); renderAll();
+          openAssignModal({ contractId: b.getAttribute('data-c-sched') });
         });
       });
 
@@ -3304,8 +3343,17 @@
       el('camName').focus();
     }
 
+    function taskChecklistHtml(t) {
+      var list = t.checklist || [], done = list.filter(function (x) { return x.done; }).length;
+      if (!list.length) return '';
+      return '<details class="mt-1.5" data-task-cl="' + esc(t.id) + '"' + (openTaskCl[t.id] ? ' open' : '') + '><summary class="cursor-pointer text-[11px] font-semibold text-gold-700">Checklist ' + done + '/' + list.length + ' mục</summary><ul class="mt-1.5 space-y-1">' + list.map(function (x) {
+        return '<li class="' + (x.done ? 'text-emerald-800' : 'text-wood-700') + '">' + (x.done ? '✓ ' : '○ ') + esc(x.label) + '</li>';
+      }).join('') + '</ul></details>';
+    }
+
     function renderCameraAndTasks() {
       var editable = canEdit('camera');
+      if (!clDrafts.dt) resetDispatchForm();
       renderCameras(editable);
       document.getElementById('btnSubmitDispatch').disabled = !editable;
       document.getElementById('btnSubmitDispatch').classList.toggle('opacity-50', !editable);
@@ -3315,7 +3363,8 @@
       var dtSlot = document.getElementById('dtSlot');
       if (!dtSlot.options.length) dtSlot.innerHTML = slots.filter(function (s) { return s.state !== 'Trống' && s.soul; }).map(function (s) { return '<option value="' + s.code + '">' + s.code + ' · ' + s.soul + '</option>'; }).join('');
       document.getElementById('adminTasksList').innerHTML = tasks.map(function (t) {
-        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + t.id + ' · ' + t.title + '</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ' + t.slot + ' · ' + t.staff + ' · Hạn: ' + t.due + '</p></div>' + statePill(t.status) + '</div>';
+        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + t.id + ' · ' + t.title + '</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ' + t.slot + ' · ' + t.staff + ' · Hạn: ' + t.due + '</p>' + taskChecklistHtml(t) + '</div>' +
+          '<div class="flex flex-col items-end gap-2 shrink-0">' + statePill(t.status) + (editable && !ALSStore.isTaskFinished(t) ? '<button type="button" data-task-edit="' + esc(t.id) + '" class="px-2.5 py-1 rounded-lg bg-white hover:bg-gold-50 border border-[#E2D9CC] text-wood-900 font-semibold">Sửa việc</button>' : '') + '</div></div>';
       }).join('');
       document.getElementById('adminPhotoLogsList').innerHTML = photoLogs.map(function (p) {
         return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-start justify-between gap-2"><div><p class="font-bold text-wood-900">' + p.note + '</p><p class="text-[11px] text-wood-700 mt-0.5">Ô ' + p.slot + ' · ' + p.time + ' · NV: ' + p.staff + '</p></div><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold shrink-0">' + p.type + '</span></div>';
@@ -4144,11 +4193,12 @@
       var slotCode = document.getElementById('dtSlot').value;
       var staff = document.getElementById('dtStaff').value;
       var note = document.getElementById('dtNote').value.trim();
-      var s = slots.find(function (x) { return x.code === slotCode; });
-      var id = 'NV-' + Math.floor(10 + Math.random() * 89);
-      tasks.unshift({ id: id, type: type, title: type + ' · ' + (s ? s.dharma : slotCode), dharmaName: s ? s.dharma : '', slot: slotCode, orderCode: id, deadline: 'Hôm nay', note: note, status: 'Mới giao', completedAt: null, ref: slotCode, staff: staff, due: 'Hôm nay' });
-      ALSStore.persist(); document.getElementById('dtNote').value = '';
-      notify('Đã giao việc ' + id + ' cho ' + staff + ' (đồng bộ sang NV Hiện trường).', 'success'); renderAll();
+      if (!note) { boxError('dtErr', 'Vui lòng nhập ghi chú yêu cầu.'); return; }
+      var res = ALSStore.assignTask({ type: type, slot: slotCode, date: el('dtDate').value, time: el('dtTime').value, staff: staff, note: note, checklist: clDrafts.dt, actor: auditActor() });
+      boxError('dtErr', res.ok ? '' : res.error);
+      if (!res.ok) return;
+      document.getElementById('dtNote').value = ''; resetDispatchForm();
+      notify(res.moved ? 'Ô ' + slotCode + ' đã có lịch an vị, hệ thống cập nhật lại việc ' + res.taskId + ' (' + res.when + ').' : 'Đã giao việc ' + res.taskId + ' cho ' + staff + ', hạn ' + res.when + '.', 'success'); renderAll();
     });
 
     ALSStore.bindLunarFill('ncSolar', 'ncLunar');
@@ -4264,6 +4314,105 @@
       el('unpaidOrderModal').classList.add('hidden');
       pushAudit('Duyệt ngoại lệ đơn chưa thu đủ', ord.code, fmtVnd(ord.amount) + ' · Lý do: ' + reason);
       notify('Đã xác nhận đơn ' + ord.code + ' theo ngoại lệ. Khoản tiền vẫn chờ thu.', 'warning'); renderAll();
+    });
+
+    // ==================== LÊN LỊCH AN VỊ, GIAO VIỆC & CHECKLIST ====================
+    function isoLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    // Gợi ý giờ tròn kế tiếp trong ngày; đã muộn thì 08:00 hôm sau
+    function suggestWhen() {
+      var n = new Date(), h = n.getHours() + 1;
+      if (h > 16) { n.setDate(n.getDate() + 1); h = 8; }
+      return { date: isoLocal(n), time: String(Math.max(8, h)).padStart(2, '0') + ':00' };
+    }
+    // Đọc lại ngày giờ của việc đang có; đã qua thì gợi ý mốc mới
+    function whenOfTask(t) {
+      var txt = String((t && t.deadline) || ''), ms = /hôm nay/i.test(txt) ? ALSStore.parseViDate(todayVi()) : ALSStore.parseViDate(txt), m = txt.match(/([01]\d|2[0-3]):[0-5]\d/), next = suggestWhen();
+      if (ms === null) return next;
+      var u = new Date(ms), date = isoLocal(new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate())), time = m ? m[0] : '';
+      return new Date(date + 'T' + (time || '23:59')) < new Date() ? next : { date: date, time: time };
+    }
+
+    function renderChecklist(k) {
+      el('cl-' + k).innerHTML = clDrafts[k].map(function (x, i) {
+        if (x.auto) return '<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-wood-50 border border-[#EAE2D6]"><i data-lucide="lock" class="w-3.5 h-3.5 text-wood-700 shrink-0"></i><span class="flex-1 font-medium text-wood-900">' + esc(x.label) + '</span><span class="text-[11px] text-wood-700 shrink-0">Bắt buộc</span></div>';
+        return '<div class="flex items-center gap-2"><input type="text" maxlength="120" data-cl-item="' + i + '" value="' + esc(x.label) + '" aria-label="Mục checklist ' + (i + 1) + '" placeholder="VD: Đặt hoa sen trắng" class="field-input" /><button type="button" data-cl-del="' + i + '" aria-label="Bỏ mục ' + (i + 1) + '" class="w-9 h-9 shrink-0 rounded-lg hover:bg-rose-50 text-rose-700 font-bold">&times;</button></div>';
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+    function setChecklist(k, list) {
+      clDrafts[k] = list.map(function (x) { return { label: x.label, auto: x.auto }; });
+      renderChecklist(k);
+    }
+    function resetDispatchForm() {
+      var w = suggestWhen();
+      el('dtDate').min = isoLocal(new Date()); el('dtDate').value = w.date; el('dtTime').value = w.time;
+      setChecklist('dt', ALSStore.getChecklistTemplate(el('dtType').value));
+    }
+    ['dt', 'as'].forEach(function (k) {
+      var box = el('cl-' + k);
+      box.addEventListener('input', function (e) { var i = e.target.getAttribute('data-cl-item'); if (i !== null) clDrafts[k][i].label = e.target.value; });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cl-del]');
+        if (!b) return;
+        clDrafts[k].splice(Number(b.getAttribute('data-cl-del')), 1); renderChecklist(k);
+      });
+      // Enter trong ô checklist là thêm mục mới, không gửi form
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.hasAttribute('data-cl-item')) { e.preventDefault(); addChecklistItem(k); } });
+      document.querySelector('[data-cl-add="' + k + '"]').addEventListener('click', function () { addChecklistItem(k); });
+      document.querySelector('[data-cl-reset="' + k + '"]').addEventListener('click', function () { setChecklist(k, ALSStore.getChecklistTemplate(k === 'dt' ? el('dtType').value : assignCtx.type)); });
+    });
+    function addChecklistItem(k) {
+      if (clDrafts[k].length >= 15) { notify('Mỗi việc tối đa 15 mục checklist.', 'warning'); return; }
+      clDrafts[k].push({ label: '' }); renderChecklist(k);
+      var all = el('cl-' + k).querySelectorAll('[data-cl-item]'); all[all.length - 1].focus();
+    }
+    el('dtType').addEventListener('change', function () { setChecklist('dt', ALSStore.getChecklistTemplate(el('dtType').value)); });
+    el('adminTasksList').addEventListener('toggle', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-task-cl'); if (id) openTaskCl[id] = e.target.open; }, true);
+    el('adminTasksList').addEventListener('click', function (e) { var b = e.target.closest('[data-task-edit]'); if (b) openAssignModal({ taskId: b.getAttribute('data-task-edit') }); });
+
+    // o: { contractId } để lên / đổi lịch an vị, hoặc { taskId } để sửa việc đã giao
+    function openAssignModal(o) {
+      if (!guardEdit(o.contractId ? 'contracts' : 'camera')) return;
+      var t = o.taskId ? tasks.find(function (x) { return x.id === o.taskId; }) : null;
+      var c = contracts.find(function (x) { return o.contractId ? x.id === o.contractId : (t && t.type === 'Lễ an vị' && x.slot === t.slot && x.state === 'Chờ an vị'); });
+      if (!c && !t) return;
+      if (c && !t) t = tasks.find(function (x) { return x.type === 'Lễ an vị' && x.slot === c.slot && !ALSStore.isTaskFinished(x); });
+      var type = c ? 'Lễ an vị' : t.type, anvi = type === 'Lễ an vị', w = t ? whenOfTask(t) : suggestWhen();
+      assignCtx = { contractId: c ? c.id : '', taskId: t ? t.id : '', type: type };
+      el('asTitle').textContent = c ? (c.scheduled ? 'Đổi lịch an vị' : 'Lên lịch an vị') : 'Sửa việc đã giao';
+      el('asSubmit').textContent = c ? (c.scheduled ? 'Lưu lịch mới' : 'Lên lịch & giao việc') : 'Lưu thay đổi';
+      el('asInfo').innerHTML = c ? rcRow('Hợp đồng', esc(c.id) + ' · Ô ' + esc(c.slot)) + rcRow('Hương linh', esc(c.soul)) + rcRow('Người đại diện', esc(c.rep))
+        : rcRow('Công việc', esc(t.id + ' · ' + t.title)) + rcRow('Ô', esc(t.slot));
+      if (t) el('asInfo').innerHTML += rcRow('Lịch hiện tại', esc(t.deadline || 'Chưa đặt') + ' · ' + esc(t.status));
+      el('asTimeReq').classList.toggle('hidden', !anvi);
+      el('asDate').min = isoLocal(new Date()); el('asDate').value = w.date; el('asTime').value = w.time;
+      var names = ALSStore.getAccounts().filter(function (a) { return a.group === 'staff'; }).map(function (a) { return a.name; });
+      el('asStaff').innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+      if (t && names.indexOf(t.staff) !== -1) el('asStaff').value = t.staff;
+      el('asNote').value = t ? t.note || '' : '';
+      setChecklist('as', t && (t.checklist || []).length ? t.checklist : ALSStore.getChecklistTemplate(type));
+      boxError('asErr', ''); renderAssignLunar();
+      el('assignModal').classList.remove('hidden');
+      el('asDate').focus();
+    }
+    function renderAssignLunar() {
+      var l = ALSStore.lunarLabel(el('asDate').value);
+      el('asLunar').textContent = l ? 'Ngày âm: ' + l : '';
+    }
+    el('asDate').addEventListener('change', renderAssignLunar);
+    el('assignForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guardEdit(assignCtx.contractId ? 'contracts' : 'camera')) return;
+      var res = ALSStore.assignTask({ contractId: assignCtx.contractId, taskId: assignCtx.taskId, date: el('asDate').value, time: el('asTime').value, staff: el('asStaff').value, note: el('asNote').value, checklist: clDrafts.as, actor: auditActor() });
+      if (!res.ok) {
+        boxError('asErr', res.error);
+        var bad = { date: 'asDate', time: 'asTime', staff: 'asStaff' }[res.field];
+        if (bad) el(bad).focus();
+        return;
+      }
+      el('assignModal').classList.add('hidden');
+      notify(res.contractId ? (res.moved ? 'Đã đổi lịch' : 'Đã lên lịch') + ' an vị ' + res.contractId + ': ' + res.when + ', giao ' + res.staff + '.' : 'Đã cập nhật việc ' + res.taskId + ' cho ' + res.staff + '.', 'success');
+      renderAll();
     });
 
     // ==================== PHIẾU GIA HẠN TẠI QUẦY ====================
@@ -4389,7 +4538,7 @@
     document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
       btn.addEventListener('click', function () { document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden'); });
     });
-    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'renewModal', 'cancelHoldModal', 'reconcileModal', 'unpaidOrderModal', 'relocateModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
+    var MODAL_IDS = ['tasksDrawer', 'slotModal', 'slotGroupModal', 'lunarModal', 'filePreviewModal', 'newContractModal', 'docsVerifyModal', 'profileModal', 'profileDetailModal', 'mergeModal', 'walkinOrderModal', 'cancelOrderModal', 'assignModal', 'renewModal', 'cancelHoldModal', 'reconcileModal', 'unpaidOrderModal', 'relocateModal', 'newSessionModal', 'auditModal', 'cameraModal', 'soModal'];
     MODAL_IDS.forEach(function (id) {
       document.getElementById(id).addEventListener('click', function (e) { if (e.target === this) this.classList.add('hidden'); });
     });
