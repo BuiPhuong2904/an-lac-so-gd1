@@ -59,12 +59,19 @@
     return dd + '/' + mm + '/' + yyyy;
   }
 
-  // Đọc ngày "dd/mm/yyyy" hoặc "dd/mm" (thiếu năm thì lấy năm hiện tại), kể cả khi có kèm giờ.
+  // Đọc ngày "dd/mm/yyyy" hoặc "dd/mm" (thiếu năm thì lấy năm gần hôm nay nhất), kể cả khi có kèm giờ.
   // Trả về mốc thời gian UTC đầu ngày; null nếu không có ngày hoặc ngày không hợp lệ.
   function parseViDate(v) {
     var m = String(v === undefined || v === null ? '' : v).match(/(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d\/])/);
     if (!m) return null;
-    var y = Number(m[3] || getTodayVi().split('/')[2]), mo = Number(m[2]), d = Number(m[1]);
+    var y = Number(m[3]), mo = Number(m[2]), d = Number(m[1]);
+    if (!m[3]) {
+      // Đầu tháng 1 xem đơn "23/12" thì đó là tháng 12 vừa qua, không phải cuối năm nay
+      var now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      y = [-1, 0, 1].map(function (k) { return now.getFullYear() + k; }).sort(function (a, b) {
+        return Math.abs(Date.UTC(a, mo - 1, d) - today) - Math.abs(Date.UTC(b, mo - 1, d) - today);
+      })[0];
+    }
     var t = new Date(Date.UTC(y, mo - 1, d));
     return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? t.getTime() : null;
   }
@@ -178,7 +185,7 @@
   // Các mốc lễ của một hương linh. Ngày mất tính là ngày thứ nhất, nên lễ 100 ngày = ngày mất + 99.
   // Giỗ theo ngày âm; mất trong tháng nhuận thì giỗ vào tháng thường cùng số.
   function memorialMilestones(profile, today) {
-    var now = readFullDate(today || DEMO_DATE), p = profile || {}, death = readFullDate(p.solar), out = [];
+    var now = readFullDate(today || getTodayVi()), p = profile || {}, death = readFullDate(p.solar), out = [];
     var dl = death ? solarToLunar(p.solar) : null, txt = String(p.lunar || '').match(/^\s*(\d{1,2})\/(\d{1,2})(?!\d|\/)/);
     if (!dl && txt && Number(txt[1]) >= 1 && Number(txt[1]) <= 30 && Number(txt[2]) >= 1 && Number(txt[2]) <= 12) dl = { day: Number(txt[1]), month: Number(txt[2]), year: null };
     var add = function (key, title, solar) {
@@ -205,7 +212,9 @@
 
   var DEMO_DATE = '21/12/2026';
   // Tăng số này khi cần sửa dữ liệu mẫu đã lưu trong trình duyệt từ bản cũ (xem migrateDataFix)
-  var DATA_FIX = 1;
+  var DATA_FIX = 2;
+  // Còn từ ngần này ngày trở xuống thì hợp đồng vào diện nhắc hạn (Bước 1 của Cảnh báo 5 bước)
+  var EXPIRY_NOTICE_DAYS = 30;
   var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
   var MAINTENANCE = 'Bảo trì';
 
@@ -317,7 +326,8 @@
       { id: 'ALS-HD-2026-019', slot: 'BA-T1-P1-A05', soul: 'Vũ Thị Mùi (Tâm An)', rep: 'Vũ Minh Tuấn', pkg: '5 năm', fee: 12000000, due: '20/12/2031', state: 'Đang giữ chỗ', scheduled: false, nvVerified: false, docsVerified: { deathCert: false, cremationCert: false, repCccd: false }, docsNote: 'Mang bản gốc khi làm lễ an vị' },
       { id: 'ALS-HD-2026-011', slot: 'BA-T1-P1-A02', soul: 'Nguyễn Văn An (Minh Tâm)', rep: 'Nguyễn Thị Lan', pkg: '5 năm', fee: 12000000, due: '15/01/2027', state: 'Sắp hết hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
       { id: 'ALS-HD-2026-004', slot: 'BA-T2-P1-B01', soul: 'Đỗ Văn Long (Tịnh Hải)', rep: 'Đỗ Thị Nga', pkg: '3 năm', fee: 8000000, due: '01/11/2026', state: 'Quá hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
-      { id: 'ALS-HD-2026-009', slot: 'TB-T1-P1-C01', soul: 'Bùi Văn Hòa (Thiện Tâm) & Bùi Thị Sen (Diệu Ngọc)', rep: 'Bùi Quốc Bảo', pkg: 'Dài hạn', fee: 45000000, due: '-', state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' }
+      { id: 'ALS-HD-2026-009', slot: 'TB-T1-P1-C01', soul: 'Bùi Văn Hòa (Thiện Tâm) & Bùi Thị Sen (Diệu Ngọc)', rep: 'Bùi Quốc Bảo', pkg: 'Dài hạn', fee: 45000000, due: '-', state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2026-007', slot: 'TB-T1-P1-C04', soul: 'Đặng Thị Lý (Chân Như)', rep: 'Đặng Quang', pkg: '3 năm', fee: 8000000, due: '12/01/2027', state: 'Sắp hết hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' }
     ],
 
     profiles: [
@@ -484,6 +494,15 @@
 
   // Sửa một lần dữ liệu mẫu sai còn nằm trong trình duyệt; bản ghi người dùng đã tự sửa thì giữ nguyên
   function migrateDataFix(d) {
+    if (!(Number(d.dataFix) >= 1)) migrateDataFix1(d);
+    // Ô mẫu C04 sắp hết hạn nhưng bản cũ chưa có hợp đồng nên bị sót ở Cảnh báo 5 bước
+    var add = SEED.contracts.find(function (c) { return c.slot === 'TB-T1-P1-C04'; });
+    var c04 = (d.slots || []).find(function (s) { return s.code === add.slot; });
+    if (Array.isArray(d.contracts) && c04 && c04.state === 'Sắp hết hạn' && sharesSoul(c04.soul, add.soul) && !activeContract(d.contracts, add.slot) &&
+      !d.contracts.some(function (c) { return c.id === add.id; })) d.contracts.push(clone(add));
+    d.dataFix = DATA_FIX;
+  }
+  function migrateDataFix1(d) {
     var same = function (key, id, was, fields) {
       var x = (d[key] || []).find(function (r) { return r.id === id; }), s = SEED[key].find(function (r) { return r.id === id; });
       if (x && Object.keys(was).every(function (k) { return x[k] === was[k]; })) fields.forEach(function (k) { x[k] = s[k]; });
@@ -506,7 +525,23 @@
       var s = (d.slots || []).find(function (x) { return x.code === c.slot; });
       if (s && s.state === 'Trống' && CLOSED_CONTRACTS.indexOf(c.state) === -1) { c.state = LIQUIDATED; c.closeReason = 'Ô đã được trả trước đó'; }
     });
-    d.dataFix = DATA_FIX;
+  }
+
+  // Trạng thái thời hạn đi theo ngày hết hạn thật, để không sót hợp đồng vẫn ghi "Đang lưu giữ" khi đã tới hạn.
+  // Chỉ nâng mức cảnh báo; quay về "Đang lưu giữ" là việc của đối soát gia hạn.
+  function syncExpiryStates(d) {
+    var now = readFullDate(getTodayVi()).jd, changed = false;
+    (d.contracts || []).forEach(function (c) {
+      var due = readFullDate(c.due), key = c.state === 'Chờ an vị' && c.resumeState ? 'resumeState' : 'state';
+      if (!due || KEEPING_STATES.indexOf(c[key]) === -1) return;
+      var want = due.jd < now ? 'Quá hạn' : (due.jd - now <= EXPIRY_NOTICE_DAYS ? 'Sắp hết hạn' : 'Đang lưu giữ');
+      if (KEEPING_STATES.indexOf(want) <= KEEPING_STATES.indexOf(c[key])) return;
+      c[key] = want;
+      changed = true;
+      var sl = key === 'state' && (d.slots || []).find(function (s) { return s.code === c.slot; });
+      if (sl && KEEPING_STATES.indexOf(sl.state) !== -1) sl.state = want;
+    });
+    return changed;
   }
 
   function ensure() {
@@ -515,6 +550,7 @@
       s = { version: VERSION, updatedAt: Date.now(), data: clone(SEED) };
       s.data.tasks.forEach(ensureTaskChecklist);
       stampHolds(s.data.contracts, s.data.holdPolicy);
+      syncExpiryStates(s.data);
       write(s);
     } else {
       if (!Array.isArray(s.data.tasks)) s.data.tasks = clone(SEED.tasks);
@@ -551,6 +587,7 @@
       });
       // Ô giữ chỗ từ bản cũ chưa có hạn: tính từ lúc nâng cấp, ghi ngay để hạn không trôi theo mỗi lần mở trang
       if (stampHolds(s.data.contracts, s.data.holdPolicy)) write(s);
+      if (syncExpiryStates(s.data)) write(s);
       if (Array.isArray(s.data.contracts)) {
         s.data.contracts.forEach(function (c) {
           if (!Array.isArray(c.docsFiles)) c.docsFiles = [];
@@ -1245,7 +1282,28 @@
     return code;
   }
 
+  // Tệp gia đình tải lên: chỉ giữ thông tin tệp, không đọc nội dung nên không có base64 trong kho.
+  // list: [{ type, file }], phần tử không có file thì bỏ qua.
+  var DOC_TYPES = ['portrait', 'deathCert', 'cremationCert', 'repCccd', 'signedContract'];
+  var DOC_MAX_BYTES = 10 * 1024 * 1024;
+  function familyFileMetas(list, by) {
+    var out = [], error = '';
+    (list || []).forEach(function (x) {
+      var f = x.file;
+      if (error || !f || DOC_TYPES.indexOf(x.type) === -1) return;
+      if (!/^image\//.test(f.type) && f.type !== 'application/pdf') { error = 'Tệp "' + f.name + '" không phải ảnh hoặc PDF.'; return; }
+      if (f.size > DOC_MAX_BYTES) { error = 'Tệp "' + f.name + '" vượt quá 10 MB.'; return; }
+      out.push({
+        id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), type: x.type, name: f.name, size: f.size, mime: f.type,
+        uploadedAt: fmtStamp(Date.now()), uploadedBy: by, source: 'family', note: ''
+      });
+    });
+    return error ? { ok: false, error: error } : { ok: true, files: out };
+  }
+
   function registerSlotHold(payload) {
+    var up = familyFileMetas(payload.files, payload.rep);
+    if (!up.ok) return up;
     persist();
     var s = ensure();
     var d = s.data;
@@ -1278,7 +1336,7 @@
       nvVerified: false,
       docsVerified: { deathCert: false, cremationCert: false, repCccd: false },
       docsNote: payload.docsNote || '',
-      docsFiles: []
+      docsFiles: up.files
     });
     d.profiles = d.profiles || [];
     d.profiles.unshift({
@@ -1294,7 +1352,7 @@
       cccd: payload.cccd || '000000000000',
       members: 0,
       state: 'Chờ thanh toán',
-      hasPhoto: Boolean(payload.hasPhoto)
+      hasPhoto: Boolean(payload.hasPhoto) || up.files.some(function (f) { return f.type === 'portrait'; })
     });
     d.transactions = d.transactions || [];
     d.transactions.unshift({
@@ -1418,6 +1476,10 @@
       if (full && rc && CLOSED_CONTRACTS.indexOf(rc.state) === -1) {
         renewed = t.renewTerm || getRenewPackage().term;
         rc.due = renewDue(rc.due, renewed);
+        // Khép lại đợt nhắc hạn này; lần tới hạn sau bắt đầu lại từ Bước 1, nhật ký cũ vẫn giữ
+        d.alertSteps[rc.id] = 0;
+        var calls = d.alertHistory[rc.id] || [];
+        if (calls.length) calls[calls.length - 1].renewed = true;
         // Đang chờ an vị lại ở ô mới thì giữ bước quét QR, chỉ cộng thêm hạn
         if (rc.state === 'Chờ an vị') { if (rc.resumeState) rc.resumeState = 'Đang lưu giữ'; }
         else {
@@ -1452,6 +1514,23 @@
   // Chỉ gia hạn hợp đồng đã an vị; đang giữ chỗ mà gia hạn sẽ bỏ qua bước quét QR
   function canRenewContract(c) {
     return Boolean(c) && (KEEPING_STATES.indexOf(c.state) !== -1 || (c.state === 'Chờ an vị' && Boolean(c.resumeState)));
+  }
+
+  // Mọi ô cần nhắc hạn: theo hợp đồng (kể cả đang chờ an vị lại sau khi chuyển ô), cộng các ô tới hạn chưa có hợp đồng.
+  function listExpiring() {
+    var contracts = view('contracts'), slots = view('slots'), out = [];
+    var worst = function (list) { return list.indexOf('Quá hạn') !== -1 ? 'Quá hạn' : (list.indexOf('Sắp hết hạn') !== -1 ? 'Sắp hết hạn' : ''); };
+    contracts.forEach(function (c) {
+      if (CLOSED_CONTRACTS.indexOf(c.state) !== -1) return;
+      var sl = activeContract(contracts, c.slot) === c && slots.find(function (s) { return s.code === c.slot; });
+      var st = worst([c.state, c.resumeState, sl ? sl.state : '']);
+      if (st) out.push({ contract: c, slot: c.slot, state: st, soul: c.soul, rep: c.rep });
+    });
+    slots.forEach(function (s) {
+      var st = worst([s.state]);
+      if (st && !activeContract(contracts, s.code)) out.push({ contract: null, slot: s.code, state: st, soul: s.soul, rep: s.rep });
+    });
+    return out;
   }
 
   function createCounterRenewal(contractId, p) {
@@ -2242,6 +2321,7 @@
     createCounterRenewal: createCounterRenewal,
     createCounterOrder: createCounterOrder,
     canRenewContract: canRenewContract,
+    listExpiring: listExpiring,
     getHoldPolicy: getHoldPolicy,
     getHoldInfo: getHoldInfo,
     previewCancelHold: previewCancelHold,

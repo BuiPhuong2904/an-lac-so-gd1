@@ -1558,7 +1558,10 @@
       var res = ALSStore.registerSlotHold({
         slotCode: slotCode, pkg: pkg, fee: fee, due: due,
         soulFull: soulFull, dharmaFull: dharmaFull, souls: souls, lunar: lunar, solar: solar,
-        rep: name, phone: phone, cccd: cccd, hasPhoto: hasPhoto, docsNote: docsNote
+        rep: name, phone: phone, cccd: cccd, hasPhoto: hasPhoto, docsNote: docsNote,
+        files: [['portrait', 'wshPhoto'], ['deathCert', 'wshDeathCertFile'], ['cremationCert', 'wshCremationFile']].map(function (x) {
+          return { type: x[0], file: document.getElementById(x[1]).files[0] };
+        })
       });
       if (!res.ok) { notifyIndex(res.error, 'error'); syncLandingState(); return; }
       document.getElementById('webSlotHoldModal').classList.add('hidden');

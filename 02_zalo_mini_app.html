@@ -947,7 +947,9 @@
 
       const res = ALSStore.registerSlotHold({
         slotCode, pkg, fee, due: ALSStore.dueForTerm(pkg), soulFull, dharmaFull, souls,
-        lunar, solar, rep, phone, cccd, hasPhoto, docsNote
+        lunar, solar, rep, phone, cccd, hasPhoto, docsNote,
+        files: [['portrait', 'mrPhoto'], ['deathCert', 'mrDeathCertFile'], ['cremationCert', 'mrCremationFile']]
+          .map(([type, id]) => ({ type, file: document.getElementById(id).files[0] }))
       });
       if (res.ok) { heldSlotCode = slotCode; heldContractCode = res.contractCode; }
       return res;
