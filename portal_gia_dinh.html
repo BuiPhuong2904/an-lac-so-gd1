@@ -839,6 +839,9 @@
         phone: phone,
         cccd: cccd,
         hasPhoto: hasPhoto,
+        files: [['portrait', 'hrPhoto'], ['deathCert', 'hrDeathCertFile'], ['cremationCert', 'hrCremationFile']].map(function (x) {
+          return { type: x[0], file: document.getElementById(x[1]).files[0] };
+        }),
         docsNote: docsNote
       });
       if (!res.ok) { notifyPortal(res.error, 'error'); return; }
