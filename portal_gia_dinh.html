@@ -405,6 +405,10 @@
           </div>
 
           <div id="linkedCareContent" class="space-y-5">
+            <div id="portalNoticesCard" class="hidden warm-card p-6 space-y-4">
+              <h2 class="text-base font-extrabold text-wood-900 pb-3 border-b border-[#EAE2D6]">Tin từ nhà chùa</h2>
+              <div id="portalNoticesList" class="space-y-2.5 text-xs"></div>
+            </div>
             <div class="warm-card p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
                 <div>
@@ -442,6 +446,16 @@
               <span id="membersCountBadge" class="text-xs font-semibold text-wood-700">3 thành viên</span>
             </div>
             <div id="portalMembersList" class="space-y-2.5 text-xs"></div>
+            <form id="portalInviteForm" novalidate class="hidden pt-3 border-t border-[#EAE2D6] space-y-3 text-xs">
+              <div><h3 class="font-bold text-wood-900">Mời thành viên</h3><p class="text-wood-700 mt-0.5">Người được mời đăng ký bằng đúng số điện thoại này, sau đó bạn duyệt để cấp quyền xem.</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div><label for="pivName" class="block font-semibold mb-1">Họ và tên *</label><input id="pivName" type="text" placeholder="VD: Nguyễn Minh Quân" class="field-input" /></div>
+                <div><label for="pivRel" class="block font-semibold mb-1">Quan hệ *</label><input id="pivRel" type="text" placeholder="VD: Con trai" class="field-input" /></div>
+                <div><label for="pivPhone" class="block font-semibold mb-1">Số điện thoại *</label><input id="pivPhone" type="tel" placeholder="VD: 0900 000 021" class="field-input tabular-nums" /></div>
+              </div>
+              <p id="pivErr" role="alert" class="font-semibold text-rose-700 empty:hidden"></p>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold transition-colors">Gửi lời mời</button>
+            </form>
           </div>
         </section>
       </div>
@@ -457,7 +471,7 @@
       </div>
       <div class="p-5 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block font-semibold mb-1">Hương linh &amp; pháp danh *</label><input id="qoSoul" type="text" required class="field-input" /></div>
+          <div><label class="block font-semibold mb-1">Hương linh &amp; pháp danh *</label><input id="qoSoul" type="text" required class="field-input" /><p class="text-[11px] text-wood-700 mt-1">Nhiều hương linh thì ngăn cách bằng dấu &amp;</p></div>
           <div><label class="block font-semibold mb-1">Tín chủ đứng lễ *</label><input id="qoDonor" type="text" required class="field-input" /></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -594,11 +608,6 @@
     }
 
     var portalSlots = [], portalSlotGroups = [], portalContracts = [], portalProfiles = [], portalOrders = [], portalMiniOrders = [], portalTransactions = [], portalMeritLedger = [], portalPhotoLogs = [], holdRequests = [];
-    var familyMembers = [
-      { name: 'Chị Nguyễn Thị Lan', rel: 'Con gái (Người đại diện)', status: 'Chủ hồ sơ', isRep: true },
-      { name: 'Anh Nguyễn Minh Quân', rel: 'Con trai', status: 'Đã duyệt', isRep: false },
-      { name: 'Trần Thu Hà', rel: 'Cháu nội', status: 'Chờ duyệt', isRep: false }
-    ];
 
     if (window.ALSStore) {
       ALSStore.attach('slots', portalSlots);
@@ -771,7 +780,10 @@
       var sess = ALSStore.getSession();
       var linked = isLinkedFamily(sess);
       var st = isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản';
-      var soul = document.getElementById('qoSoul').value.trim();
+      var picked = ALSStore.parseSouls([document.getElementById('qoSoul').value], familyProfiles(sess)), soul = picked.label;
+      if (!soul) { notifyPortal('Vui lòng nhập hương linh.', 'error'); return; }
+      var room = ALSStore.listSessions().find(function (x) { return x.name === parts[0]; });
+      if (room && room.left < picked.souls.length) { notifyPortal('Khóa lễ chỉ còn ' + room.left + ' chỗ, không đủ cho ' + picked.souls.length + ' hương linh.', 'error'); return; }
       var donor = document.getElementById('qoDonor').value.trim();
       var attend = document.getElementById('qoAttend').value;
 
@@ -783,7 +795,8 @@
         age: linked && mainProfile() ? mainProfile().age : 0, donor: donor,
         prayer: document.getElementById('qoPrayer').value.trim(), attend: attend,
         guests: 0, vegMeals: 0, mode: isFree ? 'Tùy tâm' : (pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
-        amount: amt, status: st, extra: false
+        amount: amt, status: st, extra: false,
+        souls: picked.souls.length > 1 ? picked.souls.map(function (x) { x.slot = x.slot || mainSlot() || 'Chờ liên kết ô'; return x; }) : undefined
       });
       portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sess), code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
       if (!isFree) portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
@@ -898,31 +911,44 @@
           '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">' + (sess.pendingVerify ? 'Chờ xác minh' : 'Chưa liên kết ô') + '</span></div>';
         return;
       }
-      // Danh sách mẫu chỉ thuộc gia đình mẫu, gia đình khác chỉ thấy chính mình
-      if (!isDemoFam(sess)) {
-        document.getElementById('membersCountBadge').textContent = '1 thành viên';
-        box.innerHTML = '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2"><div><p class="font-bold text-wood-900">' + escP(sess.name) + '</p><p class="text-[11px] text-wood-700">' + escP(sess.role) + '</p></div>' +
-          '<span class="px-2.5 py-0.5 rounded-full bg-gold-50 text-gold-700 border border-gold-400/50 text-[10px] font-semibold">' + (isRep ? 'Chủ hồ sơ' : 'Thành viên') + '</span></div>';
-        return;
-      }
-      document.getElementById('membersCountBadge').textContent = familyMembers.length + ' thành viên';
-      box.innerHTML = familyMembers.map(function (m, i) {
-        var right = m.isRep
-          ? '<span class="px-2.5 py-0.5 rounded-full bg-gold-50 text-gold-700 border border-gold-400/50 text-[10px] font-semibold">Chủ hồ sơ</span>'
-          : (m.status === 'Chờ duyệt'
-            ? (isRep ? '<button type="button" data-approve-mem="' + i + '" class="px-3 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Duyệt</button>' : '<span class="px-2.5 py-0.5 rounded-full bg-wood-100 text-wood-700 text-[10px] font-semibold">Chờ NĐD duyệt</span>')
-            : (m.status === 'Đã thu hồi'
-              ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">Đã thu hồi</span>'
-              : (isRep ? '<div class="flex items-center gap-1.5"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span><button type="button" data-revoke-mem="' + i + '" class="px-2.5 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-semibold">Thu hồi</button></div>' : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold">Đã duyệt</span>')));
-        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2"><div><p class="font-bold text-wood-900">' + m.name + '</p><p class="text-[11px] text-wood-700">' + m.rel + '</p></div><div>' + right + '</div></div>';
+      var members = ALSStore.getFamilyMembers(mainProfile().id);
+      var pill = function (text, cls) { return '<span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ' + cls + '">' + text + '</span>'; };
+      var act = function (m, status, text, cls) { return '<button type="button" data-mem="' + escP(m.id) + '" data-mem-status="' + status + '" class="px-3 py-1 rounded-lg border text-[11px] font-bold ' + cls + '">' + text + '</button>'; };
+      var gold = 'bg-gold-500 hover:bg-gold-600 text-wood-950 border-gold-500', red = 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200';
+      document.getElementById('membersCountBadge').textContent = members.filter(function (m) { return m.status === 'Đã duyệt'; }).length + ' thành viên';
+      box.innerHTML = members.map(function (m) {
+        var right = m.isRep ? pill('Chủ hồ sơ', 'bg-gold-50 text-gold-700 border-gold-400/50')
+          : m.status === 'Chờ duyệt' ? (isRep ? act(m, 'Đã duyệt', 'Duyệt', gold) + act(m, 'Đã thu hồi', 'Từ chối', red) : pill('Chờ người đại diện duyệt', 'bg-wood-100 text-wood-700 border-[#E2D9CC]'))
+          : m.status === 'Đã mời' ? pill('Đã mời', 'bg-amber-50 text-amber-900 border-amber-200') + (isRep ? act(m, 'Đã thu hồi', 'Hủy mời', red) : '')
+          : m.status === 'Đã thu hồi' ? pill('Đã thu hồi', 'bg-rose-50 text-rose-700 border-rose-200') + (isRep && m.accountId ? act(m, 'Đã duyệt', 'Cấp lại', gold) : '')
+          : pill('Đã duyệt', 'bg-emerald-50 text-emerald-800 border-emerald-200') + (isRep ? act(m, 'Đã thu hồi', 'Thu hồi', red) : '');
+        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold text-wood-900">' + escP(m.name) + '</p><p class="text-[11px] text-wood-700">' + escP(m.rel) + (m.status === 'Đã mời' ? ' · Chờ đăng ký bằng số ' + escP(m.phone) : '') + '</p></div><div class="flex items-center gap-1.5">' + right + '</div></div>';
       }).join('');
+    }
+    document.getElementById('portalMembersList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mem]');
+      if (!b) return;
+      var status = b.getAttribute('data-mem-status'), r = ALSStore.setMemberStatus(ALSStore.getSession(), b.getAttribute('data-mem'), status);
+      syncPortalState();
+      notifyPortal(r.ok ? (status === 'Đã duyệt' ? 'Đã duyệt ' + r.member.name + '.' : r.member.name + ' không còn quyền xem hồ sơ.') : r.error, r.ok ? 'success' : 'error');
+    });
+    document.getElementById('portalInviteForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = function (id) { return document.getElementById(id).value; }, p = mainProfile();
+      var r = p ? ALSStore.inviteMember(ALSStore.getSession(), { profileId: p.id, name: val('pivName'), rel: val('pivRel'), phone: val('pivPhone') }) : { ok: false, error: 'Tài khoản chưa liên kết hồ sơ.' };
+      document.getElementById('pivErr').textContent = r.ok ? '' : r.error;
+      if (!r.ok) { var f = { name: 'pivName', rel: 'pivRel', phone: 'pivPhone' }[r.field]; if (f) document.getElementById(f).focus(); return; }
+      e.target.reset(); syncPortalState();
+      notifyPortal(r.member.status === 'Đã mời' ? 'Đã thêm lời mời. ' + r.member.name + ' đăng ký bằng số ' + r.member.phone + ' rồi bạn duyệt.' : r.member.name + ' đã có tài khoản, bấm Duyệt để cấp quyền xem.', 'success');
+    });
 
-      box.querySelectorAll('[data-approve-mem]').forEach(function (b) {
-        b.addEventListener('click', function () { familyMembers[b.getAttribute('data-approve-mem')].status = 'Đã duyệt'; renderMembers(true, true, sess); notifyPortal('Đã duyệt thành viên gia đình.', 'success'); });
-      });
-      box.querySelectorAll('[data-revoke-mem]').forEach(function (b) {
-        b.addEventListener('click', function () { var m = familyMembers[b.getAttribute('data-revoke-mem')]; m.status = 'Đã thu hồi'; renderMembers(true, true, sess); notifyPortal('Đã thu hồi quyền của ' + m.name + '.', 'warning'); });
-      });
+    // Tin nhà chùa đã gửi cho gia đình
+    function renderPortalNotices(sess) {
+      var list = ALSStore.listFamilyNotices(sess).slice(0, 10);
+      document.getElementById('portalNoticesCard').classList.toggle('hidden', !list.length);
+      document.getElementById('portalNoticesList').innerHTML = list.map(function (x) {
+        return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><p class="text-wood-900 leading-relaxed">' + escP(x.content) + '</p><p class="text-[11px] text-wood-700 tabular-nums mt-0.5">' + escP(x.time) + ' · ' + escP(x.channel) + '</p></div>';
+      }).join('');
     }
 
     // Hồ sơ người thân đang ở bước nào (suy ra từ ô, hợp đồng, giao dịch trong kho chung)
@@ -973,7 +999,6 @@
       var linked = isLinkedFamily(sess);
       var isRep = linked && sess.role === 'Người đại diện';
       var dispName = sess.name || 'Thân nhân';
-      ['nguoidaidien', 'thanhvien'].forEach(function (id, i) { var a = ALSStore.getAccount(id); if (a) familyMembers[i].name = a.name; });
 
       document.getElementById('headerUserName').textContent = dispName;
       document.getElementById('cardUserName').textContent = dispName;
@@ -992,6 +1017,8 @@
       var tracked = renderFamilyProcess(sess);
       document.getElementById('unlinkedProfileEmpty').classList.toggle('hidden', linked || tracked > 0);
       document.getElementById('linkedCareContent').classList.toggle('hidden', !linked);
+      document.getElementById('portalInviteForm').classList.toggle('hidden', !isRep);
+      renderPortalNotices(sess);
       document.getElementById('unlinkedCareEmpty').classList.toggle('hidden', linked);
 
       if (!linked) {
@@ -1103,7 +1130,7 @@
     function switchFamilyRole(newRole) {
       // Đổi nhanh vai trò chỉ dành cho gia đình mẫu, tài khoản khác không được mượn quyền
       if (!ALSStore.isDemoFamily(ALSStore.getSession())) { notifyPortal('Đổi nhanh vai trò chỉ dùng cho tài khoản gia đình mẫu. Vui lòng đăng nhập bằng tài khoản đó.', 'warning'); return; }
-      ALSStore.startDemoSession(newRole === 'Người đại diện' ? 'nguoidaidien' : 'thanhvien', { slotRef: mainSlot() });
+      ALSStore.startDemoSession(ALSStore.demoFamilyAccount(newRole), { slotRef: mainSlot() });
       syncPortalState();
       notifyPortal('Đã chuyển sang vai trò: ' + newRole + '.', 'info');
     }

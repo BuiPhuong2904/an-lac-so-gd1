@@ -583,6 +583,7 @@
             <label class="block text-xs font-semibold text-wood-900 mb-1">Nội dung cần hỗ trợ</label>
             <textarea id="ctNote" rows="3" placeholder="Tư vấn ký gửi tro cốt, gia hạn ô cũ hoặc đăng ký khóa lễ cầu siêu..." class="w-full p-3.5 rounded-xl border border-[#E2D9CC] bg-[#FAF7F2] focus:bg-white focus:border-gold-500 focus:outline-none text-xs resize-none"></textarea>
           </div>
+          <p id="ctErr" role="alert" class="text-xs font-semibold text-rose-700 empty:hidden"></p>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold transition-colors">Gửi yêu cầu tới Ban Tri khách</button>
         </form>
       </div>
@@ -1378,7 +1379,12 @@
       var amt = isFree ? 0 : (pricing === 'suggest' ? Number(document.getElementById('poCustomAmt').value) : 1200000);
       var code;
       do { code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 800); } while (portalOrders.concat(portalMiniOrders).some(function (o) { return o.code === code; }));
-      var soul = document.getElementById('poSoul').value.trim();
+      var picked = ALSStore.parseSouls([document.getElementById('poSoul').value], isFamily() ? myProfiles(ALSStore.getSession()) : []), soul = picked.label;
+      var room = ALSStore.listSessions().find(function (x) { return x.name === parts[0]; });
+      if (room && room.left < picked.souls.length) {
+        var few = 'Khóa lễ chỉ còn ' + room.left + ' chỗ, không đủ cho ' + picked.souls.length + ' hương linh.';
+        poError('poSession', few); document.getElementById('poSession').focus(); notifyIndex(few, 'error'); return;
+      }
       var donor = document.getElementById('poDonor').value.trim();
       var attend = document.getElementById('poAttend').value;
       var st = isFree ? 'Đã xác nhận' : 'Chờ chuyển khoản';
@@ -1399,7 +1405,8 @@
         guests: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poGuests').value) || 2) : 0,
         vegMeals: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poVegMeals').value) || 0) : 0,
         mode: isFree ? 'Tùy tâm' : (pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
-        amount: amt, status: st, extra: false
+        amount: amt, status: st, extra: false,
+        souls: picked.souls.length > 1 ? picked.souls.map(function (x) { x.slot = x.slot || (pf ? pf.slot : (isFamNow ? 'Chờ liên kết ô' : 'Phật tử vãng lai')); return x; }) : undefined
       });
       if (isFamNow) {
         portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sessNow), code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
@@ -1419,9 +1426,14 @@
       notifyIndex('Đã tiếp nhận phiếu đăng ký ' + code + ' thành công.', 'success');
     });
 
+    function isFamily() { var s = ALSStore.getSession(); return Boolean(s) && ALSStore.isFamilyRole(s.role); }
     document.getElementById('contactForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      notifyIndex('Đã gửi yêu cầu tư vấn. Ban Tri khách ' + (siteCfg ? siteCfg.name : 'Chùa An Lạc') + ' sẽ gọi lại sớm nhất.', 'success');
+      var val = function (id) { return document.getElementById(id).value; }, sess = ALSStore.getSession();
+      var res = ALSStore.createFamilyRequest({ kind: 'Gọi lại tư vấn', by: val('ctName'), phone: val('ctPhone'), note: val('ctNote'), sess: sess && ALSStore.isFamilyRole(sess.role) ? sess : null, source: 'Trang chủ' });
+      document.getElementById('ctErr').textContent = res.ok ? '' : res.error;
+      if (!res.ok) return;
+      notifyIndex('Đã gửi yêu cầu ' + res.request.code + '. Ban Tri khách ' + (siteCfg ? siteCfg.name : 'Chùa An Lạc') + ' sẽ gọi lại sớm nhất.', 'success');
       e.target.reset();
     });
 
