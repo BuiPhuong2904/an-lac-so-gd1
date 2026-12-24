@@ -2708,12 +2708,13 @@
     });
   }
   // Bước 1 và 2 của quy trình nhắc hạn là tin Zalo nên cũng phải có trong nhật ký gửi tin
+  function contractText(c, step) { return 'Nhắc lần ' + step + ': Ô ' + c.slot + ' hết hạn lưu giữ ngày ' + c.due + '. Mời gia đình gia hạn để giữ nguyên vị trí.'; }
   function logContractReminder(contractId, step) {
     return mutate(function (d) {
       var c = d.contracts.find(function (x) { return x.id === contractId; });
       var prof = c && d.profiles.find(function (x) { return !x.mergedInto && x.slot === c.slot; });
       if (!prof) return { ok: false, error: 'Không tìm thấy hồ sơ của hợp đồng.' };
-      return { ok: true, sent: noticeProfile(d, 'contract-expiring', prof, { ref: c.id, content: 'Nhắc lần ' + step + ': Ô ' + c.slot + ' hết hạn lưu giữ ngày ' + c.due + '. Mời gia đình gia hạn để giữ nguyên vị trí.' }) };
+      return { ok: true, sent: noticeProfile(d, 'contract-expiring', prof, { ref: c.id, content: contractText(c, step) }) };
     });
   }
 
@@ -2755,8 +2756,8 @@
   }
 
   // Xếp lịch nhắc các mốc lễ đang "Chờ nhắc": hẹn gửi 08:00 trước ngày lễ theo số ngày đã thiết lập
-  function scheduleLunarReminders(actor) {
-    return mutate(function (d) {
+  // auto: chỉ lấy mốc đã tới số ngày nhắc trước
+  function scheduleLunarIn(d, auto) {
       var today = parseViDate(getTodayVi()), out = { ok: true, events: 0, sent: 0, self: 0, skipped: [] };
       var data = { profiles: d.profiles, contracts: d.contracts, lunarEvents: d.lunarEvents, orders: [], photoLogs: [] };
       d.lunarEvents.forEach(function (ev) {
@@ -2767,6 +2768,7 @@
         var common = ev.type === 'Khóa lễ chung', ruleId = common ? 'grand' : 'memorial', r = alertRuleIn(d, ruleId);
         if (!r.enabled) { out.skipped.push(ev.title + ' (mẫu "' + r.name + '" đang tắt)'); return; }
         var y = ev.solar.split('/'), days = r.days || [1];
+        if (auto && day - today > Math.max.apply(null, days) * 86400000) return;
         d.profiles.forEach(function (p) {
           if (p.mergedInto || p.state !== 'Đang hoạt động') return;
           if (!common && profileLinks(p, data).lunarEvents.indexOf(ev) === -1) return;
@@ -2776,12 +2778,19 @@
             var at = new Date(+y[2], y[1] - 1, +y[0] - n, 8, 0).getTime();
             // Mốc nhắc đã qua thì chỉ gửi ngay một lần, không gửi dồn nhiều tin
             if (at <= Date.now()) { if (seen) return; seen = true; at = 0; }
+            // Cùng ngày giỗ đó gia đình đã được nhắc theo lịch tự tính thì không gửi lại
+            if (!common && !at && toldSince(d, day - days[0] * 86400000, function (x, ref) { return x.profileId === p.id && (ref === ev.id || (/^MT\|/.test(ref) && ref.split('|')[3] === ev.solar)); })) return;
             out.sent += noticeProfile(d, ruleId, p, { ref: ev.id, sendAfter: at, content: ev.title + ' vào ' + ev.lunar + ' (' + ev.solar + '). Gia đình có thể đặt lễ tại chùa hoặc báo tự cúng tại nhà.' });
           });
         });
         ev.remind = 'Đã lên lịch nhắc';
         out.events++;
       });
+      return out;
+  }
+  function scheduleLunarReminders(actor) {
+    return mutate(function (d) {
+      var out = scheduleLunarIn(d);
       if (!out.events) return { ok: false, error: out.skipped.length ? 'Chưa xếp lịch được: ' + out.skipped.join('; ') + '.' : 'Không có mốc lễ nào đang chờ nhắc.' };
       addAudit(d, actor, 'Lên lịch nhắc lễ', out.events + ' mốc lễ', out.sent + ' tin' + (out.self ? ' · Bỏ qua ' + out.self + ' gia đình đã báo tự cúng tại nhà' : '') + (out.skipped.length ? ' · Chưa xếp: ' + out.skipped.join('; ') : ''));
       return out;
@@ -3175,6 +3184,7 @@
       if (why.length < 5) return { ok: false, error: 'Vui lòng ghi rõ lý do quyết định.' };
       var c = d.contracts.find(function (e) { return e.id === x.contractId; }), t = d.tasks.find(function (e) { return e.id === x.taskId; });
       if (!c || c.state !== 'Chờ an vị' || c.slot !== x.slot) return { ok: false, error: 'Hợp đồng đã đổi ô hoặc đổi trạng thái nên không duyệt được yêu cầu này.' };
+      if (p.approve && needRelicEntryIn(d, c)) return { ok: false, error: 'Chưa ghi sổ nhận tro cốt của hợp đồng ' + c.id + '. Vui lòng ghi sổ ở mục Sổ tro cốt & Kiểm kê trước khi duyệt an vị.' };
       x.decidedBy = p.actor; x.decidedAt = fmtStamp(Date.now()); x.decision = why; x.status = p.approve ? 'Đã duyệt' : 'Đã từ chối';
       if (!p.approve) {
         if (t) { t.status = 'Đã nhận việc'; t.note = ('Trụ trì chưa duyệt ngoại lệ: ' + why + '. ' + (t.note || '')).slice(0, 300); }
@@ -3507,7 +3517,7 @@
           var t = parseViDate(o.date); return t !== null && Math.abs(t - at) <= 3 * 86400000;
         });
         var self = d.lunarReplies.find(function (x) { return x.profileId === p.id && (x.eventId === id || (manual && x.eventId === manual.id)); });
-        var logs = d.sendLogs.filter(function (x) { return x.ref === id || (manual && x.ref === manual.id); }).map(liveLog), sent = logs.filter(function (x) { return x.status === 'Đã gửi' || x.status === 'Đã xem'; });
+        var logs = d.sendLogs.filter(function (x) { var ref = bareRef(x.ref); return ref === id || (manual && ref === manual.id && x.profileId === p.id); }).map(liveLog), sent = logs.filter(function (x) { return x.status === 'Đã gửi' || x.status === 'Đã xem'; });
         var first = sent.reduce(function (a, x) { var t = parseViDate(x.time); return a === null || t < a ? t : a; }, null), waited = first === null ? 0 : Math.round((parseViDate(getTodayVi()) - first) / 86400000);
         out.push({
           id: id, profileId: p.id, soul: p.name, dharma: p.dharma, slot: p.slot, rep: p.rep, phone: p.phone, key: m.key, title: m.title, solar: m.solar, lunar: m.lunar, note: m.note, daysLeft: m.daysLeft,
@@ -3525,6 +3535,7 @@
     var manual = profileLinks(p).lunarEvents;
     return memorialMilestones(p).filter(function (m) { return !m.past && m.daysLeft <= (days || 366) && !manual.some(function (e) { return e.solar === m.solar; }); }).map(function (m) { return autoEvent(p, m); });
   }
+  function memorialText(x, p) { return x.title + ' của hương linh ' + p.name + ' vào ' + x.lunar + ' (' + x.solar + '). Gia đình có thể đặt lễ tại chùa hoặc báo tự cúng tại nhà.'; }
   // ids: các mốc cần nhắc; now = nhắc ngay, không đợi tới số ngày đã thiết lập
   function remindMilestones(ids, actor, now) {
     return mutate(function (d) {
@@ -3537,7 +3548,7 @@
         (now ? [0] : r.days || [1]).forEach(function (n) {
           var at = now ? 0 : new Date(+y[2], y[1] - 1, +y[0] - n, 8, 0).getTime();
           if (at <= Date.now()) { if (seen) return; seen = true; at = 0; }
-          out.sent += noticeProfile(d, 'memorial', p, { ref: x.id, sendAfter: at, action: 'Đặt lễ', content: x.title + ' của hương linh ' + p.name + ' vào ' + x.lunar + ' (' + x.solar + '). Gia đình có thể đặt lễ tại chùa hoặc báo tự cúng tại nhà.' });
+          out.sent += noticeProfile(d, 'memorial', p, { ref: x.id, sendAfter: at, action: 'Đặt lễ', content: memorialText(x, p) });
         });
         out.marks++;
       });
@@ -3666,7 +3677,7 @@
       var f = buildFamilies(d).find(function (x) { return x.key === key; }), r = alertRuleIn(d, 'payment-due'), today = getTodayVi();
       if (!f || !f.owed) return { ok: false, error: 'Gia đình này không còn khoản phải thu.' };
       if (!r.enabled) return { ok: false, error: 'Mẫu "' + r.name + '" đang tắt trong Thiết lập cảnh báo.' };
-      if (d.sendLogs.some(function (x) { return x.rule === 'payment-due' && x.ref === f.key && x.time.indexOf(today) !== -1 && x.status !== 'Lỗi'; })) return { ok: false, error: 'Hôm nay đã nhắc gia đình này rồi.' };
+      if (f.receivables.every(function (y) { return toldSince(d, parseViDate(today), function (x, ref) { return (x.rule === 'payment-due' && ref === f.key) || ref === y.code; }); })) return { ok: false, error: 'Hôm nay đã nhắc gia đình này rồi.' };
       var st = sendNotice(d, 'payment-due', { to: f.name, phone: f.phone, owner: f.owners[0] || '', profileId: f.profiles[0] ? f.profiles[0].id : '', ref: f.key, action: 'Thanh toán',
         content: 'Gia đình còn ' + fmtMoney(f.owed) + ' chưa thanh toán: ' + f.receivables.map(function (x) { return x.code + ' (' + fmtMoney(x.remaining) + ')'; }).join(', ') + '. Nếu đã chuyển khoản, xin bỏ qua tin này.' });
       if (!st) return { ok: false, error: 'Gia đình đã tắt nhận loại tin này.' };
@@ -3694,6 +3705,9 @@
     });
     return out;
   }
+  // Hợp đồng chờ an vị mà chưa ghi sổ nhận tro cốt. Hũ cốt chuyển từ ô khác trong chùa thì không cần nhận lại
+  function needRelicEntryIn(d, c) { return Boolean(c) && c.state === 'Chờ an vị' && !c.resumeState && !d.relicLedger.some(function (x) { return x.kind === 'Nhận vào' && x.contractId === c.id; }); }
+  function needRelicEntry(contractId) { return needRelicEntryIn({ relicLedger: view('relicLedger') }, view('contracts').find(function (x) { return x.id === contractId; })); }
   function listRelicPending() { return relicPendingIn({ relicLedger: view('relicLedger'), contracts: view('contracts'), profiles: view('profiles') }); }
   // p: { kind, ref, date, time, person, relation, phone, idChecked, condition, items, staff, note, actor }
   function addRelicEntry(p) {
@@ -3790,6 +3804,22 @@
   function zaloTemplateIn(d, id) { return (d.zaloTemplates || []).find(function (t) { return t.id === id; }) || null; }
   function ruleText(d, r) { var t = r.channel === 'Zalo' ? zaloTemplateIn(d, r.template) : null; return t ? t.body : r.content; }
   function badVars(text, allow) { var bad = (String(text).match(/\{(\w+)\}/g) || []).filter(function (x) { return allow.indexOf(x.slice(1, -1)) === -1; }); return bad[0] || ''; }
+  // Tin về cùng một việc: tin tự tạo ghi ref "CB-xx|việc", tin có sẵn chỉ ghi mã việc
+  function bareRef(ref) { return String(ref || '').replace(/^CB-\d+\|/, ''); }
+  // Đã có tin nào về việc này từ ngày "from" trở đi chưa. Tin lỗi không tính vì gia đình chưa nhận được, trừ khi withFailed
+  function toldSince(d, from, same, withFailed) {
+    return d.sendLogs.some(function (x) { var t = parseViDate(x.time); return x.rule !== 'test' && (withFailed || x.status !== 'Lỗi') && t !== null && t >= from && same(x, bareRef(x.ref)); });
+  }
+  function aboutContract(c) { return function (x, ref) { return (x.rule === 'contract-expiring' && ref === c.id) || ref === c.id + '|' + c.due; }; }
+  function aboutMilestone(d, p, m) {
+    var id = milestoneId(p, m), typed = d.lunarEvents.filter(function (e) { return e.type !== 'Khóa lễ chung' && e.solar === m.solar; }).map(function (e) { return e.id; });
+    return function (x, ref) { return ref === id || (x.profileId === p.id && typed.indexOf(ref) !== -1); };
+  }
+  function aboutSession(d, o, s) {
+    var ids = d.lunarEvents.filter(function (e) { return e.session === s.name; }).map(function (e) { return e.id; });
+    return function (x, ref) { return ref === o.code + '|' + s.date || (x.rule === 'grand' && ids.indexOf(ref) !== -1 && Boolean(phoneKey(o.phone)) && phoneKey(x.phone) === phoneKey(o.phone)); };
+  }
+  function aboutDebt(codes) { return function (x, ref) { return codes.some(function (k) { return ref === k || (x.rule === 'payment-due' && String(x.content).indexOf(k + ' (') !== -1); }); }; }
   // Danh sách trường hợp đang khớp điều kiện, kể cả trường hợp đã gửi (sent = true)
   function ruleHitsIn(d, r) {
     var today = parseViDate(getTodayVi()), n = Number(r.days), out = [], gap = function (v) { var t = parseViDate(v); return t === null ? null : Math.round((t - today) / 86400000); };
@@ -3797,22 +3827,24 @@
     var push = function (key, date, x) { out.push(Object.assign({ key: r.id + '|' + key, date: date, sent: Boolean((d.ruleRuns || {})[r.id + '|' + key]) }, x)); };
     if (r.trigger === 'contract') d.contracts.forEach(function (c) {
       var left = gap(c.due), p = profOf(c.slot);
-      if (p && CLOSED_CONTRACTS.indexOf(c.state) === -1 && left !== null && left >= 0 && left <= n) push(c.id + '|' + c.due, c.due, { profile: p, vars: { huong_linh: p.name, o: c.slot, ngay: c.due } });
+      if (p && CLOSED_CONTRACTS.indexOf(c.state) === -1 && left !== null && left >= 0 && left <= n) push(c.id + '|' + c.due, c.due, { from: today - (n - left) * 86400000, same: aboutContract(c), profile: p, vars: { huong_linh: p.name, o: c.slot, ngay: c.due } });
     });
     else if (r.trigger === 'milestone') d.profiles.filter(hasLiveCare).forEach(function (p) {
-      memorialMilestones(p, null, opsOf(d)).forEach(function (m) { if (!m.past && m.daysLeft <= n) push(milestoneId(p, m), m.solar, { profile: p, vars: { huong_linh: p.name, o: p.slot, ngay: m.solar + ' (' + m.lunar + ')', le: m.title } }); });
+      memorialMilestones(p, null, opsOf(d)).forEach(function (m) { if (!m.past && m.daysLeft <= n) push(milestoneId(p, m), m.solar, { from: today - (n - m.daysLeft) * 86400000, same: aboutMilestone(d, p, m), profile: p, vars: { huong_linh: p.name, o: p.slot, ngay: m.solar + ' (' + m.lunar + ')', le: m.title } }); });
     });
     else if (r.trigger === 'session') {
       var ses = {}; d.sessions.forEach(function (s) { if (!s.status) ses[s.name] = s; });
-      d.orders.forEach(function (o) { var s = ses[o.session], left = s ? gap(String(s.date).slice(0, 10)) : null; if (left !== null && left >= 0 && left <= n && o.status !== 'Đã hủy' && o.status !== 'Hoàn thành') push(o.code + '|' + s.date, s.date, { order: o, vars: { huong_linh: o.soul, ngay: s.date, le: s.name, ma: o.code } }); });
+      d.orders.forEach(function (o) { var s = ses[o.session], left = s ? gap(String(s.date).slice(0, 10)) : null; if (left !== null && left >= 0 && left <= n && o.status !== 'Đã hủy' && o.status !== 'Hoàn thành') push(o.code + '|' + s.date, s.date, { from: today - (n - left) * 86400000, same: aboutSession(d, o, s), order: o, vars: { huong_linh: o.soul, ngay: s.date, le: s.name, ma: o.code } }); });
     } else if (r.trigger === 'unpaid') receivablesIn(d).forEach(function (x) {
       var days = d.transactions.filter(function (t) { return t.order === x.code && isTxOpen(t); }).map(function (t) { return gap(t.date); }).filter(function (t) { return t !== null; }), since = days.length ? -Math.min.apply(null, days) : null;
       if (since === null || since < n) return;
       var o = d.orders.find(function (y) { return y.code === x.code; }), c = o ? null : d.contracts.find(function (y) { return y.id === x.code.replace(/-GH$/, ''); }), p = c && profOf(c.slot);
-      if (o || p) push(x.code, '', { order: o, profile: p, vars: { huong_linh: x.soul, ma: x.code, so_tien: fmtMoney(x.remaining) } });
+      if (o || p) push(x.code, '', { from: today - (since - n) * 86400000, same: aboutDebt([x.code]), order: o, profile: p, vars: { huong_linh: x.soul, ma: x.code, so_tien: fmtMoney(x.remaining) } });
     });
     // Quá 7 ngày kể từ lúc tới hạn thì thôi, để bật cảnh báo mới không gửi dồn cho các lễ đã lâu
     else if (r.trigger === 'anvi') d.photoLogs.forEach(function (l) { var left = gap(l.time), p = profOf(l.slot); if (l.type === 'Lễ an vị' && p && left !== null && -left >= n && -left <= n + 7) push(l.slot + '|' + l.time, l.time, { profile: p, vars: { huong_linh: p.name, o: l.slot, ngay: String(l.time).replace(/^.*?(\d{2}\/\d{2}\/\d{4}).*$/, '$1') } }); });
+    // Gia đình đã được nhắc việc này trong cùng đợt (nhắc có sẵn hoặc cảnh báo khác) thì không gửi thêm
+    out.forEach(function (h) { h.told = !h.sent && Boolean(h.same) && toldSince(d, h.from, h.same); h.sent = h.sent || h.told; });
     out.forEach(function (h) { h.vars.nguoi_nhan = h.order ? h.order.donor : h.profile.rep; h.text = fillVars(ruleText(d, r), h.vars); });
     return out;
   }
@@ -3876,12 +3908,13 @@
     });
   }
   function runRulesIn(d, only) {
-    var out = { rules: 0, hits: 0, sent: 0, failed: 0 };
+    var out = { rules: 0, hits: 0, sent: 0, failed: 0, told: 0 };
     if (!isPlainObject(d.ruleRuns)) d.ruleRuns = {};
     d.customRules.forEach(function (r) {
       if (!r.enabled || (only && r.id !== only)) return;
       out.rules++;
       ruleHitsIn(d, r).forEach(function (h) {
+        if (h.told) out.told++;
         if (h.sent) return;
         d.ruleRuns[h.key] = getTodayVi(); out.hits++;
         var p = { ref: h.key, content: h.text, action: r.action, freeText: r.channel !== 'Zalo' }, top = d.sendLogs[0];
@@ -3895,8 +3928,8 @@
     return mutate(function (d) {
       var out = runRulesIn(d, only);
       if (!out.rules) return { ok: false, error: 'Không có cảnh báo tự tạo nào đang bật.' };
-      if (!out.hits) return { ok: false, none: true, error: 'Chưa có trường hợp mới nào tới hạn gửi.' };
-      addAudit(d, actor, 'Quét cảnh báo tự tạo', out.hits + ' trường hợp', out.sent + ' tin' + (out.failed ? ' · ' + out.failed + ' tin lỗi' : ''));
+      if (!out.hits) return { ok: false, none: true, error: 'Chưa có trường hợp mới nào tới hạn gửi.' + (out.told ? ' ' + out.told + ' trường hợp đã được nhắc rồi nên không gửi lại.' : '') };
+      addAudit(d, actor, 'Quét cảnh báo tự tạo', out.hits + ' trường hợp', out.sent + ' tin' + (out.failed ? ' · ' + out.failed + ' tin lỗi' : '') + (out.told ? ' · Bỏ qua ' + out.told + ' trường hợp đã nhắc' : ''));
       return Object.assign({ ok: true }, out);
     });
   }
@@ -3959,13 +3992,44 @@
   }
 
   // Việc hệ thống tự làm mỗi khi Web Admin mở: quét cảnh báo tự tạo và trả ô giữ chỗ quá hạn (nếu nhà chùa bật)
+  // Ba loại nhắc có sẵn tự gửi khi tới số ngày đã đặt ở Thiết lập cảnh báo: khóa lễ chung và mốc nhập tay, giỗ và tuần thất, hợp đồng sắp hết hạn
+  function runBuiltinReminders() {
+    return mutate(function (d) {
+      var today = parseViDate(getTodayVi()), DAY = 86400000, ev = scheduleLunarIn(d, true), out = { ok: true, lunar: ev.sent, memorial: 0, contract: 0 };
+      var mr = alertRuleIn(d, 'memorial'), md = (mr.days || [1]).slice().sort(function (a, b) { return a - b; });
+      if (mr.enabled) memorialRowsIn(d, md[md.length - 1]).forEach(function (x) {
+        if (x.reply !== 'Chưa phản hồi') return;
+        var p = d.profiles.find(function (y) { return y.id === x.profileId; }), n = md.find(function (k) { return x.daysLeft <= k; });
+        if (toldSince(d, parseViDate(x.solar) - n * DAY, aboutMilestone(d, p, x), true)) return;
+        out.memorial += noticeProfile(d, 'memorial', p, { ref: x.id, action: 'Đặt lễ', content: memorialText(x, p) });
+      });
+      var cr = alertRuleIn(d, 'contract-expiring'), cd = cr.days || [30, 7];
+      d.contracts.forEach(function (c) {
+        var due = parseViDate(c.due), step = Number(d.alertSteps[c.id]) || 0, logs = d.alertHistory[c.id] || [], last = logs[logs.length - 1];
+        if (due === null || KEEPING_STATES.indexOf(c.state) === -1 || step > 1 || (due - today) / DAY > cd[step]) return;
+        // Đang gia hạn, hoặc hôm nay đã liên hệ rồi thì chưa nhắc tiếp
+        if (d.transactions.some(function (t) { return t.order === c.id + '-GH' && isTxOpen(t); }) || (last && !last.renewed && (last.result === 'Gia đình đồng ý gia hạn' || parseViDate(last.time) === today))) return;
+        var p = d.profiles.find(function (y) { return !y.mergedInto && y.slot === c.slot; });
+        if (!p) return;
+        var told = toldSince(d, step ? Math.max(due - cd[1] * DAY, (last && parseViDate(last.time) || 0) + DAY) : due - cd[0] * DAY, aboutContract(c));
+        if (!told) out.contract += noticeProfile(d, 'contract-expiring', p, { ref: c.id, content: contractText(c, step + 1) });
+        d.alertSteps[c.id] = step + 1;
+        if (!Array.isArray(d.alertHistory[c.id])) d.alertHistory[c.id] = [];
+        d.alertHistory[c.id].push({ step: step + 1, actor: 'Hệ thống', time: fmtStamp(Date.now()), channel: 'Zalo', result: '', note: told ? 'Gia đình đã được nhắc trong đợt này, không gửi thêm' : 'Tự gửi khi tới ngày nhắc' });
+      });
+      out.sent = out.lunar + out.memorial + out.contract;
+      if (out.sent) addAudit(d, 'Hệ thống', 'Tự gửi nhắc', out.sent + ' tin', 'Khóa lễ và mốc nhập tay ' + out.lunar + ' · Giỗ, tuần thất ' + out.memorial + ' · Hết hạn lưu giữ ' + out.contract);
+      return out;
+    });
+  }
   function runDailyJobs() {
-    var out = { released: [], rules: null };
+    var out = { released: [], rules: null, reminders: 0 };
     if (getOpsConfig().autoRelease) view('contracts').filter(function (c) { var h = getHoldInfo(c); return h && h.expired; }).map(function (c) { return c.id; }).forEach(function (id) {
       var pv = previewCancelHold(id);
       // Gia đình đã báo chuyển khoản thì để Thủ quỹ kiểm tra, không tự trả ô
       if (pv.ok && !pv.reported) { var r = cancelHold(id, { reason: 'Quá thời hạn giữ chỗ, chưa ghi nhận thanh toán', actor: 'Hệ thống' }); if (r.ok) out.released.push(r.slotCode); }
     });
+    var rm = runBuiltinReminders(); if (rm.ok) out.reminders = rm.sent;
     if (view('customRules').some(function (r) { return r.enabled; })) { var r = runCustomRules('Hệ thống'); if (r.ok) out.rules = r; }
     return out;
   }
@@ -4088,6 +4152,7 @@
     listFamilyDebts: listFamilyDebts,
     remindDebt: remindDebt,
     listRelicPending: listRelicPending,
+    needRelicEntry: needRelicEntry,
     addRelicEntry: addRelicEntry,
     openStocktake: openStocktake,
     setStocktakeRow: setStocktakeRow,

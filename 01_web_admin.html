@@ -515,6 +515,7 @@
               <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1.5">
                 <p class="font-bold text-gold-400">Quy tắc nhắc lịch tự động</p>
                 <p class="text-wood-100/80">• Tính theo ngày mất trong hồ sơ. Quy ước tháng nhuận, tháng thiếu và các mốc tùy chọn chỉnh ở Cấu hình vận hành.</p>
+                <p class="text-wood-100/80">• Tới số ngày đặt ở Thiết lập cảnh báo thì hệ thống tự gửi. Nút nhắc chỉ dùng khi muốn gửi sớm hơn.</p>
                 <p class="text-wood-100/80">• Tôn trọng khung giờ yên lặng <strong data-quiet>22:00 – 06:30</strong>, không gửi tin làm phiền gia đình ban đêm.</p>
               </div>
             </div>
@@ -2920,6 +2921,7 @@
           } else if (c.state === 'Chờ an vị') {
             acts = '<button type="button" data-c-anvi="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Kích hoạt an vị</button>';
             if (!c.nvVerified) acts = '<button type="button" disabled title="Nhân viên hiện trường quét mã QR tại ô xong mới kích hoạt được" class="px-2.5 py-1 rounded-lg bg-wood-100 text-wood-700 border border-[#E2D9CC] font-semibold cursor-not-allowed">Chờ quét QR</button>';
+            else if (ALSStore.needRelicEntry(c.id)) acts = '<button type="button" data-relic-first="' + c.id + '" title="Cần ghi sổ nhận tro cốt rồi mới kích hoạt được" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Ghi sổ nhận tro cốt</button>';
             if (proc.current === 4) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Lên lịch an vị</button>';
             else if (!c.nvVerified) acts = '<button type="button" data-c-sched="' + c.id + '" class="px-2.5 py-1 rounded-lg bg-white hover:bg-wood-50 text-wood-900 border border-[#E2D9CC] font-semibold">Đổi lịch</button> ' + acts;
             // Chỉ duyệt được khi nhân viên đã báo không quét được, nhập tay đúng mã ô và chụp ảnh
@@ -2935,7 +2937,7 @@
           '<td class="px-4 py-3"><p class="font-semibold text-wood-900">' + c.pkg + ' · ' + fmtVnd(c.fee) + '</p><p class="text-[11px] text-wood-700 tabular-nums">Hạn: ' + dateOrFlag('contracts', c) + '</p></td>' +
           '<td class="px-4 py-3">' + qrBadge + '</td>' +
           '<td class="px-4 py-3">' + docsCell + '</td>' +
-          '<td class="px-4 py-3">' + statePill(c.state) + holdLine(c) + anviLine(c) + '<div class="mt-1.5">' + processBadge(proc) + '</div></td>' +
+          '<td class="px-4 py-3">' + statePill(c.state) + holdLine(c) + anviLine(c) + '<div class="mt-1.5">' + processBadge(proc) + '</div>' + (ALSStore.needRelicEntry(c.id) ? '<p class="mt-1.5 text-[11px] font-semibold text-amber-800">Chưa ghi sổ nhận tro cốt</p>' : '') + '</td>' +
           '<td class="px-4 py-3 text-right whitespace-nowrap">' + acts + '</td>' +
         '</tr>';
       }).join('');
@@ -2959,11 +2961,16 @@
         });
       });
 
+      tbody.querySelectorAll('[data-relic-first]').forEach(function (b) {
+        b.addEventListener('click', function () { openRelicForm('Nhận vào', b.getAttribute('data-relic-first')); });
+      });
+
       tbody.querySelectorAll('[data-c-anvi]').forEach(function (b) {
         b.addEventListener('click', function () {
           var c = contracts.find(function (x) { return x.id === b.getAttribute('data-c-anvi'); });
           if (!c) return;
           if (!c.nvVerified) { notify('Chưa kích hoạt được: NV Hiện trường chưa quét mã QR xác nhận tại ô ' + c.slot + '.', 'error'); return; }
+          if (ALSStore.needRelicEntry(c.id)) { notify('Cần ghi sổ nhận tro cốt của ' + c.id + ' trước khi kích hoạt an vị.', 'error'); openRelicForm('Nhận vào', c.id); return; }
           var s = finishPlacement(c);
           var pf = profiles.find(function (x) { return x.slot === c.slot; }); if (pf) pf.state = 'Đang hoạt động';
           pushAudit('Kích hoạt lưu giữ & an vị', c.id, 'Đã xác nhận QR & mở hoạt động hồ sơ ô ' + c.slot);
@@ -3523,7 +3530,7 @@
         var btns = [], care = o.serviceType === ALSStore.CARE_SERVICE;
         if (editable) {
           if (o.status === 'Mới tạo' || o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') btns.push('<button type="button" data-ord-next="' + o.code + '|Đã xác nhận" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Xác nhận</button>');
-          else if (o.status === 'Đã xác nhận') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang chuẩn bị" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Giao chuẩn bị</button>');
+          else if (o.status === 'Đã xác nhận') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang chuẩn bị" class="px-2.5 py-1 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">' + (care ? 'Giao chăm sóc' : ALSStore.orderHasTray(o) ? 'Giao chuẩn bị mâm lễ' : 'Chuẩn bị lễ') + '</button>');
           else if (o.status === 'Đang chuẩn bị') btns.push('<button type="button" data-ord-next="' + o.code + '|Đang làm lễ" class="px-2.5 py-1 rounded-lg bg-wood-900 text-gold-400 font-bold">' + (care ? 'Bắt đầu chăm sóc' : 'Bắt đầu lễ') + '</button>');
           else if (o.status === 'Đang làm lễ') btns.push('<button type="button" data-ord-next="' + o.code + '|Hoàn thành" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">Hoàn thành</button>');
           if (o.status !== 'Hoàn thành' && o.status !== 'Đã hủy') btns.push('<button type="button" data-ord-cancel="' + o.code + '" class="px-2.5 py-1 rounded-lg bg-wood-50 hover:bg-rose-50 text-wood-700 hover:text-rose-700 border border-[#EAE2D6] font-semibold">' + (care ? 'Hủy đơn' : 'Hủy/Đổi') + '</button>');
@@ -3552,7 +3559,7 @@
           var mo = miniOrders.find(function (x) { return x.code === ord.code; }); if (mo) mo.status = parts[1];
           var isCare = ord.serviceType === ALSStore.CARE_SERVICE;
           if (parts[1] === 'Đang chuẩn bị' && isCare) tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chăm sóc định kỳ', title: 'Chăm sóc & thay hoa ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: ord.prayer || 'Lau dọn, thay hoa tại ô', status: 'Mới giao', completedAt: null, ref: ord.slot, staff: staffName('nhanvien'), due: ord.date });
-          else if (parts[1] === 'Đang chuẩn bị') tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: staffName('nhanvien2'), due: ord.date });
+          else if (parts[1] === 'Đang chuẩn bị' && ALSStore.orderHasTray(ord)) tasks.unshift({ id: 'NV-' + Math.floor(10 + Math.random() * 89), type: 'Chuẩn bị mâm lễ', title: 'Mâm lễ ' + ord.soul, dharmaName: ord.soul, slot: ord.slot, orderCode: ord.code, deadline: ord.date, note: 'Chuẩn bị mâm lễ theo đơn ' + ord.code, status: 'Mới giao', completedAt: null, ref: ord.code, staff: staffName('nhanvien2'), due: ord.date });
           ALSStore.persist(); notify('Đã chuyển đơn ' + ord.code + ' sang trạng thái: ' + parts[1] + '.', 'success'); renderAll();
         });
       });
@@ -3861,12 +3868,12 @@
         (can ? '<button type="button" data-alert-renew="' + esc(c.id) + '" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Lập phiếu gia hạn</button>' : '') + '</div>';
     }
 
-    // Hai lần nhắc Zalo có mốc cố định: báo ngày nên gửi để không nhắc quá sớm
+    // Hai lần nhắc Zalo có mốc cố định: báo ngày hệ thống tự gửi; vẫn bấm gửi sớm hơn được
     function alertDueLabel(st, due) {
       var t = st.before && ALSStore.parseViDate(due);
       if (!t || t - st.before * 86400000 <= ALSStore.parseViDate(todayVi())) return 'Bước tiếp theo';
       var d = new Date(t - st.before * 86400000);
-      return 'Nên gửi từ ' + String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+      return 'Tự gửi từ ' + String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
     }
     function alertStepOf(id) { return Math.min(5, Math.max(0, Number(alertSteps[id]) || 0)); }
 
@@ -6188,7 +6195,7 @@
       if (SCREEN_TITLES[location.hash.slice(1)]) switchScreen(location.hash.slice(1));
       // Bản trải nghiệm chưa có máy chủ nên các việc tự động chạy khi Web Admin được mở
       var daily = ALSStore.runDailyJobs();
-      if (daily.released.length || daily.rules) { renderAll(); notify([daily.released.length ? 'Đã tự trả ' + daily.released.length + ' ô quá hạn giữ chỗ: ' + daily.released.join(', ') : '', daily.rules ? 'Cảnh báo tự tạo đã gửi ' + daily.rules.sent + ' tin' : ''].filter(Boolean).join('. ') + '.', 'info'); }
+      if (daily.released.length || daily.rules || daily.reminders) { renderAll(); notify([daily.released.length ? 'Đã tự trả ' + daily.released.length + ' ô quá hạn giữ chỗ: ' + daily.released.join(', ') : '', daily.reminders ? 'Đã tự gửi ' + daily.reminders + ' tin nhắc tới hạn' : '', daily.rules ? 'Cảnh báo tự tạo đã gửi ' + daily.rules.sent + ' tin' : ''].filter(Boolean).join('. ') + '.', 'info'); }
       ALSStore.onChange(function () {
         if (!syncAdminSession()) return;
         ALSStore.reload();
