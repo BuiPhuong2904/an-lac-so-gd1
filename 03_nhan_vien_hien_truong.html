@@ -562,7 +562,7 @@
           </div>
           <div>
             <h3 class="text-sm font-extrabold text-wood-900"><button type="button" class="text-left hover:text-gold-700">${escH(t.title)}</button></h3>
-            <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} · Hạn: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
+            <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} · ${t.type === 'Lễ an vị' ? 'Lịch lễ' : 'Hạn'}: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
             <p class="text-[11px] text-wood-700 mt-1 flex items-center justify-between gap-2"><span class="tabular-nums">Checklist: <strong class="text-wood-900">${doneCount(t)}/${checklistOf(t).length} mục</strong></span><span class="font-semibold text-gold-700 inline-flex items-center gap-0.5">Xem chi tiết<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></p>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
@@ -628,7 +628,7 @@
           ${row('Mã ô', t.slot)}
           ${row('Hương linh / Pháp danh', t.dharmaName || 'Theo hồ sơ')}
           ${row('Mã đơn / Hợp đồng', relatedCode(t))}
-          ${row('Hạn chót', t.deadline || 'Chưa đặt hạn', t.status === 'Quá hạn' ? 'text-rose-700' : '')}
+          ${row(t.type === 'Lễ an vị' ? 'Lịch lễ' : 'Hạn chót', t.deadline || 'Chưa đặt hạn', t.status === 'Quá hạn' ? 'text-rose-700' : '')}
           ${row('Người phụ trách', t.staff || 'Chưa phân công')}
           ${t.completedAt ? row('Hoàn thành lúc', t.completedAt) : ''}
         </dl>
