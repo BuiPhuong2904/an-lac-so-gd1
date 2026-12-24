@@ -429,6 +429,12 @@
                 <p id="poPhoneErr" role="alert" class="hidden mt-1 text-xs font-semibold text-rose-700"></p>
             </div>
 
+            <div>
+              <label for="poService" class="block text-xs font-semibold text-wood-900 mb-1.5">Dịch vụ *</label>
+              <select id="poService" class="field-input"></select>
+              <p id="poServiceHint" class="mt-1 text-xs text-wood-700"></p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="poSession" class="block text-xs font-semibold text-wood-900 mb-1.5">Chọn khóa lễ *</label>
@@ -461,11 +467,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="poPricing" class="block text-xs font-semibold text-wood-900 mb-1.5">Hình thức cúng dường</label>
-                <select id="poPricing" class="field-input">
-                  <option value="free">Cúng dường tùy tâm - Miễn trả trước (Xác nhận ngay)</option>
-                  <option value="suggest">Mức gợi ý · 500.000 ₫ (Có thể điều chỉnh)</option>
-                  <option value="fixed">Ủy thác chuẩn bị lễ phẩm chay (Dự kiến 1.200.000 ₫)</option>
-                </select>
+                <select id="poPricing" class="field-input"></select>
               </div>
               <div id="poCustomAmtWrap" class="hidden">
                 <label for="poCustomAmt" class="block text-xs font-semibold text-wood-900 mb-1.5">Số tiền cúng dường (₫)</label>
@@ -488,6 +490,7 @@
             <div class="warm-card p-6 space-y-4 bg-wood-50/70">
               <h3 class="text-sm font-extrabold text-wood-900 border-b border-[#EAE2D6] pb-3">Tóm tắt phiếu đăng ký</h3>
               <dl class="space-y-2.5 text-xs">
+                <div class="flex justify-between gap-2"><dt class="text-wood-700">Dịch vụ:</dt><dd id="poSumService" class="font-bold text-wood-900 text-right"></dd></div>
                 <div class="flex justify-between gap-2"><dt class="text-wood-700">Khóa lễ:</dt><dd id="poSumSession" class="font-bold text-wood-900 text-right"></dd></div>
                 <div class="flex justify-between gap-2"><dt class="text-wood-700">Hình thức:</dt><dd id="poSumAttend" class="font-semibold text-wood-900">Ủy thác từ xa</dd></div>
                 <div class="flex justify-between gap-2 pt-2.5 border-t border-[#EAE2D6]"><dt class="text-wood-700">Mức cúng dường:</dt><dd id="poSumAmount" class="font-extrabold text-emerald-800 tabular-nums">Tùy tâm (0 ₫ trả trước)</dd></div>
@@ -1310,6 +1313,23 @@
       if (isFamilySession()) openWebSlotHoldModal(code); else openQuickView(code);
     }
 
+    // Dịch vụ do nhà chùa quản lý ở Web Admin. Đổi dịch vụ thì khóa lễ, mức cúng dường và lời cầu nguyện đổi theo.
+    var poServiceNow = '', poPrayerAuto = '';
+    function syncPoService() {
+      var s = ALSStore.fillServiceSelect(document.getElementById('poService')), prayer = document.getElementById('poPrayer');
+      ALSStore.fillSessionSelect(document.getElementById('poSession'), s);
+      ALSStore.fillPricingSelect(document.getElementById('poPricing'), s);
+      if (!s) return;
+      document.getElementById('poServiceHint').textContent = s.desc;
+      if (s.id !== poServiceNow) {
+        poServiceNow = s.id;
+        document.getElementById('poCustomAmt').value = s.suggest || 500000;
+        if (!prayer.value.trim() || prayer.value === poPrayerAuto || !poPrayerAuto) prayer.value = s.prayer;   // khách đã tự sửa lời cầu nguyện thì giữ nguyên
+        poPrayerAuto = s.prayer;
+      }
+    }
+    document.getElementById('poService').addEventListener('change', function () { syncPoService(); updateBookingLiveSummary(); });
+
     function updateBookingLiveSummary() {
       var sesParts = document.getElementById('poSession').value.split('|');
       var attend = document.getElementById('poAttend').value;
@@ -1318,10 +1338,9 @@
       document.getElementById('poCustomAmtWrap').classList.toggle('hidden', pricing !== 'suggest');
       document.getElementById('poSumSession').textContent = sesParts[0] + ' (' + sesParts[1] + ')';
       document.getElementById('poSumAttend').textContent = attend;
-      var customAmt = Number(document.getElementById('poCustomAmt').value) || 500000;
-      document.getElementById('poSumAmount').textContent = pricing === 'free'
-        ? 'Tùy tâm (0 ₫ trả trước)'
-        : (pricing === 'suggest' ? fmtVnd(customAmt) + ' (VietQR)' : '1.200.000 ₫ (VietQR)');
+      var q = ALSStore.quoteService(document.getElementById('poService').value, pricing, document.getElementById('poCustomAmt').value);
+      document.getElementById('poSumAmount').textContent = !q.ok ? 'Chưa nhập số tiền' : (q.isFree ? 'Tùy tâm (0 ₫ trả trước)' : fmtVnd(q.amount) + ' (VietQR)');
+      document.getElementById('poSumService').textContent = (ALSStore.getService(document.getElementById('poService').value) || {}).name || '';
     }
     ['poSession', 'poAttend', 'poPricing', 'poCustomAmt'].forEach(function (id) {
       document.getElementById(id).addEventListener('input', updateBookingLiveSummary);
@@ -1345,15 +1364,15 @@
         return !v ? 'Vui lòng nhập số điện thoại để nhà chùa gửi xác nhận.' : (/^0\d{9,10}$/.test(v.replace(/[\s.\-]/g, '')) ? '' : 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
       }
       if (id === 'poSession') {
-        var s = v.split('|');
-        return s[2] === 'FULL' ? 'Khóa lễ "' + s[0] + '" đã đủ hồ sơ. Vui lòng chọn khóa lễ khác còn chỗ.' : (s[2] === 'CUTOFF' ? 'Khóa lễ "' + s[0] + '" đã hết thời gian chốt Sớ. Vui lòng chọn khóa lễ sắp tới.' : '');
+        var svc = ALSStore.getService(document.getElementById('poService').value), typed = document.getElementById('poSoul').value;
+        return ALSStore.checkSessionFor(v.split('|')[0], Math.max(1, ALSStore.parseSouls([typed], []).souls.length), ALSStore.serviceHasTray(svc, document.getElementById('poPricing').value), svc);
       }
       if (id === 'poCustomAmt') return document.getElementById('poPricing').value !== 'suggest' || (v && Number.isInteger(n) && n >= 10000) ? '' : 'Vui lòng nhập số tiền là số nguyên, từ 10.000 ₫ trở lên.';
       if (document.getElementById('poAttend').value !== 'Dự trực tiếp') return '';
       var min = id === 'poGuests' ? 1 : 0;
       return v && Number.isInteger(n) && n >= min && n <= 30 ? '' : 'Vui lòng nhập số từ ' + min + ' đến 30.';
     }
-    PO_FIELDS.concat('poPricing', 'poAttend').forEach(function (id) {
+    PO_FIELDS.concat('poPricing', 'poAttend', 'poService').forEach(function (id) {
       ['input', 'change'].forEach(function (ev) {
         document.getElementById(id).addEventListener(ev, function () {
           // Chỉ xóa hoặc cập nhật lỗi đang hiện, không báo lỗi khi khách mới bắt đầu nhập
@@ -1369,14 +1388,14 @@
       PO_FIELDS.forEach(function (id) { var msg = poCheck(id); poError(id, msg); if (msg && !firstBad) firstBad = id; });
       if (!firstBad) {
         // Chỗ có thể vừa hết trong lúc khách điền phiếu
-        ALSStore.fillSessionSelect(document.getElementById('poSession'));
+        syncPoService();
         var late = poCheck('poSession'); poError('poSession', late); if (late) firstBad = 'poSession';
       }
       if (firstBad) { document.getElementById(firstBad).focus(); notifyIndex(document.getElementById(firstBad + 'Err').textContent, 'error'); return; }
       var parts = document.getElementById('poSession').value.split('|');
-      var pricing = document.getElementById('poPricing').value;
-      var isFree = pricing === 'free';
-      var amt = isFree ? 0 : (pricing === 'suggest' ? Number(document.getElementById('poCustomAmt').value) : 1200000);
+      var quote = ALSStore.quoteService(document.getElementById('poService').value, document.getElementById('poPricing').value, document.getElementById('poCustomAmt').value);
+      if (!quote.ok) { notifyIndex(quote.error, 'error'); return; }
+      var isFree = quote.isFree, amt = quote.amount;
       var code;
       do { code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 800); } while (portalOrders.concat(portalMiniOrders).some(function (o) { return o.code === code; }));
       var picked = ALSStore.parseSouls([document.getElementById('poSoul').value], isFamily() ? myProfiles(ALSStore.getSession()) : []), soul = picked.label;
@@ -1404,12 +1423,12 @@
         prayer: document.getElementById('poPrayer').value.trim(), attend: attend,
         guests: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poGuests').value) || 2) : 0,
         vegMeals: attend === 'Dự trực tiếp' ? (Number(document.getElementById('poVegMeals').value) || 0) : 0,
-        mode: isFree ? 'Tùy tâm' : (pricing === 'suggest' ? 'Gợi ý' : 'Cố định'),
+        mode: quote.mode, tray: quote.tray, serviceType: quote.service.name, serviceId: quote.service.id,
         amount: amt, status: st, extra: false,
         souls: picked.souls.length > 1 ? picked.souls.map(function (x) { x.slot = x.slot || (pf ? pf.slot : (isFamNow ? 'Chờ liên kết ô' : 'Phật tử vãng lai')); return x; }) : undefined
       });
       if (isFamNow) {
-        portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sessNow), code: code, title: parts[0], attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
+        portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sessNow), code: code, title: parts[0], serviceType: quote.service.name, attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
       }
       if (!isFree) {
         portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
@@ -1448,8 +1467,9 @@
       applySiteConfig();
       var today = ALSStore.getTodayVi();
       document.getElementById('heroToday').textContent = ALSStore.lunarLabel(today) + ' Âm lịch · ' + today;
-      var nextSes = ALSStore.fillSessionSelect(document.getElementById('poSession')).find(function (x) { return x.state === 'OK'; });
+      var nextSes = ALSStore.listSessions().find(function (x) { return x.state === 'OK'; });
       document.getElementById('heroNextSession').textContent = nextSes ? nextSes.name + ' · ' + nextSes.shortDate : 'Đang cập nhật';
+      syncPoService();
       updateBookingLiveSummary();
       document.getElementById('heroEmptySlots').textContent = ALSStore.slotStats(portalSlotGroups, portalSlots).empty.toLocaleString('vi-VN');
 

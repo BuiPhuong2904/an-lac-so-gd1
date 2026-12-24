@@ -13,7 +13,7 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 | `index.html` | Trang chủ công khai (nội dung lấy từ màn Nội dung trang chủ của Web Admin) | 1 trang | Trong phạm vi GĐ 1 |
 | `auth.html` | Đăng nhập & đăng ký, tự chuyển đến đúng kênh theo vai trò | 2 tab | Trong phạm vi GĐ 1 |
 | `portal_gia_dinh.html` | Hồ sơ gia đình trên web (Người đại diện, Thành viên gia đình) | 4 tab + Thông tin cá nhân | Trong phạm vi GĐ 1 |
-| `01_web_admin.html` | Đơn vị quản lý Nhà chùa (Web Admin) | 14 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
+| `01_web_admin.html` | Đơn vị quản lý Nhà chùa (Web Admin) | 18 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `02_zalo_mini_app.html` | Thân nhân (Zalo Mini App, khung 430px) | 7 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `03_nhan_vien_hien_truong.html` | Nhân viên hiện trường (khung 430px) | 3 màn hình + Chi tiết công việc, Thông tin cá nhân | `[Chờ chốt phạm vi]` |
 | `04_mo_rong_vppos.html` | Trang tưởng niệm công khai & Quản trị nền tảng VPPOS | 2 tab | `[Chờ chốt phạm vi]` |
@@ -23,6 +23,8 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 ### Chức năng bổ sung
 - **Web Admin:** Nội dung trang chủ (nội dung, bảng giá, ngân hàng); sơ đồ 10.000 ô theo Tháp → Tầng → Phòng → Tủ có phân trang; lọc theo ngày và trạng thái; xác minh giấy tờ; quy trình 6 bước và gộp hồ sơ hương linh; cấu hình camera; nhật ký liên hệ trong quy trình nhắc hạn 5 bước.
 - **Web Admin (mới):** tiếp nhận yêu cầu của gia đình; sửa, đổi giờ, hủy và hoàn thành khóa lễ; in Sớ bổ sung; thiết lập cảnh báo và nhật ký gửi tin; 5 báo cáo xuất Excel/PDF; tài khoản nội bộ; in và cấp lại Thẻ An Vị, mã QR tại ô, hợp đồng; nhập hồ sơ giấy từ Excel; nhắc ô lâu chưa chăm sóc.
+- **Web Admin (nhóm vận hành):** Dịch vụ & Gói lễ (một danh sách dùng chung cho Mini App, Trang chủ, Hồ sơ gia đình và quầy); Gia đình & Khách hàng; Sổ tro cốt & Kiểm kê ô; Cấu hình vận hành (giữ chỗ, hạn chốt, quy ước ngày âm); Khoản còn phải thu; lịch giỗ, tuần thất tự tính; cảnh báo tự tạo và thông báo chung; in giấy ký gửi, biên nhận thu tiền, phiếu công đức, biên bản nhận / trả.
+- **Số tạm tính, chờ nhà chùa chốt (sửa ở màn Cấu hình vận hành):** giữ ô 48 giờ, tự trả ô đang tắt; chốt đơn ghi Sớ trước 2 giờ, đơn có mâm lễ trước 24 giờ; mãn tang 27 tháng (đang tắt); chờ gia đình phản hồi 3 ngày.
 - **Gia đình (Web & Mini App):** theo dõi tiến trình hồ sơ 6 bước; đặt lễ 2 bước trên Mini App; một đơn ghi nhiều hương linh; mời thành viên; gửi và theo dõi yêu cầu (báo mất thẻ, đổi chủ, di dời); xem tin từ nhà chùa; lưu cài đặt cảnh báo.
 - **NV hiện trường:** mặc định chỉ hiện việc của mình; báo sự cố; báo không quét được QR. Bấm thẻ việc để xem chi tiết. Nút hoàn thành chỉ mở khi đủ checklist theo loại việc, quét đúng mã QR và chụp ảnh trực tiếp. Hai mục Quét QR và Chụp ảnh do ứng dụng tự đánh dấu.
 - **Thông tin cá nhân (cả 4 kênh):** sửa họ tên, số điện thoại và đổi mật khẩu. Web Admin ghi Audit Log cho các thao tác này.
@@ -40,15 +42,19 @@ Ký hiệu: **R** Xem · **W** Tạo/Sửa · **A** Tạo/Sửa và Duyệt/Đ�
 | 3. Sơ đồ ô tro cốt (A) | A | W | R | R |
 | 4. Lưu giữ & An vị (B) | A | W | R | R |
 | 5. Hồ sơ Hương linh & CCCD (C) | A | W (ẩn CCCD) | R (ẩn CCCD) | R (ẩn CCCD) |
-| 6. Lịch âm & Lễ sắp tới (D) | A | W | R | R |
-| 7. Đơn đặt lễ (E) | A | W | R | R |
-| 8. Khóa lễ & Sớ Cầu Siêu PDF (G) | A | W | R | R |
-| 9. VietQR, Đối soát & Sổ công đức (F) | A | R | A | W |
-| 10. Camera & Nhật ký ảnh (H) | A | W | R | R |
-| 11. Cảnh báo & Nhắc nhở (I) | A | W (trừ bước 5) | W (trừ bước 5) | R |
-| 12. Yêu cầu gia đình | A | W | R | R |
-| 13. Báo cáo | A | R | R | R |
-| 14. Tài khoản nội bộ | A | R | R | R |
+| 6. Gia đình & Khách hàng | A | W | R | R |
+| 7. Sổ tro cốt & Kiểm kê | A | W | W | R |
+| 8. Lịch âm & Lễ sắp tới (D) | A | W | R | R |
+| 9. Dịch vụ & Gói lễ | A | W | R | R |
+| 10. Đơn đặt lễ (E) | A | W | R | R |
+| 11. Khóa lễ & Sớ Cầu Siêu PDF (G) | A | W | R | R |
+| 12. VietQR, Đối soát & Sổ công đức (F) | A | R | A | W |
+| 13. Camera & Nhật ký ảnh (H) | A | W | R | R |
+| 14. Cảnh báo & Nhắc nhở (I) | A | W (trừ bước 5) | W (trừ bước 5) | R |
+| 15. Yêu cầu gia đình | A | W | R | R |
+| 16. Báo cáo | A | R | R | R |
+| 17. Tài khoản nội bộ | A | R | R | R |
+| 18. Cấu hình vận hành | A | W | R | R |
 
 Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu của mình. Bước 5 của quy trình nhắc hạn, an vị ngoại lệ và tài khoản nội bộ chỉ `Trụ trì` được duyệt.
 
