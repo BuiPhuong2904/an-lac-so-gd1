@@ -34,7 +34,7 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 > **Lưu ý:** Ma trận dưới đây là bản **RBAC sơ bộ phục vụ demo GĐ 1**, sẽ được rà soát và chốt chính thức trong tài liệu **SRS**.
 
 ### Web Admin (`01_web_admin.html`) - 4 vai trò nội bộ
-Ký hiệu: **R** Xem · **W** Tạo/Sửa · **A** Tạo/Sửa và Duyệt/Đối soát.
+Ký hiệu: **R** Xem - **W** Tạo/Sửa - **A** Tạo/Sửa và Duyệt/Đối soát.
 
 | Phân hệ / Màn hình | Trụ trì | Thầy tri khách | Ban hộ tự | Thủ quỹ |
 | --- | :---: | :---: | :---: | :---: |

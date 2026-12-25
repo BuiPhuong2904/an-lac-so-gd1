@@ -56,7 +56,7 @@
 ### 3. Lưu giữ & An vị, lưu hồ sơ và tải lên: [Một phần]
 
 **Bằng chứng**
-- Bấm ô "x/3 giấy tờ · n tệp" trong bảng hợp đồng để mở **Chi tiết hồ sơ lưu giữ & giấy tờ** (`01:992`, `openDocsModal` `01:2532`).
+- Bấm ô "x/3 giấy tờ - n tệp" trong bảng hợp đồng để mở **Chi tiết hồ sơ lưu giữ & giấy tờ** (`01:992`, `openDocsModal` `01:2532`).
 - Lưu được hương linh, ngày mất, đại diện, quan hệ, SĐT, CCCD, địa chỉ và ghi chú.
 - Tải ảnh/PDF cho 4 loại giấy tờ, tối đa 10 MB; xem, tải xuống, gỡ, ghi chú từng tệp (`addDraftFiles`, `01:2580`).
 - **[Chạy thử]** Tải một PDF rồi lưu: tệp gắn vào hợp đồng, chỉ lưu thông tin tệp, không có base64.
