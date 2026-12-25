@@ -168,7 +168,7 @@
           <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-10 h-10 shrink-0" />
           <div class="min-w-0">
             <h1 class="text-sm font-extrabold text-white leading-tight truncate">Nhân viên hiện trường</h1>
-            <p id="headerStaffUser" class="text-[11px] text-gold-100/80 truncate">Chú tiểu Minh Đức · VP Pagoda</p>
+            <p id="headerStaffUser" class="text-[11px] text-gold-100/80 truncate">Chú tiểu Minh Đức - VP Pagoda</p>
           </div>
         </div>
         <button type="button" id="btnLogoutStaff" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-800/80 text-white border border-white/15 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition-colors" title="Đăng xuất và quay về Trang chủ">
@@ -239,7 +239,7 @@
 
           <div class="warm-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 1 · Quét mã QR tại ô</h3>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 1 - Quét mã QR tại ô</h3>
               <span id="qrStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700">Chưa quét</span>
             </div>
 
@@ -274,7 +274,7 @@
 
           <div class="warm-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 2 · Chụp ảnh trực tiếp</h3>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-900">Bước 2 - Chụp ảnh trực tiếp</h3>
               <span id="photoStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700">Chưa chụp</span>
             </div>
 
@@ -550,7 +550,7 @@
     function formatNow() {
       const d = new Date();
       const pad = x => String(x).padStart(2, '0');
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} - ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
     }
 
     function switchScreen(hash) {
@@ -633,14 +633,14 @@
           </div>
           <div>
             <h3 class="text-sm font-extrabold text-wood-900"><button type="button" class="text-left hover:text-gold-700">${escH(t.title)}</button></h3>
-            <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} · ${t.type === 'Lễ an vị' ? 'Lịch lễ' : 'Hạn'}: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
+            <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} - ${t.type === 'Lễ an vị' ? 'Lịch lễ' : 'Hạn'}: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
             ${taskScope === 'all' ? `<p class="text-[11px] text-wood-700">Phụ trách: <strong class="text-wood-900">${escH(t.staff || 'Chưa phân công')}</strong></p>` : ''}
-            ${t.issue ? `<p class="text-[11px] text-rose-700 font-semibold">Sự cố: ${escH(t.issue.kind)}${t.issue.note ? ' · ' + escH(t.issue.note) : ''}</p>` : ''}
+            ${t.issue ? `<p class="text-[11px] text-rose-700 font-semibold">Sự cố: ${escH(t.issue.kind)}${t.issue.note ? ' - ' + escH(t.issue.note) : ''}</p>` : ''}
             <p class="text-[11px] text-wood-700 mt-1 flex items-center justify-between gap-2"><span class="tabular-nums">Checklist: <strong class="text-wood-900">${doneCount(t)}/${checklistOf(t).length} mục</strong></span><span class="font-semibold text-gold-700 inline-flex items-center gap-0.5">Xem chi tiết<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></p>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             ${t.status === 'Mới giao' ? `<button type="button" data-accept="${t.id}" class="flex-1 py-2 rounded-xl bg-wood-100 hover:bg-[#E7DFD3] text-wood-900 text-xs font-semibold transition-colors">Nhận việc</button>` : ''}
-            ${t.status === 'Chờ duyệt ngoại lệ' ? `<div class="flex-1 py-1.5 text-center rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">Đang chờ Trụ trì duyệt</div>` : !isFinished(t) ? `<button type="button" data-start="${t.id}" class="flex-1 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Quét QR</span></button>` : `<div class="flex-1 py-1.5 text-center rounded-xl ${t.status === 'Đã chuẩn bị' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'} text-xs font-semibold">${t.status} · ${t.completedAt}</div>`}
+            ${t.status === 'Chờ duyệt ngoại lệ' ? `<div class="flex-1 py-1.5 text-center rounded-xl bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold">Đang chờ Trụ trì duyệt</div>` : !isFinished(t) ? `<button type="button" data-start="${t.id}" class="flex-1 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold inline-flex items-center justify-center gap-1 transition-colors"><i data-lucide="qr-code" class="w-3.5 h-3.5"></i><span>Quét QR</span></button>` : `<div class="flex-1 py-1.5 text-center rounded-xl ${t.status === 'Đã chuẩn bị' ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'} text-xs font-semibold">${t.status} - ${t.completedAt}</div>`}
           </div>
         </div>
       `).join('') || `<div class="warm-card p-6 text-center text-xs text-wood-700">${pool.length ? 'Không có việc khớp bộ lọc hiện tại.' : 'Bạn chưa được giao việc nào.'}</div>`;
@@ -742,7 +742,7 @@
       if (!t) return;
       document.getElementById('capTaskTypeBadge').textContent = t.type;
       document.getElementById('capTaskTitle').textContent = t.title;
-      document.getElementById('capTaskMeta').textContent = `Pháp danh: ${t.dharmaName || 'Theo hồ sơ'} · ${t.orderCode}`;
+      document.getElementById('capTaskMeta').textContent = `Pháp danh: ${t.dharmaName || 'Theo hồ sơ'} - ${t.orderCode}`;
       document.getElementById('capExpectedCode').textContent = t.slot;
       const work = canWork(t), blocked = document.getElementById('capBlocked');
       blocked.classList.toggle('hidden', work);
@@ -777,12 +777,12 @@
             <div class="w-16 h-16 rounded-2xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center mb-2">
               <i data-lucide="flower-2" class="w-8 h-8 text-gold-400"></i>
             </div>
-            <p class="text-xs font-bold text-white">${t.type} · ${t.slot}</p>
+            <p class="text-xs font-bold text-white">${t.type} - ${t.slot}</p>
             <p class="text-[11px] text-gold-400 mt-0.5">${t.dharmaName || t.title}</p>
             ${ALSMedia.img(ALSMedia.taskImage(t.type), 'Ảnh minh họa ' + t.type)}
           </div>
           <div class="absolute bottom-2 left-2 right-2 bg-black/70 backdrop-blur-sm rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[10px] text-emerald-300 tabular-nums">
-            <span>LIVE CAM · ${t.slot}</span><span>${photoTimestamp}</span>
+            <span>LIVE CAM - ${t.slot}</span><span>${photoTimestamp}</span>
           </div>`;
       } else {
         photoBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 text-wood-700';
@@ -805,9 +805,9 @@
 
       document.getElementById('confirmChecklist').innerHTML = `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]">
-          <span class="text-wood-700">Công việc</span><strong class="text-wood-900">${t.id} · ${t.type}</strong>
+          <span class="text-wood-700">Công việc</span><strong class="text-wood-900">${t.id} - ${t.type}</strong>
         </div>
-        ${finished ? evidenceRow(true, 'Trạng thái', `${t.status} · ${t.completedAt}`) : evidenceRow(qrMatched, `Quét mã QR tại ô ${t.slot}`, qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp') + evidenceRow(Boolean(photoTimestamp), 'Ảnh chụp trực tiếp (gắn giờ)', photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp')}
+        ${finished ? evidenceRow(true, 'Trạng thái', `${t.status} - ${t.completedAt}`) : evidenceRow(qrMatched, `Quét mã QR tại ô ${t.slot}`, qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp') + evidenceRow(Boolean(photoTimestamp), 'Ảnh chụp trực tiếp (gắn giờ)', photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp')}
         ${note ? `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700">Ghi chú: </span><strong class="text-wood-900">${escH(note)}</strong></div>` : ''}
         <p class="pt-2 font-bold text-wood-900 flex justify-between gap-2"><span>Checklist ${t.type.toLowerCase()}</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>
         ${checklistHtml(t, !finished)}`;
@@ -848,7 +848,7 @@
       const doneTasks = scoped().filter(isFinished);
       document.getElementById('completedList').innerHTML = doneTasks.map(x => `
         <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
-          <div class="min-w-0"><p class="font-bold text-wood-900 truncate">${x.title}</p><p class="text-[11px] text-wood-700 tabular-nums">${x.slot} · ${x.completedAt}</p></div>
+          <div class="min-w-0"><p class="font-bold text-wood-900 truncate">${x.title}</p><p class="text-[11px] text-wood-700 tabular-nums">${x.slot} - ${x.completedAt}</p></div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${x.status === 'Đã chuẩn bị' ? 'bg-teal-100 text-teal-800' : 'bg-emerald-100 text-emerald-800'} shrink-0">${x.status}</span>
         </div>`).join('') || '<p class="text-wood-700 text-center py-2">Chưa có công việc hoàn thành.</p>';
       if (window.lucide) lucide.createIcons();
@@ -918,7 +918,7 @@
       const t = tasks.find(x => x.id === id);
       if (!canWork(t)) return null;
       formTaskId = id; closeTaskDetail();
-      byId(modal + 'Sub').textContent = `${t.title} · Ô ${t.slot}`;
+      byId(modal + 'Sub').textContent = `${t.title} - Ô ${t.slot}`;
       byId(modal).classList.remove('hidden');
       return t;
     }
@@ -975,7 +975,7 @@
       }
       if (gate) gate.classList.add('hidden');
       const el = document.getElementById('headerStaffUser');
-      if (el && sess.name) el.textContent = `${sess.name} · ${sess.role || 'Nhân viên hiện trường'}`;
+      if (el && sess.name) el.textContent = `${sess.name} - ${sess.role || 'Nhân viên hiện trường'}`;
     }
 
     function staffLoginError(text) {

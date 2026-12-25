@@ -118,7 +118,7 @@
         <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-11 h-11 shrink-0" />
         <div>
           <span class="block whitespace-nowrap text-sm sm:text-base font-extrabold tracking-tight text-white group-hover:text-gold-400 transition-colors leading-tight" data-site="nameUpper">VP PAGODA</span>
-          <span class="hidden sm:block text-[10px] font-medium text-wood-100/70" data-site="tagline">An Lạc Số · Ký gửi &amp; Cầu siêu</span>
+          <span class="hidden sm:block text-[10px] font-medium text-wood-100/70" data-site="tagline">An Lạc Số - Ký gửi &amp; Cầu siêu</span>
         </div>
       </a>
 
@@ -515,7 +515,7 @@
               </dl>
               <div class="p-3.5 rounded-xl bg-white border border-[#EAE2D6] text-[11px] text-wood-700 space-y-1">
                 <p class="font-bold text-wood-900">Tài khoản thụ hưởng <span data-site="name">VP Pagoda</span></p>
-                <p><span data-site="bankName">Vietcombank</span> · STK: <strong data-site="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong></p>
+                <p><span data-site="bankName">Vietcombank</span> - STK: <strong data-site="bankAccount" class="tabular-nums text-wood-900">0071 0000 00000 (TK Mẫu)</strong></p>
                 <p>Chủ TK: <strong data-site="bankHolder">VP PAGODA (DEMO)</strong></p>
               </div>
             </div>
@@ -581,7 +581,7 @@
       <div id="lien-he" class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4">
         <div class="lg:col-span-5 warm-card p-6 bg-wood-900 text-white border-wood-800 space-y-4">
           <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Hỗ trợ trực tiếp</span>
-          <h2 class="text-2xl font-extrabold">Ban Tri khách · <span data-site="name">VP Pagoda</span></h2>
+          <h2 class="text-2xl font-extrabold">Ban Tri khách - <span data-site="name">VP Pagoda</span></h2>
           <p class="text-xs text-wood-100/80 leading-relaxed">Nếu cô chú lớn tuổi chưa quen thao tác trên điện thoại, vui lòng gọi trực tiếp hoặc ghé Ban Tri khách để quý Thầy và ban hộ tự hỗ trợ.</p>
           <div class="space-y-3 text-xs text-wood-100/90 pt-2">
             <p class="flex items-start gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i><span data-site="address">Số 128 Đường An Lạc, Phường An Lạc, TP. Hồ Chí Minh (Địa chỉ mẫu)</span></p>
@@ -712,13 +712,13 @@
   <footer class="bg-wood-900 text-wood-100/80 border-t border-wood-800 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-9 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs">
       <div class="md:col-span-5 space-y-2">
-        <p class="text-sm font-extrabold text-white"><span data-site="nameUpper">VP PAGODA</span> · AN LẠC SỐ</p>
+        <p class="text-sm font-extrabold text-white"><span data-site="nameUpper">VP PAGODA</span> - AN LẠC SỐ</p>
         <p class="leading-relaxed">Cổng thông tin ký gửi tro cốt, đăng ký khóa lễ cầu siêu và nhắc giỗ âm lịch dành cho gia đình Phật tử.</p>
       </div>
       <div class="md:col-span-4 space-y-1.5">
-        <p class="font-bold text-white mb-2">Ban Tri khách · Tiếp đón</p>
+        <p class="font-bold text-white mb-2">Ban Tri khách - Tiếp đón</p>
         <p data-site="address">Số 128 Đường An Lạc, Phường An Lạc, TP. Hồ Chí Minh (Địa chỉ mẫu)</p>
-        <p>Mở cửa: <span data-site="openHours">07:00 – 18:00</span> · Hotline: <strong data-site="hotline" class="text-white tabular-nums">028 3800 0000 (Mẫu)</strong></p>
+        <p>Mở cửa: <span data-site="openHours">07:00 – 18:00</span> - Hotline: <strong data-site="hotline" class="text-white tabular-nums">028 3800 0000 (Mẫu)</strong></p>
       </div>
       <div class="md:col-span-3 space-y-2">
         <p class="font-bold text-white mb-2">Truy cập nhanh</p>
@@ -839,7 +839,7 @@
         var key = el.getAttribute('data-site');
         el.textContent = key === 'nameUpper' ? siteCfg.name.toLocaleUpperCase('vi') : siteCfg[key];
       });
-      document.title = siteCfg.name + ' · ' + siteCfg.tagline;
+      document.title = siteCfg.name + ' - ' + siteCfg.tagline;
       var pkgCards = siteCfg.packages.map(function (p, i) {
         return '<div class="warm-card overflow-hidden p-5 space-y-2' + (i === 1 ? ' border-gold-400 bg-gold-50/45' : '') + '">' +
           '<div class="relative -mx-5 -mt-5 mb-4 h-32 overflow-hidden bg-wood-100"><img data-home-img="pkg' + i + '" alt="' + escHtml(p.name) + '" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" hidden /></div>' +
@@ -893,7 +893,7 @@
           '<div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-3 text-xs">' +
             '<div class="min-w-0">' +
               '<p class="font-bold text-wood-900 truncate">' + s.soul + ' <span class="text-gold-700 font-semibold">(' + s.dharma + ')</span></p>' +
-              '<p class="text-[11px] text-wood-700 mt-0.5">' + towerName + ' · ' + s.floor + ' · Mã ô: <strong class="tabular-nums text-wood-900">' + s.code + '</strong></p>' +
+              '<p class="text-[11px] text-wood-700 mt-0.5">' + towerName + ' - ' + s.floor + ' - Mã ô: <strong class="tabular-nums text-wood-900">' + s.code + '</strong></p>' +
             '</div>' +
             '<a href="04_mo_rong_vppos.html#tuong-niem" class="px-3 py-1.5 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/50 text-[11px] font-bold shrink-0">Thắp hương</a>' +
           '</div>'
@@ -932,7 +932,7 @@
     // Khách chỉ thấy 3 nhóm, gom bằng cùng một hàm với Web Admin để số liệu luôn khớp
     function pubState(s) { return ALSStore.slotGroupState(s.state); }
     function roomLabel(tower, floor, room) { return ALSStore.roomLabel(portalSlotGroups, tower, floor, room); }
-    function slotPlace(s) { return roomLabel(s.tower, floorNo(s), s.room) + ' · Dãy ' + s.cabinet; }
+    function slotPlace(s) { return roomLabel(s.tower, floorNo(s), s.room) + ' - Dãy ' + s.cabinet; }
     function getSlot(code) { return ALSStore.findSlot(portalSlotGroups, portalSlots, code); }
     function floorNo(s) { return Number(String(s.floor).replace(/\D/g, '')); }
     function isFamilySession() {
@@ -983,14 +983,14 @@
         var cabs = uniq(inFloor.filter(function (g) { return g.room === r; }).map(function (g) { return g.cabinet; }));
         return '<optgroup label="' + escHtml(roomLabel(mapView.tower, mapView.floor, r)) + '">' + opt(r, roomLabel(mapView.tower, mapView.floor, r)) + cabs.map(function (c) {
           areaValues.push(r + '/' + c);
-          return opt(r + '/' + c, 'Phòng ' + r + ' · Dãy ' + c);
+          return opt(r + '/' + c, 'Phòng ' + r + ' - Dãy ' + c);
         }).join('') + '</optgroup>';
       }).join('');
       if (areaValues.indexOf(mapView.area) === -1) mapView.area = '';
       setOptions('pubTowerFilter', towers.map(function (t) { return opt(t, towerLabel(t)); }).join(''), mapView.tower);
       setOptions('pubFloorFilter', floors.map(function (f) {
         var left = ALSStore.slotStats(inTower.filter(function (g) { return String(g.floor) === f; }), portalSlots).empty;
-        return opt(f, 'Tầng ' + f + ' · còn ' + fmtNum(left));
+        return opt(f, 'Tầng ' + f + ' - còn ' + fmtNum(left));
       }).join(''), mapView.floor);
       setOptions('pubAreaFilter', areaHtml, mapView.area);
       el('pubTypeFilter').value = mapView.type;
@@ -1004,7 +1004,7 @@
         var rs = uniq(tipGroups.filter(function (g) { return g.floor === f; }).map(function (g) { return g.room; })).sort(byNum);
         return '<optgroup label="Tầng ' + f + '">' + opt(f, 'Cả tầng ' + f) + rs.map(function (r) {
           tipValues.push(f + '/' + r);
-          return opt(f + '/' + r, 'Tầng ' + f + ' · Phòng ' + r);
+          return opt(f + '/' + r, 'Tầng ' + f + ' - Phòng ' + r);
         }).join('') + '</optgroup>';
       }).join('');
       if (tipValues.indexOf(tipView.area) === -1) tipView.area = '';
@@ -1013,7 +1013,7 @@
       el('tipType').value = tipView.type;
     }
 
-    // "Khu ô đôi (Phòng 1)" khi lọc theo loại ô; "Phòng 1 · Khu ô đôi" khi chỉ chọn phòng
+    // "Khu ô đôi (Phòng 1)" khi lọc theo loại ô; "Phòng 1 - Khu ô đôi" khi chỉ chọn phòng
     function placeLabel(f) {
       if (f.type === 'all') return f.room ? roomLabel(f.tower, f.floor, f.room) : '';
       var rooms = f.room ? [f.room] : uniq(portalSlotGroups.filter(function (g) {
@@ -1038,10 +1038,10 @@
           ? '<button type="button" data-slot-stat="' + x[0] + '" aria-pressed="' + active + '" class="' + cls + ' hover:border-wood-700/50 transition-colors">' + inner + '</button>'
           : '<div class="' + cls + '">' + inner + '</div>';
       }).join('');
-      var where = [f.tower === 'all' ? 'Cả hai tháp' : towerLabel(f.tower), f.floor ? 'Tầng ' + f.floor : 'mọi tầng', placeLabel(f), f.cabinet ? 'Dãy ' + f.cabinet : ''].filter(Boolean).join(' · ');
+      var where = [f.tower === 'all' ? 'Cả hai tháp' : towerLabel(f.tower), f.floor ? 'Tầng ' + f.floor : 'mọi tầng', placeLabel(f), f.cabinet ? 'Dãy ' + f.cabinet : ''].filter(Boolean).join(' - ');
       el('slotStatsNote').textContent = 'Đang xem: ' + where + '.' + (n.fix ? ' Có ' + fmtNum(n.fix) + ' ô tạm bảo trì, chưa nhận đăng ký.' : '');
       var all = ALSStore.slotStats(portalSlotGroups, portalSlots);
-      el('pubSlotsNote').textContent = 'Cả hai tháp: ' + fmtNum(all.total) + ' ô · Còn trống ' + fmtNum(all.empty) + ' · Đang giữ chỗ ' + fmtNum(all.hold) + ' · Đã an vị ' + fmtNum(all.done) + (all.maintenance ? ' · Tạm bảo trì ' + fmtNum(all.maintenance) : '') + '.';
+      el('pubSlotsNote').textContent = 'Cả hai tháp: ' + fmtNum(all.total) + ' ô - Còn trống ' + fmtNum(all.empty) + ' - Đang giữ chỗ ' + fmtNum(all.hold) + ' - Đã an vị ' + fmtNum(all.done) + (all.maintenance ? ' - Tạm bảo trì ' + fmtNum(all.maintenance) : '') + '.';
     }
 
     // Mỗi trang là một dãy; dãy dài hơn 50 ô được chia tiếp
@@ -1075,7 +1075,7 @@
         return '<button type="button" data-slot="' + escHtml(s.code) + '" aria-label="Ô ' + escHtml(s.code) + ', ' + s.type + ', còn trống" class="' + base + ' border-[#A5854A] bg-[#FFFDF8] text-wood-900 hover:border-gold-600 hover:bg-gold-50 transition-colors">' + body + '</button>';
       }
       var tone = st === 'hold' ? 'border-[#B8711F] bg-[#F8CD94] text-[#4A2C0B]' : (st === 'done' ? 'border-[#8F7F70] bg-[#BFB0A0] text-wood-900' : 'border-dashed border-[#D8CCBC] bg-white text-wood-700/70');
-      return '<div role="img" aria-label="Ô ' + escHtml(s.code) + ', ' + s.type + ', ' + label.toLowerCase() + '" title="' + escHtml(s.code) + ' · ' + label + '" class="' + base + ' cursor-default ' + tone + '">' + body + '</div>';
+      return '<div role="img" aria-label="Ô ' + escHtml(s.code) + ', ' + s.type + ', ' + label.toLowerCase() + '" title="' + escHtml(s.code) + ' - ' + label + '" class="' + base + ' cursor-default ' + tone + '">' + body + '</div>';
     }
 
     function renderSlotMap(list) {
@@ -1095,7 +1095,7 @@
       chips.classList.toggle('hidden', m.rows.length < 2);
       chips.innerHTML = m.rows.map(function (r) {
         var on = page && page.row === r;
-        return '<button type="button" data-slot-page="' + r.firstPage + '" aria-pressed="' + Boolean(on) + '" class="shrink-0 px-2.5 h-9 rounded-lg border text-[11px] font-semibold tabular-nums ' + (on ? 'bg-wood-900 border-wood-900 text-gold-400' : 'bg-white border-[#E2D9CC] text-wood-900 hover:border-gold-400') + '">Phòng ' + r.room + ' · Dãy ' + escHtml(r.cabinet) + ' <span class="font-normal opacity-80">· còn ' + (left[r.key] || 0) + '</span></button>';
+        return '<button type="button" data-slot-page="' + r.firstPage + '" aria-pressed="' + Boolean(on) + '" class="shrink-0 px-2.5 h-9 rounded-lg border text-[11px] font-semibold tabular-nums ' + (on ? 'bg-wood-900 border-wood-900 text-gold-400' : 'bg-white border-[#E2D9CC] text-wood-900 hover:border-gold-400') + '">Phòng ' + r.room + ' - Dãy ' + escHtml(r.cabinet) + ' <span class="font-normal opacity-80">- còn ' + (left[r.key] || 0) + '</span></button>';
       }).join('');
       var active = chips.querySelector('[aria-pressed="true"]');
       if (active) {
@@ -1109,12 +1109,12 @@
         return;
       }
       var rowTotal = slotsIn({ tower: mapView.tower, floor: mapView.floor, room: page.row.room, cabinet: page.row.cabinet }).length;
-      el('slotRowTitle').textContent = towerLabel(mapView.tower) + ' · Tầng ' + mapView.floor + ' · ' + roomLabel(mapView.tower, mapView.floor, page.row.room) + ' · Dãy ' + page.row.cabinet + ' (' + rowTotal + ' ô)' +
-        (page.slots.length === rowTotal ? '' : ' · đang hiện ' + page.slots.length + ' ô' + (page.row.slots.length === rowTotal ? '' : ' khớp bộ lọc'));
+      el('slotRowTitle').textContent = towerLabel(mapView.tower) + ' - Tầng ' + mapView.floor + ' - ' + roomLabel(mapView.tower, mapView.floor, page.row.room) + ' - Dãy ' + page.row.cabinet + ' (' + rowTotal + ' ô)' +
+        (page.slots.length === rowTotal ? '' : ' - đang hiện ' + page.slots.length + ' ô' + (page.row.slots.length === rowTotal ? '' : ' khớp bộ lọc'));
       el('pubSlotsGrid').innerHTML = page.slots.map(slotCell).join('');
       // Dãy dài hơn 50 ô (nhà chùa tự thêm) mới cần ghi thêm phần đang xem
       var parts = Math.ceil(page.row.slots.length / SLOT_PAGE);
-      el('slotPagerText').textContent = 'Dãy ' + (m.rows.indexOf(page.row) + 1) + ' / ' + m.rows.length + (parts > 1 ? ' · phần ' + (mapView.page - page.row.firstPage + 1) + ' / ' + parts : '');
+      el('slotPagerText').textContent = 'Dãy ' + (m.rows.indexOf(page.row) + 1) + ' / ' + m.rows.length + (parts > 1 ? ' - phần ' + (mapView.page - page.row.firstPage + 1) + ' / ' + parts : '');
       el('slotPager').querySelector('[data-slot-step="-1"]').disabled = mapView.page === 0;
       el('slotPager').querySelector('[data-slot-step="1"]').disabled = mapView.page === m.pages.length - 1;
     }
@@ -1155,8 +1155,8 @@
         var code = escHtml(s.code);
         return '<div class="p-3.5 rounded-xl border space-y-2 text-xs ' + (s.code === pickedCode ? 'border-wood-900 bg-gold-50 ring-2 ring-gold-500 ring-offset-2' : 'border-[#D9C7A3] bg-[#FFFDF8]') + '">' +
           '<div class="space-y-0.5"><p class="font-extrabold text-wood-900 tabular-nums">' + code + '</p>' +
-          '<p class="text-wood-700">' + escHtml(towerLabel(s.tower)) + ' · ' + escHtml(s.floor) + '</p>' +
-          '<p class="text-wood-700">Phòng ' + s.room + ' · Dãy ' + escHtml(s.cabinet) + ' · ' + s.type + '</p>' +
+          '<p class="text-wood-700">' + escHtml(towerLabel(s.tower)) + ' - ' + escHtml(s.floor) + '</p>' +
+          '<p class="text-wood-700">Phòng ' + s.room + ' - Dãy ' + escHtml(s.cabinet) + ' - ' + s.type + '</p>' +
           (near.indexOf(s) !== -1 ? '<p class="font-semibold text-amber-800">Ngoài khu đã chọn</p>' : '') + '</div>' +
           '<button type="button" data-slot="' + code + '" class="w-full h-10 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold transition-colors">' + (s.code === pickedCode ? '✓ Đang chọn' : 'Chọn ô này') + '</button>' +
           '<button type="button" data-slot-locate="' + code + '" class="w-full py-1 font-semibold text-gold-700 hover:underline">Xem trên sơ đồ</button></div>';
@@ -1205,8 +1205,8 @@
       }
       // Tịnh tài tính theo thời hạn, gia đình chọn gói cụ thể ở phiếu giữ chỗ
       var pk = siteCfg.packages.slice().sort(function (a, b) { return a.price - b.price; })[0];
-      bar.innerHTML = '<div class="min-w-0"><p class="text-wood-900">Đang chọn <strong class="text-sm font-extrabold tabular-nums">' + escHtml(s.code) + '</strong> · <strong>' + s.type + '</strong></p>' +
-        '<p class="text-[11px] text-wood-700">' + escHtml(towerLabel(s.tower)) + ' · ' + escHtml(s.floor) + ' · Phòng ' + s.room + ' · Dãy ' + escHtml(s.cabinet) + (pk ? ' · Tịnh tài từ <strong class="text-wood-900 tabular-nums">' + fmtVnd(pk.price) + '</strong> (' + escHtml(pk.term) + ')' : '') + '</p></div>' +
+      bar.innerHTML = '<div class="min-w-0"><p class="text-wood-900">Đang chọn <strong class="text-sm font-extrabold tabular-nums">' + escHtml(s.code) + '</strong> - <strong>' + s.type + '</strong></p>' +
+        '<p class="text-[11px] text-wood-700">' + escHtml(towerLabel(s.tower)) + ' - ' + escHtml(s.floor) + ' - Phòng ' + s.room + ' - Dãy ' + escHtml(s.cabinet) + (pk ? ' - Tịnh tài từ <strong class="text-wood-900 tabular-nums">' + fmtVnd(pk.price) + '</strong> (' + escHtml(pk.term) + ')' : '') + '</p></div>' +
         '<div class="flex items-center gap-2 w-full sm:w-auto">' + clear + '<button type="button" data-pick-register class="flex-1 sm:flex-none px-4 h-10 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold transition-colors">Đăng ký ô này</button></div>';
     }
 
@@ -1562,9 +1562,9 @@
       ALSStore.reload();
       applySiteConfig();
       var today = ALSStore.getTodayVi();
-      document.getElementById('heroToday').textContent = ALSStore.lunarLabel(today) + ' Âm lịch · ' + today;
+      document.getElementById('heroToday').textContent = ALSStore.lunarLabel(today) + ' Âm lịch - ' + today;
       var nextSes = ALSStore.listSessions().find(function (x) { return x.state === 'OK'; });
-      document.getElementById('heroNextSession').textContent = nextSes ? nextSes.name + ' · ' + nextSes.shortDate : 'Đang cập nhật';
+      document.getElementById('heroNextSession').textContent = nextSes ? nextSes.name + ' - ' + nextSes.shortDate : 'Đang cập nhật';
       syncPoService();
       updateBookingLiveSummary();
       document.getElementById('heroEmptySlots').textContent = ALSStore.slotStats(portalSlotGroups, portalSlots).empty.toLocaleString('vi-VN');
