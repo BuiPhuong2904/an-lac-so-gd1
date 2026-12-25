@@ -2205,6 +2205,92 @@
     };
   }
 
+  // ---- Thanh toán phí giữ ô, dùng chung cho Trang chủ, Hồ sơ Web và Mini App ----
+  // Ô đang giữ của chính gia đình: do tài khoản này giữ, hoặc thuộc hồ sơ tài khoản được xem
+  function listMyHolds(sess) {
+    if (!sess || !isFamilyRole(sess.role)) return [];
+    var me = ownerKey(sess), mine = getFamilyProfiles(sess, isDemoFamily(sess) ? demoFamilySlot() : '').map(function (p) { return p.slot; });
+    return view('contracts').filter(function (c) {
+      return c.state === 'Đang giữ chỗ' && ((c.owner && c.owner === me) || mine.indexOf(c.slot) !== -1);
+    });
+  }
+  // Gia đình báo đã chuyển khoản. Chỉ đổi sang Chờ đối soát, tiền vào sổ khi Thủ quỹ xác nhận.
+  function reportHoldPaid(contractId) {
+    reload();
+    if (!listMyHolds(getSession()).some(function (c) { return c.id === contractId; })) return { ok: false, error: 'Không tìm thấy ô đang giữ của gia đình cho mã ' + contractId + '.' };
+    return mutate(function (d) {
+      var open = d.transactions.filter(function (t) { return t.order === contractId && isTxOpen(t); });
+      if (!open.length) return { ok: false, error: 'Khoản ' + contractId + ' không còn chờ thanh toán.' };
+      if (open[0].status === 'Chờ đối soát') return { ok: false, error: 'Gia đình đã báo chuyển khoản ' + contractId + ', đang chờ Thủ quỹ đối soát.' };
+      open[0].status = 'Chờ đối soát';
+      open[0].reportedAt = fmtStamp(Date.now());
+      return { ok: true };
+    });
+  }
+  // Hộp VietQR của một ô đang giữ. opts.onReport chạy sau khi gia đình báo đã chuyển.
+  function openHoldPay(contractId, opts) {
+    opts = opts || {};
+    var find = function () { return listMyHolds(getSession()).find(function (c) { return c.id === contractId; }); };
+    if (!find()) return { ok: false, error: 'Ô này không còn ở trạng thái giữ chỗ.' };
+    var doc = global.document, old = doc.getElementById('alsHoldPay');
+    if (old) old.remove();
+    var back = doc.activeElement, box = doc.createElement('div'), note = '', noteBad = false;
+    box.id = 'alsHoldPay';
+    box.className = 'fixed inset-0 z-[70] bg-wood-950/60 flex items-center justify-center p-3';
+    var row = function (label, value, cls) { return '<p class="flex justify-between gap-3"><span class="text-wood-700 shrink-0">' + label + '</span><strong class="text-right break-words min-w-0 ' + (cls || 'text-wood-900') + '">' + escDoc(value) + '</strong></p>'; };
+    var draw = function () {
+      var c = find(), cfg = getSiteConfig(), pay = c ? getContractPayment(c) : null, h = c ? getHoldInfo(c) : null;
+      var sent = pay && pay.status === 'Chờ đối soát', body;
+      if (!c) body = '<p class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 px-3 py-2.5 font-medium">Ô này không còn ở bước giữ chỗ. Vui lòng xem trạng thái mới nhất trong Hồ sơ gia đình.</p>';
+      else body = '<div class="mx-auto w-44 h-44 rounded-2xl border-2 border-gold-400 bg-white p-3 flex flex-col items-center justify-center">' +
+          '<svg viewBox="0 0 100 100" class="w-32 h-32 text-wood-900" fill="currentColor" role="img" aria-label="Mã VietQR minh họa"><g fill="none" stroke="currentColor" stroke-width="6"><rect x="6" y="6" width="28" height="28" rx="3"/><rect x="66" y="6" width="28" height="28" rx="3"/><rect x="6" y="66" width="28" height="28" rx="3"/></g><path d="M14 14h12v12H14zM74 14h12v12H74zM14 74h12v12H14zM44 12h10v10H44zM44 28h10v10H44zM16 44h14v10H16zM68 46h12v10H68zM44 72h10v16H44zM66 70h14v14H66zM84 74h10v16H84z"/><path d="M42 44h16v16H42z" fill="#FA9C14"/></svg>' +
+          '<span class="text-[10px] font-bold text-gold-700 mt-1 tabular-nums">' + escDoc(c.id) + '</span></div>' +
+        '<div class="bg-wood-50 border border-[#EAE2D6] rounded-xl p-3 space-y-1">' + row('Ngân hàng:', cfg.bankName) + row('Chủ TK:', cfg.bankHolder) + row('Số tài khoản:', cfg.bankAccount, 'text-wood-900 tabular-nums') +
+          row('Số tiền:', fmtMoney(pay.remaining), 'text-gold-700 tabular-nums') + row('Nội dung:', transferContent(c.id), 'text-wood-900 tabular-nums') + '</div>' +
+        (h ? '<p class="text-wood-700">Giữ ô đến <strong class="text-wood-900 tabular-nums">' + h.until + '</strong> (' + h.left.toLowerCase() + ').</p>' : '') +
+        (sent ? '<p class="rounded-xl bg-sky-50 border border-sky-200 text-sky-900 px-3 py-2.5 font-medium">Đã báo chuyển khoản. Thủ quỹ sẽ đối soát, sau đó nhà chùa hẹn ngày an vị.</p>' : '');
+      box.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="alsHoldPayTitle" class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden text-xs text-wood-900">' +
+        '<div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between gap-2 shrink-0"><div class="min-w-0"><h3 id="alsHoldPayTitle" class="text-sm font-extrabold">Thanh toán phí giữ ô</h3>' + (c ? '<p class="text-[11px] text-wood-700 tabular-nums">Ô ' + escDoc(c.slot) + ' · ' + escDoc(c.pkg) + ' · ' + escDoc(sent ? 'Chờ đối soát' : pay.status) + '</p>' : '') + '</div>' +
+          '<button type="button" data-hp-close aria-label="Đóng" class="w-9 h-9 -mr-2 rounded-lg hover:bg-wood-50 text-wood-700 text-lg font-bold">&times;</button></div>' +
+        '<div class="p-5 space-y-3 overflow-y-auto">' + body + '<p role="status" class="font-medium ' + (noteBad ? 'text-rose-700' : 'text-emerald-800') + (note ? '' : ' hidden') + '">' + escDoc(note) + '</p></div>' +
+        '<div class="px-5 py-3.5 border-t border-[#EAE2D6] space-y-2 shrink-0">' +
+          (c && !sent && !pay.paid ? '<button type="button" data-hp-paid class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Xác nhận đã chuyển</button><button type="button" data-hp-copy class="w-full py-2 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 font-bold">Sao chép STK &amp; Nội dung</button>'
+            : '<button type="button" data-hp-close class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Đóng</button>') +
+          (opts.link ? '<a href="' + escDoc(opts.link) + '" class="block text-center py-1 font-bold text-gold-700 hover:underline">Theo dõi trong Hồ sơ gia đình →</a>' : '') +
+        '</div></div>';
+    };
+    var focusMain = function () { (box.querySelector('[data-hp-paid]') || box.querySelector('[data-hp-close]')).focus(); };
+    var onStore = function (e) { if (e.key === KEY || e.key === SESSION_KEY || e.key === null) { reload(); draw(); } };
+    var close = function () { box.remove(); doc.removeEventListener('keydown', onKey); global.removeEventListener('storage', onStore); if (back && back.isConnected && back.focus) back.focus(); };
+    var onKey = function (e) {
+      if (!box.isConnected) { doc.removeEventListener('keydown', onKey); global.removeEventListener('storage', onStore); return; }
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      var f = box.querySelectorAll('button,a'), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    box.addEventListener('click', function (e) {
+      if (e.target === box || e.target.closest('[data-hp-close]')) { close(); return; }
+      if (e.target.closest('[data-hp-copy]')) {
+        var text = getSiteConfig().bankAccount.replace(/\s*\(.*?\)/g, '').trim() + ' - ' + transferContent(contractId);
+        var done = function (ok) { note = ok ? 'Đã sao chép số tài khoản và nội dung.' : 'Trình duyệt chặn sao chép. Vui lòng chép tay thông tin ở trên.'; noteBad = !ok; draw(); box.querySelector('[data-hp-copy]') && box.querySelector('[data-hp-copy]').focus(); };
+        if (global.navigator.clipboard && global.navigator.clipboard.writeText) global.navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); else done(false);
+      } else if (e.target.closest('[data-hp-paid]')) {
+        var res = reportHoldPaid(contractId);
+        note = res.ok ? '' : res.error; noteBad = !res.ok;
+        draw(); focusMain();
+        if (res.ok && opts.onReport) opts.onReport(contractId);
+      }
+    });
+    doc.addEventListener('keydown', onKey);
+    global.addEventListener('storage', onStore);
+    draw();
+    doc.body.appendChild(box);
+    focusMain();
+    return { ok: true };
+  }
+
   function buildRelicProcess(ref) {
     var slots = view('slots'), contracts = view('contracts');
     var profile = null, given = null, code = '';
@@ -4378,6 +4464,9 @@
     getProfileLinks: profileLinks,
     getFamilyProfiles: getFamilyProfiles,
     getContractPayment: getContractPayment,
+    listMyHolds: listMyHolds,
+    reportHoldPaid: reportHoldPaid,
+    openHoldPay: openHoldPay,
     getRelicProcess: buildRelicProcess,
     getRelicProcessSteps: getRelicProcessSteps,
     sharesSoul: sharesSoul,

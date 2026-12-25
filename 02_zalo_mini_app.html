@@ -343,13 +343,7 @@
               <span id="miniSlotPage" class="text-wood-700 tabular-nums"></span>
               <button type="button" data-mini-step="1" class="px-3 h-9 rounded-xl bg-white border border-[#E2D9CC] font-semibold disabled:opacity-40">Sau →</button>
             </div>
-            <div id="miniHoldBanner" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-2">
-              <span id="miniHoldText" class="block font-medium"></span>
-              <div class="flex gap-2">
-                <button type="button" id="btnCancelHoldMini" class="flex-1 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 font-semibold">Hủy giữ chỗ</button>
-                <button type="button" data-screen="thanh-toan" class="jump-screen flex-1 py-1.5 rounded-lg bg-gold-500 text-wood-950 font-bold">Mở VietQR</button>
-              </div>
-            </div>
+            <div id="miniHoldBanner" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 space-y-3"></div>
           </div>
         </section>
 
@@ -938,12 +932,39 @@
       }
     }
 
+    const holdPayment = c => ({ code: c.id, amount: ALSStore.getContractPayment(c).remaining, kind: 'contract', slotCode: c.slot, label: `Phí lưu giữ ${c.pkg} · Ô ${c.slot}` });
+    // Ô gia đình đang giữ, kể cả giữ ở Trang chủ, Hồ sơ Web hoặc trước khi tải lại trang
+    function renderMiniHolds() {
+      const holds = ALSStore.listMyHolds(miniSess()), box = document.getElementById('miniHoldBanner');
+      if (!heldContractCode && holds.length) { heldContractCode = holds[0].id; heldSlotCode = holds[0].slot; }
+      box.classList.toggle('hidden', !holds.length);
+      box.innerHTML = holds.map(c => {
+        const h = ALSStore.getHoldInfo(c), pay = ALSStore.getContractPayment(c);
+        return `<div class="space-y-2">
+          <p class="font-medium">Đang giữ chỗ ô ${escMini(c.slot)} (${escMini(c.id)} · ${escMini(c.soul)}).${h ? ` Giữ đến ${h.until}.` : ''} ${pay.paid ? 'Đã thanh toán.' : `${escMini(pay.status)} ${fmtVndMini(pay.remaining)}.`}</p>
+          <div class="flex gap-2">
+            <button type="button" data-hold-cancel="${escMini(c.id)}" class="flex-1 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-950 font-semibold">Hủy giữ chỗ</button>
+            ${pay.paid ? '' : `<button type="button" data-hold-qr="${escMini(c.id)}" class="flex-1 py-1.5 rounded-lg bg-gold-500 text-wood-950 font-bold">Mở VietQR</button>`}
+          </div></div>`;
+      }).join('');
+    }
+
     function updateVietQrDisplay() {
       applyMiniConfig();
-      if (pendingPayment && !isMyOrderCode(pendingPayment.code)) pendingPayment = null;
+      // Khoản do hệ thống tự chọn thì chọn lại mỗi lần, để ô vừa giữ ở web hiện ngay
+      if (pendingPayment && (pendingPayment.auto || !isMyOrderCode(pendingPayment.code))) pendingPayment = null;
+      const holds = pendingPayment ? [] : ALSStore.listMyHolds(miniSess()).filter(c => !ALSStore.getContractPayment(c).paid);
+      const holdDue = holds.find(c => ALSStore.getContractPayment(c).status !== 'Chờ đối soát');
+      if (holdDue) pendingPayment = { ...holdPayment(holdDue), auto: true };
       if (!pendingPayment) {
         const wait = miniOrders.find(o => o.status === 'Chờ chuyển khoản' && isMyOrder(o));
-        if (wait) pendingPayment = { code: wait.code, amount: (orders.find(x => x.code === wait.code) || {}).amount || Number(String(wait.note || '').replace(/[^\d]/g, '')) || 0, kind: 'order', label: wait.title };
+        if (wait) pendingPayment = { code: wait.code, amount: (orders.find(x => x.code === wait.code) || {}).amount || Number(String(wait.note || '').replace(/[^\d]/g, '')) || 0, kind: 'order', label: wait.title, auto: true };
+        else if (holds.length) pendingPayment = { ...holdPayment(holds[0]), auto: true };
+      }
+      // Đã nhận một phần thì mã VietQR chỉ còn phần thiếu
+      if (pendingPayment && pendingPayment.kind === 'contract') {
+        const ct = contracts.find(c => c.id === pendingPayment.code), pay = ct && ALSStore.getContractPayment(ct);
+        if (pay && !pay.paid) pendingPayment.amount = pay.remaining;
       }
       ['btnCopyBank', 'btnSimPaid', 'btnUploadReceipt', 'btnPayCash'].forEach(id => { const n = document.getElementById(id); n.disabled = !pendingPayment; n.classList.toggle('opacity-45', !pendingPayment); });
       if (!pendingPayment) {
@@ -1218,7 +1239,7 @@
       const mo = miniOrders.find(x => x.code === code) || orders.find(x => x.code === code);
       if (mo) return isMyOrder(mo);
       const id = String(code || '').replace(/-GH$/, ''), c = contracts.find(x => x.id === id);
-      return Boolean(c) && myProfiles().some(p => p.slot === c.slot || p.id === c.profileId);
+      return Boolean(c) && (ALSStore.listMyHolds(miniSess()).includes(c) || myProfiles().some(p => p.slot === c.slot || p.id === c.profileId));
     }
 
     const familyMembersNow = () => { const p = findMainProfile(); return p ? ALSStore.getFamilyMembers(p.id) : []; };
@@ -1308,6 +1329,7 @@
     }
 
     function renderMiniSlots() {
+      renderMiniHolds();
       const isRep = currentRole === 'rep';
       const groups = syncMiniFilters(), mySlots = myProfiles().map(p => p.slot);
       const all = ALSStore.listSlots(groups, slots), st = ALSStore.slotStats(groups, slots);
@@ -1361,17 +1383,19 @@
       updateVietQrDisplay(); renderMiniProcess();
       document.getElementById('miniRegModal').classList.add('hidden'); document.getElementById('miniRegForm').reset(); document.getElementById('mrDeathSolar').disabled = false;
       renderMiniSlots();
-      const ban = document.getElementById('miniHoldBanner'); ban.classList.remove('hidden');
-      document.getElementById('miniHoldText').textContent = `Đã giữ chỗ ô ${s.code} (${contractCode} · ${soulFull}). Giữ đến ${res.holdUntil}, thời hạn ${ALSStore.getHoldPolicy().label}.`;
       showToast(`Đã khóa giữ chỗ ô ${s.code} → Sinh VietQR!`, 'success'); switchScreen('thanh-toan');
     });
 
-    document.getElementById('btnCancelHoldMini').addEventListener('click', () => {
+    document.getElementById('miniHoldBanner').addEventListener('click', e => {
+      const qr = e.target.closest('[data-hold-qr]'), cancel = e.target.closest('[data-hold-cancel]');
+      const c = (qr || cancel) && ALSStore.listMyHolds(miniSess()).find(x => x.id === (qr ? qr.dataset.holdQr : cancel.dataset.holdCancel));
+      if (!c) return;
+      if (qr) { pendingPayment = holdPayment(c); updateVietQrDisplay(); switchScreen('thanh-toan'); return; }
       if (!requireRep('Hủy giữ chỗ')) return;
-      if (heldSlotCode) {
-        const oldCode = heldSlotCode, res = storeCancelHold();
-        if (!res.ok) { showToast(res.needCheck ? 'Gia đình đã báo chuyển khoản cho ô này. Vui lòng liên hệ Ban Tri khách để hủy.' : `${res.error} Vui lòng liên hệ Ban Tri khách.`, 'warning'); return; }
-        updateVietQrDisplay(); document.getElementById('miniHoldBanner').classList.add('hidden'); renderMiniSlots(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${oldCode} về Trống.`, 'warning'); }
+      heldSlotCode = c.slot; heldContractCode = c.id;
+      const res = storeCancelHold();
+      if (!res.ok) { showToast(res.needCheck ? 'Gia đình đã báo chuyển khoản cho ô này. Vui lòng liên hệ Ban Tri khách để hủy.' : `${res.error} Vui lòng liên hệ Ban Tri khách.`, 'warning'); return; }
+      renderMiniSlots(); updateVietQrDisplay(); renderMiniProcess(); showToast(`Đã hủy giữ chỗ & trả ô ${c.slot} về Trống.`, 'warning');
     });
 
     // ==================== ĐẶT LỄ 2 BƯỚC: CHỌN DỊCH VỤ -> THÔNG TIN ====================
@@ -1692,7 +1716,6 @@
       if (heldNow && heldNow.state === 'Đã hủy giữ chỗ') {
         if (pendingPayment && pendingPayment.code === heldContractCode) pendingPayment = null;
         heldSlotCode = heldContractCode = null;
-        document.getElementById('miniHoldBanner').classList.add('hidden');
         showToast(`Nhà chùa đã hủy giữ chỗ ô ${heldNow.slot}. Lý do: ${heldNow.closeReason || 'không ghi'}.`, 'warning');
       }
       const gate = document.getElementById('miniAuthGate');
@@ -1978,6 +2001,7 @@
       const b = document.getElementById('payStateBadge');
       b.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-200';
       b.textContent = 'Chờ đối soát';
+      pendingPayment.auto = false;
       if (pendingPayment.kind === 'order') {
         const ord = miniOrders.find(o => o.code === pendingPayment.code);
         if (ord) { ord.status = 'Chờ đối soát'; renderMiniOrders(); }

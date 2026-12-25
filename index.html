@@ -1703,7 +1703,11 @@
       e.target.reset();
       document.getElementById('wshDeathSolar').disabled = false;
       syncLandingState();
-      notifyIndex('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') tới ' + res.holdUntil + ' & sinh giao dịch VietQR.', 'success');
+      notifyIndex('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') tới ' + res.holdUntil + '. Vui lòng chuyển khoản theo mã VietQR.', 'success');
+      ALSStore.openHoldPay(res.contractCode, {
+        link: 'portal_gia_dinh.html',
+        onReport: function (code) { syncLandingState(); notifyIndex('Đã gửi báo chuyển khoản ' + code + '. Chờ Thủ quỹ đối soát.', 'info'); }
+      });
     });
 
     if (window.ALSStore) ALSStore.onChange(syncLandingState);

@@ -908,7 +908,19 @@
       e.target.reset();
       document.getElementById('hrDeathSolar').disabled = false;
       syncPortalState();
-      notifyPortal('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') tới ' + res.holdUntil + ' & sinh giao dịch VietQR.', 'success');
+      notifyPortal('Đã khóa giữ chỗ ô ' + slotCode + ' (' + res.contractCode + ') tới ' + res.holdUntil + '. Vui lòng chuyển khoản theo mã VietQR.', 'success');
+      openHoldPay(res.contractCode);
+    });
+
+    function openHoldPay(code) {
+      var res = ALSStore.openHoldPay(code, {
+        onReport: function (c) { syncPortalState(); notifyPortal('Đã gửi báo chuyển khoản ' + c + '. Chờ Thủ quỹ đối soát trên Web Admin.', 'info'); }
+      });
+      if (!res.ok) { syncPortalState(); notifyPortal(res.error, 'warning'); }
+    }
+    document.getElementById('myHoldsList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-hold-pay]');
+      if (b) openHoldPay(b.getAttribute('data-hold-pay'));
     });
 
     // Ô đang giữ và ô đã bị hủy giữ chỗ của chính gia đình này
@@ -926,7 +938,8 @@
           : 'Ô đã được trả lại' + (c.closedAt ? ' lúc ' + escP(c.closedAt) : '') + '. Lý do: ' + escP(c.closeReason || 'không ghi');
         return '<div class="p-3.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2">' +
           '<div class="min-w-0"><p class="font-bold text-wood-900 tabular-nums">Ô ' + escP(c.slot) + ' · ' + escP(c.id) + '</p><p class="text-[11px] text-wood-700">' + info + '</p></div>' +
-          '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ' + (!h ? 'bg-wood-100 text-wood-700' : (h.expired ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900')) + '">' + (h ? h.left : 'Đã hủy giữ chỗ') + '</span></div>';
+          '<div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ' + (!h ? 'bg-wood-100 text-wood-700' : (h.expired ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900')) + '">' + (h ? h.left : 'Đã hủy giữ chỗ') + '</span>' +
+          (h && !pay.paid ? '<button type="button" data-hold-pay="' + escP(c.id) + '" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ' + (pay.status === 'Chờ đối soát' ? 'bg-white border border-[#E2D9CC] hover:bg-wood-100 text-wood-900">Xem mã VietQR' : 'bg-gold-500 hover:bg-gold-600 text-wood-950">Thanh toán VietQR') + '</button>' : '') + '</div></div>';
       }).join('');
     }
 
