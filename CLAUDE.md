@@ -6,6 +6,6 @@ Quy tắc bắt buộc khi sửa code:
 3. Giữ nguyên toàn bộ luồng hiện có: phiên đăng nhập & phân luồng (auth.html), RBAC 4 vai trò nội bộ (Trụ trì, Thầy tri khách, Ban hộ tự, Thủ quỹ), 2 vai trò gia đình (Người đại diện, Thành viên gia đình), NV hiện trường (chặn quét sai QR & chặn thư viện ảnh), Audit Log và đồng bộ localStorage qua als_store.js (key: ALS_DEMO_STATE_V1).
 4. Khi thêm key mới vào SEED trong als_store.js: bắt buộc bổ sung fallback/backfill trong hàm ensure() để tương thích localStorage cũ, không làm crash trang khi chưa bấm Reset.
 5. Không lưu chuỗi base64 ảnh dung lượng lớn vào localStorage; với upload giấy tờ/di ảnh, chỉ lưu metadata (tên file, loại, kích thước, thời gian tải) và dùng URL.createObjectURL cho xem trước trong phiên.
-6. Hiệu năng DOM: với sơ đồ quy mô 10.000 ô tro cốt, tuyệt đối không render 10.000 node cùng lúc — bắt buộc gom nhóm theo cây (Tháp -> Tầng -> Phòng -> Tủ) kết hợp phân trang (tối đa 50–100 ô mỗi lần hiển thị).
+6. Hiệu năng DOM: với sơ đồ quy mô 10.000 ô tro cốt, tuyệt đối không render 10.000 node cùng lúc - bắt buộc gom nhóm theo cây (Tháp -> Tầng -> Phòng -> Tủ) kết hợp phân trang (tối đa 50–100 ô mỗi lần hiển thị).
 7. Copy giao diện bằng tiếng Việt vận hành tự nhiên, không lồng mã kỹ thuật thô (như enum nội bộ) ra nhãn người dùng cuối trừ chỗ có toggle nhãn R/W/A.
 8. Sau khi sửa xong, tự kiểm tra lỗi cú pháp JS (node --check với file .js và parse các khối <script> inline trong file .html đã sửa), rồi tóm tắt ngắn: file đã sửa, thay đổi chính và các bước cần test trên trình duyệt.

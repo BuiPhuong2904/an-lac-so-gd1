@@ -16,7 +16,7 @@
   function taskImage(type) { return BY_TASK[type] || 'hoa-cung'; }
   // Ảnh thu nhỏ của một dòng nhật ký ảnh; bấm để phóng to
   function thumb(log, cls) {
-    return '<button type="button" data-photo-zoom data-title="' + esc(log.note) + '" data-meta="' + esc('Ô ' + log.slot + ' · ' + log.time + ' · NV: ' + log.staff) + '" aria-label="' + esc('Phóng to ảnh: ' + log.note) + '" class="relative shrink-0 overflow-hidden rounded-xl bg-wood-100 text-wood-700 border border-[#EAE2D6] flex items-center justify-center ' + (cls || 'w-16 h-16') + '">' +
+    return '<button type="button" data-photo-zoom data-title="' + esc(log.note) + '" data-meta="' + esc('Ô ' + log.slot + ' - ' + log.time + ' - NV: ' + log.staff) + '" aria-label="' + esc('Phóng to ảnh: ' + log.note) + '" class="relative shrink-0 overflow-hidden rounded-xl bg-wood-100 text-wood-700 border border-[#EAE2D6] flex items-center justify-center ' + (cls || 'w-16 h-16') + '">' +
       '<i data-lucide="image" class="w-5 h-5"></i>' + img(taskImage(log.type), log.note) + '</button>';
   }
   function service(icon, name, cls) {
@@ -26,7 +26,7 @@
   function camera(cam) {
     var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
     return img(cameraName(cam), 'Hình minh họa ' + cam.name) + '<span class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30"></span>' +
-      '<span class="absolute bottom-2 left-2.5 right-2.5 flex justify-between gap-2 text-[10px] text-white tabular-nums"><span class="truncate font-semibold">' + esc(cam.name) + '</span><span class="shrink-0">' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' · Hình minh họa</span></span>';
+      '<span class="absolute bottom-2 left-2.5 right-2.5 flex justify-between gap-2 text-[10px] text-white tabular-nums"><span class="truncate font-semibold">' + esc(cam.name) + '</span><span class="shrink-0">' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' - Hình minh họa</span></span>';
   }
 
   var lastFocus = null;
@@ -46,7 +46,7 @@
     box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(29,22,19,.82);display:flex;align-items:center;justify-content:center;padding:16px';
     box.innerHTML = '<figure style="margin:0;max-width:760px;width:100%;background:#fff;border-radius:16px;overflow:hidden">' +
       '<img src="' + esc(pic.getAttribute('src')) + '" alt="' + esc(pic.alt) + '" style="display:block;width:100%;max-height:70vh;object-fit:cover" />' +
-      '<figcaption style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#54423B"><span><strong style="display:block;font-size:14px;color:#2B211D">' + esc(b.getAttribute('data-title')) + '</strong>' + esc(b.getAttribute('data-meta')) + (b.hasAttribute('data-real') ? '' : ' · Ảnh minh họa') + '</span>' +
+      '<figcaption style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#54423B"><span><strong style="display:block;font-size:14px;color:#2B211D">' + esc(b.getAttribute('data-title')) + '</strong>' + esc(b.getAttribute('data-meta')) + (b.hasAttribute('data-real') ? '' : ' - Ảnh minh họa') + '</span>' +
       '<button type="button" style="flex-shrink:0;padding:8px 14px;border-radius:10px;background:#2B211D;color:#FFB733;font-weight:700">Đóng</button></figcaption></figure>';
     box.addEventListener('click', function (ev) { if (ev.target === box || ev.target.closest('button')) closeZoom(); });
     document.body.appendChild(box);
