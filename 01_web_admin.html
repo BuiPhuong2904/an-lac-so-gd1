@@ -476,7 +476,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <span class="text-xs text-wood-700 inline-flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i><span>Mã hóa CCCD (NĐ 13)</span>
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i><span>Mã hóa CCCD</span>
               </span>
               <button type="button" id="btnOpenMerge" class="px-3.5 py-2 rounded-xl bg-wood-50 hover:bg-gold-50 text-wood-900 border border-[#E2D9CC] text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
                 <i data-lucide="combine" class="w-3.5 h-3.5 text-gold-700"></i><span>Gộp hồ sơ trùng</span>
@@ -720,6 +720,7 @@
                 <div>
                   <h2 class="text-sm font-bold text-wood-900">Tài khoản nhận chuyển khoản</h2>
                   <p class="text-wood-700 mt-0.5">Thay đổi áp dụng ngay cho trang chủ, Cổng gia đình và Zalo Mini App.</p>
+                  <p id="bkRoleNotice" class="hidden mt-1 font-semibold text-amber-900">Bạn đang ở chế độ chỉ xem. Chỉ Trụ trì được đổi tài khoản nhận tiền.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div><label for="bkName" class="block font-semibold text-wood-900 mb-1">Ngân hàng *</label><select id="bkName" class="field-input"></select></div>
@@ -1242,7 +1243,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2.5">
-          <p class="font-bold text-wood-900">Thông tin Người đại diện (Gắn Zalo nhắc giỗ &amp; NĐ 13)</p>
+          <p class="font-bold text-wood-900">Thông tin Người đại diện (Gắn Zalo nhắc giỗ)</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div><label class="block font-semibold mb-1">Họ tên đại diện *</label><input id="ncRep" type="text" required placeholder="Trần Thị Mai" class="field-input bg-white" /></div>
             <div><label class="block font-semibold mb-1">Số điện thoại *</label><input id="ncPhone" type="tel" required placeholder="0900 000 099" class="field-input bg-white tabular-nums" /></div>
@@ -1289,7 +1290,7 @@
                 <div><label class="block font-semibold text-wood-900 mb-1">Người đại diện *</label><input id="dvRep" type="text" required class="field-input" /></div>
                 <div><label class="block font-semibold text-wood-900 mb-1">Quan hệ</label><input id="dvRelation" type="text" placeholder="VD: Con gái" class="field-input" /></div>
                 <div><label class="block font-semibold text-wood-900 mb-1">Số điện thoại</label><input id="dvPhone" type="tel" class="field-input tabular-nums" /></div>
-                <div><label class="block font-semibold text-wood-900 mb-1">CCCD (NĐ 13)</label><input id="dvCccd" type="text" inputmode="numeric" autocomplete="off" class="field-input" /></div>
+                <div><label class="block font-semibold text-wood-900 mb-1">CCCD</label><input id="dvCccd" type="text" inputmode="numeric" autocomplete="off" class="field-input" /></div>
               </div>
               <div><label class="block font-semibold text-wood-900 mb-1">Địa chỉ liên hệ</label><input id="dvAddress" type="text"  class="field-input" /></div>
             </fieldset>
@@ -1365,7 +1366,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block font-semibold mb-1">SĐT đại diện *</label><input id="pfPhone" type="tel" required class="field-input tabular-nums" /></div>
           <div>
-            <div class="flex items-center justify-between gap-2 mb-1"><label for="pfCccd" class="font-semibold">CCCD (Mã hóa NĐ 13)<span id="pfCccdStar"> *</span></label><button type="button" id="btnPfCccd" class="hidden shrink-0 whitespace-nowrap text-gold-700 font-bold hover:underline">Hiện số</button></div>
+            <div class="flex items-center justify-between gap-2 mb-1"><label for="pfCccd" class="font-semibold">CCCD (Mã hóa)<span id="pfCccdStar"> *</span></label><button type="button" id="btnPfCccd" class="hidden shrink-0 whitespace-nowrap text-gold-700 font-bold hover:underline">Hiện số</button></div>
             <input id="pfCccd" type="text" inputmode="numeric" autocomplete="off" required class="field-input tabular-nums" />
           </div>
           <p id="pfCccdHint" class="hidden col-span-2 text-[11px] text-wood-700"></p>
@@ -1737,7 +1738,7 @@
     <div class="bg-white border border-[#EAE2D6] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden pane-fade">
       <div class="px-5 py-3.5 border-b border-[#EAE2D6] flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-wood-900">Nhật ký Audit Log (Nghị định 13 &amp; Duyệt ngoại lệ)</h3>
+          <h3 class="text-sm font-extrabold text-wood-900">Nhật ký Audit Log (Xem CCCD &amp; Duyệt ngoại lệ)</h3>
           <p class="text-[11px] text-wood-700">Ghi vết không thể xóa đối với các thao tác nhạy cảm trong hệ thống</p>
         </div>
         <button type="button" data-close-modal="auditModal" class="w-7 h-7 rounded-lg hover:bg-wood-50 text-wood-700 font-bold">&times;</button>
@@ -1985,7 +1986,7 @@
     var RBAC = {
       'Trụ trì':        { dashboard:'A', sitecfg:'A', slots:'A', contracts:'A', profiles:'A', lunar:'A', orders:'A', sessions:'A', finance:'A', camera:'A', alerts:'A', requests:'A', services:'A', families:'A', relics:'A', ops:'A', reports:'A', accounts:'A' },
       'Thầy tri khách': { dashboard:'R', sitecfg:'W', slots:'W', contracts:'W', profiles:'W', lunar:'W', orders:'W', sessions:'W', finance:'R', camera:'W', alerts:'W', requests:'W', services:'W', families:'W', relics:'W', ops:'W', reports:'R', accounts:'R' },
-      'Ban hộ tự':      { dashboard:'R', sitecfg:'R', slots:'R', contracts:'R', profiles:'R', lunar:'R', orders:'R', sessions:'R', finance:'A', camera:'R', alerts:'W', requests:'R', services:'R', families:'R', relics:'W', ops:'R', reports:'R', accounts:'R' },
+      'Ban hộ tự':      { dashboard:'R', sitecfg:'R', slots:'R', contracts:'R', profiles:'R', lunar:'R', orders:'R', sessions:'R', finance:'R', camera:'R', alerts:'W', requests:'R', services:'R', families:'R', relics:'W', ops:'R', reports:'R', accounts:'R' },
       'Thủ quỹ':        { dashboard:'R', sitecfg:'R', slots:'R', contracts:'R', profiles:'R', lunar:'R', orders:'R', sessions:'R', finance:'W', camera:'R', alerts:'R', requests:'R', services:'R', families:'R', relics:'R', ops:'R', reports:'R', accounts:'R' }
     };
 
@@ -1995,6 +1996,12 @@
 
     function canEdit(screenKey) { var lvl = (RBAC[currentRole] || {})[screenKey] || 'R'; return lvl === 'W' || lvl === 'A'; }
     function isTruTri() { return currentRole === 'Trụ trì'; }
+    // Tài khoản nhận tiền và kết nối ngân hàng chỉ Trụ trì được đổi; Thủ quỹ đối soát nhưng không đổi nơi nhận tiền
+    function guardBank() {
+      if (isTruTri()) return true;
+      notify('Chỉ Trụ trì được đổi tài khoản nhận tiền và kết nối ngân hàng.', 'error');
+      return false;
+    }
 
     function nowStamp() {
       var now = new Date();
@@ -3143,9 +3150,9 @@
       notify(temp ? 'Đã tải bản giả lập (nội dung gốc không lưu trong demo).' : 'Đã tải xuống ' + d.name + '.', 'info');
     }
 
-    // Mở / tải CCCD luôn để lại vết theo NĐ 13
+    // Mở / tải CCCD luôn để lại vết
     function auditIdFile(d, verb) {
-      if (d.type === 'repCccd') pushAudit(verb + ' tệp CCCD (NĐ 13)', el('dvContractId').value, d.name);
+      if (d.type === 'repCccd') pushAudit(verb + ' tệp CCCD', el('dvContractId').value, d.name);
     }
 
     function profilePlace(p) {
@@ -3233,7 +3240,7 @@
     function toggleCccd(id) {
       if (!isTruTri()) return;
       revealedCccd[id] = !revealedCccd[id];
-      if (revealedCccd[id]) { pushAudit('Xem CCCD (NĐ 13)', id, 'Trụ trì giải mã CCCD hồ sơ ' + id); notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + id + '.', 'warning'); }
+      if (revealedCccd[id]) { pushAudit('Xem CCCD', id, 'Trụ trì giải mã CCCD hồ sơ ' + id); notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + id + '.', 'warning'); }
       if (activeScreen === 'profiles') renderProfiles();
       renderProfileDetail();
     }
@@ -3610,14 +3617,14 @@
       var editable = canEdit('sitecfg');
       el('scFieldset').disabled = !editable;
       el('scRoleNotice').textContent = editable ? '' : 'Bạn đang ở chế độ chỉ xem.';
-      var bankEditable = canEdit('finance');
+      var bankEditable = isTruTri();
       BANK_KEYS.forEach(function (k) {
         var node = el(SITE_FIELDS[k][0]);
         node.disabled = !bankEditable;
         if (!siteBankDirty) { node.value = siteConfig[k] || ''; node.placeholder = ALSStore.seed.siteConfig[k]; }
       });
       el('btnSaveSiteBank').disabled = !bankEditable;
-      el('scBankNotice').textContent = bankEditable ? 'Dùng chung với mục Kết nối ngân hàng & VietQR. Phần này lưu riêng và áp dụng ngay, không qua bản nháp.' : 'Chỉ Thủ quỹ, Ban hộ tự hoặc Trụ trì được đổi tài khoản, tại mục VietQR & Sổ công đức.';
+      el('scBankNotice').textContent = bankEditable ? 'Dùng chung với mục Kết nối ngân hàng & VietQR. Phần này lưu riêng và áp dụng ngay, không qua bản nháp.' : 'Chỉ Trụ trì được đổi tài khoản nhận tiền.';
       renderSiteStatus();
       if ((siteFormDirty || siteUploads) && siteWork) return;
       fillSiteForm(siteBase());
@@ -3829,6 +3836,7 @@
 
     function renderBankConfig(editable) {
       el('bkFieldset').disabled = !editable;
+      el('bkRoleNotice').classList.toggle('hidden', editable);
       el('btnSaveBank').classList.toggle('hidden', !editable);
       el('bkActions').classList.toggle('hidden', !editable);
       el('btnPauseBank').classList.toggle('hidden', bankConfig.status === 'Tạm ngắt');
@@ -3854,10 +3862,10 @@
     function renderFinance() {
       var editable = canEdit('finance');
       renderFinTabs();
-      renderBankConfig(editable);
+      renderBankConfig(isTruTri());
       renderDebts();
       el('finBankMode').textContent = bankConfig.mode;
-      document.getElementById('finRoleNotice').textContent = editable ? 'Bạn có quyền đối soát & ghi Sổ công đức' : 'Chế độ chỉ xem (Thủ quỹ / Ban hộ tự / Trụ trì mới được đối soát)';
+      document.getElementById('finRoleNotice').textContent = editable ? 'Bạn có quyền đối soát & ghi Sổ công đức' : 'Chế độ chỉ xem (Thủ quỹ / Trụ trì mới được đối soát)';
       document.getElementById('btnSubmitManualMerit').disabled = !editable;
       document.getElementById('btnSubmitManualMerit').classList.toggle('opacity-50', !editable);
 
@@ -4763,7 +4771,7 @@
     el('bankConfigForm').addEventListener('input', function () { bankFormDirty = true; renderBankPreview(); });
     el('bankConfigForm').addEventListener('submit', function (e) {
       e.preventDefault();
-      if (!guardEdit('finance')) return;
+      if (!guardBank()) return;
       var cur = ALSStore.getSiteConfig(), changes = [], bankChanged = false, linkChanged = false;
       var bank = { bankName: el('bkName').value, bankAccount: el('bkAccount').value.trim(), bankHolder: el('bkHolder').value.trim() };
       var link = { mode: el('bkMode').value, transferPrefix: el('bkPrefix').value.trim().toUpperCase(), webhookUrl: el('bkWebhook').value.trim(), note: el('bkNote').value.trim() };
@@ -4788,7 +4796,7 @@
       notify('Đã lưu tài khoản & kết nối ngân hàng.', 'success');
     });
     el('btnTestBank').addEventListener('click', function () {
-      if (!guardEdit('finance')) return;
+      if (!guardBank()) return;
       if (bankFormDirty) { notify('Hãy lưu thay đổi trước khi kiểm tra kết nối.', 'warning'); return; }
       bankConfig.status = 'Đã kết nối';
       bankConfig.lastCheckedAt = nowStamp();
@@ -4797,7 +4805,7 @@
       notify('Kiểm tra kết nối mẫu đạt.', 'success');
     });
     el('btnPauseBank').addEventListener('click', function () {
-      if (!guardEdit('finance')) return;
+      if (!guardBank()) return;
       bankConfig.status = 'Tạm ngắt';
       pushAudit('Tạm ngắt kết nối ngân hàng', 'VietQR', ALSStore.getSiteConfig().bankName + ' - ' + bankConfig.mode);
       renderAll();
@@ -5000,7 +5008,7 @@
       });
     });
     el('btnSaveSiteBank').addEventListener('click', function () {
-      if (!guardEdit('finance')) return;
+      if (!guardBank()) return;
       var cur = ALSStore.getSiteConfig(), def = ALSStore.seed.siteConfig, bank = {}, changes = [];
       BANK_KEYS.forEach(function (k) {
         bank[k] = el(SITE_FIELDS[k][0]).value.trim() || def[k];
@@ -5298,7 +5306,7 @@
       if (!p || !isTruTri()) return;
       el('pfCccd').value = p.cccd;
       this.classList.add('hidden');
-      pushAudit('Xem CCCD (NĐ 13)', p.id, 'Trụ trì mở xem CCCD trong form Sửa hồ sơ');
+      pushAudit('Xem CCCD', p.id, 'Trụ trì mở xem CCCD trong form Sửa hồ sơ');
       notify('Đã ghi nhận Audit: Trụ trì mở xem CCCD hồ sơ ' + p.id + '.', 'warning');
     });
     document.getElementById('profileForm').addEventListener('submit', function (e) {
@@ -5326,7 +5334,7 @@
           payload.cccd = newCccd;
         }
         Object.assign(p, payload);
-        if (payload.cccd) pushAudit('Thay đổi CCCD (NĐ 13)', editId, maskCccd(oldCccd) + ' → ' + maskCccd(newCccd));
+        if (payload.cccd) pushAudit('Thay đổi CCCD', editId, maskCccd(oldCccd) + ' → ' + maskCccd(newCccd));
         pushAudit('Cập nhật hồ sơ', editId, 'Cập nhật thông tin hương linh / đại diện ' + payload.rep);
         notify('Đã cập nhật hồ sơ ' + editId + '.', 'success');
       } else {

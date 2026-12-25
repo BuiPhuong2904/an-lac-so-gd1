@@ -18,7 +18,7 @@
   var DEMO_ACCOUNTS = [
     { id: 'trutri', phone: '0900000001', pass: '123456', name: 'HT. Thích Tâm An', role: 'Trụ trì', group: 'internal', target: '01_web_admin.html', desc: 'Toàn quyền vận hành, audit & duyệt ngoại lệ' },
     { id: 'trikhach', phone: '0900000002', pass: '123456', name: 'ĐĐ. Thích Minh Tuệ', role: 'Thầy tri khách', group: 'internal', target: '01_web_admin.html', desc: 'Sơ đồ ô, an vị, lịch âm, đặt lễ & xuất Sớ' },
-    { id: 'banhotu', phone: '0900000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Giám sát vận hành & duyệt đối soát' },
+    { id: 'banhotu', phone: '0900000003', pass: '123456', name: 'Cư sĩ Phúc Thành', role: 'Ban hộ tự', group: 'internal', target: '01_web_admin.html', desc: 'Ghi sổ tro cốt & theo dõi cảnh báo' },
     { id: 'thuquy', phone: '0900000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
     { id: 'nguoidaidien', phone: '0900000005', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
     { id: 'thanhvien', phone: '0900000006', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai - Xem lịch âm, đặt lễ & xem camera' },
@@ -519,7 +519,7 @@
     ],
 
     auditLogs: [
-      { time: '09:10 21/12/2026', actor: 'HT. Thích Tâm An (Trụ trì)', action: 'Xem CCCD (NĐ 13)', target: 'HL-01', detail: 'Đối chiếu hồ sơ gia hạn ô BA-T1-P1-A02' },
+      { time: '09:10 21/12/2026', actor: 'HT. Thích Tâm An (Trụ trì)', action: 'Xem CCCD', target: 'HL-01', detail: 'Đối chiếu hồ sơ gia hạn ô BA-T1-P1-A02' },
       { time: '16:40 20/12/2026', actor: 'ĐĐ. Thích Minh Tuệ (Thầy tri khách)', action: 'Lên lịch an vị', target: 'ALS-HD-2026-018', detail: 'Giao việc quét QR ô đôi BA-T1-P1-A04' }
     ],
 
@@ -739,6 +739,8 @@
       if (!s.data.holdRequests) s.data.holdRequests = [];
       if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
+      // Nhật ký lưu từ bản cũ còn đuôi tên nghị định thì bỏ đi khi hiển thị
+      if (Array.isArray(s.data.auditLogs)) s.data.auditLogs.forEach(function (a) { if (a && typeof a.action === 'string') a.action = a.action.replace(/ \(N\u0110 13\)$/, ''); });
       if (!s.data.alertSteps) s.data.alertSteps = clone(SEED.alertSteps);
       if (!Array.isArray(s.data.slotGroups)) s.data.slotGroups = clone(SEED.slotGroups);
       if (s.data.slotLayout !== SLOT_LAYOUT) { migrateSlotLayout(s.data); write(s); }
@@ -953,6 +955,8 @@
         return;
       }
       Object.keys(def).forEach(function (k) { if (cur[k] === undefined) cur[k] = def[k]; });
+      // Mô tả mẫu cũ khi Ban hộ tự còn được đối soát
+      if (def.id === 'banhotu' && cur.desc === 'Giám sát vận hành & duyệt đối soát') cur.desc = def.desc;
     });
     return items;
   }

@@ -49,7 +49,7 @@ Ký hiệu: **R** Xem - **W** Tạo/Sửa - **A** Tạo/Sửa và Duyệt/Đối
 | 9. Dịch vụ & Gói lễ | A | W | R | R |
 | 10. Đơn đặt lễ (E) | A | W | R | R |
 | 11. Khóa lễ & Sớ Cầu Siêu PDF (G) | A | W | R | R |
-| 12. VietQR, Đối soát & Sổ công đức (F) | A | R | A | W |
+| 12. VietQR, Đối soát & Sổ công đức (F) | A | R | R | W (trừ tài khoản ngân hàng) |
 | 13. Camera & Nhật ký ảnh (H) | A | W | R | R |
 | 14. Cảnh báo & Nhắc nhở (I) | A | W (trừ bước 5) | W (trừ bước 5) | R |
 | 15. Yêu cầu gia đình | A | W | R | R |
@@ -57,7 +57,7 @@ Ký hiệu: **R** Xem - **W** Tạo/Sửa - **A** Tạo/Sửa và Duyệt/Đối
 | 17. Tài khoản nội bộ | A | R | R | R |
 | 18. Cấu hình vận hành | A | W | R | R |
 
-Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu của mình. Bước 5 của quy trình nhắc hạn, an vị ngoại lệ và tài khoản nội bộ chỉ `Trụ trì` được duyệt.
+Mọi vai trò đều tự sửa được Thông tin cá nhân và mật khẩu của mình. Bước 5 của quy trình nhắc hạn, an vị ngoại lệ, tài khoản nhận tiền và tài khoản nội bộ chỉ `Trụ trì` được duyệt.
 
 - **Khóa an toàn lõi (áp dụng cho cả `Trụ trì`):** Không thể bỏ qua bước xếp lịch & bằng chứng NV quét đúng QR + chụp ảnh trực tiếp trước khi `Xác nhận an vị` (`BR-ALS-05`), không thể kích hoạt an vị khi chưa ghi sổ nhận tro cốt, và không thể tắt 3 cảnh báo bắt buộc (sắp hết hạn, tiền đã về, khóa lễ đổi giờ hoặc hủy).
 - **An vị ngoại lệ khi không quét được QR:** nhân viên chọn lý do, nhập tay đúng mã ô và chụp ảnh trực tiếp → `Trụ trì` xem ảnh, ghi lý do, duyệt → hồ sơ mang nhãn "An vị ngoại lệ - chưa quét QR", có ghi Audit và tự giao việc in lại mã, quét bổ sung. Quét xong nhãn mới được gỡ.
