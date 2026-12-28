@@ -12,6 +12,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="als_store.js"></script>
   <script src="als_media.js"></script>
+  <script src="als_moves.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -130,7 +131,7 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Tưởng niệm &amp; VPPOS</a>
+        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Quản trị VPPOS</a>
       </div>
       <div class="flex items-center gap-2 ml-auto">
         <span class="text-wood-100/60 hidden md:inline">Quyền nhanh:</span>
@@ -176,6 +177,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="roleBadgeMini" class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-[10px] font-bold">Chủ hồ sơ</span>
+          <button type="button" data-screen="tin" aria-label="Tin từ nhà chùa" title="Tin từ nhà chùa" class="relative w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center"><i data-lucide="bell" class="w-4 h-4"></i><span id="miniNoticeDot" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-700 text-white text-[10px] leading-4 font-bold text-center tabular-nums"></span></button>
           <button type="button" id="btnLogoutMini" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-rose-800/80 text-white text-[10px] font-semibold inline-flex items-center gap-1 transition-colors" title="Đăng xuất và quay về Trang chủ">
             <i data-lucide="log-out" class="w-3 h-3"></i>
             <span>Thoát</span>
@@ -270,7 +272,7 @@
                 <i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i><span>Báo mất thẻ</span>
               </button>
               <button type="button" data-rep-action="changeRep" class="py-2 px-1.5 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-all">
-                <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i><span>Đổi chủ HS</span>
+                <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i><span>Đổi chủ hồ sơ</span>
               </button>
             </div>
             <p id="scr1RepLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chỉ Người đại diện mới có thể sửa hồ sơ, báo mất thẻ QR hoặc gửi yêu cầu đổi chủ.</p>
@@ -309,9 +311,10 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-rep-action="renew" class="py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold transition-all">Gia hạn <span data-renew-term>5 năm</span> giữ ô cũ<span data-renew-price class="block text-[10px] font-semibold tabular-nums">12.000.000 ₫</span></button>
-              <button type="button" data-rep-action="relocate" class="py-2 rounded-xl bg-wood-50 hover:bg-amber-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold transition-all">Yêu cầu di dời</button>
+              <button type="button" data-rep-action="moveSlot" class="py-2 rounded-xl bg-wood-50 hover:bg-amber-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold transition-all">Đổi ô trong chùa</button>
+              <button type="button" data-rep-action="moveOut" class="col-span-2 py-2 rounded-xl bg-wood-50 hover:bg-amber-50 text-wood-900 border border-[#E2D9CC] text-xs font-semibold transition-all">Đổi chùa, đưa đi nơi khác</button>
             </div>
-            <p id="scr2ContractLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chỉ Người đại diện mới có thể gia hạn hoặc gửi yêu cầu di dời.</p>
+            <p id="scr2ContractLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chỉ Người đại diện mới có thể gia hạn, đổi ô hoặc chuyển khỏi chùa.</p>
           </div>
 
           <div class="warm-card p-4 space-y-3">
@@ -336,6 +339,7 @@
               <span class="px-2 py-0.5 rounded bg-wood-100 text-wood-800 border border-[#D9CEBE]">Đang lưu giữ</span>
               <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-200">Sắp hết hạn</span>
               <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Quá hạn</span>
+              <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200">Đang chuyển</span>
             </div>
             <div id="miniSlotGrid" class="grid grid-cols-3 gap-2"></div>
             <div id="miniSlotPager" class="flex items-center justify-between gap-2 text-[11px]">
@@ -503,10 +507,8 @@
               <button type="button" id="btnSimPaid" class="py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Xác nhận đã chuyển</button>
               <button type="button" id="btnUploadReceipt" class="py-2 rounded-xl bg-wood-50 hover:bg-wood-100 text-wood-900 border border-[#E2D9CC] text-xs font-semibold">Tải ảnh biên lai</button>
             </div>
-            <button type="button" id="btnPayCash" class="w-full py-2 rounded-xl border border-[#E2D9CC] text-wood-700 hover:bg-wood-50 text-xs font-semibold">Chọn đóng tiền mặt tại chùa</button>
-            <a id="miniNextAdminLink" href="01_web_admin.html" class="hidden w-full py-2 px-3 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
-              <span>Bước tiếp theo trên Web Admin: Xếp lịch an vị →</span>
-            </a>
+            <button type="button" id="btnPayCash" class="w-full py-2 rounded-xl border border-[#E2D9CC] text-wood-700 hover:bg-wood-50 text-xs font-semibold">Nộp tiền mặt tại chùa</button>
+            <input id="miniReceiptFile" type="file" accept="image/*,application/pdf" class="hidden" />
           </div>
 
           <div class="bg-gradient-to-br from-gold-50 to-white border border-gold-400/60 rounded-2xl p-4 space-y-2.5">
@@ -546,11 +548,13 @@
 
         <!-- 7. CẢNH BÁO -->
         <section id="scr-cai-dat" class="hidden space-y-3.5">
-          <div class="warm-card p-4 space-y-2.5">
-            <h2 class="text-sm font-extrabold text-wood-900">Tin từ nhà chùa</h2>
-            <div id="miniNoticesList" class="space-y-2 text-xs"></div>
+          <div role="tablist" aria-label="Nhóm cài đặt" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white border border-[#EAE2D6]">
+            <button type="button" role="tab" id="setTab-account" data-set-tab="account" aria-controls="setPane-account" class="set-tab py-2 rounded-lg text-[11px]">Tài khoản</button>
+            <button type="button" role="tab" id="setTab-notify" data-set-tab="notify" aria-controls="setPane-notify" class="set-tab py-2 rounded-lg text-[11px]">Thông báo</button>
+            <button type="button" role="tab" id="setTab-privacy" data-set-tab="privacy" aria-controls="setPane-privacy" class="set-tab py-2 rounded-lg text-[11px]">Giấy tờ</button>
           </div>
 
+          <div id="setPane-account" role="tabpanel" aria-labelledby="setTab-account" class="space-y-3.5">
           <button type="button" id="btnMiniProfile" class="warm-card w-full p-4 flex items-center gap-3 text-left hover:border-gold-500 transition-colors">
             <span class="w-10 h-10 rounded-full bg-gold-100 border border-gold-400/60 text-gold-700 flex items-center justify-center shrink-0"><i data-lucide="user-round" class="w-5 h-5"></i></span>
             <span class="min-w-0 flex-1">
@@ -560,8 +564,28 @@
             </span>
             <i data-lucide="chevron-right" class="w-4 h-4 text-gold-700 shrink-0"></i>
           </button>
+          <div class="warm-card p-4 space-y-2 text-xs">
+            <h2 class="text-sm font-extrabold text-wood-900">Liên kết hồ sơ</h2>
+            <div id="setAccountInfo" class="space-y-2"></div>
+          </div>
+          </div>
 
-          <div class="warm-card p-4 space-y-3">
+          <div id="setPane-privacy" role="tabpanel" aria-labelledby="setTab-privacy" class="hidden space-y-3.5">
+            <div class="warm-card p-4 space-y-2.5 text-xs">
+              <h2 class="text-sm font-extrabold text-wood-900">Giấy tờ định danh</h2>
+              <div id="setCccd" class="space-y-2"></div>
+              <div class="p-2.5 rounded-xl bg-wood-50 border border-dashed border-[#D9CEBE] flex items-center justify-between gap-2 text-wood-700"><span>Xác minh qua VNeID</span><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-wood-100 border border-[#D9CEBE] shrink-0">Giai đoạn 2</span></div>
+            </div>
+            <div class="warm-card p-4 space-y-2.5 text-xs">
+              <h2 class="text-sm font-extrabold text-wood-900">Quyền riêng tư</h2>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] text-wood-700"><span>Dùng thông tin để quản lý hồ sơ và hợp đồng lưu giữ</span><span class="text-[11px] font-semibold shrink-0">Theo hợp đồng</span></div>
+              <div id="setConsents" class="space-y-2"></div>
+              <button type="button" id="btnSaveConsents" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold">Lưu quyền riêng tư</button>
+              <button type="button" id="btnDataRequest" class="w-full py-2.5 rounded-xl bg-white border border-[#E2D9CC] text-wood-900 text-xs font-semibold">Yêu cầu xem, sửa hoặc xóa dữ liệu</button>
+            </div>
+          </div>
+
+          <div id="setPane-notify" role="tabpanel" aria-labelledby="setTab-notify" class="hidden warm-card p-4 space-y-3">
             <h2 class="text-sm font-extrabold text-wood-900">Cài đặt cảnh báo cá nhân</h2>
 
             <div>
@@ -597,6 +621,11 @@
             <button type="button" id="btnSavePref" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold transition-colors">Lưu cài đặt cá nhân</button>
           </div>
         </section>
+
+        <!-- 8. TIN TỪ NHÀ CHÙA (mở từ biểu tượng chuông) -->
+        <section id="scr-tin" class="hidden">
+          <div class="warm-card p-4"><div id="miniNoticesList" class="space-y-2 text-xs"></div></div>
+        </section>
       </main>
 
       <nav class="bg-white border-t border-[#EAE2D6] px-2 py-1.5 grid grid-cols-5 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng dưới">
@@ -613,7 +642,7 @@
           <i data-lucide="video" class="w-4 h-4"></i><span>Camera</span>
         </button>
         <button type="button" data-screen="cai-dat" class="bot-nav flex flex-col items-center gap-0.5 py-1 rounded-xl text-wood-700 font-medium text-[10px]">
-          <span class="relative"><i data-lucide="bell" class="w-4 h-4"></i><span id="miniNoticeDot" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-700 text-white text-[10px] leading-4 font-bold text-center tabular-nums"></span></span><span>Cài đặt</span>
+          <i data-lucide="settings" class="w-4 h-4"></i><span>Cài đặt</span>
         </button>
       </nav>
 
@@ -633,16 +662,12 @@
               <select id="mrPkg" class="m-input font-medium">
                 <option value="5 năm|12000000">5 năm (12.000.000 ₫)</option>
                 <option value="10 năm|20000000">10 năm (20.000.000 ₫)</option>
-                <option value="Dài hạn|45000000">Dài hạn (45.000.000 ₫)</option>
+                <option value="30 năm|45000000">30 năm (45.000.000 ₫)</option>
               </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Thế danh hương linh *</label><input id="mrSoul" type="text" placeholder="VD: Trần Văn Bình" class="m-input" required /></div>
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Pháp danh</label><input id="mrDharma" type="text" placeholder="VD: Thiện Hải" class="m-input" /></div>
-            </div>
-            <div id="mrSecondSoulWrap" class="hidden grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gold-50/70 border border-gold-400/50">
-              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Thế danh 2 (Ô đôi)</label><input id="mrSoul2" type="text" placeholder="VD: Lê Thị Hoa" class="m-input bg-white" /></div>
-              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Pháp danh 2</label><input id="mrDharma2" type="text" placeholder="VD: Diệu Tâm" class="m-input bg-white" /></div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -651,6 +676,13 @@
                 <label class="inline-flex items-center gap-1 text-[10px] text-wood-700 mt-1 cursor-pointer"><input id="mrLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
               </div>
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Ngày giỗ (Âm)</label><input id="mrDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="m-input" /></div>
+            </div>
+            <div id="mrSecondSoulWrap" class="hidden grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-gold-50/70 border border-gold-400/50">
+              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Thế danh 2 (Ô đôi)</label><input id="mrSoul2" type="text" placeholder="VD: Lê Thị Hoa" class="m-input bg-white" /></div>
+              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Pháp danh 2</label><input id="mrDharma2" type="text" placeholder="VD: Diệu Tâm" class="m-input bg-white" /></div>
+              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Ngày mất 2 (Dương)</label><input id="mrDeathSolar2" type="date" class="m-input bg-white text-[11px]" /></div>
+              <div><label class="block text-[10px] font-bold text-gold-700 mb-1">Ngày giỗ 2 (Âm)</label><input id="mrDeathLunar2" type="text" placeholder="VD: 02/03 ÂL" class="m-input bg-white" /></div>
+              <p class="col-span-2 text-[10px] text-wood-700">Chỉ gửi một người trước thì để trống phần này.</p>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-wood-900 mb-1">Di ảnh hương linh (tùy chọn)</label>
@@ -663,16 +695,22 @@
                 <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">SĐT *</label><input id="mrRepPhone" type="tel" placeholder="0900 000 099" class="m-input tabular-nums" required /></div>
               </div>
               <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Giấy tờ định danh</label><input id="mrRepCccd" type="text" placeholder="VD: 000000001234" class="m-input tabular-nums" /></div>
+              <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2">
+            <p class="font-semibold text-wood-900">Người liên hệ thứ hai (nên có)</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label for="mrName2" class="block text-[11px] font-semibold text-wood-900 mb-1">Họ tên</label><input id="mrName2" type="text" placeholder="VD: Trần Văn Nam" class="m-input bg-white" /></div>
+              <div><label for="mrPhone2" class="block text-[11px] font-semibold text-wood-900 mb-1">Số điện thoại</label><input id="mrPhone2" type="tel" placeholder="0900 000 098" class="m-input bg-white tabular-nums" /></div>
             </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm">Khóa giữ chỗ &amp; Sinh mã VietQR</button>
-            
+            <p class="text-[10px] text-wood-700">Nhà chùa chỉ gọi khi không liên hệ được người đại diện. Gia đình nhớ báo trước cho người này.</p>
+          </div>
+            </div>
             <div class="border-t border-[#EAE2D6] pt-2.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-wood-700">Giấy tờ đính kèm (tùy chọn)</p>
                 <span class="text-[10px] text-gold-700 font-medium">Không bắt buộc</span>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ảnh Giấy báo tử / Chứng tử</label>
+                <label class="block text-[11px] font-semibold text-wood-900 mb-1">Ảnh giấy chứng tử (trích lục khai tử)</label>
                 <input id="mrDeathCertFile" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
               </div>
               <div>
@@ -681,9 +719,10 @@
               </div>
               <label class="flex items-start gap-1.5 text-[10px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-2.5 py-2 cursor-pointer">
                 <input id="mrBringOriginals" type="checkbox" checked class="accent-[#DB7400] mt-0.5 shrink-0" />
-                <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
+                <span>Mang bản gốc giấy chứng tử, giấy hỏa táng và CCCD đến Ban Tri khách trước ngày an vị. Đủ giấy tờ mới xếp được lịch an vị.</span>
               </label>
             </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm">Khóa giữ chỗ &amp; Sinh mã VietQR</button>
           </form>
         </div>
       </div>
@@ -738,7 +777,7 @@
         </div>
       </div>
 
-      <!-- Modal 4: Báo mất thẻ / Yêu cầu di dời -->
+      <!-- Modal 4: Báo mất thẻ / Yêu cầu về dữ liệu cá nhân -->
       <div id="miniRequestModal" class="hidden absolute inset-0 z-50 bg-wood-950/60 backdrop-blur-[2px] flex items-end justify-center p-2">
         <div role="dialog" aria-modal="true" aria-labelledby="miniRequestModalTitle" class="bg-white rounded-2xl shadow-2xl border border-[#EAE2D6] w-full max-h-[88%] flex flex-col overflow-hidden">
           <div class="px-4 py-3 border-b border-[#EAE2D6] flex items-center justify-between gap-2">
@@ -871,7 +910,7 @@
         </div>
         <div id="miniRoleBanner" class="rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-gold-50/80 border-gold-400/60 text-wood-900">
           <i data-lucide="shield-check" class="w-4 h-4 text-gold-700 shrink-0 mt-0.5"></i>
-          <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, di dời và duyệt/thu hồi thành viên.</span>
+          <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và duyệt/thu hồi thành viên.</span>
         </div>
         <div class="pt-2 border-t border-[#EAE2D6] flex items-center justify-between gap-2">
           <span class="text-[11px] text-wood-700">Khôi phục dữ liệu gốc</span>
@@ -893,7 +932,8 @@
       'Chờ an vị': 'bg-amber-50 border-amber-300 text-amber-900',
       'Đang lưu giữ': 'bg-wood-100 border-[#D9CEBE] text-wood-900',
       'Sắp hết hạn': 'bg-orange-50 border-orange-300 text-orange-800',
-      'Quá hạn': 'bg-rose-50 border-rose-300 text-rose-800'
+      'Quá hạn': 'bg-rose-50 border-rose-300 text-rose-800',
+      'Đang chuyển': 'bg-sky-50 border-sky-300 text-sky-900'
     };
 
     const miniOrders = [];
@@ -907,7 +947,7 @@
 
     let heldSlotCode = null, heldContractCode = null, pendingSlotCode = null;
     const STORE_TODAY = (window.ALSStore && ALSStore.getTodayVi) ? ALSStore.getTodayVi() : new Date().toLocaleDateString('vi-VN');
-    const nextTxId = () => 'GD-' + Math.floor(910 + Math.random() * 85);
+    const nextTxId = () => ALSStore.newCode('GD');
     function formatNow() {
       const d = new Date();
       const pad = x => String(x).padStart(2, '0');
@@ -920,16 +960,11 @@
     const transferText = code => window.ALSStore ? ALSStore.transferContent(code) : code;
     function applyMiniConfig() {
       if (!window.ALSStore) return;
-      const cfg = ALSStore.getSiteConfig(), renew = ALSStore.getRenewPackage();
+      const cfg = ALSStore.getSiteConfig(), renew = ALSStore.getRenewPackage((findMainProfile() || {}).slot);
       document.querySelectorAll('[data-bank]').forEach(n => { n.textContent = cfg[n.dataset.bank]; });
       document.querySelectorAll('[data-renew-term]').forEach(n => { n.textContent = renew.term; });
       document.querySelectorAll('[data-renew-price]').forEach(n => { n.textContent = fmtVndMini(renew.price); });
-      const sel = document.getElementById('mrPkg'), src = JSON.stringify(cfg.packages);
-      if (sel.dataset.src !== src) {
-        const idx = Math.max(0, sel.selectedIndex);
-        sel.replaceChildren(...cfg.packages.map(p => new Option(`${p.term} (${fmtVndMini(p.price)})`, `${p.term}|${p.price}`)));
-        sel.selectedIndex = idx; sel.dataset.src = src;
-      }
+      ALSStore.fillPackages(document.getElementById('mrPkg'), ALSStore.slotTypeOf(pendingSlotCode));
     }
 
     const holdPayment = c => ({ code: c.id, amount: ALSStore.getContractPayment(c).remaining, kind: 'contract', slotCode: c.slot, label: `Phí lưu giữ ${c.pkg} - Ô ${c.slot}` });
@@ -979,7 +1014,7 @@
       // Gia hạn: đã báo chuyển thì giữ số tiền của giao dịch đó, chưa báo thì theo giá mới nhất
       if (pendingPayment.kind === 'renew' && window.ALSStore) {
         const sent = transactions.find(t => t.order === pendingPayment.code && ALSStore.isTxOpen(t));
-        pendingPayment.amount = sent ? sent.expected : ALSStore.getRenewPackage().price;
+        pendingPayment.amount = sent ? sent.expected : ALSStore.getRenewPackage(pendingPayment.slotCode).price;
       }
       document.getElementById('qrRefCode').textContent = pendingPayment.code;
       document.getElementById('qrContentLabel').textContent = transferText(pendingPayment.code);
@@ -997,26 +1032,25 @@
         b.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
         b.textContent = tx && tx.status === 'Thiếu tiền' ? `Còn thiếu ${fmtVndMini(Math.max(0, tx.expected - tx.actual))}` : 'Chờ thanh toán';
       }
-      const nextAdmin = document.getElementById('miniNextAdminLink');
-      if (nextAdmin) nextAdmin.classList.add('hidden');
     }
 
     function storeRegisterSlot(slotCode, pkg, fee, soulFull, dharmaFull, souls, rep, phone) {
       const lunarOnly = document.getElementById('mrLunarOnly').checked;
       const solar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('mrDeathSolar').value || 'Chưa cập nhật');
       const lunar = document.getElementById('mrDeathLunar').value.trim() || 'Chưa cập nhật';
-      const cccd = document.getElementById('mrRepCccd').value.trim() || '000000000000';
+      const cccd = document.getElementById('mrRepCccd').value.trim();
       const hasPhoto = Boolean(document.getElementById('mrPhoto').files && document.getElementById('mrPhoto').files.length);
       const hasDeathCert = Boolean(document.getElementById('mrDeathCertFile').files && document.getElementById('mrDeathCertFile').files.length);
       const hasCremationCert = Boolean(document.getElementById('mrCremationFile').files && document.getElementById('mrCremationFile').files.length);
       const bringOriginals = document.getElementById('mrBringOriginals').checked;
       const docsNote = (hasDeathCert || hasCremationCert)
         ? `Khách đã tải: ${[hasDeathCert ? 'Giấy chứng tử' : '', hasCremationCert ? 'Giấy hỏa táng' : ''].filter(Boolean).join(', ')}${bringOriginals ? ' (sẽ mang bản gốc)' : ''}`
-        : (bringOriginals ? 'Gia đình mang bản gốc đối chiếu khi làm lễ an vị' : 'Chưa đính kèm giấy tờ');
+        : (bringOriginals ? 'Gia đình hẹn mang bản gốc trước ngày an vị' : 'Chưa đính kèm giấy tờ');
 
       const res = ALSStore.registerSlotHold({
+        soul2: souls.length > 1 ? { solar: document.getElementById('mrDeathSolar2').value, lunar: document.getElementById('mrDeathLunar2').value.trim() } : null,
         slotCode, pkg, fee, due: ALSStore.dueForTerm(pkg), soulFull, dharmaFull, souls,
-        lunar, solar, rep, phone, cccd, hasPhoto, docsNote,
+        lunar, solar, rep, phone, contact2: { name: document.getElementById('mrName2').value, phone: document.getElementById('mrPhone2').value }, cccd, hasPhoto, docsNote,
         files: [['portrait', 'mrPhoto'], ['deathCert', 'mrDeathCertFile'], ['cremationCert', 'mrCremationFile']]
           .map(([type, id]) => ({ type, file: document.getElementById(id).files[0] }))
       });
@@ -1060,8 +1094,8 @@
       const p = ctx.profile || {};
       orders.unshift({
         owner: newOrder.owner, phone: (miniSess() || {}).phone || '', code: newOrder.code, session: ctx.session, date: ctx.date, soul: ctx.soul, slot: ctx.slot,
-        deathDate: `${p.solar || 'Chưa cập nhật'} (${p.lunar || 'Chưa cập nhật'})`,
-        age: Number(p.age) || 0, donor: ctx.donor, prayer: ctx.prayer, attend: ctx.attend, guests: ctx.guests, vegMeals: ctx.vegMeals,
+        deathDate: (ctx.souls[0] || {}).deathDate || `${p.solar || 'Chưa cập nhật'} (${p.lunar || 'Chưa cập nhật'})`,
+        age: (ctx.souls[0] || {}).age || Number(p.age) || 0, donor: ctx.donor, prayer: ctx.prayer, attend: ctx.attend, guests: ctx.guests, vegMeals: ctx.vegMeals,
         mode: ctx.mode, tray: ctx.tray, serviceId: ctx.serviceId,
         amount: ctx.amt, status: newOrder.status, extra: true, serviceType: newOrder.serviceType,
         ...(ctx.souls.length > 1 ? { souls: ctx.souls.map(x => ({ ...x, slot: x.slot || ctx.slot })) } : {}),
@@ -1109,11 +1143,11 @@
 
     let activeMiniScreen = 'qr-hoso', miniSkelTimer = null;
     function switchScreen(name, withSkeleton = false) {
-      const valid = ['qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat'];
+      const valid = ['qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat', 'tin'];
       const target = valid.includes(name) ? name : 'qr-hoso';
       activeMiniScreen = target;
       // Lịch âm và VietQR & Phiếu mở từ trang Hồ sơ nên có thanh quay lại, mục Hồ sơ vẫn sáng
-      const subTitle = { 'lich-am': 'Lịch âm & ngày giỗ', 'thanh-toan': 'VietQR & Phiếu công đức' }[target];
+      const subTitle = { 'lich-am': 'Lịch âm & ngày giỗ', 'thanh-toan': 'VietQR & Phiếu công đức', 'tin': 'Tin từ nhà chùa' }[target];
       const subBar = document.getElementById('miniSubBar');
       subBar.classList.toggle('hidden', !subTitle); subBar.classList.toggle('flex', Boolean(subTitle));
       document.getElementById('miniSubTitle').textContent = subTitle || '';
@@ -1125,7 +1159,8 @@
       const skel = document.getElementById('miniScreenSkeleton');
       if (miniSkelTimer) clearTimeout(miniSkelTimer);
       if (target === 'dat-le') refreshBookingForm();
-      if (target === 'cai-dat') renderNotices(true);
+      if (target === 'tin') renderNotices(true);
+      if (target === 'cai-dat') renderSettings();
       const reveal = () => {
         if (skel) skel.classList.add('hidden');
         valid.forEach(s => { const el = document.getElementById(`scr-${s}`); el.classList.toggle('hidden', s !== target); el.classList.toggle('pane-fade', s === target); });
@@ -1178,7 +1213,7 @@
       // Chưa liên kết thì xóa hẳn nội dung thẻ, không chỉ ẩn đi
       const s = photoSlot ? ALSStore.findSlot(slotGroups, slots, photoSlot) : null, c = linked ? ALSStore.getProfileContract(pf) : null;
       byId('cardSoulName').textContent = linked ? pf.name : '';
-      byId('cardDharmaLabel').textContent = linked ? `Hương linh - Pháp danh ${pf.dharma}` : '';
+      byId('cardDharmaLabel').textContent = linked ? (ALSStore.dharmaText(pf.dharma) ? `Hương linh - Pháp danh ${ALSStore.dharmaText(pf.dharma)}` : 'Hương linh') : '';
       byId('cardSlotPath').textContent = !linked ? '' : (!slotNow ? `Đã di dời khỏi ô ${photoSlot}` : (s ? `${ALSStore.TOWERS[s.tower] || s.tower} - ${s.floor} - Phòng ${s.room} - Ô ${s.code}` : pf.slot));
       // Trạng thái thẻ đọc từ hồ sơ: đang hiệu lực, đã khóa do báo mất, hoặc hết hiệu lực khi đã rời chùa
       const qb = byId('cardQrStateBadge');
@@ -1188,8 +1223,8 @@
         qb.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold border ${st === 'Đang hiệu lực' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : (st === 'Đã khóa' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-wood-100 text-wood-700 border-[#D9CEBE]')}`;
       }
       byId('cardCccd').textContent = linked && pf.cccd ? `••••••••${String(pf.cccd).slice(-4)}` : '';
-      byId('cardDeathSolar').textContent = linked ? pf.solar : '';
-      byId('cardDeathLunar').textContent = linked ? pf.lunar : '';
+      byId('cardDeathSolar').textContent = linked ? ALSStore.profileSouls(pf).filter((x, i) => !i || pf.soul2).map(x => x.solar).join(' & ') : '';
+      byId('cardDeathLunar').textContent = linked ? ALSStore.profileSouls(pf).filter((x, i) => !i || pf.soul2).map(x => x.lunar).join(' & ') : '';
       byId('miniContractMeta').textContent = c ? `${c.id} - Ô ${c.slot}` : 'Chưa có hợp đồng trên hệ thống';
       byId('miniContractPkg').textContent = c ? c.pkg : '-';
       byId('miniContractDue').textContent = c ? c.due : '-';
@@ -1253,7 +1288,7 @@
         const act = m.isRep ? pill('Chủ hồ sơ', 'bg-gold-50 text-gold-700 border-gold-400/60')
           : m.status === 'Chờ duyệt' ? (isRep ? btn(m, 'Đã duyệt', 'Duyệt', gold) + btn(m, 'Đã thu hồi', 'Từ chối', red) : pill('Chờ người đại diện duyệt', 'bg-wood-100 text-wood-700 border-[#E2D9CC]'))
           : m.status === 'Đã mời' ? pill('Đã mời', 'bg-amber-50 text-amber-900 border-amber-200') + (isRep ? btn(m, 'Đã thu hồi', 'Hủy mời', red) : '')
-          : m.status === 'Đã thu hồi' ? pill('Đã thu hồi', 'bg-rose-50 text-rose-700 border-rose-200') + (isRep && m.accountId ? btn(m, 'Đã duyệt', 'Cấp lại', gold) : '')
+          : m.status === 'Đã thu hồi' ? pill(m.refused ? 'Đã từ chối' : 'Đã thu hồi', 'bg-rose-50 text-rose-700 border-rose-200') + (isRep && m.accountId ? btn(m, 'Đã duyệt', 'Cấp lại', gold) : '')
           : pill('Đã duyệt', 'bg-emerald-50 text-emerald-800 border-emerald-200') + (isRep ? btn(m, 'Đã thu hồi', 'Thu hồi', red) : '');
         const sub = m.status === 'Đã mời' ? `${m.rel} - Chờ đăng ký bằng số ${m.phone}` : m.rel;
         return `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold text-wood-900 truncate">${escMini(m.name)}</p><p class="text-[11px] text-wood-700">${escMini(sub)}</p></div><div class="shrink-0 flex items-center gap-1.5">${act}</div></div>`;
@@ -1262,9 +1297,16 @@
     document.getElementById('familyMembersList').addEventListener('click', e => {
       const b = e.target.closest('[data-mem]');
       if (!b || !requireFamilyRep('Quản lý thành viên')) return;
-      const r = ALSStore.setMemberStatus(miniSess(), b.dataset.mem, b.dataset.memStatus);
-      renderMembers();
-      showToast(r.ok ? (b.dataset.memStatus === 'Đã duyệt' ? `Đã duyệt ${r.member.name}.` : `${r.member.name} không còn quyền xem hồ sơ.`) : r.error, r.ok ? 'success' : 'error');
+      const { mem: id, memStatus: status } = b.dataset, word = b.textContent.trim();
+      const run = () => {
+        const r = ALSStore.setMemberStatus(miniSess(), id, status);
+        if (!r.ok) return r.error;
+        renderMembers();
+        showToast(status === 'Đã duyệt' ? `Đã duyệt ${r.member.name}.` : (r.refused ? `Đã từ chối ${r.member.name}.` : `${r.member.name} không còn quyền xem hồ sơ.`), 'success');
+        return '';
+      };
+      if (status === 'Đã duyệt') { const err = run(); if (err) showToast(err, 'error'); return; }
+      ALSStore.askConfirm({ title: `${word} thành viên`, text: word === 'Thu hồi' ? 'Người này sẽ không xem được hồ sơ, lịch lễ và camera nữa. Gia đình có thể cấp lại sau.' : 'Người này sẽ không được vào hồ sơ của gia đình.', ok: word, onOk: run });
     });
 
     // ==================== YÊU CẦU GỬI NHÀ CHÙA, TIN NHẮN, CÀI ĐẶT ====================
@@ -1274,12 +1316,13 @@
       const tone = { 'Mới gửi': 'bg-amber-50 text-amber-900 border-amber-200', 'Đang xử lý': 'bg-sky-50 text-sky-800 border-sky-200', 'Đã xong': 'bg-emerald-50 text-emerald-800 border-emerald-200', 'Từ chối': 'bg-rose-50 text-rose-700 border-rose-200' };
       document.getElementById('miniRequestsCard').classList.toggle('hidden', !list.length);
       document.getElementById('miniRequestsList').innerHTML = list.map(r => `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1">
-        <div class="flex items-start justify-between gap-2"><p class="font-bold text-wood-900">${escMini(r.kind)}${r.newRep ? ` sang ${escMini(r.newRep)}` : ''}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${tone[r.status] || ''}">${escMini(r.status)}</span></div>
+        <div class="flex items-start justify-between gap-2"><p class="font-bold text-wood-900">${escMini(r.kind)}${r.newRep ? ` sang ${escMini(r.newRep)}` : ''}</p><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${tone[r.status] || tone['Mới gửi']}">${escMini(r.status)}</span></div>
         <p class="text-[11px] text-wood-700 tabular-nums">${escMini(r.code)} - Gửi lúc ${escMini(r.createdAt)}</p>
+        ${ALSMoves.familyHtml(r, currentRole === 'rep')}
         ${r.note ? `<p class="text-[11px] text-wood-700 break-words">Nội dung: ${escMini(r.note)}</p>` : ''}
         ${r.result ? `<p class="text-[11px] text-wood-900 break-words"><strong>Nhà chùa trả lời:</strong> ${escMini(r.result)}</p>` : ''}</div>`).join('');
     }
-    // Mở màn Cài đặt là coi như đã xem; nhãn "Mới" chỉ mất ở lần mở sau
+    // Mở màn Tin từ nhà chùa là coi như đã xem; nhãn "Mới" chỉ mất ở lần mở sau
     const NOTICE_GO = { 'Đặt lễ': 'lich-am', 'Thanh toán': 'thanh-toan', 'Xem hồ sơ': 'qr-hoso' };
     let freshNotices = [];
     function renderNotices(opened) {
@@ -1292,6 +1335,38 @@
         return `<div class="p-2.5 rounded-xl border ${isNew ? 'bg-gold-50 border-gold-400/60' : 'bg-wood-50 border-[#EAE2D6]'}"><p class="text-wood-900 leading-relaxed break-words">${escMini(x.content)}</p><p class="text-[11px] text-wood-700 tabular-nums mt-0.5">${isNew ? '<strong class="text-gold-700">Mới</strong> - ' : ''}${escMini(x.time)} - ${escMini(x.channel)}</p>${NOTICE_GO[x.action] ? `<button type="button" data-notice-go="${NOTICE_GO[x.action]}" class="mt-1.5 px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[11px] font-bold">${escMini(x.action)}</button>` : ''}</div>`;
       }).join('') || '<p class="py-3 text-center text-wood-700">Chưa có tin nào.</p>';
     }
+    // ---------- Cài đặt: 3 tab ----------
+    let setTab = 'account', consentsOf = null;
+    function showSetTab(name) {
+      setTab = name;
+      document.querySelectorAll('.set-tab').forEach(b => { const on = b.dataset.setTab === name; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; b.className = `set-tab py-2 rounded-lg text-[11px] ${on ? 'bg-wood-900 text-gold-400 font-bold' : 'text-wood-700 font-medium'}`; });
+      ['account', 'notify', 'privacy'].forEach(k => document.getElementById(`setPane-${k}`).classList.toggle('hidden', k !== name));
+    }
+    const setRow = (k, v) => `<p class="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700 shrink-0">${k}</span><strong class="text-right text-wood-900">${escMini(v)}</strong></p>`;
+    function renderSettings() {
+      const s = miniSess(), byId = id => document.getElementById(id), pf = findMainProfile(), c = mainContract(), isRep = currentRole === 'rep';
+      byId('setAccountInfo').innerHTML = setRow('Vai trò', s ? s.role : 'Chưa đăng nhập') + setRow('Trạng thái', !s ? '-' : (s.pendingVerify ? 'Chờ nhà chùa xác minh' : (pf ? 'Đã xác minh' : 'Chưa liên kết hồ sơ'))) + (pf ? setRow('Hồ sơ', `${pf.name}${mainSlot() ? ` - Ô ${mainSlot()}` : ''}`) : '');
+      const has = pf && /[1-9]/.test(String(pf.cccd || '')), ok = Boolean(c && c.docsVerified && c.docsVerified.repCccd);
+      byId('setCccd').innerHTML = !pf ? '<p class="text-wood-700">Chưa có hồ sơ liên kết. Nhà chùa chỉ cần CCCD của Người đại diện khi làm hợp đồng.</p>'
+        : (!isRep ? '<p class="text-wood-700">Chỉ Người đại diện cần cung cấp CCCD. Thành viên không phải khai.</p>'
+        : setRow('CCCD Người đại diện', has ? `••••••••${String(pf.cccd).slice(-4)}` : 'Chưa cập nhật') + setRow('Đối chiếu bản gốc', ok ? 'Đã đối chiếu tại chùa' : 'Chưa đối chiếu') + `<p class="text-[11px] text-wood-700">${ok ? 'Khi đổi CCCD, mang bản gốc đến Ban Tri khách để cập nhật.' : 'Vui lòng mang CCCD bản gốc đến Ban Tri khách để đối chiếu.'}</p>`);
+      const key = s ? ALSStore.ownerKey(s) : '';
+      if (key === consentsOf) return;   // giữ phần đang chọn dở
+      consentsOf = key;
+      const on = ALSStore.getConsents(s).on;
+      byId('setConsents').innerHTML = ALSStore.CONSENTS.map(x => `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-[#EAE2D6] cursor-pointer"><span>${escMini(x.name)}<span class="block text-[11px] text-wood-700">${escMini(x.desc)}</span></span><input type="checkbox" data-consent="${escMini(x.id)}" ${on.includes(x.id) ? 'checked' : ''} class="w-4 h-4 accent-[#DB7400] shrink-0" /></label>`).join('');
+    }
+    document.querySelectorAll('.set-tab').forEach((b, i, all) => {
+      b.addEventListener('click', () => showSetTab(b.dataset.setTab));
+      b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const n = all[(i + d + all.length) % all.length]; showSetTab(n.dataset.setTab); n.focus(); });
+    });
+    document.getElementById('btnSaveConsents').addEventListener('click', () => {
+      const r = ALSStore.saveConsents(miniSess(), [...document.querySelectorAll('[data-consent]')].filter(x => x.checked).map(x => x.dataset.consent));
+      showToast(r.ok ? 'Đã lưu quyền riêng tư.' : r.error, r.ok ? 'success' : 'error');
+    });
+    document.getElementById('btnDataRequest').addEventListener('click', () => openRequestModal(ALSStore.DATA_REQUEST));
+    ALSMoves.bind(document.getElementById('miniRequestsList'), miniSess, (r, msg) => { syncDynamicStoreViews(); showToast(msg, r.ok ? 'success' : 'error'); });
+    showSetTab(setTab);
     let prefsOf = null;
     function renderPrefs() {
       const s = miniSess(), key = s ? ALSStore.ownerKey(s) : '';
@@ -1352,6 +1427,7 @@
         pendingSlotCode = s.code;
         document.getElementById('mrSlotCode').textContent = `${s.code} (${s.type})`;
         document.getElementById('mrSecondSoulWrap').classList.toggle('hidden', s.type !== 'Ô đôi');
+        ALSStore.fillPackages(document.getElementById('mrPkg'), s.type);
         document.getElementById('miniRegModal').classList.remove('hidden');
       }));
     }
@@ -1369,13 +1445,13 @@
       if (!requireRep('Đăng ký lưu giữ ô trống')) return;
       const s = ALSStore.findSlot(slotGroups, slots, pendingSlotCode); if (!s) return;
       const [pkg, feeStr] = document.getElementById('mrPkg').value.split('|');
-      const soul1 = document.getElementById('mrSoul').value.trim(), dharma1 = document.getElementById('mrDharma').value.trim() || 'Đang cập nhật';
+      const soul1 = document.getElementById('mrSoul').value.trim(), dharma1 = document.getElementById('mrDharma').value.trim() || '-';
       const soul2 = document.getElementById('mrSoul2').value.trim(), dharma2 = document.getElementById('mrDharma2').value.trim();
-      const soulFull = soul2 ? `${soul1} & ${soul2}` : soul1, dharmaFull = soul2 ? `${dharma1} & ${dharma2 || 'Đang cập nhật'}` : dharma1;
+      const soulFull = soul2 ? `${soul1} & ${soul2}` : soul1, dharmaFull = soul2 ? `${dharma1} & ${dharma2 || '-'}` : dharma1;
       const rep = document.getElementById('mrRep').value.trim(), phone = document.getElementById('mrRepPhone').value.trim();
       if (!soul1 || !rep || !phone) { showToast('Vui lòng nhập đầy đủ Thế danh*, Họ tên* và SĐT*.', 'error'); return; }
       const souls = [{ name: soul1, dharma: dharma1 }];
-      if (soul2) souls.push({ name: soul2, dharma: dharma2 || 'Đang cập nhật' });
+      if (soul2) souls.push({ name: soul2, dharma: dharma2 || '-' });
       const res = storeRegisterSlot(s.code, pkg, Number(feeStr), soulFull, dharmaFull, souls, rep, phone);
       if (!res.ok) { showToast(res.error, 'error'); renderMiniSlots(); return; }
       const contractCode = res.contractCode;
@@ -1420,7 +1496,7 @@
     const bookingProfile = () => familyProfiles().find(p => p.id === bookingProfileId) || findMainProfile();
     function soulLabel(p) {
       if (!p) return '';
-      return p.dharma && !['-', 'Đang cập nhật'].includes(p.dharma) ? `${p.name} (Pháp danh ${p.dharma})` : p.name;
+      return ALSStore.dharmaText(p.dharma) ? `${p.name} (Pháp danh ${ALSStore.dharmaText(p.dharma)})` : p.name;
     }
     function fillSoul() { if (!soulTouched) document.getElementById('moSoul').value = soulLabel(bookingProfile()); renderSoulPicks(); }
     // Một đơn ghi được nhiều hương linh: chọn từ hồ sơ của gia đình hoặc nhập thêm tên
@@ -1616,26 +1692,32 @@
     let activeCamId = '', camMode = 'idle';
     const familyCameras = () => ALSStore.get('cameras').filter(c => c.access === 'Có đơn');
     const activeCamera = () => { const list = familyCameras(); return list.find(c => c.id === activeCamId) || list.find(c => c.enabled !== false) || list[0] || null; };
-    const camPill = on => on
-      ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Trực tuyến</span>'
-      : '<span class="inline-flex px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 border border-[#D9CEBE] text-[10px] font-semibold">Tạm dừng</span>';
+    const camPill = state => ({
+      'Trực tuyến': '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Trực tuyến</span>',
+      'Mất tín hiệu': '<span class="inline-flex px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold">Đang gián đoạn</span>'
+    }[state] || '<span class="inline-flex px-2 py-0.5 rounded-full bg-wood-100 text-wood-700 border border-[#D9CEBE] text-[10px] font-semibold">Tạm dừng</span>');
+    // Camera lỗi: có nguồn dự phòng thì phát nguồn đó, không thì báo gián đoạn
+    const camIncident = cam => cam && cam.enabled !== false ? ALSStore.getCameraIncident(cam.id) : null;
+    const camBackup = x => x && x.backup ? (ALSStore.get('cameras').find(c => c.id === x.backup) || { name: x.backup, zone: x.camName }) : null;
     function renderMiniCameras() {
-      const list = familyCameras(), cam = activeCamera(), on = Boolean(cam) && cam.enabled !== false;
+      const list = familyCameras(), cam = activeCamera(), on = Boolean(cam) && cam.enabled !== false, incident = camIncident(cam), backup = camBackup(incident);
       if (cam) activeCamId = cam.id;
       document.getElementById('miniCamTitle').textContent = cam ? cam.name : 'Camera tại chùa';
-      document.getElementById('miniCamStatus').innerHTML = cam ? camPill(on) : '';
+      document.getElementById('miniCamStatus').innerHTML = cam ? camPill(ALSStore.cameraState(cam)) : '';
       document.getElementById('miniCamRetention').classList.toggle('hidden', !cam);
       if (cam) document.getElementById('miniCamDays').textContent = `${Number(cam.retentionDays) || 15} ngày`;
       const grid = document.getElementById('miniCamList');
       grid.classList.toggle('hidden', list.length < 2);
-      grid.innerHTML = list.map(c => `<button type="button" data-cam="${escMini(c.id)}" aria-pressed="${c === cam || c.id === activeCamId}" class="p-2 rounded-xl border text-left space-y-1 min-w-0 ${c.id === activeCamId ? 'bg-gold-50 border-gold-500' : 'bg-wood-50 border-[#EAE2D6]'}"><span class="block text-[11px] font-bold text-wood-900 truncate">${escMini(c.name)}</span>${camPill(c.enabled !== false)}</button>`).join('');
+      grid.innerHTML = list.map(c => `<button type="button" data-cam="${escMini(c.id)}" aria-pressed="${c === cam || c.id === activeCamId}" class="p-2 rounded-xl border text-left space-y-1 min-w-0 ${c.id === activeCamId ? 'bg-gold-50 border-gold-500' : 'bg-wood-50 border-[#EAE2D6]'}"><span class="block text-[11px] font-bold text-wood-900 truncate">${escMini(c.name)}</span>${camPill(ALSStore.cameraState(c))}</button>`).join('');
 
       const view = (icon, tone, title, sub, live) => `${live ? '<div class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-bold">● LIVE</div>' : ''}<i data-lucide="${icon}" class="w-8 h-8 ${tone} mb-1.5"></i><p class="text-xs font-bold">${escMini(title)}</p>${sub ? `<p class="text-[10px] text-wood-100/75 mt-0.5">${escMini(sub)}</p>` : ''}`;
       let html;
       if (!cam) html = view('video-off', 'text-gold-400', 'Nhà chùa chưa mở camera cho gia đình', 'Khi có camera được chia sẻ, gia đình sẽ thấy tại đây');
       else if (camMode === 'denied') html = view('shield-x', 'text-rose-400', 'Từ chối phát hình', 'Gia đình chưa có đơn lễ cho khóa lễ này');
-      else if (camMode === 'offline') html = view('wifi-off', 'text-gold-400', 'Tín hiệu tạm gián đoạn', 'Vui lòng thử lại sau ít phút');
       else if (!on) html = view('video-off', 'text-gold-400', 'Camera đang tạm dừng', 'Nhà chùa sẽ mở lại khi có khóa lễ');
+      else if (incident && !backup) html = view('wifi-off', 'text-gold-400', 'Đang gián đoạn, nhà chùa đang xử lý', 'Khóa lễ vẫn diễn ra bình thường. Nhà chùa sẽ gửi ảnh hoặc video bù sau lễ.');
+      else if (incident && camMode === 'live') html = `${ALSMedia.camera(backup)}<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-amber-600 text-[10px] font-bold">Nguồn dự phòng: ${escMini(backup.name)}</span>`;
+      else if (incident) html = view('video', 'text-gold-400', 'Camera chính đang gián đoạn', `Bấm Xem trực tiếp để xem qua nguồn dự phòng: ${backup.name}`);
       else if (camMode === 'live') html = `${ALSMedia.camera(cam)}<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-rose-600 text-[10px] font-bold">● LIVE</span>`;
       else html = view('video', 'text-gold-400', `${cam.name} - ${cam.zone}`, 'Kiểm tra quyền hợp lệ trước khi phát hình');
       document.getElementById('miniCamBox').innerHTML = html;
@@ -1643,6 +1725,8 @@
     }
     document.getElementById('miniCamList').addEventListener('click', e => { const b = e.target.closest('[data-cam]'); if (b) { activeCamId = b.dataset.cam; camMode = 'idle'; renderMiniCameras(); } });
 
+    // Khóa lễ đã qua hạn chốt thì không hiện nút đổi, hủy
+    const lateOf = o => ALSStore.canSelfChange(orders.find(x => x.code === o.code));
     function renderMiniOrders() {
       document.getElementById('miniOrdersList').innerHTML = miniOrders.filter(isMyOrder).map(o => `
         <div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1.5">
@@ -1650,11 +1734,17 @@
             <div class="min-w-0"><p class="text-xs font-bold text-wood-900 break-words">${escMini(o.title)}</p>${o.serviceType && o.serviceType !== o.title ? `<p class="text-[10px] font-semibold text-gold-700">Dịch vụ: ${escMini(o.serviceType)}</p>` : ''}<p class="text-[10px] text-wood-700 tabular-nums">${escMini(o.code)} - ${escMini(o.attend)} - ${escMini(o.note)}</p></div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${orderBadge[o.status] || 'bg-wood-100'}">${o.status}</span>
           </div>
-          ${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát' || o.status === 'Đã xác nhận') ? `<div class="flex gap-2 pt-0.5">${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') ? `<button type="button" data-mo-qr="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[10px] font-bold">Mở VietQR</button>` : ''}${o.serviceType === CARE_SERVICE ? '' : `<button type="button" data-mo-change="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[10px] font-semibold text-wood-900">Đổi khóa lễ</button>`}<button type="button" data-mo-cancel="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-700">Hủy đơn</button></div>` : ''}
+          ${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát' || o.status === 'Đã xác nhận') && !lateOf(o) ? `<div class="flex gap-2 pt-0.5">${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') ? `<button type="button" data-mo-qr="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[10px] font-bold">Mở VietQR</button>` : ''}${o.serviceType === CARE_SERVICE ? '' : `<button type="button" data-mo-change="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[10px] font-semibold text-wood-900">Đổi khóa lễ</button>`}<button type="button" data-mo-cancel="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-700">Hủy đơn</button></div>` : ''}
         </div>`).join('') || '<p class="py-3 text-center text-[11px] text-wood-700">Chưa có phiếu đăng ký nào.</p>';
       document.querySelectorAll('[data-mo-qr]').forEach(b => b.addEventListener('click', () => { const o = miniOrders.find(x => x.code === b.dataset.moQr); if (!o || !isMyOrder(o)) return; pendingPayment = { code: o.code, amount: (orders.find(x => x.code === o.code) || {}).amount || Number(String(o.note || '').replace(/[^\d]/g, '')) || 1200000, kind: 'order', label: o.title }; updateVietQrDisplay(); switchScreen('thanh-toan'); }));
       document.querySelectorAll('[data-mo-change]').forEach(b => b.addEventListener('click', () => openMoveModal(b.dataset.moChange)));
-      document.querySelectorAll('[data-mo-cancel]').forEach(b => b.addEventListener('click', () => { const o = miniOrders.find(x => x.code === b.dataset.moCancel); if (!o || !isMyOrder(o)) return; const late = ALSStore.canSelfChange(orders.find(x => x.code === o.code)); if (late) { showToast(late, 'warning'); return; } o.status = 'Đã hủy'; storeOrderPatch(o.code, { status: 'Đã hủy' }); renderMiniOrders(); renderLunar(); showToast(`Đã hủy đơn ${o.code}.`, 'warning'); }));
+      document.querySelectorAll('[data-mo-cancel]').forEach(b => b.addEventListener('click', () => { const o = miniOrders.find(x => x.code === b.dataset.moCancel); if (!o || !isMyOrder(o)) return; const code = o.code;
+        ALSStore.askConfirm({ title: `Hủy đơn ${code}`, text: 'Tên hương linh sẽ không còn trong Sớ của khóa lễ này. Nếu gia đình đã chuyển tiền, nhà chùa sẽ gọi để hoàn lại hoặc chuyển sang lễ khác.', reason: 'Lý do (không bắt buộc)', ok: 'Hủy đơn', onOk: why => {
+          const r = ALSStore.cancelMyOrder(miniSess(), code, why); if (!r.ok) return r.error;
+          if (pendingPayment && pendingPayment.code === code) pendingPayment = null;
+          updateVietQrDisplay(); renderMiniOrders(); renderLunar(); showToast(`Đã hủy đơn ${code}.${r.refund ? ' Nhà chùa sẽ liên hệ về khoản đã chuyển.' : ''}`, 'warning'); return '';
+        } });
+      }));
     }
 
     // Khóa lễ mới phải còn chỗ, còn hạn và nhận đúng dịch vụ của đơn
@@ -1799,20 +1889,20 @@
       const banner = document.getElementById('miniRoleBanner'), bannerText = document.getElementById('miniRoleBannerText');
       if (isRep) {
         banner.className = 'rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-gold-50/80 border-gold-400/60 text-wood-900';
-        bannerText.innerHTML = '<strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, di dời và duyệt/thu hồi thành viên.';
+        bannerText.innerHTML = '<strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và duyệt/thu hồi thành viên.';
       } else {
         banner.className = 'rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-amber-50 border-amber-300 text-amber-950';
         bannerText.innerHTML = '<strong>Quyền Thành viên gia đình:</strong> Xem hồ sơ, lịch âm, đặt lễ, xem camera/ảnh.';
         ['miniRegModal', 'miniEditProfileModal', 'miniChangeRepModal', 'miniRequestModal', 'miniInviteModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
       }
-      document.querySelectorAll('[data-rep-action]').forEach(el => { const off = !canManage || (['renew', 'relocate'].includes(el.dataset.repAction) && !mainContract()); el.disabled = off; el.classList.toggle('opacity-45', off); el.classList.toggle('cursor-not-allowed', off); el.classList.toggle('pointer-events-none', off); });
+      document.querySelectorAll('[data-rep-action]').forEach(el => { const off = !canManage || (['renew', 'moveSlot', 'moveOut'].includes(el.dataset.repAction) && !mainContract()); el.disabled = off; el.classList.toggle('opacity-45', off); el.classList.toggle('cursor-not-allowed', off); el.classList.toggle('pointer-events-none', off); });
       const cancelHoldBtn = document.getElementById('btnCancelHoldMini');
       if (cancelHoldBtn) { cancelHoldBtn.disabled = !isRep; cancelHoldBtn.classList.toggle('opacity-45', !isRep); cancelHoldBtn.classList.toggle('cursor-not-allowed', !isRep); }
       document.getElementById('scr1RepLockNote').classList.toggle('hidden', isRep);
       document.getElementById('scr2ContractLockNote').classList.toggle('hidden', isRep);
       document.getElementById('scr2SlotLockNote').classList.toggle('hidden', isRep);
       document.getElementById('scr2SlotHint').textContent = isRep ? 'Chọn ô Trống để đăng ký' : 'Chế độ chỉ xem';
-      syncDynamicStoreViews(); renderMembers(); renderMiniSlots(); updateVietQrDisplay();
+      syncDynamicStoreViews(); renderMembers(); renderMiniSlots(); updateVietQrDisplay(); renderSettings();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1844,19 +1934,32 @@
 
     ALSStore.bindLunarFill('epDeathSolar', 'epDeathLunar');
     ALSStore.bindLunarFill('mrDeathSolar', 'mrDeathLunar');
+    ALSStore.bindLunarFill('mrDeathSolar2', 'mrDeathLunar2');
+    ALSStore.mountConsent('miniRegForm', { form: 'Phiếu giữ ô', purpose: 'lập hồ sơ lưu giữ và nhắc lễ, nhắc hạn', terms: true, who: 'mrRep', phone: 'mrRepPhone' });
     document.getElementById('btnCloseMiniEdit').addEventListener('click', () => document.getElementById('miniEditProfileModal').classList.add('hidden'));
     document.getElementById('epLunarOnly').addEventListener('change', e => { document.getElementById('epDeathSolar').disabled = e.target.checked; if (e.target.checked) { document.getElementById('epDeathSolar').value = ''; document.getElementById('epDeathLunar').focus(); } });
     document.getElementById('miniEditProfileForm').addEventListener('submit', e => {
       e.preventDefault(); if (!requireFamilyRep('Sửa hồ sơ hương linh')) return;
-      const newSoul = document.getElementById('epSoul').value.trim(), newDharma = document.getElementById('epDharma').value.trim() || 'Đang cập nhật';
+      const newSoul = document.getElementById('epSoul').value.trim(), newDharma = document.getElementById('epDharma').value.trim() || '-';
       const lunarOnly = document.getElementById('epLunarOnly').checked;
       const newSolar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('epDeathSolar').value.trim() || 'Chưa cập nhật');
       const newLunar = document.getElementById('epDeathLunar').value.trim() || 'Chưa cập nhật', newAge = Number(document.getElementById('epAge').value) || 84;
       if (!newSoul) { showToast('Vui lòng nhập tên hương linh.', 'error'); return; }
-      const pf = findMainProfile(); Object.assign(pf, { name: newSoul, dharma: newDharma, solar: newSolar, lunar: newLunar, age: newAge });
+      const badDay = ALSStore.checkDeathDate(newSolar); if (badDay) { showToast(badDay, 'error'); return; }
+      const pf = findMainProfile(), ct = ALSStore.getProfileContract(pf);
+      // Nhà chùa đã đối chiếu giấy tờ thì gia đình không tự sửa được, chỉ gửi đề nghị
+      if (ct && ct.docsVerified && ct.docsVerified.deathCert) {
+        const diff = [['Thế danh', pf.name, newSoul], ['Pháp danh', pf.dharma, newDharma], ['Ngày mất', pf.solar, newSolar], ['Ngày giỗ âm', pf.lunar, newLunar], ['Tuổi thọ', pf.age, newAge]].filter(x => String(x[1]) !== String(x[2])).map(x => `${x[0]}: ${x[1]} → ${x[2]}`);
+        if (!diff.length) { document.getElementById('miniEditProfileModal').classList.add('hidden'); showToast('Không có thay đổi nào.', 'info'); return; }
+        const r = ALSStore.createFamilyRequest({ kind: ALSStore.DATA_REQUEST, sess: miniSess(), profileId: pf.id, note: `Đề nghị sửa hồ sơ ${pf.name}. ${diff.join('; ')}`, source: 'Zalo Mini App' });
+        if (!r.ok) { showToast(r.error, 'error'); return; }
+        document.getElementById('miniEditProfileModal').classList.add('hidden'); renderMiniRequests();
+        showToast(`Đã gửi đề nghị sửa hồ sơ ${r.request ? r.request.code : ''}. Ban Tri khách đối chiếu giấy tờ rồi cập nhật.`, 'success'); return;
+      }
+      Object.assign(pf, { name: newSoul, dharma: newDharma, solar: newSolar, lunar: newLunar, age: newAge });
       const sl = slots.find(s => s.code === pf.slot); if (sl) Object.assign(sl, { soul: newSoul, dharma: newDharma });
       syncDynamicStoreViews(); document.getElementById('miniEditProfileModal').classList.add('hidden');
-      showToast('Đã cập nhật hồ sơ & đồng bộ về Web Admin.', 'success');
+      showToast('Đã cập nhật hồ sơ, nhà chùa cùng thấy thông tin mới.', 'success');
     });
 
     document.getElementById('btnCloseChangeRep').addEventListener('click', () => document.getElementById('miniChangeRepModal').classList.add('hidden'));
@@ -1869,29 +1972,29 @@
       showToast('Đã gửi yêu cầu đổi chủ hồ sơ. Ban Tri khách sẽ gọi xác nhận.', 'success');
     });
 
-    // Báo mất thẻ và di dời dùng chung một phiếu yêu cầu
+    // Báo mất thẻ và yêu cầu về dữ liệu dùng chung một phiếu
     let requestKind = '';
     function openRequestModal(kind) {
       const byId = id => document.getElementById(id), lost = kind === 'Báo mất Thẻ An Vị', p = findMainProfile();
-      const open = ALSStore.get('familyRequests').find(r => r.kind === kind && r.profileId === p.id && ALSStore.isRequestOpen(r));
+      const open = ALSStore.get('familyRequests').find(r => r.kind === kind && r.profileId === (p ? p.id : '') && ALSStore.isRequestOpen(r));
       if (open) { showToast(`Yêu cầu ${open.code} đang được nhà chùa xử lý.`, 'info'); return; }
       requestKind = kind;
-      byId('miniRequestModalTitle').textContent = lost ? 'Báo mất Thẻ An Vị' : 'Yêu cầu di dời tro cốt';
-      byId('miniRequestModalSub').textContent = `${p.name} - Ô ${p.slot}`;
-      byId('mqHint').textContent = lost ? 'Thẻ cũ bị khóa ngay khi gửi. Nhà chùa sẽ in thẻ mới và báo gia đình đến nhận.' : 'Ban Tri khách sẽ gọi xác nhận, hẹn ngày và hướng dẫn thủ tục. Ô vẫn được giữ nguyên cho tới khi di dời xong.';
-      byId('mqNoteLabel').textContent = lost ? 'Ghi chú (không bắt buộc)' : 'Lý do và nơi chuyển tới *';
-      byId('mqNote').value = ''; byId('mqNote').placeholder = lost ? 'VD: Rơi thẻ khi đi viếng ngày 20/12' : 'VD: Gia đình chuyển về quê, đưa về chùa tại Bến Tre';
-      byId('mqErr').textContent = ''; byId('mqSubmit').textContent = lost ? 'Khóa thẻ và gửi yêu cầu' : 'Gửi yêu cầu di dời';
+      byId('miniRequestModalTitle').textContent = lost ? 'Báo mất Thẻ An Vị' : 'Yêu cầu về dữ liệu cá nhân';
+      byId('miniRequestModalSub').textContent = p ? `${p.name}${mainSlot() ? ` - Ô ${mainSlot()}` : ''}` : '';
+      byId('mqHint').textContent = lost ? 'Thẻ cũ bị khóa ngay khi gửi. Nhà chùa sẽ in thẻ mới và báo gia đình đến nhận.' : 'Nhà chùa sẽ gọi xác minh trước khi thực hiện. Thông tin đang cần cho hợp đồng lưu giữ và sổ tro cốt được giữ lại tới khi hợp đồng kết thúc.';
+      byId('mqNoteLabel').textContent = lost ? 'Ghi chú (không bắt buộc)' : 'Nội dung cần xem, sửa hoặc xóa *';
+      byId('mqNote').value = ''; byId('mqNote').placeholder = lost ? 'VD: Rơi thẻ khi đi viếng ngày 20/12' : 'VD: Xóa số điện thoại cũ của tôi';
+      byId('mqErr').textContent = ''; byId('mqSubmit').textContent = lost ? 'Khóa thẻ và gửi yêu cầu' : 'Gửi yêu cầu';
       byId('miniRequestModal').classList.remove('hidden'); byId('mqNote').focus();
     }
     document.getElementById('btnCloseMiniRequest').addEventListener('click', () => document.getElementById('miniRequestModal').classList.add('hidden'));
     document.getElementById('miniRequestForm').addEventListener('submit', e => {
-      e.preventDefault(); if (!requireFamilyRep(requestKind)) return;
-      const r = ALSStore.createFamilyRequest({ kind: requestKind, sess: miniSess(), profileId: findMainProfile().id, note: document.getElementById('mqNote').value, source: 'Zalo Mini App' });
+      e.preventDefault(); if (requestKind !== ALSStore.DATA_REQUEST && !requireFamilyRep(requestKind)) return;
+      const r = ALSStore.createFamilyRequest({ kind: requestKind, sess: miniSess(), profileId: (findMainProfile() || {}).id || '', note: document.getElementById('mqNote').value, source: 'Zalo Mini App' });
       document.getElementById('mqErr').textContent = r.ok ? '' : r.error;
       if (!r.ok) return;
       document.getElementById('miniRequestModal').classList.add('hidden'); syncDynamicStoreViews();
-      showToast(requestKind === 'Báo mất Thẻ An Vị' ? 'Đã khóa thẻ cũ và gửi yêu cầu cấp lại.' : 'Đã gửi yêu cầu di dời tro cốt.', 'success');
+      showToast(requestKind === 'Báo mất Thẻ An Vị' ? 'Đã khóa thẻ cũ và gửi yêu cầu cấp lại.' : 'Đã gửi yêu cầu. Nhà chùa sẽ gọi xác minh.', 'success');
     });
     document.getElementById('btnCloseMiniInvite').addEventListener('click', () => document.getElementById('miniInviteModal').classList.add('hidden'));
     document.getElementById('miniInviteForm').addEventListener('submit', e => {
@@ -1907,14 +2010,14 @@
     document.querySelectorAll('[data-rep-action]').forEach(btn => btn.addEventListener('click', () => {
       const act = btn.dataset.repAction; if (!requireFamilyRep(btn.textContent.trim().replace(/\s+/g, ' '))) return;
       const ct = mainContract();
-      if (['renew', 'relocate'].includes(act) && !ct) { showToast('Hồ sơ không có hợp đồng đang hiệu lực. Vui lòng liên hệ Ban Tri khách.', 'warning'); return; }
+      if (['renew', 'moveSlot', 'moveOut'].includes(act) && !ct) { showToast('Hồ sơ không có hợp đồng đang hiệu lực. Vui lòng liên hệ Ban Tri khách.', 'warning'); return; }
       if (act === 'renew' && !ALSStore.canRenewContract(ct)) { showToast('Hợp đồng chưa an vị nên chưa thể gia hạn.', 'warning'); return; }
       if (act === 'editProfile') {
         document.getElementById('epSoul').value = document.getElementById('cardSoulName').textContent.trim();
         document.getElementById('epDharma').value = document.getElementById('cardDharmaLabel').textContent.replace('Hương linh - Pháp danh ', '').trim();
-        const curSolar = document.getElementById('cardDeathSolar').textContent.trim(), isLunarOnly = curSolar === 'Chỉ nhớ giỗ âm';
+        const curSolar = findMainProfile().solar || '', isLunarOnly = curSolar === 'Chỉ nhớ giỗ âm';
         document.getElementById('epLunarOnly').checked = isLunarOnly; document.getElementById('epDeathSolar').disabled = isLunarOnly;
-        document.getElementById('epDeathSolar').value = isLunarOnly ? '' : curSolar; document.getElementById('epDeathLunar').value = document.getElementById('cardDeathLunar').textContent.trim();
+        document.getElementById('epDeathSolar').value = isLunarOnly ? '' : curSolar; document.getElementById('epDeathLunar').value = findMainProfile().lunar || '';
         document.getElementById('miniEditProfileModal').classList.remove('hidden');
       } else if (act === 'lostQr') {
         openRequestModal('Báo mất Thẻ An Vị');
@@ -1927,11 +2030,14 @@
         document.getElementById('crErr').textContent = '';
         document.getElementById('miniChangeRepModal').classList.remove('hidden');
       } else if (act === 'renew') {
-        const renew = ALSStore.getRenewPackage();
+        const renew = ALSStore.getRenewPackage(ct.slot);
         pendingPayment = { code: `${ct.id}-GH`, amount: renew.price, kind: 'renew', slotCode: ct.slot, label: `Gia hạn ${renew.term} - Ô ${ct.slot}` };
         updateVietQrDisplay(); showToast(`Đã tạo yêu cầu Gia hạn ${renew.term}. Chuyển sang VietQR...`, 'success'); switchScreen('thanh-toan');
-      } else if (act === 'relocate') {
-        openRequestModal('Di dời tro cốt');
+      } else if (act === 'moveSlot' || act === 'moveOut') {
+        ALSMoves.open({ host: document.querySelector('.phone-frame'), kind: act === 'moveSlot' ? ALSStore.MOVE_SLOT : ALSStore.MOVE_LEAVE, profile: findMainProfile(), sess: miniSess(), source: 'Zalo Mini App', onDone: r => {
+          syncDynamicStoreViews(); switchScreen('qr-hoso'); document.getElementById('miniRequestsCard').scrollIntoView({ block: 'nearest' });
+          showToast(`Đã gửi yêu cầu ${r.request.code}. Ban Tri khách sẽ gọi xác nhận.`, 'success');
+        } });
       }
     }));
 
@@ -1973,7 +2079,7 @@
       const guests = direct ? (Number(byId('moGuests').value) || 1) : 0;
       const vegMeals = direct ? (Number(byId('moVegMeals').value) || 0) : 0;
       const profile = bookingProfile(), slot = care ? byId('moCareSlot').value : (profile && isSlotCodeMini(profile.slot) ? profile.slot : 'Chờ liên kết ô');
-      let code; do { code = `ALS-DL-2026-${Math.floor(113 + Math.random() * 800)}`; } while (orders.some(o => o.code === code) || miniOrders.some(o => o.code === code));
+      const code = ALSStore.newCode('DL');
       const newOrder = {
         owner: ALSStore.ownerKey(sess), code, title: session, serviceType: service.name,
         attend: care ? `Ô ${slot} - Ngày ${date}` : (guests ? `${currentAttend} (${guests} người)` : currentAttend),
@@ -1984,7 +2090,7 @@
       currentService = null; bookingLunarId = ''; showBookingStep(1);
       renderMiniOrders(); renderLunar();
       if (isFree && care) showToast(`Đã gửi đăng ký ${newOrder.code}. Nhà chùa sẽ thực hiện ngày ${date}.`, 'success');
-      else       if (isFree) showToast(`Đã xác nhận đơn ${newOrder.code} & nạp tên vào Sớ!`, 'success');
+      else       if (isFree) showToast(`Đã xác nhận đơn ${newOrder.code} và ghi tên vào Sớ.`, 'success');
       else { pendingPayment = { code: newOrder.code, amount: amt, kind: 'order', label: `Cúng dường ${newOrder.title}` }; updateVietQrDisplay(); showToast(`Đã tạo đơn ${newOrder.code} → Chờ chuyển khoản VietQR.`, 'info'); switchScreen('thanh-toan'); }
     });
 
@@ -1994,26 +2100,23 @@
       showToast(`Đã sao chép STK ${stk} & nội dung ${content}.`, 'success');
     });
 
+    // Báo chuyển khoản, gửi biên lai, hẹn nộp tiền mặt: đều ghi vào giao dịch để Thủ quỹ thấy
+    function sendPayment(way, file) {
+      if (!pendingPayment || !isMyOrderCode(pendingPayment.code)) { showToast('Không có khoản nào cần thanh toán.', 'warning'); return; }
+      const p = pendingPayment, r = ALSStore.reportPayment({ code: p.code, amount: p.amount, way, file, by: (miniSess() || {}).name, renewTerm: p.kind === 'renew' ? ALSStore.getRenewPackage().term : '' });
+      if (!r.ok) { showToast(r.error, 'warning'); return; }
+      p.auto = false;
+      updateVietQrDisplay(); renderMiniOrders(); renderMiniSlots(); syncDynamicStoreViews();
+      showToast(ALSStore.payDoneText(way, p.code), 'info');
+    }
     document.getElementById('btnSimPaid').addEventListener('click', () => {
       if (!pendingPayment || !isMyOrderCode(pendingPayment.code)) { showToast('Không có khoản nào cần thanh toán.', 'warning'); return; }
-      const rel = transactions.filter(t => t.order === pendingPayment.code);
-      if (pendingPayment.kind !== 'renew' && rel.some(t => t.status === 'Đã thanh toán') && !rel.some(ALSStore.isTxOpen)) { showToast(`Khoản ${pendingPayment.code} đã được nhà chùa xác nhận đủ.`, 'info'); return; }
-      const b = document.getElementById('payStateBadge');
-      b.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-200';
-      b.textContent = 'Chờ đối soát';
-      pendingPayment.auto = false;
-      if (pendingPayment.kind === 'order') {
-        const ord = miniOrders.find(o => o.code === pendingPayment.code);
-        if (ord) { ord.status = 'Chờ đối soát'; renderMiniOrders(); }
-      }
-      storePaymentReportSent(pendingPayment);
-      renderMiniSlots();
-      syncDynamicStoreViews();
-      showToast(`Đã gửi báo chuyển khoản ${pendingPayment.code}. Chờ Thủ quỹ đối soát trên Web Admin.`, 'info');
+      sendPayment('sent');
     });
 
-    document.getElementById('btnUploadReceipt').addEventListener('click', () => { const b = document.getElementById('payStateBadge'); b.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-200'; b.textContent = 'Chờ xác minh'; showToast('Đã tải ảnh biên lai, chờ Thủ quỹ xác nhận.', 'info'); });
-    document.getElementById('btnPayCash').addEventListener('click', () => showToast('Đã chọn đóng tiền mặt tại Ban Tri khách.', 'info'));
+    document.getElementById('btnUploadReceipt').addEventListener('click', () => document.getElementById('miniReceiptFile').click());
+    document.getElementById('miniReceiptFile').addEventListener('change', e => { const file = e.target.files[0]; if (file) sendPayment('receipt', file); e.target.value = ''; });
+    document.getElementById('btnPayCash').addEventListener('click', () => sendPayment('cash'));
     const openMerit = no => { const r = ALSStore.openPrintDoc('merit', no); if (!r.ok) showToast(r.error, 'warning'); };
     document.getElementById('btnDownloadReceipt').addEventListener('click', e => openMerit(e.currentTarget.dataset.no));
     document.getElementById('meritReceiptsList').addEventListener('click', e => { const b = e.target.closest('[data-merit-doc]'); if (b) openMerit(b.dataset.meritDoc); });
@@ -2026,10 +2129,17 @@
       camMode = on ? 'live' : 'idle'; renderMiniCameras();
       if (!cam) showToast('Nhà chùa chưa mở camera nào cho gia đình.', 'warning');
       else if (!on) showToast(`${cam.name} đang tạm dừng, chưa thể phát hình.`, 'warning');
-      else showToast('Đã mở luồng camera trực tiếp.', 'success');
+      else if (camIncident(cam) && !camBackup(camIncident(cam))) showToast('Camera vẫn đang gián đoạn, nhà chùa đang xử lý.', 'warning');
+      else showToast(camIncident(cam) ? 'Đang xem qua nguồn dự phòng.' : 'Đã mở luồng camera trực tiếp.', 'success');
     });
     document.getElementById('btnCamDenied').addEventListener('click', () => { camMode = 'denied'; renderMiniCameras(); showToast('Từ chối phát hình để giữ riêng tư khóa lễ!', 'error'); });
-    document.getElementById('btnCamOffline').addEventListener('click', () => { camMode = 'offline'; renderMiniCameras(); showToast('Tín hiệu camera tạm gián đoạn.', 'warning'); });
+    // Giả lập hệ thống phát hiện mất hình: ghi sự cố vào kho chung để Web Admin xử lý
+    document.getElementById('btnCamOffline').addEventListener('click', () => {
+      const cam = activeCamera(); if (!cam) return;
+      camMode = 'idle';
+      const r = ALSStore.reportCameraIncident(cam.id, 'Hệ thống'); renderMiniCameras();
+      showToast(r.ok ? `Đã ghi sự cố ${r.incident.id}. Xử lý ở Web Admin, mục Camera.` : r.error, r.ok ? 'info' : 'warning');
+    });
     document.getElementById('btnSavePref').addEventListener('click', () => {
       const val = id => document.getElementById(id).value;
       const r = ALSStore.saveNotifyPrefs(miniSess(), { channel: val('prefChannel'), from: val('prefFrom'), to: val('prefTo'), off: [...document.querySelectorAll('[data-pref]')].filter(x => !x.checked).map(x => x.dataset.pref) });

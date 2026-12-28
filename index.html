@@ -100,7 +100,7 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Tưởng niệm &amp; VPPOS</a>
+        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Quản trị VPPOS</a>
       </div>
       <div class="flex items-center gap-2.5 ml-auto">
         <button type="button" id="btnResetDemo" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-rose-900/70 text-wood-100">
@@ -176,10 +176,6 @@
                 <i data-lucide="grid-3x3" class="w-4 h-4 text-gold-400"></i>
                 <span>Xem ô còn trống</span>
               </a>
-              <a href="04_mo_rong_vppos.html#tuong-niem" class="px-4 py-3 rounded-xl hover:bg-white/10 text-gold-100 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors">
-                <i data-lucide="flame" class="w-4 h-4 text-gold-400"></i>
-                <span>Thắp hương trực tuyến</span>
-              </a>
             </div>
           </div>
 
@@ -215,28 +211,16 @@
     </section>
 
     <!-- THANH TRA CỨU NHANH VỊ TRÍ NGƯỜI THÂN -->
-    <section id="tra-cuu" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-10">
-      <div class="warm-card p-4 sm:p-5 shadow-xl border-[#DFD5C7] space-y-3">
-        <form id="quickLookupForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <div class="flex-1 relative">
-            <i data-lucide="search" class="w-4 h-4 text-gold-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="memorialSearchInput" type="text" placeholder="Tra cứu vị trí người thân tại tháp (nhập tên, pháp danh hoặc mã ô, VD: Minh Tâm)..." class="field-input pl-10 h-11 bg-wood-50" />
-          </div>
-          <button type="submit" class="h-11 px-5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold shrink-0 transition-colors">
-            Tìm vị trí ngay
-          </button>
-        </form>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-wood-700">Thử nhanh:</span>
-            <button type="button" data-sample-q="Minh Tâm" class="sample-q px-2.5 py-1 rounded-full bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-medium">Minh Tâm</button>
-            <button type="button" data-sample-q="Diệu Liên" class="sample-q px-2.5 py-1 rounded-full bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-medium">Diệu Liên</button>
-            <button type="button" data-sample-q="BA-T1-P1-A04" class="sample-q px-2.5 py-1 rounded-full bg-wood-50 hover:bg-gold-50 border border-[#EAE2D6] text-wood-900 font-medium tabular-nums">BA-T1-P1-A04</button>
+    <section id="ho-so-nguoi-than" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-10">
+      <div class="warm-card p-4 sm:p-5 shadow-xl border-[#DFD5C7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-400/50 text-gold-700 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-wood-900">Xem hồ sơ người thân</h2>
+            <p class="text-xs text-wood-700 mt-0.5 leading-relaxed">Để giữ riêng tư, vị trí và thông tin hương linh chỉ hiện cho gia đình sau khi đăng nhập. Khách đến viếng vui lòng hỏi Ban Tri khách <span data-site="hotline" class="font-semibold text-wood-900 tabular-nums"></span>.</p>
           </div>
         </div>
-
-        <div id="memorialSearchResults" class="hidden space-y-2 pt-2 border-t border-[#EAE2D6]"></div>
+        <a href="portal_gia_dinh.html" class="h-11 px-5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 text-xs font-bold shrink-0 inline-flex items-center justify-center">Xem hồ sơ người thân</a>
       </div>
     </section>
 
@@ -320,22 +304,26 @@
         <div class="warm-card p-5 space-y-2">
           <span class="text-[11px] font-bold uppercase text-gold-700">Thời hạn 5 năm</span>
           <h3 class="text-lg font-extrabold text-wood-900">Ký gửi 5 năm</h3>
-          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">12.000.000 ₫</p>
+          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">12.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đơn</span></p>
+          <p class="text-base font-bold text-wood-900 tabular-nums">21.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đôi</span></p>
           <p class="text-xs text-wood-700">Gồm Thẻ An Vị QR, lau dọn hương khói định kỳ và nhắc ngày giỗ âm lịch qua Zalo.</p>
         </div>
         <div class="warm-card p-5 space-y-2 border-gold-400 bg-gold-50/45">
           <span class="text-[11px] font-bold uppercase text-gold-700">Thời hạn 10 năm</span>
           <h3 class="text-lg font-extrabold text-wood-900">Ký gửi 10 năm</h3>
-          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">20.000.000 ₫</p>
+          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">20.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đơn</span></p>
+          <p class="text-base font-bold text-wood-900 tabular-nums">35.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đôi</span></p>
           <p class="text-xs text-wood-700">Giữ nguyên vị trí cố định, gửi ảnh chăm sóc thay hoa định kỳ về điện thoại gia đình.</p>
         </div>
         <div class="warm-card p-5 space-y-2">
-          <span class="text-[11px] font-bold uppercase text-gold-700">Ô đơn hoặc Ô đôi</span>
+          <span class="text-[11px] font-bold uppercase text-gold-700">Thời hạn 30 năm</span>
           <h3 class="text-lg font-extrabold text-wood-900">Ký gửi dài hạn</h3>
-          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">45.000.000 ₫</p>
-          <p class="text-xs text-wood-700">Hỗ trợ ô đôi song thân, ưu tiên vị trí tầng 1 Tháp Bảo Ân và Tháp Từ Bi.</p>
+          <p class="text-2xl font-extrabold text-wood-900 tabular-nums">45.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đơn</span></p>
+          <p class="text-base font-bold text-wood-900 tabular-nums">79.000.000 ₫ <span class="text-xs font-semibold text-wood-700">ô đôi</span></p>
+          <p class="text-xs text-wood-700">Cho gia đình muốn gửi lâu dài. Hết 30 năm được gia hạn tiếp và giữ nguyên vị trí ô.</p>
         </div>
       </div>
+      <p class="text-xs text-wood-700">Ô đôi tính theo ô, không theo số người. Sau này gửi thêm người thứ hai không thu thêm phí lưu giữ.</p>
 
       <div id="slotFinder" class="scroll-mt-20 warm-card p-4 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#EAE2D6] pb-4">
@@ -573,7 +561,7 @@
               <span>4. Thông tin cá nhân của người thân có bị lộ ra ngoài không?</span>
               <i data-lucide="chevron-down" class="w-4 h-4 text-gold-700 shrink-0"></i>
             </summary>
-            <p class="text-xs sm:text-sm text-wood-700 mt-2.5 leading-relaxed">Không. Trên trang tra cứu và tưởng niệm công khai chỉ hiện tên hương linh và vị trí Tháp/Tầng/Ô. Toàn bộ số điện thoại, CCCD và lịch sử công đức đều được mã hóa và chỉ hiện riêng cho gia đình sau khi đăng nhập.</p>
+            <p class="text-xs sm:text-sm text-wood-700 mt-2.5 leading-relaxed">Không. Trang chủ không cho tra cứu tên hương linh. Tên, vị trí ô, số điện thoại, CCCD và lịch sử công đức chỉ hiện cho gia đình sau khi đăng nhập.</p>
           </details>
         </div>
       </div>
@@ -652,16 +640,12 @@
           <select id="wshPkg" class="field-input font-medium">
             <option value="5 năm|12000000|">5 năm (12.000.000 ₫)</option>
             <option value="10 năm|20000000|">10 năm (20.000.000 ₫)</option>
-            <option value="Dài hạn|45000000|-">Dài hạn (45.000.000 ₫)</option>
+            <option value="30 năm|45000000|">30 năm (45.000.000 ₫)</option>
           </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="block font-semibold text-wood-900 mb-1">Thế danh hương linh *</label><input id="wshSoul" type="text" placeholder="VD: Trần Văn Bình" class="field-input" required /></div>
           <div><label class="block font-semibold text-wood-900 mb-1">Pháp danh</label><input id="wshDharma" type="text" placeholder="VD: Thiện Hải" class="field-input" /></div>
-        </div>
-        <div id="wshSecondSoulWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-gold-50/70 border border-gold-400/50">
-          <div><label class="block font-semibold text-gold-700 mb-1">Thế danh 2 (Ô đôi)</label><input id="wshSoul2" type="text" placeholder="VD: Lê Thị Hoa" class="field-input bg-white" /></div>
-          <div><label class="block font-semibold text-gold-700 mb-1">Pháp danh 2</label><input id="wshDharma2" type="text" placeholder="VD: Diệu Tâm" class="field-input bg-white" /></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -670,6 +654,13 @@
             <label class="inline-flex items-center gap-1.5 text-[11px] text-wood-700 mt-1 cursor-pointer"><input id="wshLunarOnly" type="checkbox" class="accent-[#DB7400]" />Chỉ nhớ giỗ âm</label>
           </div>
           <div><label class="block font-semibold text-wood-900 mb-1">Ngày giỗ (Âm)</label><input id="wshDeathLunar" type="text" placeholder="VD: 15/08 ÂL" class="field-input" /></div>
+        </div>
+        <div id="wshSecondSoulWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-gold-50/70 border border-gold-400/50">
+          <div><label class="block font-semibold text-gold-700 mb-1">Thế danh 2 (Ô đôi)</label><input id="wshSoul2" type="text" placeholder="VD: Lê Thị Hoa" class="field-input bg-white" /></div>
+          <div><label class="block font-semibold text-gold-700 mb-1">Pháp danh 2</label><input id="wshDharma2" type="text" placeholder="VD: Diệu Tâm" class="field-input bg-white" /></div>
+          <div><label class="block font-semibold text-gold-700 mb-1">Ngày mất người thứ hai (Dương)</label><input id="wshDeathSolar2" type="date" class="field-input bg-white" /></div>
+          <div><label class="block font-semibold text-gold-700 mb-1">Ngày giỗ người thứ hai (Âm)</label><input id="wshDeathLunar2" type="text" placeholder="VD: 02/03 ÂL" class="field-input bg-white" /></div>
+          <p class="sm:col-span-2 text-[11px] text-wood-700">Chỉ gửi một người trước thì để trống phần này. Khi đưa thêm người thứ hai, gia đình báo Ban Tri khách.</p>
         </div>
         <div>
           <label class="block font-semibold text-wood-900 mb-1">Di ảnh hương linh (tùy chọn)</label>
@@ -682,6 +673,14 @@
             <div><label class="block font-semibold text-wood-900 mb-1">Số điện thoại *</label><input id="wshPhone" type="tel" placeholder="0900 000 099" class="field-input tabular-nums" required /></div>
           </div>
           <div><label class="block font-semibold text-wood-900 mb-1">Giấy tờ định danh</label><input id="wshCccd" type="text" placeholder="VD: 000000001234" class="field-input tabular-nums" /></div>
+          <div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-2">
+            <p class="font-semibold text-wood-900">Người liên hệ thứ hai (nên có)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div><label for="wshName2" class="block font-semibold text-wood-900 mb-1">Họ tên</label><input id="wshName2" type="text" placeholder="VD: Trần Văn Nam" class="field-input bg-white" /></div>
+              <div><label for="wshPhone2" class="block font-semibold text-wood-900 mb-1">Số điện thoại</label><input id="wshPhone2" type="tel" placeholder="0900 000 098" class="field-input bg-white tabular-nums" /></div>
+            </div>
+            <p class="text-[11px] text-wood-700">Nhà chùa chỉ gọi khi không liên hệ được người đại diện. Gia đình nhớ báo trước cho người này.</p>
+          </div>
         </div>
         <div class="border-t border-[#EAE2D6] pt-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -690,7 +689,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-wood-900 mb-1">Ảnh Giấy báo tử / Chứng tử</label>
+              <label class="block font-semibold text-wood-900 mb-1">Ảnh giấy chứng tử (trích lục khai tử)</label>
               <input id="wshDeathCertFile" type="file" accept="image/*" class="w-full text-xs file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-wood-100 file:text-wood-900 file:font-semibold" />
             </div>
             <div>
@@ -700,7 +699,7 @@
           </div>
           <label class="flex items-start gap-2 text-[11px] text-wood-700 bg-wood-50 border border-[#EAE2D6] rounded-xl px-3 py-2 cursor-pointer">
             <input id="wshBringOriginals" type="checkbox" checked class="accent-[#DB7400] mt-0.5 shrink-0" />
-            <span>Gia đình có thể mang bản gốc đối chiếu trực tiếp với Ban Tri khách khi làm lễ an vị.</span>
+            <span>Mang bản gốc giấy chứng tử, giấy hỏa táng và CCCD đến Ban Tri khách trước ngày an vị. Đủ giấy tờ mới xếp được lịch an vị.</span>
           </label>
         </div>
         <button type="submit" id="btnSubmitWebSlotHold" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 text-xs font-bold shadow-sm disabled:opacity-45 disabled:cursor-not-allowed">Khóa giữ chỗ &amp; Sinh mã VietQR</button>
@@ -845,23 +844,20 @@
           '<div class="relative -mx-5 -mt-5 mb-4 h-32 overflow-hidden bg-wood-100"><img data-home-img="pkg' + i + '" alt="' + escHtml(p.name) + '" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" hidden /></div>' +
           '<span class="text-[11px] font-bold uppercase text-gold-700">Thời hạn: ' + escHtml(p.term) + '</span>' +
           '<h3 class="text-lg font-extrabold text-wood-900">' + escHtml(p.name) + '</h3>' +
-          '<p class="text-2xl font-extrabold text-wood-900 tabular-nums">' + fmtVnd(p.price) + '</p>' +
+          '<p class="text-2xl font-extrabold text-wood-900 tabular-nums">' + fmtVnd(p.price) + ' <span class="text-xs font-semibold text-wood-700">ô đơn</span></p>' +
+          '<p class="text-base font-bold text-wood-900 tabular-nums">' + fmtVnd(p.price2) + ' <span class="text-xs font-semibold text-wood-700">ô đôi</span></p>' +
           '<p class="text-xs text-wood-700">' + escHtml(p.desc) + '</p>' +
         '</div>';
       }).join('');
       setHtml(document.getElementById('pubPackagesGrid'), pkgCards);
       document.querySelectorAll('#pubPackagesGrid [data-home-img]').forEach(function (n) { var k = n.getAttribute('data-home-img'); ALSMedia.show(n, siteCfg.images[k], ALSMedia.SITE_IMAGES[k]); });
-      var pkgHtml = siteCfg.packages.map(function (p) {
-        return '<option value="' + escHtml(p.term + '|' + p.price + '|' + ALSStore.dueForTerm(p.term)) + '">' + escHtml(p.term) + ' (' + fmtVnd(p.price) + ')</option>';
-      }).join('');
-      var sel = document.getElementById('wshPkg');
-      if (sel.dataset.src !== pkgHtml) { sel.innerHTML = pkgHtml; sel.dataset.src = pkgHtml; }
+      ALSStore.fillPackages(document.getElementById('wshPkg'), ALSStore.slotTypeOf(document.getElementById('wshSlotInput').value));
     }
     function fmtVnd(n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; }
 
     // Đang xem trước thì không gửi phiếu thật vào hệ thống
     document.addEventListener('submit', function (e) {
-      if (!wantsPreview || e.target.id === 'quickLookupForm') return;
+      if (!wantsPreview) return;
       e.preventDefault(); e.stopPropagation();
       notifyIndex('Đang ở chế độ xem trước nên phiếu không được gửi.', 'info');
     }, true);
@@ -870,50 +866,6 @@
       document.getElementById('demoBar').classList.add('hidden');
     });
 
-    function renderMemorialLookup(rawQuery, showWhenEmpty) {
-      var box = document.getElementById('memorialSearchResults');
-      var q = String(rawQuery || '').trim().toLowerCase();
-      if (!q && !showWhenEmpty) {
-        box.classList.add('hidden');
-        return;
-      }
-      var occupied = portalSlots.filter(function (s) { return s.state !== 'Trống' && s.state !== 'Bảo trì' && (s.soul || s.dharma); });
-      var matches = q
-        ? occupied.filter(function (s) { return (s.code + ' ' + s.soul + ' ' + s.dharma).toLowerCase().indexOf(q) !== -1; })
-        : occupied.slice(0, 3);
-
-      box.classList.remove('hidden');
-      if (!matches.length) {
-        box.innerHTML = '<div class="p-3.5 rounded-xl bg-wood-50 text-xs text-wood-700 text-center">Không tìm thấy vị trí phù hợp. Gia đình vui lòng kiểm tra lại tên hoặc gọi Ban Tri khách ' + escHtml(siteCfg ? siteCfg.hotline : '028 3800 0000 (Mẫu)') + '.</div>';
-        return;
-      }
-      box.innerHTML = matches.map(function (s) {
-        var towerName = s.tower === 'BA' ? 'Tháp Bảo Ân' : 'Tháp Từ Bi';
-        return (
-          '<div class="p-3 rounded-xl bg-wood-50 border border-[#EAE2D6] flex items-center justify-between gap-3 text-xs">' +
-            '<div class="min-w-0">' +
-              '<p class="font-bold text-wood-900 truncate">' + s.soul + ' <span class="text-gold-700 font-semibold">(' + s.dharma + ')</span></p>' +
-              '<p class="text-[11px] text-wood-700 mt-0.5">' + towerName + ' - ' + s.floor + ' - Mã ô: <strong class="tabular-nums text-wood-900">' + s.code + '</strong></p>' +
-            '</div>' +
-            '<a href="04_mo_rong_vppos.html#tuong-niem" class="px-3 py-1.5 rounded-lg bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/50 text-[11px] font-bold shrink-0">Thắp hương</a>' +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    document.getElementById('quickLookupForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      renderMemorialLookup(document.getElementById('memorialSearchInput').value, true);
-    });
-    document.getElementById('memorialSearchInput').addEventListener('input', function (e) {
-      renderMemorialLookup(e.target.value, false);
-    });
-    document.querySelectorAll('.sample-q').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        document.getElementById('memorialSearchInput').value = btn.dataset.sampleQ;
-        renderMemorialLookup(btn.dataset.sampleQ, true);
-      });
-    });
 
     // ==================== TÌNH TRẠNG Ô: SƠ ĐỒ & GỢI Ý NHANH ====================
     var SLOT_PAGE = 50, TIP_COUNT = 5;
@@ -1204,7 +1156,7 @@
         return;
       }
       // Tịnh tài tính theo thời hạn, gia đình chọn gói cụ thể ở phiếu giữ chỗ
-      var pk = siteCfg.packages.slice().sort(function (a, b) { return a.price - b.price; })[0];
+      var pk = ALSStore.listPackages(s.type).sort(function (a, b) { return a.price - b.price; })[0];
       bar.innerHTML = '<div class="min-w-0"><p class="text-wood-900">Đang chọn <strong class="text-sm font-extrabold tabular-nums">' + escHtml(s.code) + '</strong> - <strong>' + s.type + '</strong></p>' +
         '<p class="text-[11px] text-wood-700">' + escHtml(towerLabel(s.tower)) + ' - ' + escHtml(s.floor) + ' - Phòng ' + s.room + ' - Dãy ' + escHtml(s.cabinet) + (pk ? ' - Tịnh tài từ <strong class="text-wood-900 tabular-nums">' + fmtVnd(pk.price) + '</strong> (' + escHtml(pk.term) + ')' : '') + '</p></div>' +
         '<div class="flex items-center gap-2 w-full sm:w-auto">' + clear + '<button type="button" data-pick-register class="flex-1 sm:flex-none px-4 h-10 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold transition-colors">Đăng ký ô này</button></div>';
@@ -1298,7 +1250,8 @@
       el('wshSlotCode').textContent = code + (sl ? ' (' + sl.type + ')' : '');
       el('wshSlotInput').value = code;
       el('wshSecondSoulWrap').classList.toggle('hidden', !isDouble);
-      if (!isDouble) { el('wshSoul2').value = ''; el('wshDharma2').value = ''; }
+      ALSStore.fillPackages(el('wshPkg'), isDouble ? 'Ô đôi' : 'Ô đơn');
+      if (!isDouble) ['wshSoul2', 'wshDharma2', 'wshDeathSolar2', 'wshDeathLunar2'].forEach(function (id) { el(id).value = ''; });
       return refreshHoldSlot();
     }
     // Trả về true nếu ô trong phiếu còn trống; nếu không thì báo ngay trong phiếu và gợi ý ô thay thế
@@ -1478,6 +1431,10 @@
     });
 
     ALSStore.bindLunarFill('wshDeathSolar', 'wshDeathLunar');
+    ALSStore.bindLunarFill('wshDeathSolar2', 'wshDeathLunar2');
+    ALSStore.mountConsent('publicOrderForm', { form: 'Phiếu đăng ký lễ', purpose: 'ghi tên vào Sớ và liên hệ về buổi lễ', who: 'poDonor', phone: 'poPhone' });
+    ALSStore.mountConsent('contactForm', { form: 'Phiếu nhờ gọi lại', purpose: 'gọi lại tư vấn', who: 'ctName', phone: 'ctPhone' });
+    ALSStore.mountConsent('webSlotHoldForm', { form: 'Phiếu giữ ô', purpose: 'lập hồ sơ lưu giữ và nhắc lễ, nhắc hạn', terms: true, who: 'wshName', phone: 'wshPhone' });
     document.getElementById('publicOrderForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var firstBad = '';
@@ -1493,7 +1450,7 @@
       if (!quote.ok) { notifyIndex(quote.error, 'error'); return; }
       var isFree = quote.isFree, amt = quote.amount;
       var code;
-      do { code = 'ALS-DL-2026-' + Math.floor(120 + Math.random() * 800); } while (portalOrders.concat(portalMiniOrders).some(function (o) { return o.code === code; }));
+      code = ALSStore.newCode('DL');
       var picked = ALSStore.parseSouls([document.getElementById('poSoul').value], isFamily() ? myProfiles(ALSStore.getSession()) : []), soul = picked.label;
       var room = ALSStore.listSessions().find(function (x) { return x.name === parts[0]; });
       if (room && room.left < picked.souls.length) {
@@ -1527,7 +1484,7 @@
         portalMiniOrders.unshift({ owner: ALSStore.ownerKey(sessNow), code: code, title: parts[0], serviceType: quote.service.name, attend: attend, status: st, note: isFree ? 'Tùy tâm miễn trả trước' : fmtVnd(amt) });
       }
       if (!isFree) {
-        portalTransactions.unshift({ id: 'GD-' + Math.floor(910 + Math.random() * 85), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
+        portalTransactions.unshift({ id: ALSStore.newCode('GD'), order: code, method: 'VietQR', expected: amt, actual: 0, status: 'Chờ thanh toán' });
       }
       if (window.ALSStore) ALSStore.persist();
 
@@ -1590,7 +1547,7 @@
         loginBtn.classList.add('hidden');
         if (isFam) {
           var mine = myProfiles(sess)[0], soulInp = document.getElementById('poSoul');
-          var label = mine ? mine.name + (mine.dharma && mine.dharma !== '-' ? ' (' + mine.dharma + ')' : '') : '';
+          var label = mine ? mine.name + (ALSStore.dharmaText(mine.dharma) ? ' (' + ALSStore.dharmaText(mine.dharma) + ')' : '') : '';
           if (!soulInp.value || soulInp.value === autoSoul) { soulInp.value = label; autoSoul = label; }
           if (!document.getElementById('poDonor').value) document.getElementById('poDonor').value = sess.name || '';
           autoBadge.classList.toggle('hidden', !mine);
@@ -1665,34 +1622,35 @@
       }
       var pkgParts = document.getElementById('wshPkg').value.split('|');
       var pkg = pkgParts[0];
-      var fee = Number(pkgParts[1]) || 12000000;
+      var fee = Number(pkgParts[1]) || ALSStore.priceForTerm(pkg, slotCode);
       var due = pkgParts[2] || ALSStore.dueForTerm(pkgParts[0]);
       var soul1 = document.getElementById('wshSoul').value.trim();
-      var dharma1 = document.getElementById('wshDharma').value.trim() || 'Đang cập nhật';
+      var dharma1 = document.getElementById('wshDharma').value.trim() || '-';
       var soul2 = document.getElementById('wshSoul2').value.trim();
       var dharma2 = document.getElementById('wshDharma2').value.trim();
       var soulFull = soul2 ? (soul1 + ' & ' + soul2) : soul1;
-      var dharmaFull = soul2 ? (dharma1 + ' & ' + (dharma2 || 'Đang cập nhật')) : dharma1;
+      var dharmaFull = soul2 ? (dharma1 + ' & ' + (dharma2 || '-')) : dharma1;
       var souls = [{ name: soul1, dharma: dharma1 }];
-      if (soul2) souls.push({ name: soul2, dharma: dharma2 || 'Đang cập nhật' });
+      if (soul2) souls.push({ name: soul2, dharma: dharma2 || '-' });
       var lunarOnly = document.getElementById('wshLunarOnly').checked;
       var solar = lunarOnly ? 'Chỉ nhớ giỗ âm' : (document.getElementById('wshDeathSolar').value || 'Chưa cập nhật');
       var lunar = document.getElementById('wshDeathLunar').value.trim() || 'Chưa cập nhật';
       var name = document.getElementById('wshName').value.trim();
       var phone = document.getElementById('wshPhone').value.trim();
-      var cccd = document.getElementById('wshCccd').value.trim() || '000000000000';
+      var cccd = document.getElementById('wshCccd').value.trim();
       var hasPhoto = Boolean(document.getElementById('wshPhoto').files && document.getElementById('wshPhoto').files.length);
       var hasDeathCert = Boolean(document.getElementById('wshDeathCertFile').files && document.getElementById('wshDeathCertFile').files.length);
       var hasCremationCert = Boolean(document.getElementById('wshCremationFile').files && document.getElementById('wshCremationFile').files.length);
       var bringOriginals = document.getElementById('wshBringOriginals').checked;
       var docsNote = (hasDeathCert || hasCremationCert)
         ? ('Khách đã tải: ' + [hasDeathCert ? 'Giấy chứng tử' : '', hasCremationCert ? 'Giấy hỏa táng' : ''].filter(Boolean).join(', ') + (bringOriginals ? ' (sẽ mang bản gốc)' : ''))
-        : (bringOriginals ? 'Gia đình mang bản gốc đối chiếu khi làm lễ an vị' : 'Chưa đính kèm giấy tờ');
+        : (bringOriginals ? 'Gia đình hẹn mang bản gốc trước ngày an vị' : 'Chưa đính kèm giấy tờ');
 
       var res = ALSStore.registerSlotHold({
+        soul2: soul2 ? { solar: document.getElementById('wshDeathSolar2').value, lunar: document.getElementById('wshDeathLunar2').value.trim() } : null,
         slotCode: slotCode, pkg: pkg, fee: fee, due: due,
         soulFull: soulFull, dharmaFull: dharmaFull, souls: souls, lunar: lunar, solar: solar,
-        rep: name, phone: phone, cccd: cccd, hasPhoto: hasPhoto, docsNote: docsNote,
+        rep: name, phone: phone, contact2: { name: el('wshName2').value, phone: el('wshPhone2').value }, cccd: cccd, hasPhoto: hasPhoto, docsNote: docsNote,
         files: [['portrait', 'wshPhoto'], ['deathCert', 'wshDeathCertFile'], ['cremationCert', 'wshCremationFile']].map(function (x) {
           return { type: x[0], file: document.getElementById(x[1]).files[0] };
         })

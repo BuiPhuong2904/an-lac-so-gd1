@@ -127,7 +127,7 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Tưởng niệm &amp; VPPOS</a>
+        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Quản trị VPPOS</a>
       </div>
       <div class="flex items-center gap-2 ml-auto">
         <button type="button" id="btnResetDemo" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-rose-900/70 text-wood-100">
@@ -636,7 +636,7 @@
             <p class="text-[11px] text-wood-700 truncate">${t.dharmaName || 'Theo hồ sơ'} - ${t.type === 'Lễ an vị' ? 'Lịch lễ' : 'Hạn'}: <strong class="${t.status === 'Quá hạn' ? 'text-rose-700' : 'text-wood-900'}">${t.deadline}</strong></p>
             ${taskScope === 'all' ? `<p class="text-[11px] text-wood-700">Phụ trách: <strong class="text-wood-900">${escH(t.staff || 'Chưa phân công')}</strong></p>` : ''}
             ${t.issue ? `<p class="text-[11px] text-rose-700 font-semibold">Sự cố: ${escH(t.issue.kind)}${t.issue.note ? ' - ' + escH(t.issue.note) : ''}</p>` : ''}
-            <p class="text-[11px] text-wood-700 mt-1 flex items-center justify-between gap-2"><span class="tabular-nums">Checklist: <strong class="text-wood-900">${doneCount(t)}/${checklistOf(t).length} mục</strong></span><span class="font-semibold text-gold-700 inline-flex items-center gap-0.5">Xem chi tiết<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></p>
+            <p class="text-[11px] text-wood-700 mt-1 flex items-center justify-between gap-2"><span class="tabular-nums">Đã làm: <strong class="text-wood-900">${doneCount(t)}/${checklistOf(t).length} mục</strong></span><span class="font-semibold text-gold-700 inline-flex items-center gap-0.5">Xem chi tiết<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span></p>
           </div>
           <div class="flex items-center gap-2 pt-0.5">
             ${t.status === 'Mới giao' ? `<button type="button" data-accept="${t.id}" class="flex-1 py-2 rounded-xl bg-wood-100 hover:bg-[#E7DFD3] text-wood-900 text-xs font-semibold transition-colors">Nhận việc</button>` : ''}
@@ -710,7 +710,7 @@
           ${t.issue ? row('Sự cố đã báo', t.issue.kind + (t.issue.note ? ': ' + t.issue.note : '') + ' (' + t.issue.at + ')', 'text-rose-700') : ''}
         </dl>
         <div class="rounded-xl bg-gold-50 border border-gold-400/50 p-3"><p class="font-bold text-gold-700">Ghi chú của thầy tri khách</p><p class="text-wood-900 mt-1 leading-relaxed break-words">${escH(t.note || 'Không có ghi chú thêm.')}</p></div>
-        <div class="space-y-2"><p class="font-bold text-wood-900 flex justify-between gap-2"><span>Checklist công việc</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>${checklistHtml(t, false)}
+        <div class="space-y-2"><p class="font-bold text-wood-900 flex justify-between gap-2"><span>Việc cần làm</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>${checklistHtml(t, false)}
           ${isFinished(t) ? '' : '<p class="text-[11px] text-wood-700">Đánh dấu từng mục ở bước Xác nhận hoàn thành.</p>'}</div>`;
       document.getElementById('tdActions').innerHTML = isFinished(t)
         ? `<div class="flex-1 py-2.5 text-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${t.status}</div>`
@@ -809,7 +809,7 @@
         </div>
         ${finished ? evidenceRow(true, 'Trạng thái', `${t.status} - ${t.completedAt}`) : evidenceRow(qrMatched, `Quét mã QR tại ô ${t.slot}`, qrMatched ? '✓ Đã khớp' : '✕ Chưa khớp') + evidenceRow(Boolean(photoTimestamp), 'Ảnh chụp trực tiếp (gắn giờ)', photoTimestamp ? '✓ ' + photoTimestamp : '✕ Chưa chụp')}
         ${note ? `<div class="p-2.5 rounded-xl bg-wood-50 border border-[#EAE2D6]"><span class="text-wood-700">Ghi chú: </span><strong class="text-wood-900">${escH(note)}</strong></div>` : ''}
-        <p class="pt-2 font-bold text-wood-900 flex justify-between gap-2"><span>Checklist ${t.type.toLowerCase()}</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>
+        <p class="pt-2 font-bold text-wood-900 flex justify-between gap-2"><span>Việc cần làm: ${t.type.toLowerCase()}</span><span class="tabular-nums text-wood-700">${doneCount(t)}/${checklistOf(t).length} mục</span></p>
         ${checklistHtml(t, !finished)}`;
 
       const missing = [];
@@ -818,7 +818,7 @@
         if (!canWork(t)) missing.push('Trụ trì duyệt ngoại lệ');
         if (!qrMatched) missing.push('quét đúng mã QR');
         if (!photoTimestamp) missing.push('chụp ảnh trực tiếp');
-        if (manual) missing.push(`đánh dấu ${manual} mục checklist`);
+        if (manual) missing.push(`đánh dấu ${manual} mục việc`);
       }
       document.getElementById('confirmMissing').textContent = missing.length ? `Còn thiếu: ${missing.join(', ')}.` : '';
 
@@ -900,7 +900,7 @@
       const t = getSelectedTask();
       if (!canWork(t)) return;
       if (!qrMatched || !photoTimestamp) { showToast('Thiếu mã QR khớp hoặc ảnh trực tiếp!', 'error'); return; }
-      if (!checklistComplete(t)) { showToast('Vui lòng đánh dấu đủ checklist trước khi hoàn thành!', 'error'); return; }
+      if (!checklistComplete(t)) { showToast('Vui lòng đánh dấu đủ các mục trước khi hoàn thành!', 'error'); return; }
       t.status = t.type === 'Chuẩn bị mâm lễ' ? 'Đã chuẩn bị' : 'Hoàn thành';
       t.completedAt = formatNow();
       storeAfterTaskDone(t);
