@@ -102,5 +102,175 @@
     });
   }
 
-  global.ALSMoves = { open: open, detailHtml: detailHtml, familyHtml: familyHtml, bind: bind };
+  // ---------- Gửi thêm người thân vào ô đôi ----------
+  function addSoulHtml(p, o) {
+    if (!o.canEdit || !S.canAddSecondSoul(p.slot)) return '';
+    var waiting = S.get('familyRequests').some(function (r) { return r.kind === S.ADD_SOUL && r.slot === p.slot && S.isRequestOpen(r); });
+    if (waiting) return '<p class="text-[11px] p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">Đã gửi yêu cầu thêm người vào ô đôi. Nhà chùa sẽ liên hệ đối chiếu giấy tờ.</p>';
+    var f = function (name, label, attrs) { return '<label class="block ' + LABEL + '">' + label + '<input name="' + name + '" class="' + INPUT + ' mt-1 font-normal" ' + attrs + ' /></label>'; };
+    return '<details data-add-soul-box class="rounded-xl bg-gold-50 border border-gold-400/50 px-3 py-2.5"><summary class="cursor-pointer text-xs font-bold text-gold-700">Ô đôi còn một chỗ - gửi thêm người thân</summary>' +
+      '<form data-add-soul="' + esc(p.id) + '" novalidate class="mt-2 space-y-2">' +
+      f('name', 'Thế danh *', 'type="text" maxlength="60"') + f('dharma', 'Pháp danh', 'type="text" maxlength="40"') +
+      '<div class="grid grid-cols-2 gap-2">' + f('solar', 'Ngày mất (Dương)', 'type="date"') + f('lunar', 'Hoặc ngày giỗ (Âm)', 'type="text" placeholder="VD: 02/03 ÂL"') + '</div>' +
+      '<p class="text-[11px] text-wood-700">Không thu thêm phí lưu giữ, hạn hợp đồng giữ nguyên.</p>' +
+      '<p data-add-soul-err role="alert" class="hidden text-[11px] font-semibold text-rose-700"></p>' +
+      '<button type="submit" class="' + BTN + 'w-full bg-gold-500 hover:bg-gold-600 text-wood-950">Gửi yêu cầu cho nhà chùa</button></form></details>';
+  }
+
+  // ---------- Sơ đồ gia đình: cha mẹ ở trên, con ở dưới; bấm vào ai thì cả trang hiện thông tin người đó ----------
+  var LINE = '#E3B866';
+  var TREE_CSS = '.als-tree-scroll{overflow-x:auto;padding:3px 0}.als-tree-row{display:flex;align-items:flex-start;width:max-content;margin:0 auto}' +
+    '.als-branch{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 5px}' +
+    '.als-tree-kids>.als-branch{padding-top:18px}' +
+    '.als-tree-kids>.als-branch::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:' + LINE + '}' +
+    '.als-tree-kids>.als-branch::after{content:"";position:absolute;top:0;left:calc(50% - 1px);width:2px;height:18px;background:' + LINE + '}' +
+    '.als-tree-kids>.als-branch:first-child::before{left:50%}.als-tree-kids>.als-branch:last-child::before{right:50%}.als-tree-kids>.als-branch:only-child::before{display:none}' +
+    '.als-tree-couple{display:flex;align-items:center}.als-tree-pair{width:16px;height:2px;background:' + LINE + '}' +
+    '.als-tree-former{width:16px;border-top:2px dashed ' + LINE + '}' +
+    '.als-tree-line{width:2px;height:16px;background:' + LINE + '}' +
+    '.als-tree-card{display:block;width:142px;min-height:58px;text-align:center;border:2px solid #EAE2D6;border-radius:14px;background:#fff;padding:8px 6px}' +
+    '.als-tree-card:hover{border-color:#FFB733}.als-tree-card[aria-pressed="true"]{border-color:#DB7400;background:#FFF8EC;box-shadow:0 0 0 3px rgba(250,156,20,.18)}';
+
+  function familyTree(box, list, o) {
+    var byId = {}, kids = {}, roots = [], seen = {};
+    list.forEach(function (p) { byId[p.id] = p; });
+    var partner = function (p) { var x = p.spouseId && byId[p.spouseId]; return x && x.spouseId === p.id ? x : null; };
+    var hasParent = function (p) { return Boolean(p.parentId && byId[p.parentId]); };
+    list.forEach(function (p) {
+      if (hasParent(p)) (kids[p.parentId] = kids[p.parentId] || []).push(p);
+      // Người có vợ / chồng đã nằm dưới cha mẹ thì đứng cạnh người đó, không làm gốc riêng
+      else if (!(partner(p) && hasParent(partner(p))) && !besideSomeone(p)) roots.push(p);
+    });
+    // Vợ / chồng trước không có chỗ riêng trong cây thì đứng cạnh người đã ghi, nối bằng nét đứt
+    function besideSomeone(p) { return !hasParent(p) && !partner(p) && !kids[p.id] && list.some(function (x) { return x.formerSpouseId === p.id; }); }
+    var picked = byId[o.mainId] || list[0], many = list.length > 1;
+    if (!document.getElementById('alsTreeCss')) {
+      var css = document.createElement('style');
+      css.id = 'alsTreeCss'; css.textContent = TREE_CSS;
+      document.head.appendChild(css);
+    }
+    if (!box.alsTree) {
+      box.alsTree = {};
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-tree-pick]');
+        if (b) box.alsTree.o.onSelect(b.getAttribute('data-tree-pick'));
+      });
+      box.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-add-soul]');
+        if (!form) return;
+        e.preventDefault();
+        var v = function (n) { return form.elements[n].value; }, cur = box.alsTree.o;
+        var r = S.createFamilyRequest({ kind: S.ADD_SOUL, sess: cur.sess(), profileId: form.getAttribute('data-add-soul'), source: cur.source, soul: { name: v('name'), dharma: v('dharma'), solar: v('solar'), lunar: v('lunar') } });
+        if (!r.ok) { var err = form.querySelector('[data-add-soul-err]'); err.textContent = r.error; err.classList.remove('hidden'); return; }
+        cur.onSent(r);
+      });
+      box.addEventListener('change', function (e) {
+        var id = e.target.getAttribute && e.target.getAttribute('data-parent-of');
+        if (id) box.alsTree.o.onParent(id, e.target.value);
+        var former = e.target.getAttribute && e.target.getAttribute('data-former-of');
+        if (former) box.alsTree.o.onFormer(former, e.target.value);
+        var mate = e.target.getAttribute && e.target.getAttribute('data-spouse-of');
+        if (mate) box.alsTree.o.onSpouse(mate, e.target.value);
+      });
+    }
+    box.alsTree.o = o;
+    if (!picked) { box.innerHTML = ''; return; }
+
+    function card(p) {
+      var on = p.id === picked.id, c = S.getProfileContract(p), state = c ? c.state : '';
+      var warn = state === 'Sắp hết hạn' || state === 'Quá hạn';
+      return '<button type="button" data-tree-pick="' + esc(p.id) + '" aria-pressed="' + on + '" class="als-tree-card">' +
+        '<span class="block text-xs font-bold text-wood-900">' + esc(p.name) + '</span>' +
+        (S.dharmaText(p.dharma) ? '<span class="block text-[11px] text-wood-700">' + esc(S.dharmaText(p.dharma)) + '</span>' : '') +
+        (warn ? '<span class="block text-[11px] font-bold text-rose-700">' + esc(state) + '</span>' : '') +
+        (p.formerSpouseId && byId[p.formerSpouseId] ? '<span class="block text-[11px] text-wood-700">Vợ/chồng trước: ' + esc(byId[p.formerSpouseId].name) + '</span>' : '') +
+        (on ? '<span class="block text-[11px] font-bold text-gold-700">Đang xem</span>' : '') +
+      '</button>';
+    }
+    // Một nhánh: một người (kèm vợ / chồng nếu có) và các con bên dưới
+    function node(p) {
+      if (seen[p.id]) return '';
+      seen[p.id] = true;
+      var mate = partner(p);
+      if (mate && seen[mate.id]) mate = null;
+      if (mate) seen[mate.id] = true;
+      var below = (kids[p.id] || []).concat(mate ? kids[mate.id] || [] : []).map(node).filter(Boolean);
+      return '<div class="als-branch">' +
+        couple(p, mate) +
+        (below.length ? '<div class="als-tree-line"></div><div class="als-tree-row als-tree-kids">' + below.join('') + '</div>' : '') + '</div>';
+    }
+    function couple(p, mate) {
+      var before = [p, mate].map(function (x) { var y = x && byId[x.formerSpouseId]; if (!y || seen[y.id] || !besideSomeone(y)) return ''; seen[y.id] = true; return card(y) + '<span class="als-tree-former" title="Vợ chồng trước"></span>'; }).join('');
+      var now = mate ? card(p) + '<span class="als-tree-pair" title="Vợ chồng"></span>' + card(mate) : card(p);
+      return before || mate ? '<div class="als-tree-couple">' + before + now + '</div>' : now;
+    }
+    var tree = roots.map(node).join('') + list.map(node).join('');
+
+    var pickOther = function (attr, label, current) {
+      return '<label class="mt-1.5 flex flex-wrap items-center gap-2">' + label + '<select ' + attr + '="' + esc(picked.id) + '" class="px-2 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[11px]"><option value="">Không chọn</option>' +
+        list.filter(function (x) { return x.id !== picked.id; }).map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === current ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>';
+    };
+    var choose = many && o.canEdit ? '<details class="text-[11px] text-wood-700"><summary class="cursor-pointer font-semibold text-gold-700">Sửa quan hệ của ' + esc(picked.name) + '</summary>' +
+      pickOther('data-parent-of', 'Là con của', picked.parentId) + pickOther('data-spouse-of', 'Vợ / chồng là', picked.spouseId) + (o.onFormer ? pickOther('data-former-of', 'Vợ / chồng trước là', picked.formerSpouseId) : '') +
+      '<p class="mt-1.5">Anh chị em: chọn cùng một người ở "Là con của".</p></details>' : '';
+
+    box.innerHTML = (many ? '<section class="warm-card p-4 space-y-3" aria-label="Sơ đồ gia đình">' +
+        '<div><h2 class="text-sm font-extrabold text-wood-900">Gia đình của bạn</h2><p class="text-[11px] text-wood-700">Bấm vào một người để xem thông tin. Đường ngang nối vợ chồng (nét đứt là vợ chồng trước), đường dọc nối cha mẹ với con.</p></div>' +
+        '<div class="als-tree-scroll"><div class="als-tree-row">' + tree + '</div></div>' + choose + '</section>' : '') +
+      addSoulHtml(picked, o) + o.body(picked, S.getRelicProcess(picked));
+  }
+
+  // Thẻ Người kế thừa, dùng chung cho Mini App và web gia đình
+  function heirCard(box, sess, main, done) {
+    var h = (main && main.heir) || null, can = Boolean(sess) && !sess.pendingVerify && sess.role === 'Người đại diện' && Boolean(main);
+    if (!can) { box.innerHTML = '<p class="text-wood-700">Khi hồ sơ đã được liên kết, Người đại diện khai người kế thừa tại đây.</p>'; return; }
+    var v = function (k) { return 'value="' + esc(h ? h[k] : '') + '"'; };
+    box.innerHTML = '<p class="text-wood-700 leading-relaxed">Người kế thừa <strong>chưa xem được gì</strong> cho tới khi nhà chùa duyệt chuyển quyền. Khi đó tài khoản của bạn sẽ khóa.</p>' +
+      (h ? '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><p class="font-bold text-wood-900">' + esc(h.name) + ' - ' + esc(h.rel) + '</p><p class="text-wood-700 tabular-nums">' + esc(h.phone) + (h.email ? ' - ' + esc(h.email) : '') + '. Khai ngày ' + esc(h.at) + '</p></div>' : '') +
+      '<details' + (h ? '' : ' open') + '><summary class="cursor-pointer font-bold text-gold-700">' + (h ? 'Đổi người kế thừa' : 'Khai người kế thừa') + '</summary><form novalidate data-heir-form class="pt-2 space-y-2">' +
+        '<div class="grid grid-cols-2 gap-2">' + field('hrName', 'Họ và tên *', input('hrName', 'type="text" maxlength="60" ' + v('name'))) + field('hrRel', 'Quan hệ với bạn *', input('hrRel', 'type="text" maxlength="40" ' + v('rel'))) +
+        field('hrPhone', 'Số điện thoại *', input('hrPhone', 'type="tel" ' + v('phone'))) + field('hrEmail', 'Email để nhận thông báo *', input('hrEmail', 'type="email" ' + v('email'))) + '</div>' +
+        '<p data-heir-err role="alert" class="font-semibold text-rose-700 empty:hidden"></p><button type="submit" class="' + BTN + 'bg-wood-900 text-gold-400">Lưu người kế thừa</button></form></details>' +
+      (h && h.email ? '<button type="button" data-heir-mail class="' + BTN + 'w-full bg-white text-wood-900 border border-[#E2D9CC]">Xem thư đã gửi tới ' + esc(h.email) + '</button>' : '') +
+      (h ? '<button type="button" data-heir-ask class="' + BTN + 'w-full bg-gold-50 text-gold-700 border border-gold-400/60">Đề nghị chuyển quyền cho ' + esc(h.name) + '</button>' : '');
+    box.querySelector('[data-heir-form]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = function (id) { return box.querySelector('#' + id).value; };
+      var r = S.setHeir(sess, { name: val('hrName'), rel: val('hrRel'), phone: val('hrPhone'), email: val('hrEmail') });
+      if (!r.ok) { box.querySelector('[data-heir-err]').textContent = r.error; return; }
+      done('Đã lưu người kế thừa.');
+    });
+    var seeMail = box.querySelector('[data-heir-mail]');
+    if (seeMail) seeMail.addEventListener('click', function () {
+      var m = S.get('outbox').find(function (x) { return x.to === h.email && x.kind === 'khai'; });
+      S.askConfirm({ title: m ? m.subject : 'Chưa có thư', text: m ? 'Gửi tới ' + m.to + ' lúc ' + m.at + '. ' + m.body + ' (Bản mô phỏng, không gửi thư thật.)' : 'Hãy bấm Lưu người kế thừa để gửi lại thư.', ok: 'Đóng', onOk: function () { return ''; } });
+    });
+    var ask = box.querySelector('[data-heir-ask]');
+    if (ask) ask.addEventListener('click', function () {
+      S.askConfirm({ title: 'Đề nghị chuyển quyền', text: 'Nhà chùa sẽ gọi xác nhận. Sau khi duyệt, ' + h.name + ' quản lý toàn bộ hồ sơ và tài khoản của bạn bị khóa.', reason: 'Lý do *', ok: 'Gửi đề nghị', onOk: function (why) {
+        var r = S.createFamilyRequest({ kind: 'Đổi chủ hồ sơ', sess: sess, profileId: main.id, note: why });
+        if (!r.ok) return r.error;
+        done('Đã gửi đề nghị chuyển quyền.');
+        return '';
+      } });
+    });
+  }
+
+  // Nút "Link xem lễ" trên đơn đã được xác nhận
+  function viewLinkButton(order) {
+    return ['Đã xác nhận', 'Đang chuẩn bị', 'Đang làm lễ'].indexOf(order.status) === -1 ? '' : '<button type="button" data-view-link="' + esc(order.code) + '" class="' + BTN + 'bg-white border border-gold-400/60 text-gold-700">Gửi link xem lễ cho người thân</button>';
+  }
+  global.document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view-link]');
+    if (!b) return;
+    var r = S.createViewLink(S.getSession(), b.getAttribute('data-view-link'));
+    if (!r.ok) { S.askConfirm({ title: 'Chưa tạo được link', text: r.error, ok: 'Đã hiểu', onOk: function () { return ''; } }); return; }
+    var url = new URL('xem_le.html?m=' + r.token, global.location.href).href;
+    S.askConfirm({ title: 'Link xem lễ', text: r.session + ', ngày ' + r.date + '. Người thân mở link là xem được, không cần đăng nhập. Link hết hạn sau ngày lễ. ' + url, ok: 'Sao chép link', onOk: function () {
+      if (global.navigator.clipboard) global.navigator.clipboard.writeText(url);
+      return '';
+    } });
+  });
+
+  global.ALSMoves = { heirCard: heirCard, viewLinkButton: viewLinkButton, open: open, detailHtml: detailHtml, familyHtml: familyHtml, bind: bind, familyTree: familyTree };
 })(window);

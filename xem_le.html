@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Xem khóa lễ - VP Pagoda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="als_store.js"></script>
+  <script src="als_media.js"></script>
+  <style>body{font-family:Inter,system-ui,sans-serif}</style>
+</head>
+<body class="min-h-screen bg-[#FAF7F2] text-[#1D1613] flex items-start justify-center p-4">
+  <main class="w-full max-w-md bg-white border border-[#EAE2D6] rounded-2xl p-5 space-y-4 text-sm">
+    <div class="flex items-center gap-3"><img src="images/vp-pagoda-logo.png" alt="" class="w-10 h-10 rounded-lg" /><p class="font-extrabold">VP Pagoda</p></div>
+    <div id="view" class="space-y-3" aria-live="polite"></div>
+  </main>
+  <script>
+    (function () {
+      var box = document.getElementById('view');
+      var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var link = ALSStore.getViewLink(new URLSearchParams(location.search).get('m') || '');
+      if (!link.ok) { box.innerHTML = '<h1 class="text-lg font-extrabold">Không xem được</h1><p>' + esc(link.error) + '</p><p class="text-[#54423B]">Vui lòng xin gia đình link mới, hoặc gọi nhà chùa.</p>'; return; }
+      var cam = ALSStore.get('cameras').filter(function (c) { return c.access === 'Có đơn' && c.enabled !== false; })[0];
+      function watch() {
+        document.getElementById('screen').innerHTML = cam ? '<div class="relative aspect-video rounded-xl overflow-hidden">' + ALSMedia.camera(cam) + '</div>' : '<p class="p-4 rounded-xl bg-[#FAF7F2] border border-[#EAE2D6]">Camera đang tạm dừng. Nhà chùa sẽ mở lại khi làm lễ.</p>';
+      }
+      box.innerHTML = '<h1 class="text-lg font-extrabold">' + esc(link.session) + '</h1><p>Ngày ' + esc(link.date) + '</p><div id="screen"></div>' +
+        '<p class="text-xs text-[#54423B]">Trang này không hiện thông tin của gia đình. Link hết hạn sau ngày lễ.</p>';
+      if (link.today) { watch(); return; }
+      document.getElementById('screen').innerHTML = '<div class="p-4 rounded-xl bg-[#FFF8EC] border border-[#FFB733] space-y-2"><p class="font-semibold">Chưa tới ngày lễ. Mở lại link này vào ngày ' + esc(link.date) + '.</p><button type="button" id="demo" class="w-full py-2 rounded-xl bg-white border border-[#E2D9CC] text-xs font-semibold">Demo: xem thử camera</button></div>';
+      document.getElementById('demo').addEventListener('click', watch);
+    })();
+  </script>
+</body>
+</html>

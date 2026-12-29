@@ -117,6 +117,36 @@
       #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
     }
   </style>
+  <style>[data-member-ui]{display:none!important}</style>
+  <style>
+    /* Các màn dùng cùng kiểu với Trang đầu: thẻ bo lớn, chữ to, nút dễ bấm */
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .warm-card { border: 0; border-radius: 24px; box-shadow: 0 4px 16px -8px rgba(43,33,29,.18); }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .text-\[10px\] { font-size: 12px; line-height: 1.45; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .text-\[11px\] { font-size: 13px; line-height: 1.5; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .text-xs { font-size: 14px; line-height: 1.5; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .text-sm { font-size: 17px; line-height: 1.4; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) h3.uppercase { text-transform: none; letter-spacing: 0; font-size: 16px; color: #1D1613; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) .m-input { height: 3rem; font-size: 15px; border-radius: 1rem; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { font-size: 15px; border-radius: 1rem; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) :is(button[data-rep-action], .attend-btn, button[type=submit], #btnSimScanCard) { min-height: 48px; border-radius: 1rem; }
+    :is(#scr-qr-hoso, #scr-dat-le, #scr-so-do, #scr-lich-am, #scr-thanh-toan, #scr-camera, #scr-cai-dat, #scr-tin) :is(button[type=submit], #btnSimScanCard) { background: linear-gradient(135deg, #FFB733, #FA9C14); color: #1D1613; font-size: 15px; font-weight: 800; }
+    #scr-qr-hoso button[data-rep-action] { flex-direction: column; font-size: 13px; padding-block: 10px; }
+    #scr-qr-hoso button[data-rep-action] svg { width: 22px; height: 22px; }
+    #cardSoulName { font-size: 20px; white-space: normal; }
+    #moServiceList > * { border-radius: 1.25rem; }
+    /* Thông tin cá nhân mở thành một trang trong khung điện thoại, không bật hộp ra ngoài */
+    .frame-modal { position: absolute; top: 32px; right: 0; bottom: 0; left: 0; z-index: 40; }
+    .frame-sheet { width: 100%; height: 100%; }
+    #alsProfileModal h3 { font-size: 17px; }
+    #alsProfileModal [role="dialog"] > div:first-child { justify-content: flex-start; gap: 12px; }
+    #alsProfileModal [data-als-close] { order: -1; margin: 0 0 0 -8px; font-size: 0; }
+    #alsProfileModal [data-als-close]::before { content: '\2039'; font-size: 30px; line-height: 1; }
+    #alsProfileModal input { height: 3rem; border-radius: 1rem; font-size: 15px; }
+    #alsProfileModal button[type="submit"] { min-height: 48px; border-radius: 1rem; }
+    #scr-so-do button[data-rep-action="renew"], #btnCamAllowed { min-height: 48px; border-radius: 1rem; background: linear-gradient(135deg, #FFB733, #FA9C14); color: #1D1613; font-size: 15px; font-weight: 800; }
+    #scr-cai-dat [role="tablist"] { border: 0; border-radius: 1.25rem; box-shadow: 0 4px 16px -8px rgba(43,33,29,.18); }
+    #scr-cai-dat .set-tab { min-height: 44px; font-size: 14px; border-radius: 1rem; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -131,12 +161,12 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Quản trị VPPOS</a>
+        <a href="05_super_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Super admin</a>
       </div>
       <div class="flex items-center gap-2 ml-auto">
         <span class="text-wood-100/60 hidden md:inline">Quyền nhanh:</span>
         <button type="button" data-quick-role="rep" class="top-role-btn px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold">Người đại diện</button>
-        <button type="button" data-quick-role="member" class="top-role-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Thành viên</button>
+        <button type="button" data-quick-role="member" data-member-ui class="top-role-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Thành viên</button>
         <span id="demoCamTools" class="hidden inline-flex items-center gap-1.5">
           <span class="text-wood-100/60">Thử camera:</span>
           <button type="button" id="btnCamDenied" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100">Không có đơn</button>
@@ -203,11 +233,64 @@
           </div>
         </div>
 
+        <!-- 0. TRANG ĐẦU: bốn việc hay làm, chữ to -->
+        <section id="scr-trang-chu" class="hidden space-y-3">
+          <div class="relative h-40 rounded-3xl overflow-hidden bg-wood-900">
+            <img src="images/chua.jpg" alt="" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-wood-950/90 via-wood-950/45 to-wood-950/10"></div>
+            <div class="absolute left-4 right-4 bottom-9 text-white">
+              <p id="homeDate" class="text-xs font-semibold text-gold-400"></p>
+              <p id="homeHello" class="text-xl font-extrabold leading-snug"></p>
+            </div>
+          </div>
+
+          <button type="button" data-screen="qr-hoso" class="relative z-10 -mt-10 mx-2 w-[calc(100%-1rem)] flex items-center gap-3.5 p-3.5 rounded-3xl bg-white shadow-lg text-left">
+            <img src="images/hoa-sen.jpg" alt="" class="w-16 h-16 rounded-full object-cover ring-4 ring-gold-50 shrink-0" />
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-bold text-gold-700">Xem người thân</span>
+              <span id="homeSoul" class="block text-lg font-extrabold text-wood-900 leading-snug"></span>
+              <span id="homeSoulSub" class="block text-[13px] text-wood-700"></span>
+            </span>
+            <i data-lucide="chevron-right" class="w-6 h-6 text-gold-600 shrink-0"></i>
+          </button>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-screen="dat-le" class="flex flex-col items-center gap-2 py-4 rounded-3xl bg-white shadow-sm">
+              <span class="w-14 h-14 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><i data-lucide="flower-2" class="w-7 h-7 text-white"></i></span>
+              <span class="text-[15px] font-extrabold text-wood-900">Đặt lễ</span>
+            </button>
+            <button type="button" id="homePay" class="relative flex flex-col items-center gap-2 py-4 rounded-3xl bg-white shadow-sm">
+              <span id="homeBadge" class="hidden absolute top-2 right-3 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-xs font-bold leading-[22px] text-center"></span>
+              <span class="w-14 h-14 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><i data-lucide="wallet" class="w-7 h-7 text-white"></i></span>
+              <span class="text-[15px] font-extrabold text-wood-900">Đóng phí</span>
+            </button>
+            <a id="homeCall" href="tel:" class="flex flex-col items-center gap-2 py-4 rounded-3xl bg-white shadow-sm">
+              <span class="w-14 h-14 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><i data-lucide="phone" class="w-7 h-7 text-white"></i></span>
+              <span class="text-[15px] font-extrabold text-wood-900">Gọi chùa</span>
+            </a>
+          </div>
+
+          <button type="button" id="homeAlert" class="hidden w-full flex items-center gap-3 p-3.5 rounded-2xl bg-gold-50 border border-gold-400/70 text-left">
+            <i data-lucide="bell-ring" class="w-6 h-6 text-gold-700 shrink-0"></i>
+            <span id="homeDue" class="flex-1 text-sm font-bold text-wood-900"></span>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gold-700 shrink-0"></i>
+          </button>
+
+          <button type="button" data-screen="dat-le" id="homeNext" class="hidden w-full flex items-center gap-3 p-2.5 rounded-3xl bg-white shadow-sm text-left">
+            <img src="images/tung-kinh.jpg" alt="" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
+            <span class="min-w-0">
+              <span class="block text-xs font-bold text-gold-700">Khóa lễ sắp tới</span>
+              <span id="homeNextName" class="block text-[15px] font-extrabold text-wood-900 leading-snug"></span>
+              <span id="homeNextDate" class="block text-[13px] text-wood-700"></span>
+            </span>
+          </button>
+        </section>
+
         <!-- 1. QR & HỒ SƠ -->
         <section id="scr-qr-hoso" class="space-y-3.5">
           <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-screen="lich-am" class="warm-card p-3 flex items-center gap-2.5 text-left text-xs font-bold text-wood-900 hover:border-gold-500"><i data-lucide="calendar-days" class="w-5 h-5 text-gold-700 shrink-0"></i><span>Lịch âm &amp; ngày giỗ</span></button>
-            <button type="button" data-screen="thanh-toan" class="warm-card p-3 flex items-center gap-2.5 text-left text-xs font-bold text-wood-900 hover:border-gold-500"><i data-lucide="wallet" class="w-5 h-5 text-gold-700 shrink-0"></i><span>VietQR &amp; Phiếu</span></button>
+            <button type="button" data-screen="lich-am" class="warm-card py-3.5 flex flex-col items-center gap-2 text-sm font-extrabold text-wood-900"><span class="w-12 h-12 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><i data-lucide="calendar-days" class="w-6 h-6 text-white"></i></span><span style="font-size:14px">Ngày giỗ</span></button>
+            <button type="button" data-screen="thanh-toan" class="warm-card py-3.5 flex flex-col items-center gap-2 text-sm font-extrabold text-wood-900"><span class="w-12 h-12 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><i data-lucide="wallet" class="w-6 h-6 text-white"></i></span><span style="font-size:14px">Phiếu đóng phí</span></button>
           </div>
           <div id="miniLockedCard" class="hidden warm-card p-5 text-center space-y-3">
             <i data-lucide="lock-keyhole" class="w-7 h-7 text-gold-700 mx-auto"></i>
@@ -272,7 +355,7 @@
                 <i data-lucide="shield-alert" class="w-3.5 h-3.5 shrink-0"></i><span>Báo mất thẻ</span>
               </button>
               <button type="button" data-rep-action="changeRep" class="py-2 px-1.5 rounded-xl bg-gold-50 hover:bg-gold-100 text-gold-700 border border-gold-400/60 text-[11px] font-semibold inline-flex items-center justify-center gap-1 transition-all">
-                <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i><span>Đổi chủ hồ sơ</span>
+                <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i><span>Chuyển quyền</span>
               </button>
             </div>
             <p id="scr1RepLockNote" class="hidden text-[10px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 font-medium">Chỉ Người đại diện mới có thể sửa hồ sơ, báo mất thẻ QR hoặc gửi yêu cầu đổi chủ.</p>
@@ -280,7 +363,12 @@
 
           <div id="miniProcessList" class="space-y-3.5"></div>
 
-          <div data-linked-only class="warm-card p-4 space-y-2.5">
+          <div data-linked-only class="warm-card p-4 space-y-2.5 text-xs">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-700">Người kế thừa</h3>
+            <div id="miniHeirBox" class="space-y-2.5"></div>
+          </div>
+
+          <div data-linked-only data-member-ui class="warm-card p-4 space-y-2.5">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-wood-700">Thành viên gia đình</h3>
               <span id="memberCountLabel" class="text-[11px] text-wood-700 font-semibold">3 người</span>
@@ -628,7 +716,10 @@
         </section>
       </main>
 
-      <nav class="bg-white border-t border-[#EAE2D6] px-2 py-1.5 grid grid-cols-5 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng dưới">
+      <nav class="bg-white border-t border-[#EAE2D6] px-2 py-1.5 grid grid-cols-6 gap-1 sticky bottom-0 z-20" aria-label="Điều hướng dưới">
+        <button type="button" data-screen="trang-chu" class="bot-nav flex flex-col items-center gap-0.5 py-1 rounded-xl text-wood-700 font-medium text-[10px]">
+          <i data-lucide="house" class="w-4 h-4"></i><span>Trang đầu</span>
+        </button>
         <button type="button" data-screen="qr-hoso" class="bot-nav flex flex-col items-center gap-0.5 py-1 rounded-xl text-gold-700 font-bold text-[10px]">
           <i data-lucide="qr-code" class="w-4 h-4"></i><span>Hồ sơ</span>
         </button>
@@ -660,9 +751,9 @@
             <div>
               <label class="block text-[11px] font-semibold text-wood-900 mb-1">Gói thời hạn lưu giữ *</label>
               <select id="mrPkg" class="m-input font-medium">
-                <option value="5 năm|12000000">5 năm (12.000.000 ₫)</option>
-                <option value="10 năm|20000000">10 năm (20.000.000 ₫)</option>
-                <option value="30 năm|45000000">30 năm (45.000.000 ₫)</option>
+                <option value="5 năm|12000000">5 năm</option>
+                <option value="10 năm|20000000">10 năm</option>
+                <option value="30 năm|45000000">30 năm</option>
               </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -768,9 +859,9 @@
             <button type="button" id="btnCloseChangeRep" class="w-7 h-7 rounded-lg bg-wood-50 text-wood-700 text-sm font-bold">&times;</button>
           </div>
           <form id="miniChangeRepForm" class="p-4 space-y-3 text-xs">
-            <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Chọn thành viên nhận quyền *</label><select id="crTargetMember" class="m-input"></select></div>
+            <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Người kế thừa nhận quyền *</label><select id="crTargetMember" class="m-input"></select></div>
             <div><label class="block text-[11px] font-semibold text-wood-900 mb-1">Lý do chuyển quyền *</label><input id="crReason" type="text" required placeholder="VD: Đi công tác xa, ủy quyền cho em trai đứng tên" class="m-input" /></div>
-            <p class="text-[11px] text-wood-700">Ban Tri khách sẽ gọi xác nhận với cả hai người trước khi chuyển quyền.</p>
+            <p class="text-[11px] text-wood-700">Ban Tri khách sẽ gọi xác nhận. Sau khi duyệt, tài khoản của bạn bị khóa.</p>
             <p id="crErr" role="alert" class="text-[11px] font-semibold text-rose-700 empty:hidden"></p>
             <button type="submit" class="w-full py-2.5 rounded-xl bg-wood-900 hover:bg-wood-800 text-gold-400 font-bold">Gửi yêu cầu đổi chủ hồ sơ</button>
           </form>
@@ -842,7 +933,7 @@
             <i data-lucide="arrow-right" class="w-4 h-4 text-gold-400 shrink-0"></i>
           </button>
 
-          <button type="button" data-zalo-login="member" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gold-50 border border-[#E2D9CC] text-wood-900 text-xs font-bold flex items-center justify-between gap-2 transition-colors">
+          <button type="button" data-zalo-login="member" data-member-ui class="w-full py-3 px-4 rounded-xl bg-white hover:bg-gold-50 border border-[#E2D9CC] text-wood-900 text-xs font-bold flex items-center justify-between gap-2 transition-colors">
             <span class="text-left"><span class="block text-wood-700 text-[10px] font-medium">Tiếp tục với Zalo</span><span data-account-name="member">Anh Nguyễn Minh Quân</span> - Thành viên</span>
             <i data-lucide="arrow-right" class="w-4 h-4 text-gold-700 shrink-0"></i>
           </button>
@@ -902,15 +993,15 @@
       </div>
       <div class="p-4 space-y-3.5 text-xs">
         <div class="space-y-1.5">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-wood-700">Chuyển vai trò Thân nhân</p>
-          <div class="grid grid-cols-2 bg-wood-50 border border-[#EAE2D6] p-1 rounded-xl gap-1">
+          <p data-member-ui class="text-[10px] font-bold uppercase tracking-wider text-wood-700">Chuyển vai trò Thân nhân</p>
+          <div data-member-ui class="grid grid-cols-2 bg-wood-50 border border-[#EAE2D6] p-1 rounded-xl gap-1">
             <button type="button" data-role="rep" class="role-switch-btn px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-wood-900 text-gold-400 shadow-sm">Người đại diện</button>
             <button type="button" data-role="member" class="role-switch-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-wood-700">Thành viên gia đình</button>
           </div>
         </div>
         <div id="miniRoleBanner" class="rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-gold-50/80 border-gold-400/60 text-wood-900">
           <i data-lucide="shield-check" class="w-4 h-4 text-gold-700 shrink-0 mt-0.5"></i>
-          <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và duyệt/thu hồi thành viên.</span>
+          <span id="miniRoleBannerText"><strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và khai người kế thừa.</span>
         </div>
         <div class="pt-2 border-t border-[#EAE2D6] flex items-center justify-between gap-2">
           <span class="text-[11px] text-wood-700">Khôi phục dữ liệu gốc</span>
@@ -1141,10 +1232,10 @@
       return true;
     }
 
-    let activeMiniScreen = 'qr-hoso', miniSkelTimer = null;
+    let activeMiniScreen = 'trang-chu', miniSkelTimer = null;
     function switchScreen(name, withSkeleton = false) {
-      const valid = ['qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat', 'tin'];
-      const target = valid.includes(name) ? name : 'qr-hoso';
+      const valid = ['trang-chu', 'qr-hoso', 'so-do', 'lich-am', 'dat-le', 'thanh-toan', 'camera', 'cai-dat', 'tin'];
+      const target = valid.includes(name) ? name : 'trang-chu';
       activeMiniScreen = target;
       // Lịch âm và VietQR & Phiếu mở từ trang Hồ sơ nên có thanh quay lại, mục Hồ sơ vẫn sáng
       const subTitle = { 'lich-am': 'Lịch âm & ngày giỗ', 'thanh-toan': 'VietQR & Phiếu công đức', 'tin': 'Tin từ nhà chùa' }[target];
@@ -1161,6 +1252,7 @@
       if (target === 'dat-le') refreshBookingForm();
       if (target === 'tin') renderNotices(true);
       if (target === 'cai-dat') renderSettings();
+      if (target === 'trang-chu') renderHome();
       const reveal = () => {
         if (skel) skel.classList.add('hidden');
         valid.forEach(s => { const el = document.getElementById(`scr-${s}`); el.classList.toggle('hidden', s !== target); el.classList.toggle('pane-fade', s === target); });
@@ -1169,6 +1261,40 @@
       if (withSkeleton && skel) { valid.forEach(s => document.getElementById(`scr-${s}`).classList.add('hidden')); skel.classList.remove('hidden'); miniSkelTimer = setTimeout(reveal, 130); }
       else reveal();
     }
+
+    // Những khoản gia đình đang cần đóng: đơn lễ, phí giữ chỗ, rồi tới gia hạn ô sắp hết hạn
+    function homeDues() {
+      const orderDue = miniOrders.filter(o => o.status === 'Chờ chuyển khoản' && isMyOrder(o)).length;
+      const holdDue = ALSStore.listMyHolds(miniSess()).filter(c => { const p = ALSStore.getContractPayment(c); return !p.paid && p.status !== 'Chờ đối soát'; }).length;
+      const ct = mainContract();
+      return { waiting: orderDue + holdDue, renew: Boolean(ct) && currentRole === 'rep' && ['Sắp hết hạn', 'Quá hạn'].includes(ct.state) && ALSStore.canRenewContract(ct), ct };
+    }
+    function renderHome() {
+      const sess = miniSess(), pf = findMainProfile(), due = homeDues(), phone = ALSStore.getSiteConfig().hotline || '';
+      const set = (id, text) => { document.getElementById(id).textContent = text; };
+      const today = ALSStore.getTodayVi(), stamp = v => v.slice(0, 10).split('/').reverse().join('');
+      set('homeDate', `Hôm nay ${today.slice(0, 5)} - ${ALSStore.lunarLabel(today)} âm lịch`);
+      set('homeHello', sess && sess.name ? `Kính chào ${sess.name}` : 'Kính chào quý Phật tử');
+      set('homeSoul', pf ? pf.name : 'Chưa có hồ sơ liên kết');
+      set('homeSoulSub', pf ? [`Ô ${pf.slot}`, /^\d/.test(pf.lunar || '') ? `Giỗ ${pf.lunar.replace(' ÂL', '')} âm lịch` : ''].filter(Boolean).join(' · ') : 'Bấm để liên kết');
+      const count = due.waiting + (due.renew ? 1 : 0);
+      set('homeBadge', count);
+      document.getElementById('homeBadge').classList.toggle('hidden', !count);
+      const renewText = due.renew ? `Ô ${due.ct.slot} ${due.ct.state.toLowerCase()}, cần gia hạn` : '';
+      set('homeDue', [due.waiting ? `${due.waiting} khoản đang chờ đóng` : '', renewText].filter(Boolean).join('. '));
+      document.getElementById('homeAlert').classList.toggle('hidden', !count);
+      const next = ALSStore.get('sessions').filter(x => stamp(x.date) >= stamp(today)).sort((x, y) => stamp(x.date).localeCompare(stamp(y.date)))[0];
+      document.getElementById('homeNext').classList.toggle('hidden', !next);
+      if (next) { set('homeNextName', next.name); set('homeNextDate', next.date.replace(' - ', ' lúc ')); }
+      document.getElementById('homeCall').href = 'tel:' + ALSStore.phoneKey(phone);
+    }
+    document.getElementById('homeAlert').addEventListener('click', () => document.getElementById('homePay').click());
+    document.getElementById('homePay').addEventListener('click', () => {
+      const due = homeDues();
+      if (due.waiting) { pendingPayment = null; updateVietQrDisplay(); switchScreen('thanh-toan'); return; }
+      if (due.renew) { document.querySelector('[data-rep-action="renew"]').click(); return; }
+      showToast('Gia đình không có khoản nào cần đóng.', 'success');
+    });
 
     // Hồ sơ người thân đang ở bước nào (suy ra từ ô, hợp đồng, giao dịch trong kho chung)
     // Hồ sơ của phiên đang đăng nhập; chưa xác minh hoặc chưa liên kết thì không có hồ sơ nào
@@ -1184,8 +1310,9 @@
     function renderMiniProcess() {
       if (!window.ALSStore) return;
       const box = document.getElementById('miniProcessList');
-      box.innerHTML = myProfiles().map(p => {
-        const pr = ALSStore.getRelicProcess(p);
+      if (box.querySelector('[data-add-soul-box][open]') && box.contains(document.activeElement)) return;
+      const main = ALSStore.getMainProfile(miniSess());
+      const body = (p, pr) => {
         const tone = pr.tone === 'ok' ? 'text-emerald-800' : (pr.tone === 'danger' ? 'text-rose-800' : 'text-amber-800');
         return `<section class="warm-card p-4 space-y-3" aria-label="Tiến trình hồ sơ ${escMini(p.name)}">
           <div><h3 class="text-sm font-extrabold text-wood-900">Tiến trình hồ sơ</h3><p class="text-[11px] text-wood-700">${escMini(p.name)} - Ô ${escMini(p.slot)}</p></div>
@@ -1195,12 +1322,32 @@
           <details data-steps-of="${escMini(p.id)}" ${openMiniSteps[p.id] ? 'open' : ''} class="text-[11px]"><summary class="cursor-pointer py-1 font-semibold text-gold-700">Xem đủ 6 bước</summary>
             <ol class="mt-1.5 space-y-1.5">${pr.steps.map(s => `<li ${s.status === 'current' ? 'aria-current="step"' : ''} class="flex items-center gap-2"><span class="w-2 h-2 rounded-full shrink-0 ${stepBar[s.status]}"></span><span class="flex-1 text-wood-900 ${s.status === 'current' ? 'font-bold' : ''}">${s.no}. ${escMini(s.familyLabel)}</span><span class="${s.status === 'pending' ? 'text-rose-700 font-semibold' : 'text-wood-700'}">${stepWord[s.status]}</span></li>`).join('')}</ol></details>
         </section>`;
-      }).join('');
+      };
+      ALSMoves.familyTree(box, myProfiles(), {
+        body, sess: miniSess, source: 'Mini App', mainId: main && main.id,
+        onSent: () => { if (document.activeElement) document.activeElement.blur(); showToast('Đã gửi yêu cầu cho nhà chùa.', 'success'); syncDynamicStoreViews(); }, canEdit: Boolean(miniSess()) && miniSess().role === 'Người đại diện',
+        onSelect: id => {
+          if (document.activeElement) document.activeElement.blur();
+          ALSStore.selectProfile(id);
+          applyMiniConfig(); applyMiniRoleUi(); renderMiniOrders();
+        },
+        onFormer: (id, formerId) => { const r = ALSStore.setProfileFormerSpouse(miniSess(), id, formerId); syncDynamicStoreViews(); showToast(r.ok ? 'Đã lưu quan hệ.' : r.error, r.ok ? 'success' : 'error'); },
+        onSpouse: (id, spouseId) => {
+          const r = ALSStore.setProfileSpouse(miniSess(), id, spouseId);
+          showToast(r.ok ? 'Đã sắp xếp lại hồ sơ.' : r.error, r.ok ? 'success' : 'warning');
+          renderMiniProcess();
+        },
+        onParent: (id, parentId) => {
+          const r = ALSStore.setProfileParent(miniSess(), id, parentId);
+          showToast(r.ok ? 'Đã sắp xếp lại hồ sơ.' : r.error, r.ok ? 'success' : 'warning');
+          renderMiniProcess();
+        }
+      });
       box.querySelectorAll('[data-steps-of]').forEach(d => d.addEventListener('toggle', () => { openMiniSteps[d.dataset.stepsOf] = d.open; }));
     }
 
     function syncDynamicStoreViews() {
-      renderMiniProcess(); renderLunar(); renderMiniCameras(); refreshBookingForm();
+      renderMiniProcess(); renderLunar(); renderMiniCameras(); refreshBookingForm(); renderHome();
       const pf = findMainProfile(), linked = Boolean(pf), sess = miniSess(), slotNow = mainSlot(), photoSlot = slotNow || (pf && pf.lastSlot) || '';
       const byId = id => document.getElementById(id);
       document.querySelectorAll('[data-linked-only]').forEach(n => n.classList.toggle('hidden', !linked));
@@ -1280,6 +1427,7 @@
     const familyMembersNow = () => { const p = findMainProfile(); return p ? ALSStore.getFamilyMembers(p.id) : []; };
     function renderMembers() {
       const isRep = currentRole === 'rep', shown = familyMembersNow();
+      ALSMoves.heirCard(document.getElementById('miniHeirBox'), miniSess(), findMainProfile(), msg => { syncDynamicStoreViews(); renderMembers(); showToast(msg, 'success'); });
       document.getElementById('memberCountLabel').textContent = `${shown.filter(m => m.status === 'Đã duyệt').length} người`;
       const pill = (text, cls) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${cls}">${text}</span>`;
       const btn = (m, status, text, cls) => `<button type="button" data-mem="${escMini(m.id)}" data-mem-status="${status}" class="px-2.5 py-1 rounded-lg border text-[10px] font-bold ${cls}">${text}</button>`;
@@ -1735,6 +1883,7 @@
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${orderBadge[o.status] || 'bg-wood-100'}">${o.status}</span>
           </div>
           ${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát' || o.status === 'Đã xác nhận') && !lateOf(o) ? `<div class="flex gap-2 pt-0.5">${(o.status === 'Chờ chuyển khoản' || o.status === 'Chờ đối soát') ? `<button type="button" data-mo-qr="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-gold-500 text-wood-950 text-[10px] font-bold">Mở VietQR</button>` : ''}${o.serviceType === CARE_SERVICE ? '' : `<button type="button" data-mo-change="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2D9CC] text-[10px] font-semibold text-wood-900">Đổi khóa lễ</button>`}<button type="button" data-mo-cancel="${escMini(o.code)}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[10px] font-semibold text-rose-700">Hủy đơn</button></div>` : ''}
+        ${ALSMoves.viewLinkButton(o)}
         </div>`).join('') || '<p class="py-3 text-center text-[11px] text-wood-700">Chưa có phiếu đăng ký nào.</p>';
       document.querySelectorAll('[data-mo-qr]').forEach(b => b.addEventListener('click', () => { const o = miniOrders.find(x => x.code === b.dataset.moQr); if (!o || !isMyOrder(o)) return; pendingPayment = { code: o.code, amount: (orders.find(x => x.code === o.code) || {}).amount || Number(String(o.note || '').replace(/[^\d]/g, '')) || 1200000, kind: 'order', label: o.title }; updateVietQrDisplay(); switchScreen('thanh-toan'); }));
       document.querySelectorAll('[data-mo-change]').forEach(b => b.addEventListener('click', () => openMoveModal(b.dataset.moChange)));
@@ -1871,7 +2020,7 @@
       if (accountId) ALSStore.startDemoSession(accountId);
       else ALSStore.setSession({ name: `Phật tử (${phone.slice(-4)})`, role: 'Thành viên gia đình', phone, pendingVerify: true, target: 'portal_gia_dinh.html', loginAt: Date.now() });
       if (!syncMiniSurfaceSession()) return;
-      applyMiniRoleUi(); renderMiniOrders(); switchScreen('qr-hoso');
+      applyMiniRoleUi(); renderMiniOrders(); switchScreen('trang-chu');
       showToast(activeMiniSession.pendingVerify ? 'Đã đăng nhập. Hồ sơ đang chờ nhà chùa xác minh.' : `Đã đăng nhập: ${activeMiniSession.name}.`, activeMiniSession.pendingVerify ? 'info' : 'success');
     });
 
@@ -1881,7 +2030,7 @@
       document.querySelectorAll('.top-role-btn').forEach(b => b.className = b.dataset.quickRole === currentRole ? 'top-role-btn px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold' : 'top-role-btn px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100');
       const dispName = activeMiniSession ? activeMiniSession.name : '', pending = Boolean(activeMiniSession && activeMiniSession.pendingVerify), linked = isLinked(), canManage = isRep && linked;
       document.getElementById('miniProfileSummary').textContent = [dispName, activeMiniSession && activeMiniSession.phone].filter(Boolean).join(' - ');
-      document.getElementById('headerUserRole').textContent = activeMiniSession ? `${dispName} - ${pending ? 'Chờ xác minh' : activeMiniSession.role}` : 'Chưa đăng nhập';
+      document.getElementById('headerUserRole').textContent = activeMiniSession ? dispName : 'Chưa đăng nhập';
       const donorInp = document.getElementById('moDonor');
       if (activeMiniSession && activeMiniSession.accountId && !donorInp.value) donorInp.value = dispName;
       document.getElementById('roleBadgeMini').textContent = pending ? 'Chờ xác minh' : (linked ? (isRep ? 'Chủ hồ sơ' : 'Thành viên') : 'Chưa liên kết');
@@ -1889,10 +2038,10 @@
       const banner = document.getElementById('miniRoleBanner'), bannerText = document.getElementById('miniRoleBannerText');
       if (isRep) {
         banner.className = 'rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-gold-50/80 border-gold-400/60 text-wood-900';
-        bannerText.innerHTML = '<strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và duyệt/thu hồi thành viên.';
+        bannerText.innerHTML = '<strong>Quyền Chủ hồ sơ (Người đại diện):</strong> Mở toàn quyền quản trị hồ sơ, gia hạn, đổi ô, chuyển khỏi chùa và khai người kế thừa.';
       } else {
         banner.className = 'rounded-2xl border px-3.5 py-2.5 text-[11px] leading-relaxed flex items-start gap-2 bg-amber-50 border-amber-300 text-amber-950';
-        bannerText.innerHTML = '<strong>Quyền Thành viên gia đình:</strong> Xem hồ sơ, lịch âm, đặt lễ, xem camera/ảnh.';
+        bannerText.innerHTML = '<strong>Chế độ chỉ xem:</strong> nhà chùa chưa xác minh tài khoản này là Người đại diện.';
         ['miniRegModal', 'miniEditProfileModal', 'miniChangeRepModal', 'miniRequestModal', 'miniInviteModal'].forEach(id => { const m = document.getElementById(id); if (m) m.classList.add('hidden'); });
       }
       document.querySelectorAll('[data-rep-action]').forEach(el => { const off = !canManage || (['renew', 'moveSlot', 'moveOut'].includes(el.dataset.repAction) && !mainContract()); el.disabled = off; el.classList.toggle('opacity-45', off); el.classList.toggle('cursor-not-allowed', off); el.classList.toggle('pointer-events-none', off); });
@@ -1921,6 +2070,7 @@
 
     document.getElementById('btnMiniProfile').addEventListener('click', () => {
       ALSStore.openProfileModal({
+        host: document.querySelector('.phone-frame'),
         hint: 'Số liên hệ ghi trên hồ sơ lưu giữ do nhà chùa cập nhật riêng.',
         onSaved: () => { syncMiniSurfaceSession(); applyMiniRoleUi(); }
       });
@@ -2024,9 +2174,9 @@
       } else if (act === 'invite') {
         document.getElementById('ivErr').textContent = ''; document.getElementById('miniInviteModal').classList.remove('hidden'); document.getElementById('ivName').focus();
       } else if (act === 'changeRep') {
-        const eligible = familyMembersNow().filter(m => !m.isRep && m.status === 'Đã duyệt' && m.accountId);
-        if (!eligible.length) { showToast('Chưa có thành viên nào đã duyệt và có tài khoản. Vui lòng mời thành viên trước.', 'warning'); return; }
-        document.getElementById('crTargetMember').replaceChildren(...eligible.map(m => new Option(`${m.name} (${m.rel})`, m.id)));
+        const heir = (findMainProfile() || {}).heir;
+        if (!heir) { showToast('Hãy khai người kế thừa trước, ở mục Người kế thừa bên dưới.', 'warning'); return; }
+        document.getElementById('crTargetMember').replaceChildren(new Option(`${heir.name} (${heir.rel})`, 'heir'));
         document.getElementById('crErr').textContent = '';
         document.getElementById('miniChangeRepModal').classList.remove('hidden');
       } else if (act === 'renew') {

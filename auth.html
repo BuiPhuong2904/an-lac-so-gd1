@@ -101,7 +101,7 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Quản trị VPPOS</a>
+        <a href="05_super_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Super admin</a>
       </div>
       <div class="flex items-center gap-2.5 ml-auto">
         <button type="button" data-open-auth-demo class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 font-semibold transition-colors">
@@ -510,7 +510,7 @@
         showToast('Số điện thoại chưa có trên hệ thống. Vui lòng chuyển sang tab Đăng ký thân nhân.', 'error');
         return;
       }
-      if (ALSStore.isInternalRole(found.role) || found.role === 'Nhân viên hiện trường') {
+      if (ALSStore.isInternalRole(found.role) || found.role === 'Nhân viên hiện trường' || found.role === ALSStore.PLATFORM_ROLE) {
         showToast('Đây là tài khoản nội bộ/nhân viên. Vui lòng chọn mục "Nội bộ & Hiện trường" và nhập mật khẩu.', 'warning');
         return;
       }
@@ -614,7 +614,8 @@
       'portal_gia_dinh.html': 'Cổng Gia đình',
       'index.html#portal': 'Cổng Gia đình',
       '02_zalo_mini_app.html': 'Zalo Mini App',
-      '03_nhan_vien_hien_truong.html': 'NV Hiện trường'
+      '03_nhan_vien_hien_truong.html': 'NV Hiện trường',
+      '05_super_admin.html': 'Quản trị nền tảng'
     };
 
     function makePresetCard(acc) {
@@ -635,7 +636,7 @@
     }
 
     document.getElementById('presetGroupFamily').innerHTML = presets.filter(a => a.group === 'family').map(makePresetCard).join('');
-    document.getElementById('presetGroupInternal').innerHTML = presets.filter(a => a.group === 'internal').map(makePresetCard).join('');
+    document.getElementById('presetGroupInternal').innerHTML = presets.filter(a => a.group === 'internal' || a.group === 'platform').map(makePresetCard).join('');
     document.getElementById('presetGroupStaff').innerHTML = presets.filter(a => a.group === 'staff').map(makePresetCard).join('');
 
     function selectPreset(acc, autoSubmit) {

@@ -100,6 +100,7 @@
       #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
     }
   </style>
+  <style>[data-member-ui]{display:none!important}</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -114,12 +115,12 @@
         <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Web Admin</a>
         <a href="02_zalo_mini_app.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Zalo Mini App</a>
         <a href="03_nhan_vien_hien_truong.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">NV Hiện trường</a>
-        <a href="04_mo_rong_vppos.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Quản trị VPPOS</a>
+        <a href="05_super_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white transition-colors">Super admin</a>
       </div>
       <div class="flex flex-wrap items-center gap-2 ml-auto">
         <span class="text-wood-100/60 hidden md:inline">Đổi quyền nhanh:</span>
         <button type="button" id="btnSwitchRep" class="px-2 py-0.5 rounded bg-gold-500/25 text-gold-400 font-semibold transition-colors">Người đại diện</button>
-        <button type="button" id="btnSwitchMember" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors">Thành viên</button>
+        <button type="button" id="btnSwitchMember" data-member-ui class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-wood-100 transition-colors">Thành viên</button>
         <button type="button" id="btnResetDemo" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 hover:bg-rose-900/70 text-wood-100 transition-colors">
           <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
           <span>Đặt lại</span>
@@ -184,7 +185,7 @@
           <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i><span>Lịch âm &amp; Ảnh tại ô</span>
         </button>
         <button type="button" data-ptab="members" class="portal-tab-btn">
-          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Thành viên gia đình</span>
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Người kế thừa</span>
         </button>
       </div>
       <span class="text-[11px] font-semibold text-wood-700 px-2 hidden sm:inline">Hồ sơ gia đình của tôi</span>
@@ -448,7 +449,11 @@
 
         <!-- TAB 4: THÀNH VIÊN GIA ĐÌNH -->
         <section id="ptab-members" class="portal-pane pane-fade hidden">
-          <div class="warm-card p-6 space-y-4">
+          <div class="warm-card p-6 space-y-3 text-xs">
+            <h2 class="text-base font-extrabold text-wood-900">Người kế thừa</h2>
+            <div id="portalHeirBox" class="space-y-3"></div>
+          </div>
+          <div data-member-ui class="warm-card p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EAE2D6]">
               <div>
                 <h2 class="text-base font-extrabold text-wood-900">Thành viên gia đình liên kết</h2>
@@ -534,9 +539,9 @@
           <div>
             <label class="block font-semibold mb-1">Gói thời hạn lưu giữ *</label>
             <select id="hrPkg" class="field-input font-medium">
-              <option value="5 năm|12000000|">5 năm (12.000.000 ₫)</option>
-              <option value="10 năm|20000000|">10 năm (20.000.000 ₫)</option>
-              <option value="30 năm|45000000|">30 năm (45.000.000 ₫)</option>
+              <option value="5 năm|12000000|">5 năm</option>
+              <option value="10 năm|20000000|">10 năm</option>
+              <option value="30 năm|45000000|">30 năm</option>
             </select>
           </div>
         </div>
@@ -1074,8 +1079,10 @@
     var DOT_WORD = { done: 'Đã xong', current: 'Đang ở đây', pending: 'Cần bổ sung', waiting: 'Đang đối soát', ended: 'Đã kết thúc', unknown: 'Nhà chùa đang cập nhật', todo: 'Chưa tới' };
     function renderFamilyProcess(sess) {
       var list = familyProfiles(sess);
-      document.getElementById('familyProcessList').innerHTML = list.map(function (p) {
-        var pr = ALSStore.getRelicProcess(p);
+      var tree = document.getElementById('familyProcessList');
+      if (tree.querySelector('[data-add-soul-box][open]') && tree.contains(document.activeElement)) return list.length;
+      var main = ALSStore.getMainProfile(sess);
+      var body = function (p, pr) {
         return '<section class="warm-card p-6 space-y-4" aria-label="Tiến trình hồ sơ ' + escP(p.name) + '">' +
           '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h2 class="text-base font-extrabold text-wood-900">Tiến trình hồ sơ ' + escP(p.name) + '</h2><p class="text-xs text-wood-700 mt-0.5 tabular-nums">Ô ' + escP(p.slot) + '</p></div>' +
           '<span class="px-2.5 py-1 rounded-full text-xs font-semibold border ' + (pr.tone === 'ok' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : (pr.tone === 'danger' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200')) + '">' + escP(pr.familyNow) + '</span></div>' +
@@ -1084,7 +1091,27 @@
               '<p class="mt-1.5 font-semibold text-wood-900 leading-snug">' + escP(s.familyLabel) + '</p><p class="text-[11px] ' + (s.status === 'pending' ? 'text-rose-700 font-semibold' : 'text-wood-700') + '">' + DOT_WORD[s.status] + '</p></li>';
           }).join('') + '</ol>' +
           '<p class="text-xs text-wood-900 bg-gold-50/70 border border-gold-400/50 rounded-xl px-3.5 py-3 leading-relaxed"><strong>Việc tiếp theo:</strong> ' + escP(pr.familyNext) + '</p></section>';
-      }).join('');
+      };
+      ALSMoves.familyTree(document.getElementById('familyProcessList'), list, {
+        body: body, sess: function () { return ALSStore.getSession(); }, source: 'Web gia đình', mainId: main && main.id,
+        onSent: function () { if (document.activeElement) document.activeElement.blur(); syncPortalState(); notifyPortal('Đã gửi yêu cầu cho nhà chùa.', 'success'); }, canEdit: Boolean(sess) && sess.role === 'Người đại diện',
+        onSelect: function (id) {
+          if (document.activeElement) document.activeElement.blur();
+          ALSStore.selectProfile(id);
+          syncPortalState();
+        },
+        onFormer: (id, formerId) => { const r = ALSStore.setProfileFormerSpouse(ALSStore.getSession(), id, formerId); syncPortalState(); notify(r.ok ? 'Đã lưu quan hệ.' : r.error, r.ok ? 'success' : 'error'); },
+        onSpouse: function (id, spouseId) {
+          var r = ALSStore.setProfileSpouse(ALSStore.getSession(), id, spouseId);
+          notifyPortal(r.ok ? 'Đã sắp xếp lại hồ sơ.' : r.error, r.ok ? 'success' : 'warning');
+          renderFamilyProcess(ALSStore.getSession());
+        },
+        onParent: function (id, parentId) {
+          var r = ALSStore.setProfileParent(ALSStore.getSession(), id, parentId);
+          notifyPortal(r.ok ? 'Đã sắp xếp lại hồ sơ.' : r.error, r.ok ? 'success' : 'warning');
+          renderFamilyProcess(ALSStore.getSession());
+        }
+      });
       return list.length;
     }
 
@@ -1184,6 +1211,7 @@
       renderMyHolds(sess);
       renderHoldRequests(sess);
       renderMembers(isRep, linked, sess);
+      ALSMoves.heirCard(document.getElementById('portalHeirBox'), sess, linked ? mainProfile() : null, function (msg) { syncPortalState(); notifyPortal(msg, 'success'); });
 
       var myOrders = portalOrders.filter(function (o) { return isMyFamilyOrder(o, sess, linked); });
       var waitingPayCount = myOrders.filter(function (o) { return o.status === 'Chờ chuyển khoản'; }).length;
@@ -1202,6 +1230,7 @@
               ? '<div class="pt-2.5 mt-2.5 border-t border-[#EAE2D6] flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-wood-700 min-w-0">' + escP(portalCfg.bankName) + ' - <strong class="tabular-nums text-wood-900">' + escP(portalCfg.bankAccount) + '</strong> - ' + escP(portalCfg.bankHolder) + '<br>Nội dung CK: <strong class="tabular-nums text-wood-900">' + escP(ALSStore.transferContent(o.code)) + '</strong></span><button type="button" data-po-pay="' + o.code + '" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-wood-950 text-[11px] font-bold">Thanh toán</button></div>'
               : '';
             if (['Chờ chuyển khoản', 'Chờ đối soát', 'Đã xác nhận'].indexOf(o.status) !== -1 && !ALSStore.canSelfChange(o)) payBtn += '<div class="pt-1 text-right"><button type="button" data-po-cancel="' + o.code + '" class="text-[11px] font-semibold text-rose-700 hover:underline">Hủy đơn</button></div>';
+            payBtn += '<div class="pt-1">' + ALSMoves.viewLinkButton(o) + '</div>';
             return '<div class="p-4 rounded-xl bg-wood-50 border border-[#EAE2D6] space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-bold text-wood-900 tabular-nums">' + o.code + '</span><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ' + badgeCls + '">' + o.status + '</span></div><p class="text-xs text-wood-900 font-semibold">' + o.session + ' (' + o.date + ') - ' + o.soul + '</p>' + (o.serviceType && o.serviceType !== o.session ? '<p class="text-[11px] font-semibold text-gold-700">Dịch vụ: ' + escP(o.serviceType) + '</p>' : '') + '<p class="text-[11px] text-wood-700">' + o.attend + ' - ' + (o.amount ? fmtVnd(o.amount) : 'Tùy tâm miễn trả trước') + '</p>' + payBtn + '</div>';
           }).join('')
         : '<div class="p-6 rounded-xl bg-wood-50 border border-[#EAE2D6] text-center space-y-2"><p class="text-wood-700">Gia đình chưa có phiếu đăng ký khóa lễ nào.</p><button type="button" data-open-order-modal class="inline-block text-gold-700 font-bold hover:underline">Đăng ký khóa lễ ngay →</button></div>';

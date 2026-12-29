@@ -22,6 +22,7 @@
     { id: 'thuquy', phone: '0900000004', pass: '123456', name: 'Cô Diệu Hoa', role: 'Thủ quỹ', group: 'internal', target: '01_web_admin.html', desc: 'Đối soát VietQR, thu tiền mặt & Sổ công đức' },
     { id: 'nguoidaidien', phone: '0900000005', pass: '123456', name: 'Chị Nguyễn Thị Lan', role: 'Người đại diện', group: 'family', target: 'portal_gia_dinh.html', desc: 'Chủ hồ sơ ô BA-T1-P1-A02 (Hương linh Minh Tâm)' },
     { id: 'thanhvien', phone: '0900000006', pass: '123456', name: 'Anh Nguyễn Minh Quân', role: 'Thành viên gia đình', group: 'family', target: 'portal_gia_dinh.html', desc: 'Con trai - Xem lịch âm, đặt lễ & xem camera' },
+    { id: 'nentang', phone: '0900000009', pass: '123456', name: 'Quản trị An Lạc Số', role: 'Quản trị nền tảng', group: 'platform', target: '05_super_admin.html', desc: 'Danh sách chùa, gói phân hệ & số liệu tổng hợp; không xem hồ sơ gia đình' },
     { id: 'nhanvien', phone: '0900000007', pass: '123456', name: 'Chú tiểu Minh Đức', role: 'Nhân viên hiện trường', group: 'staff', target: '03_nhan_vien_hien_truong.html', desc: 'Nhận việc, quét mã QR tại ô & chụp ảnh trực tiếp', shift: 'Ca ngày - 07:00 - 17:00', area: 'Tháp Bảo Ân & Tháp Từ Bi' }
   ];
   // Tài khoản nội bộ có sẵn nhưng không nằm trong danh sách tài khoản mẫu ở trang đăng nhập
@@ -275,11 +276,24 @@
   // Còn từ ngần này ngày trở xuống thì hợp đồng vào diện nhắc hạn (Bước 1 của Cảnh báo 5 bước)
   var EXPIRY_NOTICE_DAYS = 30;
   var TOWERS = { BA: 'Tháp Bảo Ân', TB: 'Tháp Từ Bi' };
+  var SEED_TOWERS = [{ code: 'BA', name: 'Tháp Bảo Ân', closed: false }, { code: 'TB', name: 'Tháp Từ Bi', closed: false }];
+  var CLOSED_TOWERS = {};
+  // TOWERS và CLOSED_TOWERS luôn theo danh sách tháp chùa đã khai; giữ nguyên đối tượng để nơi đang tham chiếu thấy ngay
+  function syncTowers(list) {
+    Object.keys(TOWERS).forEach(function (k) { delete TOWERS[k]; });
+    Object.keys(CLOSED_TOWERS).forEach(function (k) { delete CLOSED_TOWERS[k]; });
+    list.forEach(function (t) { TOWERS[t.code] = t.name; if (t.closed) CLOSED_TOWERS[t.code] = true; });
+  }
+  // Tháp ngừng dùng: ô trống không nhận thêm
+  function applyTowerState(s) {
+    if (s && CLOSED_TOWERS[s.tower] && s.state === 'Trống') s.state = MAINTENANCE;
+    return s;
+  }
   var MAINTENANCE = 'Bảo trì';
   // Ô đang giữ cho việc đổi ô: ô mới chờ gia đình đồng ý, hoặc ô cũ chờ an vị xong ở ô mới.
   // moveRef là mã yêu cầu (ô mới) hoặc mã hợp đồng (ô cũ).
   var MOVING = 'Đang chuyển';
-  var MOVE_SLOT = 'Đổi ô trong chùa', MOVE_LEAVE = 'Chuyển khỏi chùa', DATA_REQUEST = 'Dữ liệu cá nhân';
+  var MOVE_SLOT = 'Đổi ô trong chùa', MOVE_LEAVE = 'Chuyển khỏi chùa', DATA_REQUEST = 'Dữ liệu cá nhân', ADD_SOUL = 'Gửi thêm hương linh';
   var MOVE_SLOT_REASONS = ['Muốn ô ở tầng thấp, dễ thắp hương', 'Muốn gần người thân đã an vị', 'Đổi sang ô đôi', 'Ô hiện tại hư hỏng hoặc ẩm', 'Lý do khác'];
 
   // Quy hoạch: 2 tháp x 5 tầng x 4 phòng x 5 dãy x 50 ô = 10.000 ô.
@@ -308,7 +322,7 @@
 
   function buildSeedGroups() {
     var out = [];
-    Object.keys(TOWERS).forEach(function (tower) {
+    Object.keys(FLOOR_USE).forEach(function (tower) {
       for (var fl = 1; fl <= 5; fl++) {
         for (var rm = 1; rm <= 4; rm++) {
           ['A', 'B', 'C', 'D', 'E'].forEach(function (cab) {
@@ -417,7 +431,7 @@
     // Hạn giữ chỗ mặc định. 48 giờ là số tạm, chờ nhà chùa chốt (confirmed = true khi đã chốt)
     holdPolicy: { hours: 48, confirmed: false },
     // Hạn chốt tính bằng giờ trước giờ lễ. marks: các mốc tùy chọn đang bật. Đều là số tạm, chờ nhà chùa chốt.
-    opsConfig: { autoRelease: false, cutoffSo: 2, cutoffTray: 24, firstDay: 'same', leapRule: 'normal', day30: 'back', marks: ['that', 'd100'], mourningMonths: 27, replyDays: 3, graceMonths: 12, commonMonths: 24, tempDays: 30 },
+    opsConfig: { autoRelease: false, cutoffSo: 2, cutoffTray: 24, firstDay: 'same', leapRule: 'normal', day30: 'back', marks: ['that', 'd100'], mourningMonths: 27, replyDays: 3, graceMonths: 12, commonMonths: 24, tempDays: 30, moveNoticeDays: 15 },
 
     // kind: session (theo khóa lễ) | care (tại ô, tên cố định vì sổ sách và giao việc dựa vào tên này)
     services: [
@@ -471,7 +485,34 @@
     ],
     consents: {},
     consentLogs: [],
+    moveBatches: [],
+    viewLinks: [],
+    // Thư mô phỏng đã gửi (bản trải nghiệm không có máy chủ thư)
+    outbox: [],
+    // Dữ liệu của đơn vị cung cấp nền tảng: chỉ có thông tin nhà chùa và số đếm, không có hồ sơ gia đình
+    platform: {
+      v: 2,
+      temples: [
+        { id: 'CH-01', name: 'VP Pagoda', type: 'Nhà chùa', province: 'TP. Hồ Chí Minh', contact: 'HT. Thích Tâm An', phone: '028 3800 0000', stage: 'Thí điểm', active: true, live: true, modules: 'ABCDEFGHI', cap: 500, zalo: 'shared' },
+        { id: 'CH-02', name: 'Chùa Từ Bi (mẫu)', type: 'Nhà chùa', province: 'Đồng Nai', contact: 'Ban trị sự', phone: '0251 000 0000', stage: 'Hoạt động', active: true, modules: 'ABCDEFGI', cap: 800, zalo: 'shared', stats: { slots: 3000, used: 1740, families: 1420, orders: 96 } },
+        { id: 'CH-03', name: 'Dòng tộc Nguyễn Hữu (mẫu)', type: 'Dòng tộc', province: 'Bình Dương', contact: 'Hội đồng gia tộc', phone: '0274 000 0000', stage: 'Khởi tạo', active: true, modules: 'ABCDFI', cap: 300, zalo: 'shared', stats: { slots: 800, used: 210, families: 180, orders: 0 } }
+      ],
+      plans: [
+        { id: 'basic', name: 'Cơ bản', modules: 'ABC' },
+        { id: 'standard', name: 'Tiêu chuẩn', modules: 'ABCDEFGI' },
+        { id: 'full', name: 'Đầy đủ', modules: 'ABCDEFGHI' }
+      ],
+      templates: [
+        { code: 'ALS-MSG-01', name: 'Nhắc lễ 49 ngày / 100 ngày / Giỗ', group: 'Ngày riêng hương linh', status: 'Đã duyệt' },
+        { code: 'ALS-MSG-02', name: 'Báo tiền đã về & xác nhận đơn', group: 'Đơn đặt lễ & tiền', status: 'Đã duyệt' },
+        { code: 'ALS-MSG-03', name: 'Nhắc hợp đồng sắp hết hạn lưu giữ', group: 'Hợp đồng & phí', status: 'Đã duyệt' },
+        { code: 'ALS-MSG-04', name: 'Cảnh báo đổi giờ / hủy khóa lễ gấp', group: 'Vận hành & sự cố', status: 'Chờ duyệt' },
+        { code: 'ALS-MSG-05', name: 'Thông báo Đại lễ Vu Lan / Phật đản', group: 'Ngày lễ chung', status: 'Từ chối' }
+      ],
+      log: []
+    },
     slotGroups: buildSeedGroups(),
+    towers: SEED_TOWERS,
 
     lunarEvents: [
       { id: 'LE-01', title: 'Khóa lễ ' + SES_RAM, type: 'Khóa lễ chung', lunar: lunarLabel(NEXT_RAM.date) + ' ÂL', solar: NEXT_RAM.date, desc: '08:00 tại Chánh điện', remind: 'Chờ nhắc', session: SES_RAM },
@@ -482,6 +523,10 @@
     ],
 
     slots: [
+      { code: 'BA-T1-P2-A27', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Nguyễn Văn Khải', dharma: 'Minh Quang', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Văn Khải', dharma: 'Minh Quang' }] },
+      { code: 'BA-T1-P2-A33', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Nguyễn Thị Hồng', dharma: 'Diệu An', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Thị Hồng', dharma: 'Diệu An' }] },
+      { code: 'BA-T1-P2-A35', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Lê Thị Hiền', dharma: 'Diệu Hiền', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Lê Thị Hiền', dharma: 'Diệu Hiền' }] },
+      { code: 'BA-T1-P2-A38', tower: 'BA', floor: 'Tầng 1', type: 'Ô đơn', state: 'Đang lưu giữ', soul: 'Nguyễn Thị Thảo', dharma: 'Diệu Thảo', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Thị Thảo', dharma: 'Diệu Thảo' }] },
       { code: 'BA-T1-P1-A01', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Đang lưu giữ', soul: 'Lê Thị Cúc', dharma: 'Diệu Liên', rep: 'Lê Văn Hùng', souls: [{ name: 'Lê Thị Cúc', dharma: 'Diệu Liên' }] },
       { code: 'BA-T1-P1-A02', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Sắp hết hạn', soul: 'Nguyễn Văn An', dharma: 'Minh Tâm', rep: 'Nguyễn Thị Lan', souls: [{ name: 'Nguyễn Văn An', dharma: 'Minh Tâm' }] },
       { code: 'BA-T1-P1-A03', tower: 'BA', floor: 'Tầng 1', type: 'Ô đôi', state: 'Trống', soul: '', dharma: '', rep: '', souls: [] },
@@ -498,6 +543,10 @@
     ],
 
     contracts: [
+      { id: 'ALS-HD-2015-002', slot: 'BA-T1-P2-A27', soul: 'Nguyễn Văn Khải (Minh Quang)', rep: 'Nguyễn Thị Lan', pkg: '30 năm', fee: 45000000, due: addYears(dayAt(-2), 20), state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2023-021', slot: 'BA-T1-P2-A33', soul: 'Nguyễn Thị Hồng (Diệu An)', rep: 'Nguyễn Thị Lan', pkg: '30 năm', fee: 45000000, due: addYears(dayAt(-2), 20), state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2018-006', slot: 'BA-T1-P2-A35', soul: 'Lê Thị Hiền (Diệu Hiền)', rep: 'Nguyễn Thị Lan', pkg: '30 năm', fee: 45000000, due: addYears(dayAt(-2), 20), state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
+      { id: 'ALS-HD-2024-009', slot: 'BA-T1-P2-A38', soul: 'Nguyễn Thị Thảo (Diệu Thảo)', rep: 'Nguyễn Thị Lan', pkg: '30 năm', fee: 45000000, due: addYears(dayAt(-2), 20), state: 'Đang lưu giữ', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
       { id: 'ALS-HD-2026-018', slot: 'BA-T1-P1-A04', soul: 'Phạm Văn Đức (Quảng Trí) & Phạm Thị Xuân (Diệu Xuân)', rep: 'Phạm Thị Hoa', pkg: '30 năm', fee: 79000000, due: addYears(dayAt(-2), 30), state: 'Chờ an vị', scheduled: true, nvVerified: false, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc', contact2: { name: 'Phạm Quốc Huy', phone: '0900 000 042' }, waterClause: true },
       { id: 'ALS-HD-2026-019', slot: 'BA-T1-P1-A05', soul: 'Vũ Thị Mùi (Tâm An)', rep: 'Vũ Minh Tuấn', pkg: '5 năm', fee: 21000000, due: addYears(dayAt(-2), 5), state: 'Đang giữ chỗ', scheduled: false, nvVerified: false, docsVerified: { deathCert: true, cremationCert: false, repCccd: true }, docsNote: 'Gia đình báo mất giấy hỏa táng, đang xin xác nhận lại' },
       { id: 'ALS-HD-2022-011', slot: 'BA-T1-P1-A02', soul: 'Nguyễn Văn An (Minh Tâm)', rep: 'Nguyễn Thị Lan', pkg: '5 năm', fee: 12000000, due: DUE_AN, state: 'Sắp hết hạn', scheduled: true, nvVerified: true, docsVerified: { deathCert: true, cremationCert: true, repCccd: true }, docsNote: 'Đã đối chiếu đủ bản gốc' },
@@ -513,7 +562,7 @@
     ],
 
     profiles: [
-      { id: 'HL-01', name: 'Nguyễn Văn An', dharma: 'Minh Tâm', lunar: '20/05 ÂL', solar: DEATH_AN, age: 84, slot: 'BA-T1-P1-A02', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 2, state: 'Đang hoạt động', hasPhoto: true },
+      { id: 'HL-01', name: 'Nguyễn Văn An', dharma: 'Minh Tâm', lunar: '20/05 ÂL', solar: DEATH_AN, age: 84, slot: 'BA-T1-P1-A02', parentId: 'HL-13', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 2, state: 'Đang hoạt động', hasPhoto: true },
       { id: 'HL-02', name: 'Phạm Văn Đức & Phạm Thị Xuân', dharma: 'Quảng Trí & Diệu Xuân', lunar: lunarLabel(DEATH_DUC) + ' ÂL', solar: DEATH_DUC, age: 76, soul2: { lunar: '14/01 ÂL', solar: '14/02/2022', age: 70 }, slot: 'BA-T1-P1-A04', rep: 'Phạm Thị Hoa', phone: '0900 000 012', cccd: '000000003219', members: 1, state: 'Chờ kích hoạt', hasPhoto: true },
       { id: 'HL-03', name: 'Đỗ Văn Long', dharma: 'Tịnh Hải', lunar: '03/12 ÂL (lùi từ nhuận)', solar: 'Chỉ nhớ giỗ âm', age: 78, slot: 'BA-T2-P1-B01', rep: 'Đỗ Thị Nga', phone: '0900 000 013', cccd: '000000009102', members: 0, state: 'Đang hoạt động', hasPhoto: false },
       { id: 'HL-04', name: 'Lê Văn Bình', dharma: 'Tịnh Tâm', lunar: '10/02 ÂL', solar: '12/03/2022', age: 62, slot: 'Đã di dời', rep: 'Lê Minh Tuấn', phone: '0900 000 014', cccd: '000000004411', members: 1, state: 'Đã bảo lưu', hasPhoto: false },
@@ -524,7 +573,11 @@
       { id: 'HL-09', name: 'Hoàng Văn Sơn & Hoàng Thị Lan', dharma: 'Thiện Đức & Diệu Hạnh', lunar: '23/10 ÂL', solar: '12/12/2025', age: 77, soul2: { lunar: lunarLabel(DEATH_HANH) + ' ÂL', solar: DEATH_HANH, age: 75 }, slot: 'BA-T2-P1-B02', rep: 'Hoàng Minh', phone: '0900 000 019', cccd: '000000001961', members: 0, state: 'Đang hoạt động', hasPhoto: true },
       { id: 'HL-10', name: 'Ngô Văn Phúc', dharma: 'Huệ Minh', lunar: lunarLabel(DEATH_PHUC) + ' ÂL', solar: DEATH_PHUC, age: 69, slot: 'TB-T1-P1-C03', rep: 'Ngô Thị Hà', phone: '0900 000 020', cccd: '000000002072', members: 0, state: 'Chờ kích hoạt', hasPhoto: false },
       { id: 'HL-11', name: 'Phan Văn Tài', dharma: 'Minh Đạt', lunar: '06/05 ÂL', solar: '26/06/2020', age: 74, slot: 'TB-T2-P1-A01', rep: 'Phan Thị Hương', phone: '0900 000 021', cccd: '000000002183', members: 0, state: 'Đang hoạt động', hasPhoto: false },
-      { id: 'HL-12', name: 'Trịnh Văn Sáng', dharma: 'Quảng Minh', lunar: '20/02 ÂL', solar: '05/04/2018', age: 81, slot: 'Khu thờ chung', lastSlot: 'TB-T2-P1-A02', rep: 'Trịnh Thị Thu', phone: '0900 000 022', cccd: '000000002294', members: 0, state: 'Khu thờ chung', hasPhoto: false }
+      { id: 'HL-12', name: 'Trịnh Văn Sáng', dharma: 'Quảng Minh', lunar: '20/02 ÂL', solar: '05/04/2018', age: 81, slot: 'Khu thờ chung', lastSlot: 'TB-T2-P1-A02', rep: 'Trịnh Thị Thu', phone: '0900 000 022', cccd: '000000002294', members: 0, state: 'Khu thờ chung', hasPhoto: false },
+      { id: 'HL-13', name: 'Nguyễn Văn Khải', dharma: 'Minh Quang', lunar: '12/03 ÂL', solar: '02/04/2010', age: 79, slot: 'BA-T1-P2-A27', spouseId: 'HL-15', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 0, state: 'Đang hoạt động', hasPhoto: false },
+      { id: 'HL-14', name: 'Nguyễn Thị Hồng', dharma: 'Diệu An', lunar: '09/08 ÂL', solar: '18/09/2023', age: 41, slot: 'BA-T1-P2-A33', parentId: 'HL-01', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 0, state: 'Đang hoạt động', hasPhoto: false },
+      { id: 'HL-15', name: 'Lê Thị Hiền', dharma: 'Diệu Hiền', lunar: '05/10 ÂL', solar: '11/11/2014', age: 76, slot: 'BA-T1-P2-A35', spouseId: 'HL-13', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 0, state: 'Đang hoạt động', hasPhoto: false },
+      { id: 'HL-16', name: 'Nguyễn Thị Thảo', dharma: 'Diệu Thảo', lunar: '16/02 ÂL', solar: '12/03/2025', age: 80, slot: 'BA-T1-P2-A38', parentId: 'HL-13', rep: 'Nguyễn Thị Lan', phone: '0900 000 005', cccd: '000000008812', members: 0, state: 'Đang hoạt động', hasPhoto: false }
     ],
 
     orders: [
@@ -814,6 +867,32 @@
     return changed;
   }
 
+  // Dữ liệu lưu từ bản trước chưa có đời trước, đời sau của gia đình mẫu: bổ sung một lần, không đụng dữ liệu đang có.
+  // Bỏ qua nếu mã hồ sơ, mã hợp đồng hoặc ô đã được dùng cho việc khác.
+  function addDemoGenerations(d) {
+    if (!Array.isArray(d.profiles) || !Array.isArray(d.contracts) || !Array.isArray(d.slots)) return false;
+    var main = d.profiles.find(function (p) { return p.id === 'HL-01'; });
+    var seedMain = SEED.profiles.find(function (p) { return p.id === 'HL-01'; });
+    if (!main || main.name.indexOf(seedMain.name) !== 0 || main.rep !== seedMain.rep) return false;
+    var added = false;
+    ['HL-13', 'HL-14', 'HL-15', 'HL-16'].forEach(function (id) {
+      var p = SEED.profiles.find(function (x) { return x.id === id; });
+      var c = SEED.contracts.find(function (x) { return x.slot === p.slot; });
+      var slot = SEED.slots.find(function (x) { return x.code === p.slot; });
+      var taken = d.profiles.some(function (x) { return x.id === id || x.slot === p.slot; })
+        || d.contracts.some(function (x) { return x.id === c.id || x.slot === p.slot; })
+        || d.slots.some(function (x) { return x.code === p.slot; });
+      if (taken) return;
+      d.profiles.push(clone(p)); d.contracts.push(clone(c)); d.slots.push(clone(slot));
+      added = true;
+    });
+    // Nối vợ chồng cho dữ liệu đã có người cha từ bản trước
+    var dad = d.profiles.find(function (p) { return p.id === 'HL-13'; }), mom = d.profiles.find(function (p) { return p.id === 'HL-15'; });
+    if (added && dad && mom && dad.spouseId === undefined && mom.spouseId === 'HL-13') dad.spouseId = 'HL-15';
+    if (added && main.parentId === undefined && d.profiles.some(function (p) { return p.id === 'HL-13'; })) main.parentId = 'HL-13';
+    return added;
+  }
+
   function ensure() {
     var s = read();
     if (!s) {
@@ -823,11 +902,14 @@
       stampMerits(s.data.meritLedger);
       syncExpiryStates(s.data);
       write(s);
+      syncTowers(s.data.towers);
     } else {
       if (!Array.isArray(s.data.tasks)) s.data.tasks = clone(SEED.tasks);
       s.data.tasks.forEach(ensureTaskChecklist);
       if (!s.data.holdRequests) s.data.holdRequests = [];
       if (!s.data.sessions) s.data.sessions = clone(SEED.sessions);
+      if (!s.data.outbox) s.data.outbox = [];
+      if (!s.data.platform || s.data.platform.v !== SEED.platform.v) s.data.platform = clone(SEED.platform);
       if (!s.data.auditLogs) s.data.auditLogs = clone(SEED.auditLogs);
       // Nhật ký lưu từ bản cũ còn đuôi tên nghị định thì bỏ đi khi hiển thị
       if (Array.isArray(s.data.auditLogs)) s.data.auditLogs.forEach(function (a) { if (a && typeof a.action === 'string') a.action = a.action.replace(/ \(N\u0110 13\)$/, ''); });
@@ -850,7 +932,10 @@
         if (s.data.bankConfig[k] === undefined) s.data.bankConfig[k] = SEED.bankConfig[k];
       });
       if (!Array.isArray(s.data.cameras)) s.data.cameras = clone(SEED.cameras);
-      ['alertRules', 'sendLogs', 'familyMembers', 'familyRequests', 'lunarReplies', 'anviExceptions', 'services', 'relicLedger', 'stocktakes', 'familyContacts', 'familyNotes', 'zaloTemplates', 'customRules', 'broadcasts', 'cameraIncidents', 'consentLogs'].forEach(function (k) { if (!Array.isArray(s.data[k])) s.data[k] = clone(SEED[k]); });
+      if (!Array.isArray(s.data.towers) || !s.data.towers.length) s.data.towers = clone(SEED.towers);
+      syncTowers(s.data.towers);
+      if (addDemoGenerations(s.data)) write(s);
+      ['alertRules', 'sendLogs', 'familyMembers', 'familyRequests', 'lunarReplies', 'anviExceptions', 'services', 'relicLedger', 'stocktakes', 'familyContacts', 'familyNotes', 'zaloTemplates', 'customRules', 'broadcasts', 'cameraIncidents', 'consentLogs', 'moveBatches', 'viewLinks'].forEach(function (k) { if (!Array.isArray(s.data[k])) s.data[k] = clone(SEED[k]); });
       // Bản cũ chỉ có một loại "Di dời tro cốt", hỏi nơi chuyển tới nên hiểu là chuyển khỏi chùa
       s.data.familyRequests.forEach(function (x) { if (x.kind === 'Di dời tro cốt') x.kind = MOVE_LEAVE; });
       ['quietHours', 'notifyPrefs', 'opsConfig', 'ruleRuns', 'siteDraft', 'consents'].forEach(function (k) { if (!isPlainObject(s.data[k])) s.data[k] = clone(SEED[k]); });
@@ -1082,7 +1167,7 @@
 
   // Tài khoản mẫu ở trang đăng nhập: tên, SĐT, mật khẩu luôn đọc theo tài khoản hiện tại,
   // để nút "Vào ngay" vẫn dùng được sau khi đổi thông tin
-  var liveDemoAccounts = DEMO_ACCOUNTS.map(function (def) {
+  var liveDemoAccounts = DEMO_ACCOUNTS.filter(function (a) { return a.id !== 'thanhvien'; }).map(function (def) {
     var out = clone(def);
     ['name', 'phone', 'pass', 'role', 'desc'].forEach(function (k) {
       Object.defineProperty(out, k, { enumerable: true, get: function () { return (getAccount(def.id) || def)[k]; } });
@@ -1208,7 +1293,113 @@
     return ['Trụ trì', 'Thầy tri khách', 'Ban hộ tự', 'Thủ quỹ'].indexOf(role) !== -1;
   }
 
+  var PLATFORM_ROLE = 'Quản trị nền tảng';
+  // 9 phân hệ A–I; phân hệ A (sơ đồ) là phần lõi của mọi gói
+  var PLATFORM_MODULES = [
+    { id: 'A', name: 'Sơ đồ ô / mộ', core: true }, { id: 'B', name: 'Lưu giữ & hợp đồng' }, { id: 'C', name: 'Hồ sơ & thân nhân' },
+    { id: 'D', name: 'Lịch âm & lễ' }, { id: 'E', name: 'Đặt lễ & dịch vụ' }, { id: 'F', name: 'VietQR & công đức' },
+    { id: 'G', name: 'Khóa lễ & Sớ' }, { id: 'H', name: 'Camera & ảnh' }, { id: 'I', name: 'Cảnh báo 5 bước' }
+  ];
+  // Số liệu của chùa đang chạy demo được đếm từ dữ liệu thật, chỉ trả về con số
+  function getPlatform() {
+    var s = ensure(), d = s.data, p = clone(d.platform);
+    p.temples.forEach(function (t) {
+      if (!t.live) { t.stats = t.stats || { slots: 0, used: 0, families: 0, orders: 0 }; return; }
+      var st = slotStats(d.slotGroups, d.slots);
+      t.stats = { slots: st.total, used: st.occupied, families: (d.profiles || []).length, orders: (d.miniOrders || []).length };
+    });
+    p.modules = clone(PLATFORM_MODULES);
+    return p;
+  }
+  function platformAction(fn) {
+    var sess = getSession();
+    if (!sess || sess.role !== PLATFORM_ROLE) return { ok: false, error: 'Chỉ Quản trị nền tảng mới được thực hiện.' };
+    return mutate(function (d) {
+      var res = fn(d.platform);
+      if (res.ok) d.platform.log = [{ at: new Date().toLocaleString('vi-VN'), by: sess.name, action: res.action }].concat(d.platform.log || []).slice(0, 50);
+      return res;
+    });
+  }
+  function findById(list, id) { return list.find(function (x) { return x.id === id; }); }
+  function sortModules(list) { return PLATFORM_MODULES.map(function (m) { return m.id; }).filter(function (k) { return list.indexOf(k) !== -1; }).join(''); }
+  function templeAction(id, fn) {
+    return platformAction(function (p) {
+      var t = findById(p.temples, id);
+      return t ? fn(t, p) : { ok: false, error: 'Không tìm thấy đơn vị.' };
+    });
+  }
+  function addTemple(f) {
+    return platformAction(function (p) {
+      var name = String(f.name || '').trim(), province = String(f.province || '').trim(), contact = String(f.contact || '').trim(), phone = String(f.phone || '').trim(), plan = findById(p.plans, f.plan);
+      if (name.length < 3) return { ok: false, field: 'name', error: 'Vui lòng nhập tên đơn vị.' };
+      if (p.temples.some(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })) return { ok: false, field: 'name', error: 'Tên này đã có trong danh sách.' };
+      if (!province) return { ok: false, field: 'province', error: 'Vui lòng nhập tỉnh, thành.' };
+      if (!contact) return { ok: false, field: 'contact', error: 'Vui lòng nhập người liên hệ.' };
+      if (!/^0[\d\s.]{8,13}$/.test(phone)) return { ok: false, field: 'phone', error: 'Số điện thoại bắt đầu bằng 0, có 9 đến 11 chữ số.' };
+      if (!plan) return { ok: false, field: 'plan', error: 'Vui lòng chọn gói.' };
+      var next = p.temples.reduce(function (m, t) { return Math.max(m, Number(t.id.slice(3)) || 0); }, 0) + 1;
+      p.temples.push({ id: 'CH-' + String(next).padStart(2, '0'), name: name, type: f.type === 'Dòng tộc' ? 'Dòng tộc' : 'Nhà chùa', province: province, contact: contact, phone: phone, stage: 'Khởi tạo', active: true, modules: plan.modules, cap: 500, zalo: 'shared', stats: { slots: 0, used: 0, families: 0, orders: 0 } });
+      return { ok: true, action: 'Thêm ' + name + ' (gói ' + plan.name + ')' };
+    });
+  }
+  function setTempleActive(id, active) {
+    return templeAction(id, function (t) {
+      t.active = Boolean(active);
+      return { ok: true, action: (t.active ? 'Mở lại dịch vụ cho ' : 'Tạm ngưng dịch vụ của ') + t.name };
+    });
+  }
+  function setTemplePlan(id, planId) {
+    return templeAction(id, function (t, p) {
+      var plan = findById(p.plans, planId);
+      if (!plan) return { ok: false, error: 'Không tìm thấy gói.' };
+      t.modules = plan.modules;
+      return { ok: true, action: 'Chuyển ' + t.name + ' sang gói ' + plan.name };
+    });
+  }
+  function setTempleModule(id, moduleId, on) {
+    return templeAction(id, function (t) {
+      var mod = findById(PLATFORM_MODULES, moduleId);
+      if (!mod) return { ok: false, error: 'Không có phân hệ này.' };
+      t.modules = sortModules(t.modules.split('').filter(function (k) { return k !== moduleId; }).concat(on ? moduleId : []));
+      return { ok: true, action: (on ? 'Bật' : 'Tắt') + ' phân hệ ' + moduleId + '. ' + mod.name + ' cho ' + t.name };
+    });
+  }
+  // Đơn vị đang dùng đúng gói này được cập nhật theo gói
+  function setPlanModule(planId, moduleId, on) {
+    return platformAction(function (p) {
+      var plan = findById(p.plans, planId), mod = findById(PLATFORM_MODULES, moduleId);
+      if (!plan || !mod || mod.core) return { ok: false, error: 'Không đổi được phân hệ này.' };
+      var before = plan.modules;
+      plan.modules = sortModules(before.split('').filter(function (k) { return k !== moduleId; }).concat(on ? moduleId : []));
+      if (p.plans.some(function (x) { return x !== plan && x.modules === plan.modules; })) return { ok: false, error: 'Gói sẽ trùng hệt một gói khác.' };
+      p.temples.forEach(function (t) { if (t.modules === before) t.modules = plan.modules; });
+      return { ok: true, action: (on ? 'Thêm ' : 'Bỏ ') + 'phân hệ ' + moduleId + (on ? ' vào gói ' : ' khỏi gói ') + plan.name };
+    });
+  }
+  function setTempleMessaging(id, change) {
+    return templeAction(id, function (t) {
+      if (change.cap !== undefined) {
+        var cap = Number(change.cap);
+        if (!(cap >= 100 && cap <= 2000)) return { ok: false, error: 'Trần gửi tin từ 100 đến 2.000 tin mỗi ngày.' };
+        t.cap = cap;
+        return { ok: true, action: 'Đặt trần ' + cap + ' tin/ngày cho ' + t.name };
+      }
+      t.zalo = change.zalo === 'own' ? 'own' : 'shared';
+      return { ok: true, action: 'Đổi Zalo OA của ' + t.name + ' sang ' + (t.zalo === 'own' ? 'OA riêng' : 'OA chung của nền tảng') };
+    });
+  }
+  function reviewTemplate(code, approve) {
+    return platformAction(function (p) {
+      var z = p.templates.find(function (x) { return x.code === code; });
+      if (!z) return { ok: false, error: 'Không tìm thấy mẫu tin.' };
+      z.status = approve ? 'Đã duyệt' : 'Từ chối';
+      return { ok: true, action: (approve ? 'Duyệt mẫu tin ' : 'Từ chối mẫu tin ') + code };
+    });
+  }
+
   function isInternalSide(role) { return isInternalRole(role) || role === 'Nhân viên hiện trường'; }
+  // Gia đình dùng một đăng nhập. Vai Thành viên gia đình đang ẩn, đổi thành true để mở lại.
+  var MEMBERS_ENABLED = false;
   function isFamilyRole(role) {
     return role === 'Người đại diện' || role === 'Thành viên gia đình';
   }
@@ -1216,6 +1407,7 @@
   function resolveTarget(role) {
     if (isInternalRole(role)) return '01_web_admin.html';
     if (role === 'Nhân viên hiện trường') return '03_nhan_vien_hien_truong.html';
+    if (role === PLATFORM_ROLE) return '05_super_admin.html';
     return 'portal_gia_dinh.html';
   }
 
@@ -1232,7 +1424,8 @@
       var phoneNorm = String(a.phone || '').replace(/\s+/g, '').toLowerCase();
       var idNorm = String(a.id || '').toLowerCase();
       if ((q === phoneNorm || q === idNorm) && a.pass === p) {
-        if (a.locked) { authError = 'Tài khoản này đã bị khóa. Vui lòng liên hệ Trụ trì.'; return null; }
+        if (a.locked) { authError = a.group === 'family' ? 'Tài khoản này đã khóa vì quyền đại diện đã được chuyển. Vui lòng liên hệ nhà chùa.' : 'Tài khoản này đã bị khóa. Vui lòng liên hệ Trụ trì.'; return null; }
+        if (!MEMBERS_ENABLED && a.role === 'Thành viên gia đình') { authError = 'Gia đình nay dùng chung một đăng nhập của Người đại diện. Người thân xem lễ bằng link gia đình gửi.'; return null; }
         authError = '';
         return setSession(sessionOf(a));
       }
@@ -1250,7 +1443,7 @@
     var claimed = view('profiles').find(function (p) { return !p.mergedInto && phoneKey(p.phone) && phoneKey(p.phone) === phoneKey(phoneClean); });
     if (claimed && !slotRef) slotRef = isSlotCode(claimed.slot) ? claimed.slot : claimed.id;
     // Người thân được mời: vào danh sách chờ người đại diện duyệt, không tự nhận quyền chủ hồ sơ
-    var invite = !claimed && view('familyMembers').find(function (m) { return m.status === 'Đã mời' && phoneKey(m.phone) === phoneKey(phoneClean); });
+    var invite = MEMBERS_ENABLED && !claimed && view('familyMembers').find(function (m) { return m.status === 'Đã mời' && phoneKey(m.phone) === phoneKey(phoneClean); });
     if (invite) slotRef = '';
     var pendingVerify = invite ? true : payload.pendingVerify !== undefined ? Boolean(payload.pendingVerify) || Boolean(claimed) : Boolean(slotRef);
     var role = invite ? 'Thành viên gia đình' : 'Người đại diện';
@@ -1345,12 +1538,30 @@
     return getSiteConfig().packages.map(function (p) { if (type === 'Ô đôi') p.price = p.price2; return p; });
   }
   function slotTypeOf(code) { var s = isSlotCode(code) ? findSlot(view('slotGroups'), view('slots'), code) : null; return s ? s.type : 'Ô đơn'; }
-  // Đổ bảng giá vào ô chọn gói theo loại ô đang chọn, giữ nguyên gói đã chọn
+  // Đổ các gói vào ô chọn theo loại ô, giữ nguyên gói đã chọn. Dòng chọn chỉ ghi thời hạn, số tiền hiện bên dưới.
   function fillPackages(sel, type) {
-    var html = listPackages(type).map(function (p) { return '<option value="' + escDoc(p.term + '|' + p.price + '|' + dueForTerm(p.term)) + '">' + escDoc(p.term) + ' - ' + type.toLowerCase() + ' (' + fmtMoney(p.price) + ')</option>'; }).join('');
-    if (sel.dataset.src === html) return;
-    var i = Math.max(0, sel.selectedIndex);
-    sel.innerHTML = html; sel.dataset.src = html; sel.selectedIndex = i;
+    var html = listPackages(type).map(function (p) { return '<option value="' + escDoc(p.term + '|' + p.price + '|' + dueForTerm(p.term)) + '">' + escDoc(p.term) + '</option>'; }).join('');
+    if (sel.dataset.src !== html) {
+      var i = Math.max(0, sel.selectedIndex);
+      sel.innerHTML = html; sel.dataset.src = html; sel.selectedIndex = i;
+    }
+    sel.dataset.slotType = type;
+    var note = sel.parentNode.querySelector('[data-pkg-price]');
+    if (!note) {
+      note = document.createElement('p');
+      note.setAttribute('data-pkg-price', '');
+      note.setAttribute('aria-live', 'polite');
+      note.className = 'mt-1 text-[11px] text-wood-700';
+      sel.parentNode.appendChild(note);
+      var show = function () {
+        var v = String(sel.value || '').split('|');
+        note.textContent = v[1] ? 'Phí lưu giữ ' + String(sel.dataset.slotType || 'Ô đơn').toLowerCase() + ': ' + fmtMoney(Number(v[1])) : '';
+      };
+      sel.addEventListener('change', show);
+      if (sel.form) sel.form.addEventListener('reset', function () { setTimeout(show, 0); });
+      sel.showPackagePrice = show;
+    }
+    sel.showPackagePrice();
   }
   function getRenewPackage(code) {
     var pk = listPackages(slotTypeOf(code));
@@ -1429,7 +1640,7 @@
     var own = overrides.find(function (x) { return x.code === code; });
     var loc = locateSlot(groups, String(code || ''));
     if (!loc) return own || null;
-    return own ? Object.assign(buildSlot(loc.group, loc.n, true), own) : buildSlot(loc.group, loc.n);
+    return applyTowerState(own ? Object.assign(buildSlot(loc.group, loc.n, true), own) : buildSlot(loc.group, loc.n));
   }
 
   // Sinh danh sách ô đầy đủ khi đọc (không lưu lại xuống localStorage)
@@ -1445,7 +1656,7 @@
         var own = byCode[slotCode(g, n)];
         var s = own ? Object.assign(buildSlot(g, n, true), own) : buildSlot(g, n);
         s.groupId = g.id;
-        out.push(s);
+        out.push(applyTowerState(s));
       }
     });
     return out;
@@ -1529,6 +1740,53 @@
   }
 
   function validCount(n) { return Number.isInteger(n) && n >= 1 && n <= 500; }
+
+  // ---------- Quản lý tháp ----------
+  function listTowers() {
+    var groups = view('slotGroups'), all = listSlots(groups, view('slots'));
+    return (ensure().data.towers || []).map(function (t) {
+      var mine = all.filter(function (x) { return x.tower === t.code; });
+      return { code: t.code, name: t.name, closed: Boolean(t.closed), total: mine.length, used: mine.filter(function (x) { return !isSlotFree(x); }).length,
+        hasGroups: groups.some(function (g) { return g.tower === t.code; }) };
+    });
+  }
+  function saveTower(p) {
+    return mutate(function (d) {
+      var code = String(p.code || '').trim().toUpperCase(), name = String(p.name || '').trim().replace(/\s+/g, ' ');
+      var cur = d.towers.find(function (t) { return t.code === code; });
+      if (p.isNew && cur) return { ok: false, error: 'Mã tháp ' + code + ' đã có.' };
+      if (!/^[A-Z]{2,4}$/.test(code)) return { ok: false, error: 'Mã tháp gồm 2-4 chữ cái không dấu, ví dụ DT.' };
+      if (name.length < 2 || name.length > 40 || /[<>"&]/.test(name)) return { ok: false, error: 'Tên tháp từ 2 đến 40 ký tự, không dùng < > " &.' };
+      if (d.towers.some(function (t) { return t.code !== code && t.name.toLowerCase() === name.toLowerCase(); })) return { ok: false, error: 'Tên tháp này đã có.' };
+      var before = cur ? cur.name : '';
+      if (cur) cur.name = name; else d.towers.push({ code: code, name: name, closed: false });
+      syncTowers(d.towers);
+      addAudit(d, p.actor, cur ? 'Đổi tên tháp' : 'Thêm tháp', code, cur ? before + ' → ' + name : name);
+      return { ok: true };
+    });
+  }
+  function setTowerClosed(code, closed, actor) {
+    return mutate(function (d) {
+      var t = d.towers.find(function (x) { return x.code === code; });
+      if (!t) return { ok: false, error: 'Không tìm thấy tháp.' };
+      t.closed = Boolean(closed);
+      syncTowers(d.towers);
+      addAudit(d, actor, closed ? 'Ngừng dùng tháp' : 'Dùng lại tháp', code, t.name);
+      return { ok: true };
+    });
+  }
+  function removeTower(code, actor) {
+    return mutate(function (d) {
+      var t = d.towers.find(function (x) { return x.code === code; });
+      if (!t) return { ok: false, error: 'Không tìm thấy tháp.' };
+      if (d.slotGroups.some(function (g) { return g.tower === code; })) return { ok: false, error: t.name + ' còn dãy ô. Hãy xóa hết dãy ô trước (dãy còn hương linh sẽ không xóa được).' };
+      if (d.towers.length === 1) return { ok: false, error: 'Cần giữ lại ít nhất một tháp.' };
+      d.towers = d.towers.filter(function (x) { return x.code !== code; });
+      syncTowers(d.towers);
+      addAudit(d, actor, 'Xóa tháp', code, t.name);
+      return { ok: true };
+    });
+  }
 
   function addSlotGroup(p) {
     return mutate(function (d) {
@@ -2112,6 +2370,8 @@
     if (!sharesSoul(found.soul, p.name) && personKey(found.rep) !== personKey(p.rep)) return fail('Thông tin hồ sơ không khớp người đang ở ô ' + old + '. Vui lòng kiểm tra lại mã ô.');
     var other = d.profiles.find(function (x) { return x !== p && !x.mergedInto && x.state !== 'Đã bảo lưu' && x.slot === old; });
     if (other) return fail('Ô ' + old + ' còn gắn hồ sơ ' + other.id + ' (' + other.name + '). Vui lòng gộp hoặc sửa hồ sơ đó trước.');
+    var batch = batchHolding(d, old);
+    if (batch) return fail('Ô ' + old + ' đang nằm trong đợt chuyển ô ' + batch.id + '. Bỏ ô này khỏi đợt rồi mới xử lý riêng.');
     var c = activeContract(d.contracts, old), to = String(newSlot || '').trim().toUpperCase();
     var openTx = c ? d.transactions.filter(function (t) { return (t.order === c.id || t.order === c.id + '-GH' || t.order === c.id + '-DO') && isTxOpen(t); }) : [];
     if (to) {
@@ -2203,6 +2463,179 @@
       return { ok: true, voucher: voucher, holdOld: holdOld, request: ask ? ask.code : '', oldSlot: r.oldSlot, newSlot: r.newSlot, contractId: c ? c.id : '', contractState: c ? c.state : '', tasks: r.tasks.map(function (t) { return t.id; }) };
     });
   }
+
+  // ==================== ĐỢT CHUYỂN Ô HÀNG LOẠT ====================
+  // Chùa dời vì việc chung: không chờ từng gia đình đồng ý, Trụ trì duyệt, báo trước, không thu phí.
+  // Ô đích được giữ ngay khi lập đợt; ô cũ chỉ trả khi nhân viên đã quét QR cả hai ô và chụp ảnh.
+  // item.s: cho (chờ chuyển) | xong | vuong (đang vướng) | bo (đã bỏ khỏi đợt)
+  var BATCH_WAIT = 'Chờ Trụ trì duyệt', BATCH_RUN = 'Đang chuyển', BATCH_DONE = 'Hoàn tất', BATCH_CANCEL = 'Đã hủy';
+  function isBatchOpen(b) { return b.status === BATCH_WAIT || b.status === BATCH_RUN; }
+  function batchHolding(d, code) {
+    return (d.moveBatches || []).find(function (b) { return isBatchOpen(b) && b.items.some(function (x) { return x.f === code && (x.s === 'cho' || x.s === 'vuong'); }); });
+  }
+  function inScope(g, a) {
+    return g.tower === a.tower && (!a.floor || String(g.floor) === String(a.floor)) && (!a.room || String(g.room) === String(a.room)) && (!a.cabinet || String(g.cabinet) === String(a.cabinet));
+  }
+  function scopeLabel(a) {
+    return [TOWERS[a.tower] || a.tower, a.floor ? 'Tầng ' + a.floor : '', a.room ? 'Phòng ' + String(a.room).replace(/^Phòng /, '') : '', a.cabinet ? 'Dãy ' + String(a.cabinet).replace(/^Dãy /, '') : ''].filter(Boolean).join(' - ');
+  }
+  function moveNoticeDays(d) { var n = Number((d.opsConfig || {}).moveNoticeDays); return n >= 0 ? n : 15; }
+  function daysUntil(v) { return Math.round((parseViDate(v) - parseViDate(getTodayVi())) / 86400000); }
+
+  function planBatchIn(d, from, to) {
+    var fail = function (msg) { return { ok: false, error: msg }; };
+    if (!from || !from.tower || !to || !to.tower) return fail('Vui lòng chọn khu cần dời và khu chuyển đến.');
+    var src = d.slotGroups.filter(function (g) { return inScope(g, from); });
+    var srcIds = {}; src.forEach(function (g) { srcIds[g.id] = true; });
+    var dst = d.slotGroups.filter(function (g) { return inScope(g, to) && !srcIds[g.id]; });
+    if (!src.length) return fail('Khu cần dời chưa có dãy ô nào.');
+    if (!dst.length) return fail('Khu chuyển đến phải khác khu cần dời.');
+    var held = {};
+    (d.holdRequests || []).forEach(function (r) { if (r.status === 'Chờ Ban Tri khách xác nhận') held[r.slot] = true; });
+    var asking = {};
+    d.familyRequests.forEach(function (r) {
+      if ((r.kind !== MOVE_SLOT && r.kind !== MOVE_LEAVE) || !isRequestOpen(r)) return;
+      var p = d.profiles.find(function (x) { return x.id === r.profileId; });
+      if (p) asking[p.slot] = r.code;
+    });
+    var free = { 'Ô đơn': [], 'Ô đôi': [] }, items = [], skipped = [], short = { 'Ô đơn': 0, 'Ô đôi': 0 };
+    listSlots(dst, d.slots).forEach(function (x) { if (x.state === 'Trống' && !held[x.code] && free[x.type]) free[x.type].push(x.code); });
+    var used = { 'Ô đơn': 0, 'Ô đôi': 0 };
+    listSlots(src, d.slots).forEach(function (x) {
+      if (x.state === 'Trống' || x.state === MAINTENANCE) return;
+      var why = '';
+      if (batchHolding(d, x.code)) why = 'Đã nằm trong đợt ' + batchHolding(d, x.code).id;
+      else if (asking[x.code]) why = 'Gia đình đang có yêu cầu ' + asking[x.code];
+      else if (KEEPING_STATES.indexOf(x.state) === -1) why = 'Đang "' + x.state + '"';
+      if (why) { skipped.push({ code: x.code, why: why }); return; }
+      var t = free[x.type] ? free[x.type][used[x.type]] : '';
+      if (!t) { short[x.type] = (short[x.type] || 0) + 1; return; }
+      used[x.type]++;
+      items.push({ f: x.code, t: t, s: 'cho' });
+    });
+    if (!items.length) return fail(short['Ô đơn'] + short['Ô đôi'] ? 'Khu chuyển đến không còn ô trống cùng loại.' : 'Khu cần dời không có hũ cốt nào chuyển được.');
+    var contact = items.filter(function (i) { return batchContact(d, i.f); }).length;
+    return { ok: true, items: items, skipped: skipped, shortSingle: short['Ô đơn'], shortDouble: short['Ô đôi'], contact: contact };
+  }
+  function batchContact(d, code) {
+    var c = activeContract(d.contracts, code), p = d.profiles.find(function (x) { return x.slot === code && !x.mergedInto && x.state !== 'Đã bảo lưu'; });
+    if (p) return { to: p.rep, phone: p.phone, profileId: p.id };
+    return c && c.rep && c.phone ? { to: c.rep, phone: c.phone, profileId: '' } : null;
+  }
+  function planMoveBatch(from, to) { persist(); var r = planBatchIn(ensure().data, from, to); return r.ok ? clone(r) : r; }
+
+  function createMoveBatch(p) {
+    return mutate(function (d) {
+      var reason = String(p.reason || '').trim(), date = String(p.date || ''), need = moveNoticeDays(d);
+      if (reason.length < 5) return { ok: false, error: 'Vui lòng ghi lý do di dời, ít nhất 5 ký tự.' };
+      if (!readFullDate(date) || daysUntil(date) < need) return { ok: false, error: 'Ngày chuyển phải sau hôm nay ít nhất ' + need + ' ngày để kịp báo gia đình.' };
+      var r = planBatchIn(d, p.from, p.to);
+      if (!r.ok) return r;
+      var id = 'DC-' + String(d.moveBatches.length + 1).padStart(2, '0');
+      r.items.forEach(function (i) {
+        var t = materializeSlot(d.slotGroups, d.slots, i.t);
+        t.state = MOVING; t.moveRef = id;
+      });
+      d.moveBatches.unshift({ id: id, status: BATCH_WAIT, from: clone(p.from), to: clone(p.to), fromText: scopeLabel(p.from), toText: scopeLabel(p.to), reason: reason, date: date, items: r.items, createdAt: fmtStamp(Date.now()), createdBy: p.actor || '' });
+      addAudit(d, p.actor, 'Lập đợt chuyển ô', id, scopeLabel(p.from) + ' → ' + scopeLabel(p.to) + ' - ' + r.items.length + ' ô - ' + reason);
+      return { ok: true, id: id, count: r.items.length };
+    });
+  }
+
+  function findBatch(d, id) { return (d.moveBatches || []).find(function (b) { return b.id === id; }); }
+  function approveMoveBatch(id, actor) {
+    return mutate(function (d) {
+      var b = findBatch(d, id), need = moveNoticeDays(d), sent = 0, failed = 0, none = 0;
+      if (!b || b.status !== BATCH_WAIT) return { ok: false, error: 'Đợt này không còn chờ duyệt.' };
+      if (daysUntil(b.date) < need) return { ok: false, error: 'Ngày chuyển ' + b.date + ' không còn đủ ' + need + ' ngày báo trước. Hãy hủy và lập đợt mới.' };
+      b.status = BATCH_RUN; b.approvedBy = actor || ''; b.approvedAt = fmtStamp(Date.now());
+      b.items.forEach(function (i) {
+        if (i.s !== 'cho') return;
+        var x = batchContact(d, i.f);
+        if (!x) { none++; return; }
+        var st = sendNotice(d, 'general', { to: x.to, phone: x.phone, profileId: x.profileId, ref: b.id, urgent: true, freeText: true, content: 'Nhà chùa dời ô ' + i.f + ' sang ô ' + i.t + ' từ ngày ' + b.date + '. Lý do: ' + b.reason + '. Gia đình không phải đóng phí. Quý gia đình có thể đến chứng kiến hoặc liên hệ nhà chùa để xin ô khác.' });
+        if (st === 'Lỗi') failed++; else if (st) sent++;
+      });
+      addAudit(d, actor, 'Duyệt đợt chuyển ô', b.id, 'Báo gia đình: ' + sent + ' tin' + (failed ? ', ' + failed + ' lỗi' : '') + (none ? ', ' + none + ' ô chưa có liên hệ' : ''));
+      return { ok: true, sent: sent, failed: failed, none: none };
+    });
+  }
+
+  function closeBatchIfDone(b) {
+    if (b.status === BATCH_RUN && !b.items.some(function (i) { return i.s === 'cho' || i.s === 'vuong'; })) { b.status = BATCH_DONE; b.doneAt = fmtStamp(Date.now()); }
+  }
+  // p: { scanOld, scanNew, photoAt, actor, staff }
+  function moveBatchItem(id, code, p) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; };
+      var b = findBatch(d, id), i = b && b.items.find(function (x) { return x.f === code; });
+      if (!b || b.status !== BATCH_RUN || !i || i.s !== 'cho') return fail('Hũ này không còn trong danh sách chờ chuyển.');
+      if (daysUntil(b.date) > 0 && !b.demoStart) return fail('Chưa tới ngày chuyển ' + b.date + ' đã báo gia đình.');
+      if (p.scanOld !== i.f || p.scanNew !== i.t) return fail('Mã QR quét được không khớp ô ' + i.f + ' và ô ' + i.t + '.');
+      if (!p.photoAt) return fail('Cần chụp ảnh trực tiếp tại ô mới.');
+      var from = materializeSlot(d.slotGroups, d.slots, i.f), to = materializeSlot(d.slotGroups, d.slots, i.t);
+      if (!from || !to || KEEPING_STATES.indexOf(from.state) === -1 || to.state !== MOVING || to.moveRef !== b.id) return fail('Ô ' + i.f + ' hoặc ô ' + i.t + ' đã thay đổi từ khi lập đợt. Hãy báo vướng.');
+      var c = activeContract(d.contracts, i.f), mine = d.profiles.filter(function (x) { return x.slot === i.f && !x.mergedInto && x.state !== 'Đã bảo lưu'; });
+      ['soul', 'dharma', 'rep', 'souls', 'state'].forEach(function (k) { to[k] = from[k]; });
+      if (from.paper) to.paper = true;
+      delete to.moveRef;
+      Object.assign(from, { state: 'Trống', soul: '', dharma: '', rep: '', souls: [] });
+      delete from.paper;
+      mine.forEach(function (x) { x.slot = i.t; });
+      if (c) { c.slot = i.t; c.moves = (c.moves || []).concat({ at: getTodayVi(), from: i.f, to: i.t, reason: b.reason }); }
+      d.tasks.forEach(function (t) { if (t.slot === i.f && !isTaskFinished(t)) { t.slot = i.t; if (t.ref === i.f) t.ref = i.t; } });
+      d.orders.forEach(function (o) { if (o.slot === i.f && ['Hoàn thành', 'Đã hủy'].indexOf(o.status) === -1) o.slot = i.t; });
+      d.lunarEvents.forEach(function (ev) { ['title', 'desc'].forEach(function (k) { ev[k] = String(ev[k] || '').split(i.f).join(i.t); }); });
+      d.relicLedger.unshift({ no: relicNo(d), kind: 'Chuyển ô', date: getTodayVi(), time: fmtStamp(Date.now()).slice(0, 5), soul: mine.length ? mine[0].name : (to.soul || 'Hồ sơ giấy'), slot: i.f + ' → ' + i.t, contractId: c ? c.id : '', profileId: mine.length ? mine[0].id : '', person: c ? c.rep : (to.rep || ''), relation: '', phone: '', idChecked: false, condition: '', items: '', staff: p.staff || '', note: 'Đợt ' + b.id + ': ' + b.reason, by: p.actor || '' });
+      d.photoLogs.unshift({ type: 'Chuyển ô', slot: i.t, time: p.photoAt, staff: p.staff || '', note: 'Đợt ' + b.id + ': chuyển từ ô ' + i.f });
+      i.s = 'xong'; i.at = fmtStamp(Date.now()); delete i.n;
+      closeBatchIfDone(b);
+      addAudit(d, p.actor, 'Chuyển ô theo đợt', b.id, i.f + ' → ' + i.t);
+      return { ok: true, done: b.status === BATCH_DONE };
+    });
+  }
+  // action: flag (báo vướng) | resume (chuyển lại) | drop (bỏ khỏi đợt, trả ô đích)
+  function setBatchItem(id, code, action, note, actor) {
+    return mutate(function (d) {
+      var b = findBatch(d, id), i = b && b.items.find(function (x) { return x.f === code; });
+      if (!b || !isBatchOpen(b) || !i || (i.s !== 'cho' && i.s !== 'vuong')) return { ok: false, error: 'Hũ này không còn sửa được.' };
+      var text = String(note || '').trim();
+      if (action === 'flag') {
+        if (text.length < 3) return { ok: false, error: 'Vui lòng ghi rõ đang vướng gì.' };
+        i.s = 'vuong'; i.n = text;
+      } else if (action === 'resume') { i.s = 'cho'; delete i.n; }
+      else if (action === 'drop') { i.s = 'bo'; releaseMovedTarget(d, b, i); closeBatchIfDone(b); }
+      else return { ok: false, error: 'Thao tác không hợp lệ.' };
+      addAudit(d, actor, { flag: 'Báo vướng khi chuyển ô', resume: 'Cho chuyển lại', drop: 'Bỏ khỏi đợt chuyển ô' }[action], b.id, code + (text ? ' - ' + text : ''));
+      return { ok: true };
+    });
+  }
+  function releaseMovedTarget(d, b, i) {
+    var t = d.slots.find(function (x) { return x.code === i.t; });
+    if (t && t.state === MOVING && t.moveRef === b.id) { t.state = 'Trống'; delete t.moveRef; }
+  }
+  function cancelMoveBatch(id, reason, actor) {
+    return mutate(function (d) {
+      var b = findBatch(d, id), text = String(reason || '').trim(), told;
+      if (!b || !isBatchOpen(b)) return { ok: false, error: 'Đợt này đã kết thúc.' };
+      if (text.length < 3) return { ok: false, error: 'Vui lòng nhập lý do hủy.' };
+      told = b.status === BATCH_RUN;
+      b.items.forEach(function (i) {
+        if (i.s !== 'cho' && i.s !== 'vuong') return;
+        i.s = 'bo'; releaseMovedTarget(d, b, i);
+        var x = told && batchContact(d, i.f);
+        if (x) sendNotice(d, 'general', { to: x.to, phone: x.phone, profileId: x.profileId, ref: b.id, urgent: true, freeText: true, content: 'Nhà chùa hủy việc dời ô ' + i.f + ' đã báo trước đó. Hũ cốt vẫn ở ô ' + i.f + '.' });
+      });
+      b.status = BATCH_CANCEL; b.cancelReason = text;
+      addAudit(d, actor, 'Hủy đợt chuyển ô', b.id, text);
+      return { ok: true };
+    });
+  }
+  function startMoveDemo(id) {
+    return mutate(function (d) { var b = findBatch(d, id); if (!b || b.status !== BATCH_RUN) return { ok: false, error: 'Đợt này chưa được duyệt.' }; b.demoStart = true; return { ok: true }; });
+  }
+  function listMoveBatches() { return clone(view('moveBatches')); }
+  function getMoveNoticeDays() { return moveNoticeDays(ensure().data); }
 
   // ==================== SO KHỚP TÊN / LIÊN KẾT HỒ SƠ ====================
   var MERGED = 'Đã gộp';
@@ -2327,8 +2760,17 @@
     return p && isSlotCode(p.slot) ? p.slot : '';
   }
   // Hồ sơ chính của phiên đăng nhập. Cổng gia đình trên web và Mini App cùng đọc từ đây.
+  var SELECTED_KEY = 'ALS_DEMO_SELECTED_PROFILE';
+  function readSelected() { try { return global.sessionStorage.getItem(SELECTED_KEY) || ''; } catch (e) { return ''; } }
+  function selectProfile(id) { try { global.sessionStorage.setItem(SELECTED_KEY, String(id || '')); } catch (e) { /* ignore */ } }
   function getMainProfile(sess) {
     if (!sess || sess.pendingVerify || !isFamilyRole(sess.role)) return null;
+    // Người gia đình đang chọn xem trên sơ đồ, chỉ nhận khi hồ sơ đó thuộc gia đình của phiên
+    var picked = readSelected();
+    if (picked) {
+      var mine = getFamilyProfiles(sess, isDemoFamily(sess) ? demoFamilySlot() : '').find(function (p) { return p.id === picked; });
+      if (mine) return mine;
+    }
     if (isDemoFamily(sess)) return resolveProfile('HL-01');
     var list = getFamilyProfiles(sess), linked = sess.profileId ? resolveProfile(sess.profileId) : null;
     return list.find(function (p) { return linked && p.id === linked.id; }) || list[0] || null;
@@ -2379,6 +2821,7 @@
   // Phiếu liên kết đã được Ban Tri khách duyệt thì mở quyền cho cả phiên và tài khoản
   function syncPendingVerify() {
     var sess = getSession(), own = sess && sess.accountId ? getAccount(sess.accountId) : null;
+    if (own && own.group === 'family' && own.locked) { clearSession(); return null; }
     // Vai trò và quyền xem hồ sơ có thể vừa đổi: được duyệt, bị thu hồi, hoặc đổi chủ hồ sơ
     if (own && own.group === 'family' && (own.role !== sess.role || Boolean(own.pendingVerify) !== Boolean(sess.pendingVerify) || (own.profileId || '') !== (sess.profileId || ''))) {
       sess = setSession(Object.assign({}, sess, { role: own.role, pendingVerify: Boolean(own.pendingVerify), profileId: own.profileId || '' }));
@@ -2962,7 +3405,7 @@
   // Dấu chủ của người nhận, để Mini App và cổng gia đình lọc đúng thông báo của mình
   function ownerOf(d, p) {
     if (p.owner) return p.owner;
-    if (p.profileId === 'HL-01') return 'gia-dinh-mau';
+    if (p.profileId === 'HL-01' && !(getAccount('nguoidaidien') || {}).locked) return 'gia-dinh-mau';
     var key = phoneKey(p.phone), a = key && getAccounts().find(function (x) { return x.group === 'family' && phoneKey(x.phone) === key; });
     return a ? ownerKey({ accountId: a.id }) : (key ? 'sdt-' + key : '');
   }
@@ -2993,7 +3436,7 @@
   // Gửi cho người đại diện, hoặc cả gia đình khi mẫu cảnh báo chọn vậy
   function noticeProfile(d, ruleId, prof, p) {
     var r = alertRuleIn(d, ruleId), list = [{ to: prof.rep, phone: prof.phone }], n = 0;
-    if (r && r.recipient === 'Cả gia đình') familyMembersIn(d, prof).forEach(function (m) {
+    if (MEMBERS_ENABLED && r && r.recipient === 'Cả gia đình') familyMembersIn(d, prof).forEach(function (m) {
       if (!m.isRep && m.status === 'Đã duyệt' && m.phone && phoneKey(m.phone) !== phoneKey(prof.phone)) list.push({ to: m.name, phone: m.phone });
     });
     list.forEach(function (x) { if (sendNotice(d, ruleId, Object.assign({}, p, x, { profileId: prof.id }))) n++; });
@@ -3160,7 +3603,7 @@
   }
 
   // ==================== YÊU CẦU CỦA GIA ĐÌNH ====================
-  var REQUEST_KINDS = ['Gọi lại tư vấn', MOVE_SLOT, MOVE_LEAVE, 'Đổi chủ hồ sơ', 'Báo mất Thẻ An Vị', DATA_REQUEST];
+  var REQUEST_KINDS = ['Gọi lại tư vấn', MOVE_SLOT, MOVE_LEAVE, 'Đổi chủ hồ sơ', 'Báo mất Thẻ An Vị', DATA_REQUEST, ADD_SOUL];
   // Đổi ô: Mới gửi → Đang xử lý → Chờ gia đình xác nhận → Chờ thu phí (nếu có) → Chờ chuyển ô → Đã xong. Có thể Tạm dừng giữa chừng.
   function isRequestOpen(r) { return r.status !== 'Đã xong' && r.status !== 'Từ chối'; }
   function fmtPhone(v) { return phoneKey(v).replace(/^(\d{4})(\d{3})(\d{3,4})$/, '$1 $2 $3'); }
@@ -3212,12 +3655,21 @@
           if (!mv.ok) return mv;
           r.move = mv.move;
         }
+        if (p.kind === ADD_SOUL) {
+          if (!requireRepOf(p.sess, prof)) return fail('Chỉ Người đại diện của hồ sơ này mới được gửi yêu cầu.');
+          if (!canAddSecondSoul(prof.slot)) return fail('Ô này không nhận thêm hương linh được.');
+          var two = p.soul || {}, soulName = String(two.name || '').trim().replace(/\s+/g, ' '), lunar = String(two.lunar || '').trim();
+          if (soulName.length < 2 || /[<>"&]/.test(soulName)) return fail('Vui lòng nhập thế danh của người được gửi thêm.');
+          if (!readFullDate(two.solar) && !/^\d{1,2}\/\d{1,2}(\D|$)/.test(lunar)) return fail('Cần ngày mất dương hoặc ngày giỗ âm.');
+          var late = checkDeathDate(two.solar);
+          if (late) return fail(late);
+          r.addSoul = { name: soulName, dharma: String(two.dharma || '').trim().slice(0, 40), solar: String(two.solar || ''), lunar: lunar.slice(0, 20) };
+          r.note = 'Người gửi thêm: ' + soulName + (r.addSoul.dharma ? ' (' + r.addSoul.dharma + ')' : '') + ' - ' + (r.addSoul.solar ? 'mất ngày ' + r.addSoul.solar.split('-').reverse().join('/') : 'giỗ ' + lunar) + '. Gia đình sẽ mang giấy chứng tử, giấy hỏa táng bản gốc tới chùa.';
+        }
         if (p.kind === 'Đổi chủ hồ sơ') {
-          var m = d.familyMembers.find(function (x) { return x.id === p.memberId && x.profileId === prof.id; });
-          if (!m || m.isRep || m.status !== 'Đã duyệt') return fail('Vui lòng chọn một thành viên đã được duyệt.');
-          if (!m.accountId) return fail(m.name + ' chưa có tài khoản nên chưa nhận quyền được. Hãy mời thành viên đăng ký trước.');
+          if (!prof.heir) return fail('Vui lòng khai người kế thừa trước khi đề nghị chuyển quyền.');
           if (!note) return fail('Vui lòng ghi lý do chuyển quyền.');
-          r.memberId = m.id; r.newRep = memberName(m);
+          r.newRep = prof.heir.name + ' (' + prof.heir.rel + ')'; r.heirPhone = prof.heir.phone;
         }
         if (p.kind === 'Báo mất Thẻ An Vị') prof.card = Object.assign(cardOf(prof), { status: 'Đã khóa', lockedAt: r.createdAt });
       }
@@ -3334,35 +3786,117 @@
       } else {
         var prof = r.profileId ? resolveProfile(r.profileId, d.profiles) : null;
         if (r.kind === MOVE_SLOT || r.kind === MOVE_LEAVE) return fail('Yêu cầu này chỉ đóng khi đã thực hiện di dời trên hồ sơ.');
-        if (r.kind === 'Đổi chủ hồ sơ') { var err = changeRepIn(d, prof, r); if (err) return fail(err); }
+        if (r.kind === ADD_SOUL) return fail('Yêu cầu này chỉ đóng khi đã thêm hương linh vào ô trên Sơ đồ ô.');
+        if (r.kind === 'Đổi chủ hồ sơ') { var moved = changeRepIn(d, prof, r); if (moved.error) return fail(moved.error); }
         if (r.kind === 'Báo mất Thẻ An Vị') renewCardIn(prof);
         closeRequestIn(d, r, 'Đã xong', text, p.actor);
       }
       addAudit(d, p.actor, r.status === 'Từ chối' ? 'Từ chối yêu cầu' : 'Hoàn tất yêu cầu', r.code, r.kind + ' - ' + text);
-      return { ok: true, request: clone(r) };
+      return { ok: true, request: clone(r), moved: typeof moved === 'object' ? moved : null };
     });
   }
-  // Chuyển quyền Người đại diện: đổi trên hồ sơ, hợp đồng, ô, danh sách thành viên và vai trò của hai tài khoản
+  // Chuyển quyền Người đại diện cho người kế thừa đã khai: cả gia đình chuyển một lần, tài khoản cũ bị khóa.
+  // Trả về { error } hoặc { name, phone, pass } (pass chỉ có khi phải tạo tài khoản mới)
   function changeRepIn(d, prof, r) {
-    var next = d.familyMembers.find(function (m) { return m.id === r.memberId; });
-    if (!prof || !next || next.status !== 'Đã duyệt' || !next.accountId) return 'Thành viên nhận quyền không còn hợp lệ. Vui lòng từ chối và nhờ gia đình gửi lại.';
-    var accs = getAccounts(), to = accs.find(function (a) { return a.id === next.accountId; });
-    if (!to) return 'Không tìm thấy tài khoản của thành viên nhận quyền.';
-    var old = d.familyMembers.find(function (m) { return m.profileId === prof.id && m.isRep; }), key = phoneKey(prof.phone);
-    var from = accs.find(function (a) { return a.group === 'family' && a !== to && ((old && old.accountId === a.id) || (key && phoneKey(a.phone) === key)); });
-    if (!old) { old = { id: uniqueCode(d.familyMembers, 'id', 'TV-', 10, 89), profileId: prof.id, accountId: from ? from.id : '', name: prof.rep, rel: prof.relation || 'Người đại diện cũ', phone: prof.phone }; d.familyMembers.push(old); }
-    old.isRep = false; old.status = 'Đã duyệt'; next.isRep = true;
+    var heir = prof && prof.heir;
+    if (!heir) return { error: 'Hồ sơ chưa khai người kế thừa.' };
+    if (r && r.heirPhone && phoneKey(r.heirPhone) !== phoneKey(heir.phone)) return { error: 'Người kế thừa đã đổi sau khi gửi yêu cầu. Vui lòng từ chối và nhờ gia đình gửi lại.' };
+    var oldKey = phoneKey(prof.phone), oldName = personKey(prof.rep), newKey = phoneKey(heir.phone);
+    var mine = d.profiles.filter(function (x) { return !x.mergedInto && (x === prof || (Boolean(oldKey) && phoneKey(x.phone) === oldKey && personKey(x.rep) === oldName)); });
+    var accs = getAccounts(), to = accs.find(function (a) { return phoneKey(a.phone) === newKey; }), pass = '';
+    if (to && to.group !== 'family') return { error: 'Số của người kế thừa đang là tài khoản nội bộ.' };
+    var isDemoHome = mine.some(function (x) { return x.id === 'HL-01'; });
+    var olds = accs.filter(function (a) { return a !== to && a.group === 'family' && !a.locked && (phoneKey(a.phone) === oldKey || (isDemoHome && isDemoId(a.id) && a.role === 'Người đại diện')); });
+    var oldOwners = olds.map(function (a) { return isDemoId(a.id) ? 'gia-dinh-mau' : a.id; }).concat(oldKey ? ['sdt-' + oldKey] : []);
+    if (!to) {
+      pass = tempPass();
+      to = { id: 'user_' + Date.now(), phone: newKey, pass: pass, name: heir.name, role: 'Người đại diện', group: 'family', target: resolveTarget('Người đại diện'), mustChangePass: true };
+      accs.unshift(to);
+    }
     var name = bareName(to.name);
-    prof.rep = name; prof.phone = fmtPhone(to.phone); prof.relation = next.rel || '';
-    // CCCD đang lưu là của người đại diện cũ nên phải đối chiếu lại
-    prof.cccd = '';
-    d.slots.forEach(function (s) { if (s.code === prof.slot) s.rep = name; });
-    var c = activeContract(d.contracts, prof.slot);
-    if (c) { c.rep = name; if (c.docsVerified) c.docsVerified.repCccd = false; }
-    to.role = 'Người đại diện'; to.profileId = prof.id; to.pendingVerify = false;
-    if (from) { from.role = 'Thành viên gia đình'; from.profileId = prof.id; }
-    [to, from].forEach(function (a) { if (a && /^Chủ hồ sơ|^Con trai/.test(a.desc || '')) a.desc = a === to ? 'Chủ hồ sơ ô ' + prof.slot : 'Xem lịch âm, đặt lễ & xem camera'; });
-    return writeAccountsBox(accs) ? '' : NOT_SAVED;
+    Object.assign(to, { role: 'Người đại diện', pendingVerify: false, profileId: prof.id, slotRef: '', locked: false, desc: 'Người đại diện (nhận quyền từ ' + prof.rep + ')' });
+    olds.forEach(function (a) { a.locked = true; a.lockedReason = 'Đã chuyển quyền cho ' + name; });
+    mine.forEach(function (x) {
+      var c = activeContract(d.contracts, x.slot);
+      x.rep = name; x.phone = fmtPhone(heir.phone); x.relation = heir.rel || '';
+      // CCCD đang lưu là của người đại diện cũ nên phải đối chiếu lại
+      x.cccd = ''; delete x.heir;
+      d.slots.forEach(function (sl) { if (sl.code === x.slot) sl.rep = name; });
+      if (c) { c.rep = name; if (c.phone) c.phone = x.phone; if (c.docsVerified) c.docsVerified.repCccd = false; }
+      d.familyMembers.forEach(function (m) { if (m.profileId === x.id && m.isRep) { m.isRep = false; m.status = 'Đã thu hồi'; } });
+    });
+    var newOwner = isDemoId(to.id) ? 'gia-dinh-mau' : to.id;
+    [d.orders, d.miniOrders, d.familyRequests].forEach(function (list) { (list || []).forEach(function (o) { if (o.owner && oldOwners.indexOf(o.owner) !== -1) o.owner = newOwner; }); });
+    if (!writeAccountsBox(accs)) return { error: NOT_SAVED };
+    // Mật khẩu tạm chỉ nằm trong bản xem trước trả về, không lưu vào hộp thư đã gửi
+    var subject = 'Bạn đã nhận quyền Người đại diện', hello = 'Kính gửi ' + name + ', nhà chùa đã chuyển quyền quản lý hồ sơ của gia đình cho bạn. ';
+    var login = pass ? 'Đăng nhập bằng số ' + fmtPhone(heir.phone) + ', mật khẩu tạm ' + pass + '.' : 'Bạn đăng nhập bằng tài khoản sẵn có, số ' + fmtPhone(heir.phone) + '.';
+    sendMail(d, heir.email, 'nhanquyen', subject, hello + (pass ? 'Đăng nhập bằng số ' + fmtPhone(heir.phone) + ', mật khẩu tạm gửi trong thư.' : login));
+    return { name: name, phone: fmtPhone(heir.phone), pass: pass, mail: heir.email ? { to: heir.email, subject: subject, body: hello + login } : null };
+  }
+  function sendMail(d, to, kind, subject, body) {
+    if (to) d.outbox = [{ to: to, kind: kind, subject: subject, body: body, at: fmtStamp(Date.now()) }].concat(d.outbox || []).slice(0, 30);
+  }
+  function setHeir(sess, p) {
+    return mutate(function (d) {
+      var fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
+      var ids = sess ? myProfileIds(sess) : [], mine = d.profiles.filter(function (x) { return ids.indexOf(x.id) !== -1; });
+      if (!mine.length || !requireRepOf(sess, mine[0])) return fail('', 'Chỉ Người đại diện mới được khai người kế thừa.');
+      var name = String(p.name || '').trim().replace(/\s+/g, ' '), rel = String(p.rel || '').trim(), phone = phoneKey(p.phone), email = String(p.email || '').trim();
+      if (name.length < 2 || /[<>"&]/.test(name)) return fail('name', 'Vui lòng nhập họ tên, không dùng các ký tự < > " &.');
+      if (!rel || /[<>"&]/.test(rel)) return fail('rel', 'Vui lòng nhập quan hệ.');
+      if (!/^0\d{9,10}$/.test(phone)) return fail('phone', 'Số điện thoại cần có 10 hoặc 11 chữ số và bắt đầu bằng 0.');
+      if (phone === phoneKey(sess.phone) || mine.some(function (x) { return phoneKey(x.phone) === phone; })) return fail('phone', 'Người kế thừa phải dùng số khác số của bạn.');
+      if (!email) return fail('email', 'Vui lòng nhập email để gửi thông báo cho người kế thừa.');
+      if (email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) return fail('email', 'Email chưa đúng định dạng.');
+      if (getAccounts().some(function (a) { return a.group !== 'family' && phoneKey(a.phone) === phone; })) return fail('phone', 'Số này không dùng được. Vui lòng liên hệ Ban Tri khách.');
+      mine.forEach(function (x) { x.heir = { name: name, rel: rel, phone: fmtPhone(phone), email: email, at: getTodayVi() }; });
+      addAudit(d, sess.name + ' (' + sess.role + ')', 'Khai người kế thừa', mine[0].id, name + ' - ' + rel);
+      sendMail(d, email, 'khai', 'Bạn được khai là người kế thừa', 'Kính gửi ' + name + ', ' + sess.name + ' đã khai bạn là người kế thừa hồ sơ lưu giữ tại chùa. Hiện bạn chưa cần làm gì. Khi nhà chùa duyệt chuyển quyền, bạn sẽ nhận thư kèm thông tin đăng nhập.');
+      return { ok: true };
+    });
+  }
+  // Người đại diện không còn tự gửi yêu cầu được: người kế thừa đến chùa, Trụ trì đối chiếu giấy tờ rồi duyệt
+  function transferToHeir(profileId, reason, actor) {
+    return mutate(function (d) {
+      var prof = resolveProfile(profileId, d.profiles), text = String(reason || '').trim();
+      if (!prof) return { ok: false, error: 'Không tìm thấy hồ sơ.' };
+      if (text.length < 5) return { ok: false, error: 'Vui lòng ghi giấy tờ đã đối chiếu và lý do.' };
+      var x = changeRepIn(d, prof, null);
+      if (x.error) return { ok: false, error: x.error };
+      d.familyRequests.forEach(function (r) { if (r.kind === 'Đổi chủ hồ sơ' && r.profileId === prof.id && isRequestOpen(r)) closeRequestIn(d, r, 'Đã xong', 'Đã chuyển quyền cho ' + x.name + '.', actor || ''); });
+      addAudit(d, actor, 'Chuyển quyền cho người kế thừa', prof.id, x.name + ' - ' + text);
+      return { ok: true, name: x.name, phone: x.phone, pass: x.pass, mail: x.mail };
+    });
+  }
+
+  // ==================== LINK XEM LỄ ====================
+  // Người thân xem khóa lễ không cần đăng nhập. Trang xem chỉ có tên khóa lễ và ngày, không có thông tin cá nhân.
+  var VIEW_STATES = ['Đã xác nhận', 'Đang chuẩn bị', 'Đang làm lễ'];
+  function sessionDay(d, order) {
+    var s = d.sessions.find(function (x) { return x.name === order.session; });
+    return s ? String(s.date).slice(0, 10) : '';
+  }
+  function createViewLink(sess, code) {
+    return mutate(function (d) {
+      var o = d.orders.find(function (x) { return x.code === code; }), ids = sess ? myProfileIds(sess) : [];
+      var mine = o && sess && !sess.pendingVerify && ((o.owner && o.owner === ownerKey(sess)) || d.profiles.some(function (p) { return ids.indexOf(p.id) !== -1 && p.slot === o.slot; }));
+      if (!mine) return { ok: false, error: 'Không tìm thấy đơn lễ của gia đình.' };
+      var day = sessionDay(d, o);
+      if (VIEW_STATES.indexOf(o.status) === -1 || !day) return { ok: false, error: 'Chỉ tạo được link khi nhà chùa đã xác nhận đơn.' };
+      if (parseViDate(day) < parseViDate(getTodayVi())) return { ok: false, error: 'Khóa lễ này đã qua.' };
+      var link = d.viewLinks.find(function (x) { return x.order === code; });
+      if (!link) { link = { token: Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8), order: code, at: getTodayVi() }; d.viewLinks.push(link); }
+      return { ok: true, token: link.token, session: o.session, date: day };
+    });
+  }
+  function getViewLink(token) {
+    var d = ensure().data, link = (d.viewLinks || []).find(function (x) { return x.token === token; });
+    var o = link && d.orders.find(function (x) { return x.code === link.order; }), day = o ? sessionDay(d, o) : '';
+    if (!o || !day || o.status === 'Đã hủy') return { ok: false, error: 'Link không đúng hoặc đã bị hủy.' };
+    var gap = parseViDate(day) - parseViDate(getTodayVi());
+    if (gap < 0) return { ok: false, error: 'Khóa lễ đã kết thúc nên link đã hết hạn.' };
+    return { ok: true, session: o.session, date: day, today: gap === 0 };
   }
 
   // ==================== QUYỀN RIÊNG TƯ CỦA GIA ĐÌNH ====================
@@ -3589,6 +4123,65 @@
     return p ? familyMembersIn({ familyMembers: view('familyMembers') }, p) : [];
   }
   function requireRepOf(sess, p) { return Boolean(sess) && !sess.pendingVerify && sess.role === 'Người đại diện' && Boolean(p) && myProfileIds(sess).indexOf(p.id) !== -1; }
+  // Quan hệ cha mẹ - con giữa các hồ sơ của một gia đình, dùng để xếp hồ sơ theo đời
+  function setProfileParent(sess, childId, parentId) {
+    return mutate(function (d) {
+      var child = resolveProfile(childId, d.profiles);
+      if (!requireRepOf(sess, child)) return { ok: false, error: 'Chỉ Người đại diện mới được sắp xếp hồ sơ.' };
+      if (parentId) {
+        var up = resolveProfile(parentId, d.profiles), seen = {};
+        if (!up || myProfileIds(sess).indexOf(up.id) === -1) return { ok: false, error: 'Hồ sơ cha mẹ không thuộc gia đình này.' };
+        while (up && !seen[up.id]) {
+          if (up.id === child.id) return { ok: false, error: 'Không thể chọn chính hồ sơ này hoặc đời con cháu của nó.' };
+          seen[up.id] = true;
+          up = up.parentId ? resolveProfile(up.parentId, d.profiles) : null;
+        }
+      }
+      if (parentId && child.spouseId === resolveProfile(parentId, d.profiles).id) return { ok: false, error: 'Hai người đang là vợ chồng nên không thể là cha mẹ và con.' };
+      if (parentId) child.parentId = parentId; else delete child.parentId;
+      addAudit(d, sess.name + ' (' + sess.role + ')', 'Sắp xếp gia phả', child.id, parentId ? 'Là con của ' + resolveProfile(parentId, d.profiles).name : 'Bỏ liên kết cha mẹ');
+      return { ok: true };
+    });
+  }
+
+  // Vợ chồng ghi hai chiều; chọn người mới thì liên kết cũ của cả hai được gỡ
+  function setProfileSpouse(sess, profileId, spouseId) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; }, a = resolveProfile(profileId, d.profiles), b = spouseId ? resolveProfile(spouseId, d.profiles) : null;
+      if (!requireRepOf(sess, a)) return fail('Chỉ Người đại diện mới được sắp xếp hồ sơ.');
+      if (spouseId) {
+        if (!b || b.id === a.id || myProfileIds(sess).indexOf(b.id) === -1) return fail('Vui lòng chọn một người khác trong gia đình.');
+        var isUp = function (x, y) {
+          var seen = {};
+          while (x && x.parentId && !seen[x.id]) { seen[x.id] = true; if (x.parentId === y.id) return true; x = resolveProfile(x.parentId, d.profiles); }
+          return false;
+        };
+        if (isUp(a, b) || isUp(b, a)) return fail('Hai người đang là đời trên, đời dưới của nhau.');
+        if (a.parentId && a.parentId === b.parentId) return fail('Hai người đang là anh chị em.');
+      }
+      d.profiles.forEach(function (x) { if (x.spouseId && (x.spouseId === a.id || x.id === a.id || (b && (x.spouseId === b.id || x.id === b.id)))) delete x.spouseId; });
+      if (b) { a.spouseId = b.id; b.spouseId = a.id; if (a.formerSpouseId === b.id) delete a.formerSpouseId; if (b.formerSpouseId === a.id) delete b.formerSpouseId; }
+      addAudit(d, sess.name + ' (' + sess.role + ')', 'Sắp xếp gia phả', a.id, b ? 'Vợ / chồng: ' + b.name : 'Bỏ liên kết vợ chồng');
+      return { ok: true };
+    });
+  }
+
+  // Tái hôn: ghi thêm vợ / chồng trước, không đụng tới liên kết vợ chồng hiện tại
+  function setProfileFormerSpouse(sess, profileId, formerId) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; }, a = resolveProfile(profileId, d.profiles), b = formerId ? resolveProfile(formerId, d.profiles) : null;
+      if (!requireRepOf(sess, a)) return fail('Chỉ Người đại diện mới được sắp xếp hồ sơ.');
+      if (formerId) {
+        if (!b || b.id === a.id || myProfileIds(sess).indexOf(b.id) === -1) return fail('Vui lòng chọn một người khác trong gia đình.');
+        if (a.spouseId === b.id) return fail('Người này đang là vợ / chồng hiện tại.');
+        if (a.parentId === b.id || b.parentId === a.id || (a.parentId && a.parentId === b.parentId)) return fail('Hai người đang là cha mẹ - con hoặc anh chị em.');
+        a.formerSpouseId = b.id;
+      } else delete a.formerSpouseId;
+      addAudit(d, sess.name + ' (' + sess.role + ')', 'Sắp xếp gia phả', a.id, b ? 'Vợ / chồng trước: ' + b.name : 'Bỏ vợ / chồng trước');
+      return { ok: true };
+    });
+  }
+
   function inviteMember(sess, p) {
     return mutate(function (d) {
       var prof = resolveProfile(p.profileId, d.profiles), fail = function (field, msg) { return { ok: false, field: field, error: msg }; };
@@ -4485,8 +5078,63 @@
       c.soul += ' & ' + tag; c.addSoul = tag; c.resumeState = c.state;
       c.state = s.state = 'Chờ an vị'; prof.state = 'Chờ kích hoạt';
       c.scheduled = false; c.nvVerified = false; delete c.anvi; delete c.anviException;
+      d.familyRequests.filter(function (x) { return x.kind === ADD_SOUL && x.slot === p.slot && isRequestOpen(x); }).forEach(function (x) { closeRequestIn(d, x, 'Đã xong', 'Đã nhận ' + tag + ' vào ô ' + p.slot + '. Nhà chùa sẽ hẹn ngày làm lễ an vị.', p.actor); });
       addAudit(d, p.actor, 'Gửi thêm hương linh vào ô đôi', c.id, 'Ô ' + p.slot + ' - ' + tag + ' - Chờ xếp lịch an vị');
       return { ok: true, contractId: c.id, soul: tag };
+    });
+  }
+
+  // ==================== TÁCH MỘT NGƯỜI KHỎI Ô ĐÔI ====================
+  function canSplitSoul(code) {
+    var s = findSlot(view('slotGroups'), view('slots'), code), c = activeContract(view('contracts'), code);
+    return Boolean(s && c) && (s.souls || []).length === 2 && ['Đang lưu giữ', 'Sắp hết hạn'].indexOf(s.state) !== -1;
+  }
+  // p: { slot, index (0|1), newSlot ('' = đưa khỏi chùa), person, phone, reason, docs, role, actor }
+  function splitDoubleSoul(p) {
+    return mutate(function (d) {
+      var fail = function (msg) { return { ok: false, error: msg }; }, to = String(p.newSlot || '').trim().toUpperCase(), reason = String(p.reason || '').trim();
+      if (p.role !== 'Trụ trì') return fail('Chỉ Trụ trì được tách hũ cốt khỏi ô đôi.');
+      var s = findSlot(d.slotGroups, d.slots, p.slot), c = activeContract(d.contracts, p.slot), prof = d.profiles.find(function (x) { return x.slot === p.slot && !x.mergedInto && x.state !== 'Đã bảo lưu'; });
+      if (!s || !c || !prof || (s.souls || []).length !== 2 || ['Đang lưu giữ', 'Sắp hết hạn'].indexOf(s.state) === -1) return fail('Ô này không tách được: cần ô đôi đang lưu giữ đủ hai người.');
+      if (batchHolding(d, p.slot)) return fail('Ô đang nằm trong đợt chuyển ô. Bỏ ô khỏi đợt trước.');
+      if (openMoveRequest(d, prof.id)) return fail('Hồ sơ đang có yêu cầu di dời. Xử lý yêu cầu đó trước.');
+      if (!p.docs) return fail('Cần đối chiếu CCCD và văn bản đồng ý của gia đình.');
+      if (reason.length < 5) return fail('Vui lòng ghi lý do tách.');
+      if (to) {
+        var target = findSlot(d.slotGroups, d.slots, to);
+        if (!target || target.state !== 'Trống' || hasPendingHold(d, to)) return fail('Ô ' + to + ' không còn trống hoặc không có trên sơ đồ.');
+      } else if (!String(p.person || '').trim() || !phoneOk(p.phone)) return fail('Vui lòng nhập người nhận và số điện thoại hợp lệ.');
+      var i = Number(p.index) === 1 ? 1 : 0, gone = s.souls[i], stay = s.souls[1 - i];
+      var dates = [{ solar: prof.solar, lunar: prof.lunar, age: prof.age }, prof.soul2 || {}];
+      var tag = function (x) { return x.name + (x.dharma && x.dharma !== '-' ? ' (' + x.dharma + ')' : ''); };
+      var from = materializeSlot(d.slotGroups, d.slots, p.slot);
+      from.souls = [stay]; from.soul = stay.name; from.dharma = stay.dharma;
+      c.soul = tag(stay); delete c.addSoul;
+      var moved = clone(prof);
+      ['spouseId', 'formerSpouseId', 'parentId', 'card', 'soul2', 'lastSlot'].forEach(function (k) { delete moved[k]; });
+      Object.assign(moved, { id: uniqueCode(d.profiles, 'id', 'HL-', 10, 89), name: gone.name, dharma: gone.dharma, solar: dates[i].solar || 'Chưa rõ', lunar: dates[i].lunar || 'Chưa rõ', age: dates[i].age || 0 });
+      Object.assign(prof, { name: stay.name, dharma: stay.dharma, solar: dates[1 - i].solar || prof.solar, lunar: dates[1 - i].lunar || prof.lunar, age: dates[1 - i].age || prof.age });
+      delete prof.soul2;
+      d.profiles.push(moved);
+      var entry = { no: relicNo(d), date: getTodayVi(), time: fmtStamp(Date.now()).slice(0, 5), soul: tag(gone), contractId: c.id, profileId: moved.id, relation: '', idChecked: true, condition: '', items: '', staff: '', by: p.actor || '' };
+      if (to) {
+        var dest = materializeSlot(d.slotGroups, d.slots, to), id = c.id + '-T';
+        Object.assign(dest, { soul: gone.name, dharma: gone.dharma, rep: from.rep, souls: [gone], state: 'Chờ an vị' });
+        var nc = clone(c);
+        ['moves', 'anvi', 'anviException', 'resumeState', 'tempKeep', 'docsAsk'].forEach(function (k) { delete nc[k]; });
+        Object.assign(nc, { id: id, slot: to, soul: tag(gone), fee: 0, state: 'Chờ an vị', scheduled: true, nvVerified: false, splitFrom: c.id });
+        d.contracts.push(nc);
+        moved.slot = to; moved.state = 'Chờ kích hoạt';
+        var task = { id: uniqueCode(d.tasks, 'id', 'NV-', 10, 89), type: 'Lễ an vị', title: 'An vị tại ô mới ' + gone.name, dharmaName: gone.dharma || gone.name, slot: to, orderCode: id, deadline: 'Hôm nay', note: 'Tách từ ô đôi ' + p.slot + ' sang ô ' + to + '. Quét QR tại ô mới.', status: 'Mới giao', completedAt: null, ref: to, staff: (getAccount('nhanvien') || {}).name || '', due: 'Hôm nay' };
+        ensureTaskChecklist(task);
+        d.tasks.unshift(task);
+        d.relicLedger.unshift(Object.assign(entry, { kind: 'Chuyển ô', slot: p.slot + ' → ' + to, person: prof.rep, phone: prof.phone, note: 'Tách khỏi ô đôi. ' + reason }));
+      } else {
+        moved.state = 'Đã bảo lưu'; moved.slot = 'Đã di dời'; moved.lastSlot = p.slot;
+        d.relicLedger.unshift(Object.assign(entry, { kind: 'Trả ra', slot: p.slot, person: String(p.person).trim(), phone: fmtPhone(p.phone), note: 'Tách khỏi ô đôi. ' + reason }));
+      }
+      addAudit(d, p.actor, 'Tách hũ cốt khỏi ô đôi', c.id, tag(gone) + ': ' + p.slot + ' → ' + (to || 'đưa khỏi chùa') + ' - ' + reason);
+      return { ok: true, soul: gone.name, stay: stay.name, newSlot: to };
     });
   }
 
@@ -5119,6 +5767,9 @@
     reissueCard: reissueCard,
     getFamilyMembers: getFamilyMembers,
     inviteMember: inviteMember,
+    setProfileParent: setProfileParent,
+    setProfileSpouse: setProfileSpouse,
+    selectProfile: selectProfile,
     setMemberStatus: setMemberStatus,
     orderSouls: orderSouls,
     parseSouls: parseSouls,
@@ -5151,6 +5802,7 @@
     REQUEST_KINDS: REQUEST_KINDS,
     MOVING: MOVING,
     MOVE_SLOT: MOVE_SLOT,
+    ADD_SOUL: ADD_SOUL,
     MOVE_LEAVE: MOVE_LEAVE,
     DATA_REQUEST: DATA_REQUEST,
     MOVE_SLOT_REASONS: MOVE_SLOT_REASONS,
@@ -5241,6 +5893,10 @@
     LINK_TERM: LINK_TERM,
     previewRelocation: previewRelocation,
     relocateProfile: relocateProfile,
+    setHeir: setHeir, transferToHeir: transferToHeir, createViewLink: createViewLink, getViewLink: getViewLink,
+    addDays: addDays, planMoveBatch: planMoveBatch, createMoveBatch: createMoveBatch, approveMoveBatch: approveMoveBatch,
+    moveBatchItem: moveBatchItem, setBatchItem: setBatchItem, cancelMoveBatch: cancelMoveBatch,
+    startMoveDemo: startMoveDemo, listMoveBatches: listMoveBatches, getMoveNoticeDays: getMoveNoticeDays,
     isDemoFamily: isDemoFamily,
     demoFamilySlot: demoFamilySlot,
     getProfileContract: getProfileContract,
@@ -5265,6 +5921,7 @@
     getAccount: getAccount,
     getCurrentAccount: getCurrentAccount,
     startDemoSession: startDemoSession,
+    PLATFORM_ROLE: PLATFORM_ROLE, getPlatform: getPlatform, addTemple: addTemple, setTempleActive: setTempleActive, setTemplePlan: setTemplePlan, canSplitSoul: canSplitSoul, splitDoubleSoul: splitDoubleSoul, setProfileFormerSpouse: setProfileFormerSpouse, setPlanModule: setPlanModule, setTempleModule: setTempleModule, setTempleMessaging: setTempleMessaging, reviewTemplate: reviewTemplate,
     updateCurrentAccountProfile: updateCurrentAccountProfile,
     changeCurrentAccountPassword: changeCurrentAccountPassword,
     openProfileModal: openProfileModal,
@@ -5275,6 +5932,10 @@
     registerSlotHold: registerSlotHold,
     DEMO_DATE: DEMO_DATE,
     TOWERS: TOWERS,
+    listTowers: listTowers,
+    saveTower: saveTower,
+    setTowerClosed: setTowerClosed,
+    removeTower: removeTower,
     MAINTENANCE: MAINTENANCE,
     getSiteConfig: getSiteConfig,
     hasSiteDraft: hasSiteDraft,

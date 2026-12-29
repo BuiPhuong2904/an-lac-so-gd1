@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>An Lạc Số - Super admin</title>
+  <link rel="icon" type="image/png" href="images/vp-pagoda-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="als_store.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            wood: { 950: '#1D1613', 900: '#2B211D', 800: '#3D2F2A', 700: '#54423B', 100: '#F2ECE4', 50: '#FAF7F2' },
+            gold: { 700: '#A34700', 600: '#DB7400', 500: '#FA9C14', 400: '#FFB733', 100: '#FFEED2', 50: '#FFF8EC' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #FAF7F2;
+      color: #231C19;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .warm-card {
+      background: #FFFFFF;
+      border: 1px solid #EAE2D6;
+      border-radius: 18px;
+      box-shadow: 0 2px 10px -4px rgba(43, 33, 29, 0.05);
+    }
+    .toast-enter { animation: slideIn 0.2s ease; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes paneFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pane-fade { animation: paneFade 0.16s ease-out; }
+    /* Thanh trải nghiệm trên điện thoại: một dòng, vuốt ngang */
+    @media (max-width: 639px) {
+      #demoBar > div { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #demoBar > div::-webkit-scrollbar { display: none; }
+      #demoBar > div > div { flex-wrap: nowrap; flex-shrink: 0; margin-left: 0; }
+      #demoBar a, #demoBar button, #demoBar span, #demoBar label { white-space: nowrap; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-sm">
+  <div id="demoBar" class="bg-wood-950 text-wood-100 border-b border-wood-800 text-[11px]">
+    <div class="max-w-6xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-1.5">
+      <span class="px-2 py-0.5 rounded bg-gold-500/20 text-gold-400 font-bold uppercase text-[10px]">Bản trải nghiệm</span>
+      <a href="index.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Trang chủ</a>
+      <a href="01_web_admin.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Web Admin</a>
+      <a href="auth.html" class="px-2 py-0.5 rounded hover:bg-white/10 text-wood-100/80 hover:text-white">Đăng nhập</a>
+      <span class="px-2 py-0.5 rounded bg-white/10 text-white font-semibold" aria-current="page">Super admin</span>
+    </div>
+  </div>
+
+  <header class="bg-wood-900 text-white">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="images/vp-pagoda-logo.png" alt="VP Pagoda" class="w-10 h-10 shrink-0" />
+        <div class="min-w-0"><h1 class="text-base font-extrabold">An Lạc Số - Quản trị nền tảng</h1><p id="who" class="text-xs text-gold-100/85 truncate"></p></div>
+      </div>
+      <button type="button" id="btnLogout" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-4 flex-1">
+    <div id="gate" class="hidden warm-card p-6 max-w-md mx-auto text-center space-y-3">
+      <h2 class="text-base font-extrabold text-wood-900">Trang dành cho đơn vị cung cấp nền tảng</h2>
+      <p class="text-wood-700">Tài khoản nhà chùa và gia đình không vào được trang này.</p>
+      <button type="button" id="btnEnter" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Vào vai Quản trị nền tảng</button>
+    </div>
+
+    <div id="app" class="hidden space-y-4">
+      <p class="rounded-xl bg-gold-50 border border-gold-400/60 px-3 py-2 text-wood-900">Trang này chỉ hiện thông tin nhà chùa và số đếm. Hồ sơ hương linh, thông tin gia đình và giấy tờ thuộc về từng chùa, không xem được ở đây.</p>
+      <div role="tablist" class="flex gap-1 p-1 warm-card overflow-x-auto">
+        <button type="button" role="tab" data-tab="units" class="tab">Danh sách đơn vị</button>
+        <button type="button" role="tab" data-tab="plans" class="tab">Gói &amp; phân hệ</button>
+        <button type="button" role="tab" data-tab="messages" class="tab">Tin nhắn Zalo</button>
+        <button type="button" role="tab" data-tab="terms" class="tab">Thuật ngữ</button>
+        <button type="button" role="tab" data-tab="stats" class="tab">Số liệu tổng hợp</button>
+      </div>
+
+      <section data-pane="units" class="space-y-3">
+        <div id="templeList" class="space-y-3"></div>
+        <details class="warm-card p-4">
+          <summary class="font-bold text-wood-900 cursor-pointer">Thêm đơn vị mới</summary>
+          <form id="templeForm" novalidate class="grid sm:grid-cols-2 gap-3 mt-3">
+            <label class="font-semibold text-wood-900">Tên đơn vị<input name="name" class="field" /></label>
+            <label class="font-semibold text-wood-900">Loại đơn vị<select name="type" class="field"><option>Nhà chùa</option><option>Dòng tộc</option></select></label>
+            <label class="font-semibold text-wood-900">Tỉnh, thành<input name="province" class="field" /></label>
+            <label class="font-semibold text-wood-900">Người liên hệ<input name="contact" class="field" /></label>
+            <label class="font-semibold text-wood-900">Số điện thoại<input name="phone" type="tel" class="field" /></label>
+            <label class="font-semibold text-wood-900">Gói<select name="plan" class="field"></select></label>
+            <p id="formErr" role="alert" class="hidden sm:col-span-2 text-rose-700 font-semibold"></p>
+            <button type="submit" class="sm:col-span-2 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Thêm đơn vị</button>
+          </form>
+        </details>
+        <div class="warm-card p-4"><h3 class="font-bold text-wood-900 mb-2">Nhật ký thao tác nền tảng</h3><div id="logList" class="space-y-1.5 text-xs text-wood-700"></div></div>
+      </section>
+
+      <section data-pane="plans" class="hidden space-y-3">
+        <div class="warm-card p-4 space-y-3">
+          <label class="font-bold text-wood-900">Bật/tắt phân hệ A–I cho <select class="unit-pick field"></select></label>
+          <p id="unitPlan" class="text-xs text-wood-700"></p>
+          <div id="moduleGrid" class="grid sm:grid-cols-3 gap-2"></div>
+        </div>
+        <h3 class="font-bold text-wood-900">Các gói phân hệ</h3>
+        <p class="text-xs text-wood-700">Sửa một gói thì đơn vị đang dùng đúng gói đó đổi theo. Bản demo mới lưu cấu hình, chưa ẩn menu ở trang quản trị của chùa.</p>
+        <div id="planGrid" class="grid sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <section data-pane="messages" class="hidden space-y-3">
+        <div class="warm-card p-4 space-y-3">
+          <label class="font-bold text-wood-900">Đơn vị áp dụng <select class="unit-pick field"></select></label>
+          <div class="flex justify-between gap-2"><label for="capSlider" class="font-semibold text-wood-900">Trần gửi tin / ngày (mọi kênh)</label><span class="font-extrabold text-gold-700 tabular-nums"><span id="capValue"></span> tin/ngày</span></div>
+          <input id="capSlider" type="range" min="100" max="2000" step="50" class="w-full accent-[#DB7400]" />
+          <button type="button" id="btnSaveCap" class="w-full py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-wood-950 font-bold">Lưu trần gửi tin</button>
+          <label class="block font-semibold text-wood-900">Cấu hình Zalo OA đơn vị<select id="zaloMode" class="field"><option value="shared">Dùng chung Zalo OA nền tảng An Lạc Số</option><option value="own">Tách riêng Zalo OA của từng đơn vị</option></select></label>
+          <p class="font-semibold text-wood-900">6 nhóm sự kiện nhắc lịch chuẩn</p>
+          <p class="text-xs text-wood-700">1. Ngày lễ chung âm lịch · 2. Ngày riêng hương linh · 3. Hợp đồng &amp; phí · 4. Đơn đặt lễ &amp; tiền · 5. Vận hành &amp; sự cố · 6. Tự tạo</p>
+        </div>
+        <div class="warm-card p-4">
+          <h3 class="font-bold text-wood-900">Mẫu tin nhắn Zalo</h3>
+          <p class="text-xs text-wood-700 mb-2">Kênh Zalo tự động chỉ dùng các mẫu đang ở trạng thái Đã duyệt.</p>
+          <div id="templateList" class="divide-y divide-[#EAE2D6]"></div>
+        </div>
+      </section>
+
+      <section data-pane="terms" class="hidden space-y-3">
+        <p class="text-wood-700">Cùng một hệ thống, tự đổi nhãn hiển thị và mẫu thông báo theo loại đơn vị.</p>
+        <div class="inline-flex flex-wrap gap-1 p-1 warm-card">
+          <button type="button" data-model="pagoda" class="model-btn">Chế độ Nhà chùa</button>
+          <button type="button" data-model="clan" class="model-btn">Chế độ Dòng tộc / Hoa viên</button>
+        </div>
+        <div id="termGrid" class="grid sm:grid-cols-3 gap-3"></div>
+      </section>
+
+      <section data-pane="stats" class="hidden space-y-3">
+        <div id="statCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div class="warm-card p-4 space-y-3"><h3 class="font-bold text-wood-900">Tỷ lệ ô đã dùng theo đơn vị</h3><div id="statBars" class="space-y-3"></div></div>
+        <p class="text-xs text-wood-700">Số liệu VP Pagoda đếm từ dữ liệu demo; các đơn vị ghi (mẫu) là số giả.</p>
+      </section>
+    </div>
+  </main>
+
+  <style>.field{display:block;width:100%;height:2.75rem;margin-top:.25rem;padding:0 .75rem;border:1px solid #E2D9CC;border-radius:.75rem;background:#FAF7F2;font-weight:400}</style>
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = v => Number(v).toLocaleString('vi-VN');
+    let tab = 'units', unitId = 'CH-01', model = 'pagoda';
+    const isPlatform = () => { const s = ALSStore.getSession(); return Boolean(s) && s.role === ALSStore.PLATFORM_ROLE; };
+    const terms = {
+      pagoda: [['Đơn vị lưu trữ', 'Tháp cốt → Tầng → Phòng → Tủ → Ô tro cốt'], ['Người đã khuất', 'Hương linh, Pháp danh, Thế danh'], ['Nghi lễ nhập vị trí', 'Ký gửi tro cốt, Lễ an vị'], ['Khoản thu tài chính', 'Cúng dường, Tịnh tài, Phí lưu giữ, Sổ công đức'], ['Người vận hành', 'Trụ trì, Thầy tri khách, Ban hộ tự, Thủ quỹ'], ['Nghiệp vụ đặc thù', 'Khóa lễ cầu siêu, Xuất Sớ Cầu Siêu, Hạn gửi cốt']],
+      clan: [['Đơn vị lưu trữ', 'Khu lăng mộ → Phân khu → Lô → Hàng → Phần mộ'], ['Người đã khuất', 'Người quá cố, Tên húy, Thánh danh'], ['Nghi lễ nhập vị trí', 'An táng, Cải táng, Nhập mộ'], ['Khoản thu tài chính', 'Phí chăm sóc định kỳ, Quản trang, Quỹ dòng họ'], ['Người vận hành', 'Trưởng tộc, Hội đồng gia tộc, Thủ quỹ, Quản trang'], ['Nghiệp vụ đặc thù', 'Giỗ họ/giỗ tổ, Tảo mộ cuối năm, Thu chi quỹ họ']]
+    };
+    const on = (b, active, base) => { b.setAttribute('aria-selected', active); b.className = base + (active ? 'bg-wood-900 text-gold-400' : 'text-wood-700'); };
+
+    function render() {
+      const ok = isPlatform(), s = ALSStore.getSession();
+      $('gate').classList.toggle('hidden', ok);
+      $('app').classList.toggle('hidden', !ok);
+      $('btnLogout').classList.toggle('hidden', !ok);
+      $('who').textContent = ok ? s.name : 'Chưa đăng nhập';
+      if (!ok) return;
+      const p = ALSStore.getPlatform();
+      const unit = p.temples.find(t => t.id === unitId) || p.temples[0];
+      unitId = unit.id;
+      const planOf = t => p.plans.find(x => x.modules === t.modules);
+      const planOptions = cur => p.plans.map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+      const check = (attrs, m, checked, locked) => `<label class="flex items-center gap-2 py-1.5"><input type="checkbox" class="w-5 h-5 accent-[#DB7400]" ${attrs} ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''} /><span>${m.id}. ${esc(m.name)}${locked ? ' (luôn có)' : ''}</span></label>`;
+      document.querySelectorAll('.tab').forEach(b => on(b, b.dataset.tab === tab, 'tab flex-1 whitespace-nowrap px-3 py-2.5 rounded-xl font-semibold '));
+      document.querySelectorAll('[data-pane]').forEach(x => x.classList.toggle('hidden', x.dataset.pane !== tab));
+      document.querySelectorAll('.unit-pick').forEach(sel => { sel.innerHTML = p.temples.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join(''); sel.value = unit.id; });
+
+      $('templeList').innerHTML = p.temples.map(t => `
+        <div class="warm-card p-4 flex flex-wrap items-center gap-3">
+          <div class="flex-1 min-w-[220px]">
+            <p class="font-extrabold text-wood-900">${esc(t.name)} <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${t.active ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${t.active ? esc(t.stage) : 'Tạm ngưng'}</span></p>
+            <p class="text-xs text-wood-700">${esc(t.type)} · ${esc(t.province)} · ${esc(t.contact)}, ${esc(t.phone)}</p>
+            <p class="text-xs text-wood-700 tabular-nums">${num(t.stats.used)}/${num(t.stats.slots)} ô đã dùng · ${t.modules.length}/9 phân hệ</p>
+          </div>
+          <label class="text-xs font-semibold text-wood-900">Gói <select data-plan-of="${esc(t.id)}" class="ml-1 h-10 px-2 rounded-xl border border-[#E2D9CC] bg-wood-50">${planOf(t) ? '' : '<option value="" selected disabled>Tùy chỉnh</option>'}${planOptions((planOf(t) || {}).id)}</select></label>
+          <button type="button" data-config="${esc(t.id)}" class="px-3 h-10 rounded-xl border border-[#E2D9CC] font-semibold text-wood-900">Phân hệ</button>
+          <button type="button" data-toggle="${esc(t.id)}" data-on="${t.active ? '' : '1'}" class="px-3 h-10 rounded-xl border border-[#E2D9CC] font-semibold ${t.active ? 'text-rose-700' : 'text-emerald-800'}">${t.active ? 'Tạm ngưng' : 'Mở lại'}</button>
+        </div>`).join('');
+      $('templeForm').elements.plan.innerHTML = planOptions($('templeForm').elements.plan.value);
+      $('logList').innerHTML = p.log.length ? p.log.map(l => `<p><span class="tabular-nums">${esc(l.at)}</span> - ${esc(l.by)}: ${esc(l.action)}</p>`).join('') : '<p>Chưa có thao tác nào.</p>';
+
+      $('unitPlan').textContent = `Đang bật ${unit.modules.length}/9 phân hệ, ${planOf(unit) ? 'đúng gói ' + planOf(unit).name : 'cấu hình tùy chỉnh'}. Dữ liệu mỗi đơn vị tách biệt.`;
+      $('moduleGrid').innerHTML = p.modules.map(m => check(`data-unit-mod="${m.id}"`, m, unit.modules.includes(m.id), false)).join('');
+      $('planGrid').innerHTML = p.plans.map(plan => `
+        <div class="warm-card p-4">
+          <h3 class="font-extrabold text-wood-900">${esc(plan.name)}</h3>
+          <p class="text-xs text-wood-700 mb-2">${p.temples.filter(t => t.modules === plan.modules).length} đơn vị đang dùng</p>
+          ${p.modules.map(m => check(`data-mod="${m.id}" data-in="${esc(plan.id)}"`, m, m.core || plan.modules.includes(m.id), m.core)).join('')}
+        </div>`).join('');
+
+      $('capSlider').value = unit.cap;
+      $('capValue').textContent = num(unit.cap);
+      $('zaloMode').value = unit.zalo;
+      const badge = { 'Đã duyệt': 'bg-emerald-50 text-emerald-800 border-emerald-200', 'Chờ duyệt': 'bg-amber-50 text-amber-800 border-amber-200', 'Từ chối': 'bg-rose-50 text-rose-700 border-rose-200' };
+      $('templateList').innerHTML = p.templates.map(z => `
+        <div class="py-3 flex flex-wrap items-center gap-2">
+          <div class="flex-1 min-w-[200px]"><p class="font-semibold text-wood-900">${esc(z.name)}</p><p class="text-xs text-wood-700 tabular-nums">${esc(z.code)} · ${esc(z.group)}</p></div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badge[z.status]}">${esc(z.status)}</span>
+          ${z.status !== 'Đã duyệt' ? `<button type="button" data-review="${esc(z.code)}" data-ok="1" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">Duyệt</button>` : ''}
+          ${z.status !== 'Từ chối' ? `<button type="button" data-review="${esc(z.code)}" data-ok="" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Từ chối</button>` : ''}
+        </div>`).join('');
+
+      document.querySelectorAll('.model-btn').forEach(b => on(b, b.dataset.model === model, 'model-btn px-3 py-2 rounded-xl font-semibold '));
+      $('termGrid').innerHTML = terms[model].map(([k, v]) => `<div class="warm-card p-3"><p class="text-xs font-bold text-wood-700">${k}</p><p class="font-extrabold text-wood-900 mt-1">${v}</p></div>`).join('');
+
+      const sum = k => p.temples.reduce((n, t) => n + t.stats[k], 0);
+      $('statCards').innerHTML = [['Đơn vị đang dùng', p.temples.filter(t => t.active).length + '/' + p.temples.length], ['Ô đã dùng', num(sum('used')) + '/' + num(sum('slots'))], ['Hồ sơ đã số hóa', num(sum('families'))], ['Đơn đặt lễ', num(sum('orders'))]]
+        .map(([label, value]) => `<div class="warm-card p-4"><p class="text-xs text-wood-700">${label}</p><p class="text-xl font-extrabold text-wood-900 tabular-nums">${value}</p></div>`).join('');
+      $('statBars').innerHTML = p.temples.map(t => { const pc = t.stats.slots ? Math.round(t.stats.used / t.stats.slots * 100) : 0; return `<div><div class="flex justify-between gap-2 text-xs"><span class="font-semibold text-wood-900">${esc(t.name)}</span><span class="tabular-nums text-wood-700">${pc}%</span></div><div class="h-2.5 rounded-full bg-wood-100 overflow-hidden"><div class="h-full bg-gold-500" style="width:${pc}%"></div></div></div>`; }).join('');
+    }
+
+    function done(res) { render(); if (!res.ok) alert(res.error); }
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
+    document.querySelectorAll('.model-btn').forEach(b => b.addEventListener('click', () => { model = b.dataset.model; render(); }));
+    document.querySelectorAll('.unit-pick').forEach(sel => sel.addEventListener('change', () => { unitId = sel.value; render(); }));
+    $('btnEnter').addEventListener('click', () => { ALSStore.startDemoSession('nentang'); render(); });
+    $('btnLogout').addEventListener('click', () => { ALSStore.clearSession(); location.href = 'auth.html'; });
+    $('templeList').addEventListener('change', e => { const id = e.target.dataset.planOf; if (id) done(ALSStore.setTemplePlan(id, e.target.value)); });
+    $('templeList').addEventListener('click', e => {
+      const c = e.target.closest('[data-config]'), b = e.target.closest('[data-toggle]');
+      if (c) { unitId = c.dataset.config; tab = 'plans'; render(); }
+      else if (b && (b.dataset.on || confirm('Tạm ngưng dịch vụ của đơn vị này?'))) done(ALSStore.setTempleActive(b.dataset.toggle, Boolean(b.dataset.on)));
+    });
+    $('moduleGrid').addEventListener('change', e => done(ALSStore.setTempleModule(unitId, e.target.dataset.unitMod, e.target.checked)));
+    $('planGrid').addEventListener('change', e => done(ALSStore.setPlanModule(e.target.dataset.in, e.target.dataset.mod, e.target.checked)));
+    $('capSlider').addEventListener('input', e => { $('capValue').textContent = num(e.target.value); });
+    $('btnSaveCap').addEventListener('click', () => done(ALSStore.setTempleMessaging(unitId, { cap: $('capSlider').value })));
+    $('zaloMode').addEventListener('change', e => done(ALSStore.setTempleMessaging(unitId, { zalo: e.target.value })));
+    $('templateList').addEventListener('click', e => { const b = e.target.closest('[data-review]'); if (b) done(ALSStore.reviewTemplate(b.dataset.review, Boolean(b.dataset.ok))); });
+    $('templeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target, res = ALSStore.addTemple(Object.fromEntries(new FormData(f)));
+      $('formErr').textContent = res.ok ? '' : res.error;
+      $('formErr').classList.toggle('hidden', res.ok);
+      if (res.ok) { f.reset(); render(); } else if (res.field) f.elements[res.field].focus();
+    });
+    window.addEventListener('storage', render);
+    render();
+  </script>
+</body>
+</html>

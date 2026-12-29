@@ -16,7 +16,7 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 | `01_web_admin.html` | Đơn vị quản lý Nhà chùa (Web Admin) | 18 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `02_zalo_mini_app.html` | Thân nhân (Zalo Mini App, khung 430px) | 8 màn hình + Thông tin cá nhân | Trong phạm vi GĐ 1 |
 | `03_nhan_vien_hien_truong.html` | Nhân viên hiện trường (khung 430px) | 3 màn hình + Chi tiết công việc, Thông tin cá nhân | `[Chờ chốt phạm vi]` |
-| `04_mo_rong_vppos.html` | Quản trị nền tảng VPPOS | 1 màn hình | `[Chờ chốt phạm vi]` |
+| `05_super_admin.html` | Super admin (đã gộp Quản trị VPPOS) | 5 thẻ | `[Chờ chốt phạm vi]` |
 | `als_store.js` | Kho dữ liệu demo dùng chung (localStorage): dữ liệu, tài khoản, phiên đăng nhập | - | Trong phạm vi GĐ 1 |
 | `als_moves.js` | Biểu mẫu đổi ô, chuyển khỏi chùa dùng chung cho Mini App và web gia đình | - | Trong phạm vi GĐ 1 |
 | `als_excel.js` | Đọc và tạo file Excel ngay trên trình duyệt (nhập hồ sơ giấy, xuất báo cáo) | - | Trong phạm vi GĐ 1 |
@@ -33,6 +33,42 @@ Bộ wireframe tương tác mô hình **Nhà chùa (quản lý tro cốt & đặ
 - **Tiền thừa và hoàn tiền:** Thủ quỹ ghi ý gia đình, trả lại hoặc hoàn tiền phải được Trụ trì duyệt (`BR-ALS-21`).
 - **Ô đôi:** mỗi hương linh có ngày mất riêng (`profile.soul2`); thêm người thứ hai từ thẻ của ô trên Sơ đồ ô.
 - **Thông tin cá nhân (cả 4 kênh):** sửa họ tên, số điện thoại và đổi mật khẩu. Web Admin ghi Audit Log cho các thao tác này.
+
+### Cập nhật 29/12 (góp ý đợt 1)
+- Menu Web Admin gom 18 màn thành 8 mục; Tổng quan có khối **Việc cần làm hôm nay**; thiết lập cảnh báo ẩn sau **Thiết lập nâng cao**.
+- Sơ đồ ô có **Quản lý tháp**: thêm, đổi tên, ngừng dùng, xóa tháp chưa có dãy ô (khóa `towers` trong `als_store.js`).
+- Hồ sơ gia đình là sơ đồ vợ chồng (`spouseId`), cha mẹ - con và anh chị em (`parentId`); dữ liệu mẫu có thêm `HL-15`, `HL-16`, bấm chọn người thì cả trang đổi theo (`selectProfile`), dùng chung `ALSMoves.familyTree`; dữ liệu mẫu thêm `HL-13`, `HL-14` (dữ liệu cũ tự được bổ sung).
+- Người đại diện gửi được yêu cầu **Gửi thêm hương linh** vào ô đôi còn chỗ; thêm xong thì yêu cầu tự đóng.
+- Ô chọn gói thời hạn chỉ ghi thời hạn, phí hiện ở dòng bên dưới.
+
+### Cập nhật 29/12 (chuyển ô hàng loạt)
+- **Sơ đồ ô → Chuyển ô hàng loạt:** chọn khu cần dời và khu chuyển đến (tháp, tầng, phòng, dãy); hệ thống ghép ô trống cùng loại theo thứ tự, báo chỗ thiếu và ô không chuyển được (khóa `moveBatches` trong `als_store.js`).
+- Thầy tri khách hoặc Trụ trì lập đợt, chỉ Trụ trì duyệt và hủy. Ngày chuyển cách ít nhất 15 ngày (`opsConfig.moveNoticeDays`, số tạm tính); gia đình nhận tin, không phải đóng phí.
+- **NV hiện trường:** quét QR ô cũ, ô mới, chụp ảnh từng hũ; báo vướng được. Ô cũ chỉ trả sau khi chuyển xong hũ đó; hợp đồng giữ nguyên trạng thái, không kích hoạt lại từng cái.
+- Quy tắc chùa tự dời ô **chưa có trong BRD và hợp đồng**, cần bổ sung và hỏi người phụ trách pháp lý.
+
+### Cập nhật 29/12 (tài khoản gia đình)
+- Gia đình dùng **một đăng nhập** của Người đại diện. Vai Thành viên gia đình đang **ẩn**, chưa xóa (`MEMBERS_ENABLED` trong `als_store.js`, thuộc tính `data-member-ui`). Các mô tả 2 nhóm quyền thân nhân bên dưới là bản cũ.
+- Người đại diện khai **người kế thừa** (chưa có quyền gì). Chùa duyệt đề nghị, hoặc Trụ trì chuyển quyền từ chi tiết hồ sơ sau khi đối chiếu giấy tờ. Mọi hồ sơ chuyển một lần, tài khoản cũ bị khóa, người nhận chưa có tài khoản thì được cấp mật khẩu tạm.
+- `xem_le.html`: **link xem lễ** không cần đăng nhập, không hiện thông tin cá nhân, hết hạn sau ngày lễ. Bản demo chỉ mở được trên cùng trình duyệt vì chưa có máy chủ.
+
+### Cập nhật 29/12 (Mini App dễ dùng)
+- Mini App mở vào **Trang đầu** với 4 nút lớn: Xem người thân, Đặt lễ, Đóng phí, Gọi nhà chùa. Thanh dưới thêm mục Trang đầu; các màn cũ giữ nguyên.
+- Đóng phí mở khoản đang chờ; khi không còn khoản chờ mà ô sắp hết hạn thì mở phiếu gia hạn.
+
+- Trang đầu và tất cả các màn chính của Mini App dùng chung kiểu: thẻ bo lớn, chữ to; chỉ Trang đầu có ảnh đầu trang; Thông tin cá nhân mở thành một trang ngay trong khung điện thoại (kiểu chung nằm trong khối `<style>` cuối phần head của `02_zalo_mini_app.html`).
+
+### Cập nhật 29/12 (Super admin)
+- `05_super_admin.html` gộp luôn trang Quản trị VPPOS: **Danh sách đơn vị**, **Gói & phân hệ** (9 phân hệ A–I), **Tin nhắn Zalo** (trần gửi, Zalo OA, mẫu tin), **Thuật ngữ**, **Số liệu tổng hợp**. Thao tác được lưu và ghi nhật ký.
+- Tài khoản mẫu: `0900000009` / `123456`. Không vào được trang quản trị của chùa và không thấy hồ sơ gia đình.
+- `04_mo_rong_vppos.html` là bản cũ, còn trong thư mục nhưng không còn link.
+- Phân hệ mới lưu cấu hình, chưa ẩn menu ở trang của chùa. Tạm ngưng đơn vị mới đổi trạng thái trong danh sách.
+
+### Cập nhật 29/12 (thư người kế thừa, ô đôi)
+- Khai người kế thừa **bắt buộc email**; thư mô phỏng gửi khi khai và khi chuyển quyền (không gửi thư thật).
+- Trụ trì **tách một người khỏi ô đôi**: chuyển sang ô trống (dùng tiếp hạn cũ, không thu phí, an vị lại) hoặc đưa khỏi chùa.
+- **Tái hôn**: gia phả ghi thêm "Vợ / chồng trước", nối bằng nét đứt.
+- [Chờ leader chốt] phí và điều kiện pháp lý khi tách ô đôi.
 
 ## 3. Phân quyền RBAC sơ bộ (có hiệu lực thật trên UI)
 > **Lưu ý:** Ma trận dưới đây là bản **RBAC sơ bộ phục vụ demo GĐ 1**, sẽ được rà soát và chốt chính thức trong tài liệu **SRS**.
